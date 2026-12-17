@@ -519,8 +519,8 @@ The table gives **first failing integer error counts** at length $2^{30}$ and to
 |---|---:|---:|---:|---:|
 | $1/2$ | 268,435,457–313,174,699 | 314,070,001–369,098,752 | 324,049,862–494,925,579 | 324,049,862–494,927,053 |
 | $1/4$ | 447,392,428–480,946,859 | 536,080,001–553,648,128 | 555,064,643–763,363,329 | 555,064,644–771,741,023 |
-| $1/8$ | **536,870,912** | 671,088,640–679,477,248 | 714,302,885–918,552,539 | 714,302,916–918,552,565 |
-| $1/16$ | **536,870,912** | **715,827,882** | 823,352,010–989,855,731 | 823,352,015–989,855,740 |
+| $1/8$ | **536,870,912** | 671,088,640–679,477,248 | 714,302,916–918,552,539 | 714,302,916–918,552,565 |
+| $1/16$ | **536,870,912** | **715,827,882** | 823,352,014–989,855,731 | 823,352,015–989,855,740 |
 
 At P2, [charging the losses of tangents on the head line](mca-covered-hits.md)
 adds 40,000 safe half-rate MCA errors and 50,000 safe quarter-rate
@@ -533,8 +533,10 @@ improve all eight written list lower bounds over the
 [first contact profiles](short-contact-profiles.md). The
 [half-rate comparison](contact-half-limit.md) reaches the same count at
 both budgets. At the two lower rates the [reduced discriminant](contact-discriminant.md)
-controls components with a repeated factor. Together these changes add
-535,918, 408, 503,173 and 997,292 safe errors at P1, and 535,918, 409,
+controls components with a repeated factor. [Restricting which sites a
+component can hit](contact-support.md) gains 31 and 4 more safe errors
+at budget $n$. Together these changes add
+535,918, 408, 503,204 and 997,296 safe errors at P1, and 535,918, 409,
 503,204 and 997,297 at P2. Lean checks branch inequalities from explicit
 inputs. The geometric arguments remain written, with executable integer
 and interval checks.
@@ -544,7 +546,9 @@ raise either construction's gain by one more site using the same formal
 labels. On the first prime, a [six-column test](shifted-pair-extraction.md)
 recovers the missing site for any supplied pair exceeding the MCA budget
 at 268,435,457 errors. [Erasure recovery](shifted-pair-erasure.md)
-handles up to 89,478,483 missing sites. The [cubic relation](shifted-coset-cubic.md)
+handles up to 89,478,483 missing sites. If a realized pattern is supplied,
+the [fixed checks](shifted-check-distance.md) have distance 268,435,455
+modulo the common translation and exceptional rescaling. The [cubic relation](shifted-coset-cubic.md)
 and [nearby private sets](shifted-marked-list.md) exclude structured
 error sets. Existence on the production subgroup is open.
 

@@ -18,6 +18,7 @@ PROBES = (
     "shifted-marked-list", "contact_branches", "contact_components", "contact_half_limit", "contact_discriminant",
     "deep_flat_moments", "deep_quartic_projection", "deep_paired_projection",
     "mca_covered_hits", "fourth_root_palettes", "deep_weighted_stages",
+    "contact_support", "deep_listfold", "shifted-check-distance",
 )
 
 
@@ -55,7 +56,8 @@ class OpenCryptologyReview(unittest.TestCase):
         for name in PROBES:
             for arg in ("--bogus", "extra"):
                 with self.subTest(name=name, arg=arg):
-                    args = ["supports.txt", arg] if name == "shifted-pair-specialization" else [arg]
+                    positional = name in ("shifted-pair-specialization", "shifted-check-distance")
+                    args = ["supports.txt", arg] if positional else [arg]
                     result = run_probe(name, *args)
                     self.assertEqual(result.returncode, 2)
                     self.assertIn("usage:", result.stderr)
@@ -143,6 +145,9 @@ class OpenCryptologyReview(unittest.TestCase):
         self.assertIn("F_17 marked cases 128 rational moving branches 51", text)
         text = self.replay("shifted-marked-list")
         self.assertIn("interpolation surplus 57860 roots 8533352616 degree 8331499167", text)
+        self.assertIn("four charts, interpolation surplus 59955", text)
+        self.assertIn("three charts, interpolation surplus 14706 contact loss 197676", text)
+        self.assertIn("velocity endpoint margin 1058140958 resultant bound 196596", text)
         self.assertIn("no fifth site", text)
         self.assertIn("four rebased charts, universal heights (15, 20)", text)
 
@@ -222,14 +227,43 @@ class OpenCryptologyReview(unittest.TestCase):
         self.assertIn("impossible at 823,352,015 errors for every r and h", text)
         self.assertIn("impossible at 714,302,917 errors for every h >= 2", text)
 
+    def test_contact_support(self):
+        text = self.replay("contact_support")
+        rows = [line.split(" | ") for line in text.splitlines() if line.startswith("1/")]
+        self.assertEqual([r[:4] for r in rows], [
+            ["1/8", "n", "714,302,915", "+31"], ["1/16", "n", "823,352,013", "+4"],
+        ])
+        self.assertIn("impossible at 714,302,916 errors", text)
+        self.assertIn("At 823,352,014 errors, the uniform secant fails", text)
+
+    def test_shifted_distance(self):
+        text = self.replay("shifted-check-distance")
+        self.assertEqual(text.count("raw deletion ranks 32768"), 3)
+        self.assertEqual(text.count("minimum lifting defect 2"), 3)
+        invalid = run_probe("shifted-check-distance", "--cross-check")
+        self.assertEqual(invalid.returncode, 2)
+        self.assertEqual(invalid.stdout, "")
+
+    def test_listfold(self):
+        text = self.replay("deep_listfold")
+        self.assertIn("Split filters 324/343. Common responses 2/131, ordinary 5/131.", text)
+        rows = [line.split(" | ") for line in text.splitlines() if line.startswith("1/")]
+        self.assertEqual(len(rows), 12)
+        for index, labels, bits, queries in [
+            (0, "points", 129, [229, 111, 74, 55]), (1, "2", 132, [215, 104, 69, 52]),
+            (2, "3", 132, [215, 104, 69, 52]),
+        ]:
+            self.assertEqual([int(r[5]) for r in rows[index::3]], queries)
+            self.assertTrue(all(r[1] == labels and int(r[3]) >= bits for r in rows[index::3]))
+
     def test_named_list_ledger(self):
         text = SURVEY.with_suffix(".md").read_text(encoding="utf8")
         prize = (SURVEY.parent.parent / "full-prize-review.md").read_text(encoding="utf8")
         for a, b in [(324049861, 324049861), (555064642, 555064643),
-                     (714302884, 714302915), (823352009, 823352014)]:
+                     (714302915, 714302915), (823352013, 823352014)]:
             self.assertIn(f"| {a+1:,} | {b+1:,} |", text)
             self.assertRegex(prize, f"{a+1:,}–[0-9,]+ [|] {b+1:,}–")
-        self.assertIn("714,302,885–918,552,539", prize)
+        self.assertIn("714,302,916–918,552,539", prize)
         self.assertIn("714,302,916–918,552,565", prize)
 
     def test_mca_covered_hit_credits(self):

@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Two smaller lists and two distinct recovery problems.**
+[Component support](contact-support.md) raises the P1 first-failure
+floors to **714,302,916** and **823,352,014** at eighth and sixteenth
+rate. The [fixed site checks](shifted-check-distance.md) have distance
+**268,435,455** modulo the stated directions. The
+[unknown-support algorithm](shifted-pair-erasure.md) still handles
+89,478,483 erasures. The [ListFold test](deep-listfold.md) accounts
+for every fold at 128-bit total error with simultaneous replies.
+
 **2026-12-17 · Covered hits raise two P2 MCA floors.**
 [Charging tangents on the line](mca-covered-hits.md) and using a common
 subset of fractional misses yield first-failure floors of **314,070,001**

@@ -1,5 +1,17 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-17 · Support refinements and common replies
+
+* [Restricting component support](contact-support.md) gains 31 and 4
+  safe errors at budget $n$. The high-weight test at 714,302,916 and
+  uniform secant at 823,352,014 still fail under the specified caps.
+* The [fixed-pattern syndrome](shifted-check-distance.md) is nonzero
+  in all 13,023 small examples. Only 48 have defect one. Failure to
+  lift modulo $p^2$ does not rule out a solution modulo $p$.
+* The [ListFold examples](deep-listfold.md) separate individual and
+  simultaneous filters. The ratio of ordinary to simultaneously
+  filtered bad labels can grow without bound.
+
 ## 2026-12-17 · Limits of the new tests
 
 * The [half-rate comparison](contact-half-limit.md) fails at
@@ -11,7 +23,8 @@
   positive example at 32 sites. At production length an error set
   cannot lie within 26,000 deletions of a union of complete cosets of
   order at least eight, by the [nearby-set bound](shifted-marked-list.md).
-  Arbitrary error sets remain possible.
+  With four-site cosets the corresponding bound is 1,200 deletions.
+  Two-site cosets and arbitrary error sets remain open.
 * The [two-output sampler](deep-paired-projection.md) works at the
   pinned radii because it controls two independent differences. A
   one-difference estimate alone has a [minimax obstruction](deep-flat-moments.md).

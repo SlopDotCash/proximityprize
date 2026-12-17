@@ -18,13 +18,14 @@ ideas. The papers do not claim these finite endpoints.
 |---|---:|---:|---|
 | 1/2 | 324,049,862 | 324,049,862 | [Half-rate comparison](../contact-half-limit.md) |
 | 1/4 | 555,064,643 | 555,064,644 | [Component counts](../contact-components.md) |
-| 1/8 | 714,302,885 | 714,302,916 | [Discriminant](../contact-discriminant.md) |
-| 1/16 | 823,352,010 | 823,352,015 | [Discriminant](../contact-discriminant.md) |
+| 1/8 | 714,302,916 | 714,302,916 | [Component support](../contact-support.md) |
+| 1/16 | 823,352,014 | 823,352,015 | [Component support](../contact-support.md) |
 
 * **List safety.** Dao, Kominers and Thaler, Gabizon and Vitto suggested
   keeping contact information when a differential equation splits.
   [Counting branches](../contact-branches.md) and then controlling
-  repeated factors improves every named list floor. The table adds one
+  repeated factors by the [reduced discriminant](../contact-discriminant.md)
+  improves every named list floor. The table adds one
   to the largest certified safe integer. The bounds are written, with
   exact arithmetic, solver checks and selected Lean lemmas.
 * **List failure.** Al Kindi's subgroup lift suggested testing whether
@@ -38,10 +39,13 @@ ideas. The papers do not claim these finite endpoints.
   **314,070,001** at half rate and **536,080,001** at quarter rate.
   These are written improvements of 40,000 and 50,000 safe errors.
 * **Ordinary MCA at P1.** The Polygero rank test now gives
-  [recovery under erasures](../shifted-pair-erasure.md), a
+  [recovery under erasures](../shifted-pair-erasure.md),
+  [exact distance for a fixed pattern](../shifted-check-distance.md), a
   [cubic restriction on each error set](../shifted-coset-cubic.md)
-  and at most [seven nearby private sets](../shifted-marked-list.md)
-  at the proposed P1 half-rate successor. These rule out families of
+  and [bounds for nearby private sets](../shifted-marked-list.md)
+  at the proposed P1 half-rate successor. The bound falls from seven at
+  26,000 deletions to three at 1,200. Within 24 deletions there are at
+  most two pairs of a private set and an unlabeled mark set. These bounds exclude families of
   witnesses. They leave the decision for arbitrary supports open.
 * **Modified sampling.** The BEEP triple count extends to [higher
   moments](../deep-flat-moments.md). At the pinned BLS radii use
@@ -50,6 +54,11 @@ ideas. The papers do not claim these finite endpoints.
   [Weighted stages](../deep-weighted-stages.md) test the newer written
   radii too. With the extra checks enforced, eleven field draws and two
   replies give at least 173 bits overall at those four radii.
+* **Complete folding test.** The [ListFold calculation](../deep-listfold.md)
+  includes every binary fold and the terminal queries. The original
+  checks need at most 229, 111, 74 and 55 queries at the pinned radii.
+  A projected variant suffices with 215, 104, 69 and 52 at the larger
+  radii. These are interactive tests with independent randomness.
 
 ## Earlier experiments
 
@@ -131,7 +140,7 @@ subgroup construction suggested by Al Kindi.
 | [2424 · Dao et al., binary-field counterexamples, Thm 5.4 and Cor 4.2](https://opencryptology.org/2026/2424.pdf) · Oct | Large lists of exceptional challenges can occur on binary additive domains. A multiplicative group in a finite binary field has odd order, excluding the required $2^{30}$ subgroup. The pair-collision count in the corollary is useful independently. Compare the [projective list transfer](../same-domain-list-to-mca.md). |
 | [1894 · Kominers, Thaler and Zheng, general linear codes, Thm 1.1](https://opencryptology.org/2026/1894.pdf) · Sep | The general-code proximity guarantee at $1-(1-\Delta)^{1/3}$ is tight given distance $\Delta$ alone. A stronger uniform argument needs more structure, such as the polynomial root bound used above. |
 | [2863 · Chiesa et al., Affine Combiners, §6](https://opencryptology.org/2026/2863.pdf#page=29) · Nov | Two random coefficients give a position-dependent fold and the main bound allows a lost agreement. The scalar lower construction is a useful check on any proposed improvement to the $e+1$ graph count. Conditioning the affine experiment on zero slope forfeits its guarantee. |
-| [3188 · Cascudo et al., ListFold, Thm 1 and Lemmas 3–7](https://opencryptology.org/2026/3188.pdf#page=16) · Dec | Keep track of the three message evaluations used to filter candidates. Different openings can select different polynomials. Neither a single decoder nor a bound on all unfiltered candidates follows. |
+| [3188 · Cascudo et al., ListFold, Thm 1 and Lemmas 3–7](https://opencryptology.org/2026/3188.pdf#page=16) · Dec | Keep track of the three message evaluations used to filter candidates. Different openings can select different polynomials. [Count simultaneous replies](../deep-listfold.md) to certify the interactive test. Unfiltered candidates remain a separate problem. |
 | [2133 · Li et al., folding linear codes, Thm 4.9](https://opencryptology.org/2026/2133.pdf) · Sep | A polynomial curve of candidate codewords can be counted by its degree and the number of error sites. At degree one the graph cost is $e+1$. The strongest applications use folded RS or multiplicity codes, which change the alphabet and positions. |
 
 ## Six methods worth retaining

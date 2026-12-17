@@ -10,7 +10,9 @@ The two fourth-root rows use 71,812 and 38,564 classes, so the common
 vanisher still fits. On the converse side, [contact branches](contact-branches.md),
 [component populations](contact-components.md), the [half-rate comparison](contact-half-limit.md)
 and [reducing the discriminant](contact-discriminant.md) improve the
-written floors at both list budgets. See the [current intervals](full-prize-review.md#earlier-joint-lean-bracket-and-named-benchmark-fields).
+written floors at both list budgets. [Controlling hits on each
+component](contact-support.md) adds another 31 and 4 safe errors at
+budget $n$ for rates $1/8$ and $1/16$. See the [current intervals](full-prize-review.md#earlier-joint-lean-bracket-and-named-benchmark-fields).
 The explicit constructions and the safety arguments have separate proof obligations.
 
 ## Proof proposal

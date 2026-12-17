@@ -366,6 +366,7 @@ import ArkLib.Research.ProximityGap.Frontier.ConstantIndexGaussBarrier
 import ArkLib.Research.ProximityGap.Frontier.ContactBox
 import ArkLib.Research.ProximityGap.Frontier.ContactBranches
 import ArkLib.Research.ProximityGap.Frontier.ContactDeficit
+import ArkLib.Research.ProximityGap.Frontier.ContactDiscriminant
 import ArkLib.Research.ProximityGap.Frontier.ContactDivision
 import ArkLib.Research.ProximityGap.Frontier.ContactHankelDifference
 import ArkLib.Research.ProximityGap.Frontier.ContactObservable

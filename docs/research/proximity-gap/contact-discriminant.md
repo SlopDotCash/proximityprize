@@ -13,6 +13,11 @@ have list budgets $n$ and $2n$ respectively.
 | $1/16$ | $n$ | 822,441,853 | 823,352,009 | 910,156 | 823,352,010 |
 | $1/16$ | $2n$ | 822,441,858 | 823,352,014 | 910,156 | 823,352,015 |
 
+The [support refinement](contact-support.md) subsequently adds 31 and
+4 safe errors at budget $n$. Lean also checks the
+[discriminant sum inequalities](../../../ArkLib/Research/ProximityGap/Frontier/ContactDiscriminant.lean)
+given their local inputs.
+
 The input column comes from [the component comparison](contact-components.md).
 We keep its allocation of sections to factors. The new ingredients are
 intersection charges from the discriminant **in the derivative variable**,

@@ -66,53 +66,103 @@ def bounds():
     print("critical sites", sites, "per-branch resultant bound", branch)
 
 
-def four_rotations():
-    h, r, s = 2**28, 64, 4
-    q, A = 4*r+6, 150000
-    powers = [(i, j) for i in range(11) for j in range(7) if 3*i+4*j <= 31]
+def four_charts():
+    h, r, s = 2**28, 1200, 4
+    q, A = 4*r+6, 970000
+    powers = [(i, j) for i in range(11) for j in range(8) if 3*i+4*j <= 31]
     jets = [(a, b) for a in range(2) for b in range(4) if 2*a+b < 4]
-    check(len(powers) == 49 and len(jets) == 6, "four-chart counts")
+    check(len(powers) == 51 and len(jets) == 6, "four-chart counts")
     charge = 0
     for a, b in jets:
         support = [(i-a, j-b) for i, j in powers if i >= a and j >= b]
         ell = max(i+2*j for i, j in support)
         total = max(i+j for i, j in support)
-        check(ell <= 14-a-2*b and total <= 10-a-b, "charge")
-        charge += q*(14-a-2*b)+12*(10-a-b)
+        check(ell <= 15-a-2*b and total <= 10-a-b, "charge")
+        charge += q*(15-a-2*b)+12*(10-a-b)
     margin = len(powers)*(A+1)-2*s*(len(jets)*(A+1)+charge)
     check(margin > 0, "multiplicity-four interpolation")
-    print("four rotations, interpolation surplus", margin)
-    # All graph-vanishing tests use at most four contacts per chart.
-    losses = s*(14*q+3*31)+4*comb(s, 2)*(8*q+36)
-    check(losses+A+31 < h, "all contact counts")
-    check(12*A < 3*h, "uniqueness of a small graph relation")
+    print("four charts, interpolation surplus", margin)
+    losses = s*(15*q+3*31)+4*comb(s, 2)*(8*q+36)
+    check(losses+A+31 < h, "four-chart contact")
 
     def count(w):
-        return sum((w-4*j)//3+1 for j in range(w//4+1))
+        return sum(w-2*j+1 for j in range(w//2+1))
 
-    W = 432
+    H = A+15*q+30
     margins = []
-    for x, y, bound in [(4, 3, 6), (3, 4, 8)]:
-        for m in range(1, bound+1):
-            terms = count(W)-count(W-x*m-1)
-            D = W*(h+1)//(terms-1)
-            check(terms*(D+1) > W*(h+1)+D+1, "graph dimension")
-            margins.append(y*h-m*D-W//x*A)
-    check(min(margins) > 0, "weighted sharpness")
-    print("contact loss", losses, "graph dimension cases", len(margins),
-          "least elimination margin", min(margins))
-    pairs = [(a, b) for a in range(1, 11) for b in range(1, 7) if 3*a == 4*b]
-    check(pairs == [(4, 3), (8, 6)], "balanced degrees")
-    check(4*3 > 8, "singular points exceed cubic discriminant")
-    check(4*2*3 > 24-4 and 4*(2*2+1) > 31-12, "derivative and cofactor")
-    check((31-24)//3 < 4, "four distinct roots")
-    for m in range(1, 65):
+    for b in range(3, 8):
+        c = (5*b-1)//9
+        terms = count(59)-count(59-2*b-c-1)
+        D = 59*(h+1)//(terms-1)
+        check(terms*(D+1) > 59*(h+1)+D+1, "graph dimension")
+        margins.append(h+1-b*D-29*H)
+        for d in range(4*b, 32):
+            check(9*(d-3*b-c) > 2*d-4*b, "discriminant contradiction")
+    check(min(margins) > 0, "balanced degree bound")
+    print("contact loss", losses, "height", H, "least elimination margin", min(margins))
+    for m in range(1, r+1):
         for k in (1, 2):
-            for total in range(m, 3*m+1):
-                if not (total+k) % 4:
-                    # Maximum possible misses of the heaviest (total+k)/4 orbits.
-                    missing = ((total+k)*(4*m-total))//(4*m)
-                    check(missing <= m+1, "rounding")
+            # Complete the square in (S+k)(4M-S)/(4M).
+            check((4*m+k)**2 < 16*m*(m+2), "rounding")
+
+
+def three_charts():
+    """Check the three-chart interpolation, pole losses, and elimination."""
+    h, r, A = 2**28, 24, 62000
+    q0, q = 4*r+6, 8*r+12
+    powers = [(i, j) for i in range(24) for j in range(11) if i+2*j <= 23]
+    jets = [(a, b) for a in range(3) for b in range(6-2*a)]
+    check((len(powers), len(jets)) == (154, 12), "three-chart counts")
+    charge = 0
+    for a, b in jets:
+        m = 10-b
+        k = 23-a-2*b+2*m
+        check(max(i-a+2*(j-b)+2*m for i, j in powers if i >= a and j >= b) <= k,
+              "weight after differentiation")
+        charge += (m+k//3)*q+3*m+3*(2*k-3)
+    surplus = 154*(A+1)-12*(12*(A+1)+charge)
+    check(surplus > 0, "triple interpolation")
+    cross = 8*q0+36
+    loss = 2*(A+53*(q+3)+18*43+6+43*(2*r+4)+20*3
+              +43*(q+3)+18*43+10*q+10*cross)+6*cross
+    check(24*h-loss > 23*(h+1)+A, "triple contact")
+    print("three charts, interpolation surplus", surplus, "contact loss", loss)
+
+    def count(w):
+        return sum(w-2*j+1 for j in range(w//2+1))
+
+    W = 368
+    margins = []
+    for b in range(1, 11):
+        M = count(W-2*b-1)
+        n = count(W)-M-1
+        check(W*(h+1) >= (n+M)*A, "degree availability")
+        for a in (0, A):
+            margins.append(n*(h+1)-b*(W*(h+1)-M*a)-n*(W//2)*a)
+    check(min(margins) > 0, "integral velocity")
+    size = 43*q0+3*(A+20*q0+30)
+    check(60*size < 3*h and 30*27 < P1, "common relation")
+    check(32*(2*q0+9) < P1 and P1 % 3 == 2, "small ratios and cube roots")
+    print("velocity endpoint margin", min(margins), "resultant bound", size)
+    # Coefficients depending on one Y_i vanish at two distinct roots.
+    # Test the elimination order for all possible mixed exponents.
+    active = {(i, j, k) for i in range(3) for j in range(3) for k in range(3)
+              if i+j+k <= 4}
+    for total in (4, 3, 2):
+        for pos in range(3):
+            for key in sorted(list(active)):
+                rest = sum(key)-key[pos]
+                if rest != total:
+                    continue
+                group = {x for x in active if x[:pos]+x[pos+1:] == key[:pos]+key[pos+1:]}
+                if not group:
+                    continue
+                check(max(3*((4-sum(x))//3)+x[pos] for x in group) <= 1, "two roots")
+                active.difference_update(group)
+    check(all(sum(key) <= 1 for key in active), "only separate linear terms")
+    from math import factorial
+    bound = 2*max(factorial(8), 6*factorial(6), 4*factorial(5))
+    check(bound == 80640 and bound//6 == 13440, "partition count")
 
 
 def antipodes():
@@ -199,6 +249,7 @@ def fixture():
 if __name__ == "__main__":
     ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
     bounds()
-    four_rotations()
+    four_charts()
+    three_charts()
     antipodes()
     fixture()

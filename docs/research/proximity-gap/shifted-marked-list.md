@@ -9,20 +9,23 @@ Its private set consists of its errors shared with no other head.
 **Choose any $h+1$ sites in $\mu_n$. Among all realizable error
 sets differing from that choice by at most 26,000 deletions and
 26,000 insertions, at most seven distinct private sets occur.**
-This includes all choices of head, puncture and overlap marking.
-Under a fixed marking and the index convention of the
-[single-class reconstruction](half-quartet-exceptional-ratios.md),
-it bounds the number of labeled private partitions by seven.
+At radius **1,200** the list has at most **three** private sets.
+At radius **24** there are at most **two** possibilities even
+when each private set is recorded together with its set of
+unlabeled marks. These bounds include all choices of head,
+puncture and overlap marking. For a fixed labeled marking and
+chosen head they also bound the number of labeled private
+partitions, by the uniform uniqueness proof in section 9.
 
 The following consequences concern the production subgroup itself.
 
 * For any union of full $d$-site cosets of size $h$ in total,
   with $d\mid h,\ d\ge8$, **at least 26,001** sites in the union
   must be absent from each error set. For $d=4$ the analogous
-  lower bound is **65**.
+  lower bound is **1,201**.
 * Every rotation of order at least eight changes each private set
   by at least **6,500 deletions and 6,500 insertions**.
-  For order four both lower bounds are **64**.
+  For order four both lower bounds are **1,200**.
 
 The first assertion uses the same seven-set bound for a reference
 set of size $h$, comparing only deletions from the reference set.
@@ -483,154 +486,160 @@ are reproduced by `antipodes()` in the probe, enumerating the
 sixth roots in the basis $1,\zeta$ with $\zeta^2=\zeta-1$.
 This excludes a shared value in the split case too.
 
-## 7. Unions of four-site cosets
+## 7. Three nearby private sets at the smaller radius
 
-For four rotations the dimension count in section 3 fails.
-Use order four at the critical pairs instead. We will prove
-that if $U$ is a union of four-site cosets of size $h$ in
-total, then
-$$
-                       |U\setminus E|\ge65
-$$
-for every single error set $E$. Suppose to the contrary that
-$|U\setminus E|\le64$. Use $U$ as reference in section 1 and
-take all four rotations by $\mu_4$. Their critical-value pairs
-are disjoint by sections 1 and 6. Both $t,v$ are invariant under
-these rotations, and the eight critical pairs $(\beta,\theta\beta)$
-split into two orbits of length four. Here
-$q_*=4\cdot64+6=262$ and $A_*=150000$ replaces the larger
-degree allowance used earlier.
+For **any** reference as in section 1, at most three distinct
+private sets occur after at most 1,200 reference deletions.
+More precisely, even four charts with pairwise disjoint critical
+values are impossible in this neighborhood. In particular the four
+rotations by $\mu_4$ of one candidate cannot all occur, by sections
+1 and 6. This gives the bound for a union of four-site cosets.
 
 ### Contacts of order four
 
-Give $T,Z$ global weights $3,4$. At a critical pair $(\beta,z)$
+Suppose four such charts exist. Use $q_*=4\cdot1200+6=4806$ and
+$A_*=970000$ in place of the previous allowances. Give $T,Z$
+weights $3,4$. At a critical pair $(\beta,z)$ with $z=\theta\beta$
 give $T-\beta,Z-z$ local weights $2,1$. The local order $\nu$
 of a nonzero polynomial over $\overline K$ is its least local
-weight, and is additive on products by taking lowest parts.
+weight.
 
-Use the 49 monomials $T^iZ^j$ with $j\le6,\ 3i+4j\le31$ to
-construct $Q$ of $X$-degree at most $A_*$. Impose $\nu(Q)\ge4$
-at all eight pairs. For each of the six derivatives
+Use all 51 monomials $T^iZ^j$ of weight at most 31 to construct
+$Q$ of $X$-degree at most $A_*$. Impose $\nu(Q)\ge4$ at all eight
+pairs. For each of the six derivatives
 $\partial_T^a\partial_Z^b$ with $2a+b<4$, use the calculation
 of section 3 with
 $$
-           l=14-a-2b,\qquad j_{\rm total}=10-a-b.
+           l=15-a-2b,\qquad j_{\rm total}=10-a-b.
 $$
 After differentiation these bound the two monomial degrees
 $i+2j,\ i+j$. Clearing and reducing modulo $\phi'$ as before,
 the surplus of unknowns is at least
 $$
-   49(A_*+1)-8\bigl[6(A_*+1)+68q_*+12\cdot51\bigr]=2577.
+   51(A_*+1)-8\bigl[6(A_*+1)+74q_*+12\cdot51\bigr]=59955.
 $$
 Thus such a nonzero $Q$ exists.
 
-Here are the contact estimates used below. For any polynomial
-of weight $w\le31$, $Z$-degree at most six and $X$-degree at
-most $A_*$, local order at least $m\le4$ at both critical pairs
-of a chart gives $m$ copies of $C_i$ in the cleared evaluation.
-Indeed $T-\beta$ vanishes to second order at $Y=\alpha$
-and $Z-z$ to at least first order even with the arbitrary
-correction in section 3. In the split case one may count
-different orders at the two roots. Each linear factor
-$a(X)U+b(X)V$ of $C$ taken primitive contributes a section of
-degree $h+\max(\deg a+1,\deg b)\ge h$ upon substitution.
-The coefficients after scaling at infinity are again primitive
-by this degree choice. Thus the same local divisibility proof
-applies separately to each factor, even where two factors
-specialize to the same root. Indeed divisibility by the full
-product is first taken over $K$ before applying Gauss's lemma
-to that primitive product. In the nonsplit case both
-orders agree by conjugacy, and $C_i$ has degree $2h+3$.
-
-A lower bound obtained by adding these contributions across
-the four charts loses at most
+Each chart contributes four copies of $C_i$ to the cleared
+evaluation. Indeed $T-\beta$ vanishes to second order at
+$Y=\alpha$ and $Z-z$ to at least first order even with the
+arbitrary correction in section 3. Divisibility by $C^4$ over
+$K$ transfers to the local rings by primitivity, even at a
+specialization where two roots coincide. The count loses at most
 $$
-       4(14q_*+3\cdot31)+4\binom42(8q_*+36)=66212
+       4(15q_*+3\cdot31)+4\binom42(8q_*+36)=1212348
 $$
-orders by clearing and overlaps, using sections 2 and 3.
-Consequently a total of at least $(w+1)h$ before losses forces
-identical vanishing on the graph. For $Q$ we get at least $32h$,
-so $Q(X,t,v)=0$.
+orders by clearing and overlaps. Thus the initial $32h+48$
+orders still exceed $31(h+1)+A_*$, giving $Q(X,t,v)=0$.
 
-### A graph relation must use balanced degrees
+### Pulling a graph relation back to each cubic
 
-Take an irreducible factor $P$ of $Q$ vanishing on the graph,
-write $a,b$ for its positive $T,Z$ degrees and $d$ for its
-global weight. Every graph relation of $X$-degree at most $A_*$
-and $Z$-degree at most six is divisible by $P$. Otherwise the
-nonzero resultant in $Z$ has $X$-degree at most $12 A_*<3h$ and
-vanishes on the graph of $t$, impossible. In particular rotation
-of $X$ by $\mu_4$ preserves $P$ up to a scalar. Thus $\nu(P)$
-is constant on each of the two critical orbits.
+Take an irreducible factor $P$ over $k[X,T,Z]$ vanishing on the
+graph, write $b$ for its positive $Z$-degree and $d$ for its
+weight. Thus $4b\le d\le31$. The leading terms must tie at the
+common poles as in section 5. Two distinct pairs with equal weight
+have $Z$-degrees differing by a nonzero multiple of three.
+Consequently $3\le b\le7$.
 
+Over $K(T)$ the equation $P=0$ defines an extension $L$ of degree
+$b$. At least three of the four cubics
+$T=\lambda_i\phi_i(Y)$ remain irreducible over $L$. Indeed each
+gives a degree-three extension of $K(T)$ and the four have
+pairwise disjoint finite branch loci. The finite ramification
+values of a separable cubic polynomial map are precisely its
+critical values. If two cubics become reducible over $L$, it
+contains a root of each. The two resulting subfields cannot
+coincide because their ramification loci differ. Thus the second
+cubic is irreducible over the first field, since even one root
+there would generate that field. This would put a degree-nine
+subfield in $L$, impossible.
+
+For each of the at least three surviving charts, suppress its
+index and substitute
+$$
+       T=\lambda\phi(Y),\qquad
+       Z=\gamma(Y)+\lambda\phi'(Y)W,\qquad
+       \gamma=\theta_0(\lambda\phi).
+$$
+Over $K(Y)$ the substituted polynomial is irreducible in $W$.
+Indeed the compositum of $L$ with $K(Y)$ has degree $3b$ over
+$K(T)$ by the preceding irreducibility, hence degree $b$ over
+$K(Y)$. The change from $Z$ to $W$ is invertible there.
+
+Give $Y,W$ weights $1,2$. The substituted polynomial still has
+weight $d$, since the leading monomials of $T,Z$ are nonzero
+multiples of $Y^3,Y^2 W$. As a polynomial in $W$ over $K[Y]$
+it has content supported only at the two roots of $\phi'$.
+At any other finite $Y$ a content zero would require
+$P(T,Z)$ to vanish identically in $Z$ at a particular $T$,
+contradicting primitivity over $K[T]$. At $Y=\alpha$ the
+content multiplicity is exactly the local order of $P$ at
+$(\beta,z)$. Indeed the leading terms of $T-\beta,Z-z$ in
+$Y-\alpha$ have respective orders two and one. The first has
+nonzero constant leading coefficient and the second has a linear
+leading coefficient of nonzero slope in $W$. Distinct local
+monomials of the same weight therefore cannot cancel.
+
+Let $s$ be the sum of those two local orders. Clearing by the
+denominator of $\lambda$ to power 15 and taking the primitive
+factor gives an irreducible $G(X,Y,W)$ with
+$$
+   \deg_X G\le H=A_*+15q_*+30=1042120,\qquad
+   \deg_W G=b,\qquad \operatorname{wt}G=d-s.
+$$
+The $X$ bound is the one before reduction in section 3. Removing
+factors cannot increase it. Moreover $G(X,Y_i,\theta Y_i)=0$.
+The content factors do not vanish identically on this graph,
+since $C_i\ne0$ as proved in section 2.
+
+### Bounding the weight of the primitive factor
+
+The poles of $Y_i=B_i/A_i$ are the $h+1$ error sites, each simple,
+and $\theta Y_i$ has precisely those poles with order two.
 We claim
 $$
-                        d=4b=3a.
+              d-s\le2b+c,\qquad c=\left\lfloor(5b-1)/9\right\rfloor.
 $$
-The inequalities $d\ge4b,3a$ are immediate. To get the reverse
-inequalities first use $(x,y,m)=(4,3,b)$, then $(3,4,a)$.
-In the first test $m\le6$. After that test $d=4b\le24$, so
-$m\le8$ in the second test. Assume $d\ge xm+1$.
-
-Put $W=432$ and $N(w)=\#\{(i,j)\ge0:3i+4j\le w\}$. In weight
-at most $W$ retain all monomials not divisible by the leading
-monomial of $P$ for a term order refining weight. The number
-retained is at least
+Otherwise in weight at most 59 retain all $Y,W$ monomials not
+divisible by the leading monomial of $G$ for a term order refining
+weight. With $N(w)=\#\{(i,j)\ge0:i+2j\le w\}$ the number retained
+is at least
 $$
-       N_*=N(W)-N(W-xm-1),\qquad
-       D_*=\left\lfloor W(h+1)/(N_*-1)\right\rfloor.
+       N_*=N(59)-N(59-2b-c-1),\qquad
+       D_*=\left\lfloor 59(h+1)/(N_*-1)\right\rfloor.
 $$
 A nonzero polynomial on this support of $X$-degree at most $D_*$
 can be made to vanish on the graph. Indeed the number of
-coefficients is at least $N_*(D_*+1)>W(h+1)+D_*+1$, the latter
+coefficients is at least $N_*(D_*+1)>59(h+1)+D_*+1$, the latter
 bounding the dimension after clearing the common pole divisor.
-It is coprime to $P$ by the leading monomial restriction.
-Eliminate the variable of weight $x$ by a resultant. Its
-$X$-degree is at most
+It is coprime to $G$ by the leading monomial restriction.
+Eliminate $W$ by a resultant. Its $X$-degree is at most
 $$
-            m D_*+\lfloor W/x\rfloor A_* < y h .
+                        bD_*+29H<h+1 .
 $$
-This last integer inequality has 14 cases, with least margin
-234822, checked in the probe. It contradicts the graph height
-of the remaining variable and proves the claim. Hence
-$(a,b,d)$ is either $(8,6,24)$ or $(4,3,12)$.
+The five integer cases have least margin 818168, checked in
+the probe. This contradicts the graph height of $Y_i$ and
+proves the claim.
 
-### The two cases
+### A discriminant contradiction
 
-Write $Q=P H$. Global weights as well as local orders add.
+The nonzero $Z$-discriminant of $P$ has $T$-degree at most
+$(b-1)(2d-4b)/3$. Indeed the coefficient of $Z^j$ has
+$T$-degree at most $(d-4j)/3$. Each discriminant term uses
+$2(b-1)$ coefficients with index sum $b(b-1)$ by scaling $Z$.
 
-* If $d=24$, $H$ is independent of $Z$ and has weight at most
-  seven. In particular its $T$-degree is at most two. If
-  $\nu(P)<4$ anywhere in the eight pairs, this holds along an
-  entire orbit. Then $H$ must vanish at four distinct $T$-values,
-  impossible. Thus $\nu(P_Z)\ge3$ at all pairs. The derivative
-  has weight at most 20 and receives at least $24h$ contacts.
-  It vanishes on the graph, contradicting the required divisibility
-  by $P$.
-
-* Suppose $d=12$. Write $P$ as a cubic in $Z$ with coefficients
-  of $T$-degrees at most $0,1,2,4$ in descending order. Its
-  discriminant has $T$-degree at most eight and is nonzero by
-  irreducibility and separability. If $\nu(P)\ge3$ at a pair,
-  after translating that pair to $(0,0)$ the quadratic and
-  linear coefficients vanish to order at least one in $T$,
-  and the constant coefficient to order at least two. The cubic
-  discriminant therefore vanishes to order at least three.
-  The full orbit would contribute at least twelve, impossible.
-
-  Thus $\nu(P)\le2$ everywhere among the eight pairs. If equality
-  holds throughout, $P=P_Z=0$ there, contradicted by the
-  eight-dimensional quotient in section 5. Otherwise $\nu(H)\ge2$
-  everywhere and $\nu(H)\ge3$ along at least one orbit. Each
-  chart contributes at least $5h$ contacts, since each orbit
-  meets each chart once. The weight of $H$ is at most 19, so
-  $H$ vanishes on the graph. Thus $P$ divides $H$ and
-  $Q=P^2 H_0$, with $H_0$ independent of $Z$ and of weight at
-  most seven. Where $\nu(P)\le1$, $\nu(H_0)\ge2$.
-  Again a polynomial of $T$-degree at most two would have four
-  distinct roots.
-
-This proves the four-site assertion.
+At any critical pair substitute $T=\beta+u^2,\ Z=z+uW$.
+The resulting polynomial has a factor $u^\nu$ by the local
+order. The change of $Z$ multiplies its discriminant by
+$u^{b(b-1)}$, so the original discriminant has order at least
+$(b-1)(\nu-b/2)$ at $T=\beta$. Summing over the two distinct
+values of one surviving chart gives at least
+$(b-1)(s-b)\ge(b-1)(d-3b-c)$. Three disjoint charts now
+exceed the degree bound, since
+$$
+                     7d\ge28b>23b+9c .
+$$
+This proves the three-set bound.
 
 ### Rotations of order four
 
@@ -649,8 +658,354 @@ $$
       < M+2
 $$
 of its sites from the private set, by averaging. It misses at
-least 65 even from the full error set. Hence $M\ge64$,
-so the rotation costs at least 64 deletions and 64 insertions.
+least 1,201 even from the full error set. Hence $M\ge1200$,
+so the rotation costs at least 1,200 deletions and 1,200 insertions.
+
+## 8. Two private sets with their marks at radius 24
+
+For a reference of either size, allow now at most **24** reference
+deletions. Among **all** candidates there are at most two pairs
+$$
+         (\text{private set of the chosen head},\
+           \text{set of all marks without labels}).
+$$
+Here the marks include the puncture, any all-correct site and
+all overlaps. The argument uses the large characteristic of the
+first prime throughout.
+
+Either critical value determines both sets. Section 1 proves
+this for the private set. The parity test of section 6 also
+holds without the assumption of an even private-set size. In
+the triple profile the additional case of a triple involving 0
+gives order one there. When a missing edge involves 0, its
+unused intersection can contribute $-2,0,2$ to the local order
+of the critical value of $\phi$ if just one line vanishes,
+preserving parity. Two vanishing lines there would force an
+actual triple, since at least one of those lines represents an
+actual overlap with 0. Thus the marked sites are again exactly
+those with odd order of $\eta=A^4\beta$.
+
+Assume three different pairs of sets occur and select one chart
+for each. Their critical-value pairs are disjoint. We first
+construct an equation for each chart's own coordinates
+$Y_i=B_i/A_i,\ W_i=\theta Y_i$.
+
+### Interpolating on the other two charts
+
+Set $q_*=102$, $q=204$, $A_*=62000$. Fix chart $i$.
+For either other chart $j$ let $\lambda_j/\lambda_i=N/D_0$
+in lowest terms of degrees at most $q$. In independent variables
+$U,V$ set
+$$
+     G=D_0\phi_i(U)-N\phi_j(V),\qquad C=\phi_j'(V).
+$$
+At each of the six solutions of $G=C=0$ take the pair
+$$
+                      (U,W)=(U,-\theta_0G/G_U).
+$$
+Indeed both roots of $C$ are simple and each gives three
+distinct roots in $U$ by disjointness of the critical values.
+In particular $G_U$ is nonzero there. Use $U,W$ weights $1,2$
+globally, but local weights $2,1$ for differences from such a
+pair.
+
+Take 154 monomials $U^a W^b$ with $a+2b\le23,\ b\le10$
+and $X$-degree at most $A_*$. Impose local order six at all
+twelve pairs. Here are details of the count. For a derivative
+$\partial_U^a\partial_W^b$ with $2a+b<6$ put
+$$
+         m=10-b,\qquad k_0=23-a-2b+2m.
+$$
+Substitute $W=-\theta_0G/G_U$ and clear by $G_U^m$.
+Total degree in $U,V$ is at most $k_0$, and $X$-degree is at
+most $A_*+m(q+3)$. Reduce first in $U$ by $G$ and then in $V$
+by $C$. There are at most six remaining coefficients, each
+of degree in $X$ after clearing at most
+$$
+       A_*+(m+\lfloor k_0/3\rfloor)q+3m+3(2k_0-3).
+$$
+Indeed the substitution for $U^3$ uses $\Lambda_i^{-1}$ and
+introduces $N/D_0$ only in terms spending three $U$ powers.
+It never increases the total $U,V$ degree. Thus a common
+denominator needs at most $\lfloor k_0/3\rfloor$ copies of $D_0$
+and at most $k_0-2$ of $\Lambda_i$. The remaining reductions
+need at most $k_0-1$ copies of $3\Lambda_j$. Each numerator
+satisfies the same degree allowance as its clearing factor.
+
+Over the twelve derivative choices the excess over $A_*$ in
+this last bound sums to 50442. For the two charts the coefficient
+surplus is
+$$
+            154(A_*+1)-12[12(A_*+1)+50442]=14706 .
+$$
+Choose a nonzero solution $Q_i(X,U,W)$.
+
+### Counting orders including at the exceptional sites
+
+We show $Q_i(X,Y_i,W_i)=0$. To track denominators use the polynomial
+$$
+ B=G_U^{10}Q_i\bigl(X,U,-(\theta_0G+G_V W')/G_U\bigr)
+$$
+with arbitrary $W'$. Over $K$, reducing $B$ modulo $G$ in $U$
+gives a remainder divisible by $C^6$. Indeed at a root $\alpha$
+of $C$, the three roots of $G$ in $U$ have power-series expansions
+in $V-\alpha$ with distinct constant terms. They change only in
+order at least two since $G_V=0$ there. The substituted $W$
+changes in order at least one for any fixed $W'$. Thus the values
+of $B$ vanish to order at least six on all three expansions,
+and the three-by-three Vandermonde is a unit.
+
+The total $U,V$ degree of $B$ is at most 43 and its $W'$-degree
+is at most ten. Use ordinary pseudo-division, allowing 43 copies
+of $D_0\Lambda_i$ for the first reduction and 43 copies of
+$(3\Lambda_j)^6$ for division by $C^6$. Substitution on the graph
+with $W'=W_j$ gives
+$$
+ (D_0\Lambda_i)^{43}(3\Lambda_j)^{258}
+ (D_0\phi_i'(Y_i))^{10}Q_i(X,Y_i,W_i)
+     = \phi_j'(Y_j)^6 R(X,Y_i,Y_j,W_j),
+$$
+where $R$ has total degree at most 43 in the two $Y$ variables,
+degree at most ten in $W'$ and $X$-degree at most
+$H=A_*+53(q+3)+18\cdot43$. This identity also follows when the
+actual function $G_U$ vanishes at isolated sites, since it holds
+as a rational identity. The derivative formula is valid since
+$G(Y_i,Y_j)=0$ and $C_i\ne0$.
+
+Write $B_*=8q_*+36$ for the common-order estimate of section 2.
+Each other chart $j$ gives six times the divisor of $C_j$,
+with the following loss bounds.
+
+* At infinity the contribution from $R$ costs at most $H$ since
+  both $Y$ and $W_j$ are regular. The order of $\phi_j'(Y_j)$
+  is that of the section $C_j$ minus one there, costing another
+  six.
+* On the finite zeros of $C_j$, $Y_j$ can have at most three
+  poles. The poles of $Y_i$ add at most $2r+1$ others since both
+  error sets omit at most $r=24$ reference sites. All are simple.
+  Thus $R$ costs at most $43(2r+4)+20\cdot3$ more orders,
+  including the double poles of $W_j$.
+* The polynomial prefactors cost at most
+  $43(q+3)+18\cdot43+10q$. The remaining $\phi_i'(Y_i)$ factor
+  costs at most $10B_*$ in the positive zero count. At a common
+  site with section orders $e_i,e_j$ one need only charge
+  $\min(10e_i,6e_j)\le10\min(e_i,e_j)$.
+
+Double counting between the two contributing charts costs at
+most $6B_*$. The sum of all losses is at most 197676. Therefore
+at least $24h-197676$ zeros would be required, exceeding the
+pole height $23(h+1)+A_*$.
+
+### Bounded degrees of the three velocities
+
+Take an irreducible factor $P_i(X,U,W)$ vanishing on
+$(Y_i,W_i)$, with $W$-degree $b$, $X$-degree $a$. Thus
+$1\le b\le10$, $a\le A_*$. We claim its weight is exactly
+$2b$, so the coefficient of $W^b$ is independent of $U$.
+
+Suppose its weight is at least $2b+1$. Use $N$ from section 7
+for weights $1,2$ and put
+$$
+    w=368,\quad M=N(w-2b-1),\quad n_*=N(w)-M-1,\qquad
+    D_*=\lfloor(w(h+1)-Ma)/n_*\rfloor .
+$$
+In weight at most $w$ and $X$-degree at most $D_*$ the multiples
+of $P_i$ have dimension at most $M(D_*-a+1)$ by additivity
+of both degrees. The remaining dimension is at least
+$(n_*+1)(D_*+1)+Ma>w(h+1)+D_*+1$. As before this forces
+a graph relation coprime to $P_i$. Its $W$-resultant has
+$X$-degree at most $bD_*+184a<h+1$, impossible. For clarity,
+$D_*\ge a$ follows from $w(h+1)\ge(n_*+M)A_*$. The other
+inequality follows by checking
+$$
+    b[w(h+1)-Ma]+184an_*<n_*(h+1)
+$$
+at $a=0,A_*$ for $1\le b\le10$ by linearity. The probe checks
+the twenty integer cases with least margin 1058140958.
+
+
+### A common extension and its trace
+
+Consider the abstract field defined by $P_i=0$ over $K(U)$.
+In it set
+$$
+          T=\lambda_i\phi_i(U),\qquad
+          Z=\gamma_i(U)+\lambda_i\phi_i'(U)W .
+$$
+These $T,Z$ satisfy the same irreducible equation over $K$ for
+all three charts. To see this, eliminate $U$ by a resultant
+with $R_iT-L_i\phi_i(U)$, after expressing $W$ via $Z$ in
+$P_i$. Clearing with $(L_i R_i\phi_i')^b$ gives $U$-degree
+at most 40 and $X$-degree at most $A_*+20q_*+30$.
+The resultant has $Z$-degree at most 30 and $X$-degree at most
+$$
+           43q_*+3(A_*+20q_*+30)=196596 ,
+$$
+since $40(q_*+3)\le43q_*$. Over $K(T)$ this resultant, up to
+a scalar, is the norm of the transformed irreducible polynomial
+over the cubic extension $K(U)$. It has only one distinct
+irreducible factor in $Z$, since the three conjugates are
+permuted transitively. The actual rational graph $(t,v)$
+annihilates the resultant. No factor independent of $Z$ can
+account for that by the height of $t$. Two distinct primitive
+graph factors would have a nonzero $Z$-resultant of $X$-degree
+at most $60\cdot196596<3h$, again impossible.
+
+Write $L=K(T,Z)$ for this common abstract function field. Choose
+one embedding of each $P_i$ field over $L$ in a common algebraic
+closure. Denote the corresponding coordinates by $u_i,w_i$.
+Put $E=K(T,u_1,u_2,u_3)$ and $F=E(Z)$, which also contains all
+$w_i$. These extensions are separable of degree at most
+$27\cdot30<p$ over $K(T)$.
+
+The field $E$ has degree 27 even after extending the constant
+field $K$ to its algebraic closure. Indeed the first two
+cubics give degree nine as in section 7. Above either critical
+value of the third, all their roots split into ordinary power
+series, since their own critical values are disjoint. Thus their
+compositum is unramified there. A root of the third cubic in
+that compositum would embed a field ramified there, impossible.
+This proves the assertion and gives the basis consisting of
+$\prod_i u_i^{e_i}$ for $0\le e_i\le2$ over $K(T)$.
+
+At every finite $T$ place the $u_i$ are integral, and at infinity
+they have pole order $1/3$ normalized to pole order one for $T$.
+The weight bound on $P_i$ implies that $w_i$ are integral at
+finite places and have pole order at most $2/3$ at infinity.
+Indeed a larger pole would leave $W^b$ alone at the highest
+order. The displayed formula for $Z$ therefore gives pole
+order at most $4/3$ at infinity and no finite poles. Take
+normalized traces from $F$ to $E$ to obtain
+$$
+       \overline Z=\gamma_i(u_i)+
+                       \lambda_i\phi_i'(u_i)\overline w_i
+                 \qquad\text{for every }i.
+$$
+All the pole bounds survive by averaging conjugates.
+
+In the indicated basis the coefficients of $\overline Z$ are
+polynomials in $T$, of weights satisfying
+$$
+                   3\deg_T c_e+\sum_i e_i\le4.
+$$
+Here is a verification including ramification. At a finite
+unramified value all 27 combinations of the three sets of
+roots occur. A leading coefficient of a denominator pole would
+give a polynomial of degree at most two in each variable
+vanishing on this product, impossible. At a branch value only
+one cubic ramifies. Multiply by the common denominator power
+at that value. For each choice of the two other roots, the
+residue polynomial in the remaining variable vanishes at the
+simple root and to order two at the double root. Indeed on
+the ramified sheet $T-\beta$ has order two in $u_i-\alpha$,
+and the other two roots have no first-order variation. The
+same interpolation rules this out. At infinity use a parameter
+$s$ with $T=s^{-3}$. The three possible leading coefficients
+of each $s u_i$ are distinct cube roots of a nonzero constant.
+All 27 combinations occur by the degree computation and simple
+root lifting. Thus the top-weight terms cannot cancel on every
+sheet, proving the weight bound.
+
+At either critical root $u_i=\alpha$, $T=\beta$, the trace
+formula gives $\overline Z=\theta\beta$ for every choice of
+the two other roots. Interpolating in those two variables,
+each coefficient with positive exponent sum in them vanishes
+at both critical roots of the first. If that sum is at least
+three the coefficient is of degree at most one in $u_i$ and
+independent of $T$. Thus all these monomials disappear.
+If the sum is two, the possible quadratic term in $u_i$ has
+already disappeared by applying the preceding case to another
+pair of variables. So these terms vanish too. The only
+remaining nonconstant $u_i$ terms are $c_i(T)u_i$ with $c_i$
+of degree at most one. Each vanishes at both critical values
+of another chart. Consequently
+$$
+        \overline Z=aT+b,\qquad
+        \theta\beta=a\beta+b\quad\text{at all six values}.
+$$
+
+Every ratio of two nonzero differences of the six values has
+derivative zero. Such a ratio is constant over $k$. Indeed
+the values belong to a common extension of $k(X)$ of degree
+at most eight. In that field the pole divisor of each value
+has degree at most $8(2q_*+9)$ by the quadratic of section 2,
+using its leading coefficient as a section including infinity.
+A ratio of two differences therefore has height at most
+$32(2q_*+9)<p$. A nonconstant function of this degree gives
+a separable map and has nonzero differential.
+
+Thus at any grid site all differences of distinct $\eta=A^4\beta$
+have the same order. If the private sets differ, take a site
+private to one chart but not another. Both values in the first
+chart have order at least four and some value in the other
+chart has order below four by section 1. Their differences
+cannot have equal orders. If the marking sets differ, one pair
+has odd orders and the other even orders at a site of difference.
+This too is impossible. When all pairwise differences have the
+same order, either all values have equal order or at most one
+value has order larger than the minimum, by the valuation
+inequality. This proves the two-pair bound.
+
+## 9. Counting structures within the two pairs of sets
+
+In fact **any** chosen private set and fully labeled marking
+determine at most one labeled error partition, including the
+choices of head outside the conventions of the earlier
+[single-class reconstruction](half-quartet-exceptional-ratios.md).
+Here is a uniform proof.
+
+The four affine lines are determined up to common translation
+and nonzero constant scale by the labeled overlaps. Choose
+a triangle with distinct overlap sites. Translate its first
+line to zero, fix the slope of the second, and determine the
+third by its meetings with those two. The remaining line has
+two known meetings at distinct sites. Translate back so that
+the chosen head has line zero. Its full locator $A_i$ is known
+and monic. Write $A_0=A_i$ in the remainder of this section.
+
+Take the monic version $V$ of the excess factor. After rescaling
+the three other factors by a common scalar the equation is
+$$
+       \prod_{j=1}^3(uA_0+\ell_j B_*)=
+                     \frac{(X^n-1)V}{J_i A_0}.
+$$
+Here $u$ is nonzero and $\deg B_*\le h$. Such a rescaling is
+available because cubing is bijective at the first prime.
+At every private site $\Lambda$ is a unit and the equation
+determines $B_*$ uniquely there, with value nonzero. For two
+solutions let their differences be $\delta u,\delta B$.
+Differentiating at a private site and subtracting gives
+$$
+        3\Lambda(\delta B)' +\Omega A_0'\delta u=0
+$$
+there. Thus $3\Lambda\delta B+\Omega A_0\delta u$ has double
+zeros at all private sites and degree at most $h+3$, forcing
+it to be zero.
+
+If the scalars agree, this gives uniqueness. Otherwise
+$C=B_*+u A_0\Omega/(3\Lambda)$ is the same for both solutions.
+Put $w_j=1/\ell_j-\Omega/(3\Lambda)$, so $\sum_j w_j=0$.
+After dividing by $\Lambda$ the product becomes
+$$
+      C^3+u^2 A_0^2 C\sum_{j<k}w_jw_k
+          +u^3 A_0^3\prod_j w_j .
+$$
+Subtract the identities and cancel $A_0^2$. At a private site
+where $D\ne0$ the quadratic symmetric sum is nonzero and $C$
+is a unit, forcing equality of the two squared scalars. Such
+a site exists since $\deg D\le4$. The product of the $w_j$
+is not identically zero, since otherwise the three reciprocal
+lines have constant ratio of differences. The identities now
+force equality of the cubes too, a contradiction.
+
+For a given unlabelled mark set its size determines the profile.
+With head zero fixed as the chosen head, complete markings have
+at most $8!$ assignments. Missing-edge markings have at most
+$6\cdot6!$, and triple markings at most $4\cdot5!$.
+Consequently at radius 24 there are at most **80,640** labeled
+partitions with their puncture and **13,440** modulo permuting
+the other three heads. These are upper bounds. They do not
+assert that any such pattern exists.
 
 Run `python3 -B scripts/probes/shifted-marked-list.py` for the arithmetic
 checks and the two rational-function heights on the complete
