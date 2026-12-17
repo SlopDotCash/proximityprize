@@ -125,7 +125,28 @@ that passes it is a genuine configuration, and every genuine configuration passe
 record's derivation requires). Counts are over (marking, twist, solution) and are not reduced
 by the symmetries of a configuration.
 
-The censuses at `n = 32` are running; results will be added here.
+At `n = 32`, complete overlap shape, **every** marking with first site 1 (solution spaces of
+affine dimension above 14 would be reported as unchecked; there were none):
+
+| `p` | markings | binary solutions | balanced | quartic survivors | genuine | wall time (16 cores) |
+|---|---|---|---|---|---|---|
+| 1,153 | 29,109,600 | 249,184,704 | 2,044,944 | 0 | 0 | about 30 min |
+| 4,129 | 23,743,200 | 218,395,584 | 1,710,432 | 0 | 0 | about 25 min |
+| 786,433 | 22,932,000 | 193,689,024 | 1,636,560 | 0 | 0 | about 24 min |
+| 7,340,033 | 22,932,000 | 193,689,024 | 1,636,560 | 0 | 0 | 23.6 min |
+
+**So no punctured four-head list with six distinct pair overlaps exists on `mu_32` over these
+four prime fields** [C]. (The punctured list condition is the length-32 analogue of the P1
+half-rate successor: four polynomials of degree at most `2h - 2 = 14` within `h + 1 = 9` errors
+of one word on `mu_32` minus a point.) The two largest primes give identical counts: by then
+the census has reached its characteristic-zero behaviour, consistent with the record's
+proof that no such list exists over the complex numbers for `n >= 64`. At these primes the
+binary test admits about 1.7 million balanced solutions per field, and the quartic test
+rejects all of them.
+
+The other two overlap shapes (missing edge, one triple) and the smaller primes 641, 257, 193
+and 97 were queued on the lane box; see the [lane log](swarm-2026-12-16-paley.md) for their
+status.
 
 ## Reproduction
 
