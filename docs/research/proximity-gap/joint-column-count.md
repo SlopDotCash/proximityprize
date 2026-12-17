@@ -1,5 +1,9 @@
 # Counting columns when the two highest jets share a cap
 
+The [rank comparison](third-joint-tapered-comparison.md) evaluates the
+[analytic prefix and terminal formulas](third-joint-prefix-evaluation.md)
+for these exact choices of cap and degree.
+
 The [tapered supports](graded-list-layers.md) let the derivative ceiling
 depend on total degree. Imposing a second cap on the sum of the last two
 exponents changes both sides of the interpolation inequality. This note

@@ -1,5 +1,8 @@
 # Joint-product interpolation on nonrectangular grades
 
+The [joint cap](third-joint-tapered-comparison.md) also improves the
+charged calculation for every tapered schedule.
+
 The seven supported high-jet products now give an unconditional count for the
 **canonical local interpolation matrix**, and hence an actual received-curve
 certificate. The two ceilings may depend on total jet degree. The proof retains

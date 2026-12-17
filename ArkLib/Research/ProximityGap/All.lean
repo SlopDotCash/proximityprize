@@ -367,6 +367,7 @@ import ArkLib.Research.ProximityGap.Frontier.ContactBox
 import ArkLib.Research.ProximityGap.Frontier.ContactDeficit
 import ArkLib.Research.ProximityGap.Frontier.ContactDivision
 import ArkLib.Research.ProximityGap.Frontier.ContactHankelDifference
+import ArkLib.Research.ProximityGap.Frontier.ContactKernelCombination
 import ArkLib.Research.ProximityGap.Frontier.ContactObservable
 import ArkLib.Research.ProximityGap.Frontier.ContractFormulations
 import ArkLib.Research.ProximityGap.Frontier.CoordinateChartAndHeightSum
@@ -2362,6 +2363,7 @@ import ArkLib.Research.ProximityGap.Frontier.TangentPolarWindows
 import ArkLib.Research.ProximityGap.Frontier.TangentVeronesePacking
 import ArkLib.Research.ProximityGap.Frontier.TaperedBlsHalf
 import ArkLib.Research.ProximityGap.Frontier.TaperedBlsQuarter
+import ArkLib.Research.ProximityGap.Frontier.TaperedContactChargeBarrier
 import ArkLib.Research.ProximityGap.Frontier.TaperedLayersEighth
 import ArkLib.Research.ProximityGap.Frontier.TaperedLayersHalf
 import ArkLib.Research.ProximityGap.Frontier.TaperedLayersQuarter
@@ -2431,10 +2433,16 @@ import ArkLib.Research.ProximityGap.Frontier.ThirdJointInterpolationRank
 import ArkLib.Research.ProximityGap.Frontier.ThirdJointKernelBlock
 import ArkLib.Research.ProximityGap.Frontier.ThirdJointKernelRank
 import ArkLib.Research.ProximityGap.Frontier.ThirdJointLocalContact
+import ArkLib.Research.ProximityGap.Frontier.ThirdJointPrefixArithmetic
+import ArkLib.Research.ProximityGap.Frontier.ThirdJointPrefixBlocks
+import ArkLib.Research.ProximityGap.Frontier.ThirdJointPrefixCount
 import ArkLib.Research.ProximityGap.Frontier.ThirdJointProductRank
 import ArkLib.Research.ProximityGap.Frontier.ThirdJointProductWitness
 import ArkLib.Research.ProximityGap.Frontier.ThirdJointProfileList
+import ArkLib.Research.ProximityGap.Frontier.ThirdJointRankSupport
 import ArkLib.Research.ProximityGap.Frontier.ThirdJointSourceCount
+import ArkLib.Research.ProximityGap.Frontier.ThirdJointTerminalCount
+import ArkLib.Research.ProximityGap.Frontier.ThirdJointTriangularComparison
 import ArkLib.Research.ProximityGap.Frontier.ThirdMcaStageBarrier
 import ArkLib.Research.ProximityGap.Frontier.ThirdOrderAllWidthLists
 import ArkLib.Research.ProximityGap.Frontier.ThirdOrderCappedLists

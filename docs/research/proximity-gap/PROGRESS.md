@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Rank calculations for the four joint-cap supports.**
+[Splitting rows into arithmetic progressions](third-joint-prefix-evaluation.md)
+gives Lean identities for the rank sum. The
+[full arithmetic replay](third-joint-tapered-comparison.md) gains **4,533**,
+**15,678**, **4,542** and **5,268** safe errors over the corresponding tapered
+schedules. These comparisons include singular charges. The stronger written
+list bounds remain ahead. The production rank sums still require kernel evaluation.
+
 **2026-12-17 · A rank bound for the actual joint-cap interpolation matrix.**
 [Seven Taylor products](third-joint-contact-density.md) give a
 [constructive rank proof](third-joint-product-rank.md) over every field.
