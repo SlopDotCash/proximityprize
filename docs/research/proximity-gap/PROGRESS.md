@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · A squarefree annihilator counts nonjoint MCA labels.**
+[The written proof](locator-annihilator.md) identifies the check annihilator,
+including extra hits and persistent joint components. It gives an exact
+message-degree cutoff and a finite certificate bound. Lean verifies the
+diagonal criterion and the equivalence of the degree test with the
+operational rank search. Two exact calculations recover 29 labels for
+the sixteen-site cubic example. Both methods still have exponential
+cost at the production parameters.
+
 **2026-12-17 · Three dimension-two intervals proved in Lean.**
 At length 32 the [full five-agreement argument](affine-pencil-kernel.md)
 extends the smooth 28-error first MCA failure to budgets **672–1,127**.
