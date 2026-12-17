@@ -1,5 +1,16 @@
 # Proximity Prize research progress
 
+**2026-12-17 · A common parameter is necessary at combined dimension 134.**
+At 549,453,955 half-rate agreements,
+[a two-coordinate projection and determinant argument](pp26-fieldrigidity.md)
+rules out unequal message and locator ratio fields for every list
+above the BLS budget at dimension sum 134. The
+[sharper ceiling through 133](combined-133-ceiling.md) provides the
+reserve for a large exceptional sublist. The proof works for every
+marking and positive width in characteristic zero or above $2^{30}$.
+The geometry is written. Lean checks projection and chain inequalities
+and numeric bounds. The common-field case at 134 remains open.
+
 **2026-12-17 · Lean proves stronger operational list floors at all four rates.**
 [Eliminating the highest derivative on singular solutions](resultant-list-floors.md)
 raises the first failing count to at least **346,557,504**, **593,120,906**,

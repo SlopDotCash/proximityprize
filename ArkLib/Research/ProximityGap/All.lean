@@ -1402,6 +1402,7 @@ import ArkLib.Research.ProximityGap.Frontier.PrizeEighth
 import ArkLib.Research.ProximityGap.Frontier.PrizeEquivalencePin
 import ArkLib.Research.ProximityGap.Frontier.PrizeFiberRank
 import ArkLib.Research.ProximityGap.Frontier.PrizeFieldCeiling
+import ArkLib.Research.ProximityGap.Frontier.PrizeFieldRigidity
 import ArkLib.Research.ProximityGap.Frontier.PrizeFloorFromCrossStep
 import ArkLib.Research.ProximityGap.Frontier.PrizeFourthQuarter
 import ArkLib.Research.ProximityGap.Frontier.PrizeGaloisRank
