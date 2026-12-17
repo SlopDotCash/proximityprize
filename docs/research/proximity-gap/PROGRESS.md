@@ -18,6 +18,12 @@ codeword list itself (`SubJohnsonListBound`'s `L`), which the `n`-core enumerati
 does not control. Probe `scripts/probes/regular_stage/d05_coset_dichotomy.py`
 (`--cases`, PASS).
 
+**2026-12-17 · Chai–Fan 2026/858 and 2026/861 read in full; both are conditional or query-recalibration, not worst-case MCA bounds.**
+[Body read via Wayback](../kb/chai-fan-858-861-body-read-2026-12-17.md): 861's action–orbit Theorem 2.1 is a correct elementary orbit-closure symmetry, but its `O(1)/|F|` plain-RS claim is unconditional only for 3-position-sparse inputs — the full deployment claim rests on Q1 (settled over `ℚ` only at `d∈{4,8}`) and Q2. Q1 lives on the imaginary-quadratic class field of `ℚ[√−D]` (`D=83,860,066,393,667` prime, `h=1,709,193`), a different field from the campaign's 2-power cyclotomic `ℤ[ζ_{2^30}]` — no shortcut either way. 858's threshold-halving is a 2×-query recalibration into unique decoding, not an MCA bound; its list results are average-case with the deployment regime conjectural. Neither moves a worst-case endpoint. [P/C]
+
+**2026-12-17 · Six lane-14 HDX/expander/rigidity arXiv ids read; none touches RS on a smooth coset.**
+[Triage](../kb/hdx-six-triage-2026-12-17.md) of 2603.24788, 2612.16305, 2606.22472, 2612.18599, 2612.22155, 2612.00841: expander/HDX/LTC constructions, quantum CCZ codes, matrix rigidity, k-clique inapproximability, and polynomial-product lower bounds — none is a list/MCA bound on `μ_n`, none moves a window endpoint. Homonym traps flagged: CharRigid's "matrix rigidity" and "Paley matrix" are not the campaign's Step-B rigidity or lane-12 Paley. [abstract]
+
 **2026-12-17 · Eleven more exact smooth budgets at length 32.**
 [Four projections, a dual configuration and parity](affine-direction-prices.md)
 lower the five-agreement plane bound from 642 to **631**. At dimension

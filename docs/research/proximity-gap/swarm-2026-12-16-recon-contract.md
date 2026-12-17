@@ -14,6 +14,13 @@ no-go map). Evidence labels: [L] Lean, [P] written proof, [C] computation, [H] h
 | New-literature sweep since 2026-11-27 | pushed 2026-12-17 | `docs/kb/lit-digest-2026-12-17-window.md` |
 | Contract note with Lean statements | pushed 2026-12-17 | `sponsor-contract-final-statements.md`, `Frontier/ContractFormulations.lean` |
 | Characteristic-0 answer table (S1) | pushed 2026-12-17 | `characteristic-0-answer-table.md`, `scripts/probes/s14_char0_answer_table.py` |
+| Gabizon 2026/2048 body read + floor compare | pushed 2026-12-17 (r2) | `docs/kb/gabizon-2048-body-read-2026-12-17.md`, `scripts/probes/s14_gabizon_2048_compare.py` |
+| Six HDX/expander/rigidity ids triaged | pushed 2026-12-17 (r2) | `docs/kb/hdx-six-triage-2026-12-17.md` |
+| Chai–Fan 2026/858 + 2026/861 bodies read | pushed 2026-12-17 (r2) | `docs/kb/chai-fan-858-861-body-read-2026-12-17.md` |
+
+## Reusable method (round 2): Wayback route past Cloudflare
+
+eprint.iacr.org PDFs are Cloudflare-walled from the Mac and the box (every automated client gets a 5 KB "Just a moment..." stub). **The Internet Archive is not walled.** For any ePrint id, query `http://archive.org/wayback/available?url=eprint.iacr.org/<id>.pdf`; if `status:200`, `curl` the returned `web.archive.org/web/<ts>/...pdf` directly and `pdftotext -layout`. This unblocked the 2048, 861 and 858 body reads. Papers too recent to be archived (2026/3053 DEEP Revisited, 2026/2930 BEEP, 2026/3310 Vitto — all late Nov/Dec 2026) return no snapshot; check `web.archive.org/cdx/search/cdx?url=...` for any capture, then author pages / ECCC / arXiv.
 
 ## 1. Headline papers: one-paragraph answers for the other lanes
 
