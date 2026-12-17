@@ -38,6 +38,37 @@ def _attributes(attrs):
     return result
 
 
+def _normalised_href_path(href):
+    """Resolve ``.``/``..``/empty segments in a relative href path.
+
+    A browser resolves ``.././global_nav.css``, ``..//global_nav.css``
+    and ``../docs/../global_nav.css`` to the same stylesheet as
+    ``../global_nav.css``; comparing the raw spelling missed those, so
+    a page already linking the nav stylesheet got a second link
+    injected. A leading ``/`` (including the ``//`` of a
+    protocol-relative URL) and a trailing ``/`` are preserved, so an
+    absolute or directory href never compares equal to the relative
+    stylesheet path.
+    """
+    prefix = ""
+    if href.startswith("//"):
+        prefix, href = "//", href[2:]
+    elif href.startswith("/"):
+        prefix, href = "/", href[1:]
+    parts = []
+    for part in href.split("/"):
+        if part in ("", "."):
+            continue
+        if part == ".." and parts and parts[-1] != "..":
+            parts.pop()
+        else:
+            parts.append(part)
+    normalised = prefix + "/".join(parts)
+    if href.endswith(("/", "/.", "/..")) and parts:
+        normalised += "/"
+    return normalised
+
+
 def _stylesheet_applies_on_screen(attributes):
     rel = (attributes.get("rel") or "").lower().split()
     if "stylesheet" not in rel or "alternate" in rel:
@@ -142,9 +173,8 @@ class _InsertionPoints(HTMLParser):
             # escapes. An encoded space is part of the filename.
             raw_href = (attributes.get("href") or "").translate(_URL_BREAKS).strip(_URL_PADDING)
             href = unquote(raw_href.split("?", 1)[0].split("#", 1)[0]).replace("\\", "/")
-            while href.startswith("./"):
-                href = href[2:]
-            if (href == self._css_href.replace("\\", "/")
+            if (_normalised_href_path(href)
+                    == _normalised_href_path(self._css_href.replace("\\", "/"))
                     and _stylesheet_applies_on_screen(attributes)):
                 self.has_css = True
         if tag == "body" and self.body_open_end is None:
