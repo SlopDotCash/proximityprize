@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 // Validate the actual static artifact, not just the Next compilation.
-import { readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { lstatSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -114,5 +114,18 @@ for (const [name, source, marker] of [
   files[name] = valueBytes;
 }
 const manifest = { commit: research.sourceCommit, files: Object.fromEntries(Object.entries(files).map(([name, value]) => [name, createHash("sha256").update(value).digest("hex")])) };
-writeFileSync(resolve(out, "deployment.json"), JSON.stringify(manifest, null, 2) + "\n");
+// writeFileSync follows links: a symlinked (or hard-linked) deployment.json
+// left in out/ would overwrite its target -- possibly a source file outside
+// the export -- with the manifest, while the export itself verified clean.
+// Refuse a linked or non-regular manifest path, as copy-mine refuses its
+// destinations, instead of writing through it.
+const manifestPath = resolve(out, "deployment.json");
+let manifestStat = null;
+try { manifestStat = lstatSync(manifestPath); } catch (error) {
+  if (error.code !== "ENOENT") throw error;
+}
+if (manifestStat && (manifestStat.isSymbolicLink() || !manifestStat.isFile() || manifestStat.nlink > 1)) {
+  fail("Refusing to write deployment.json through a linked or non-regular file");
+}
+writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
 console.log(`Static export verified: ${assets.size} assets, ${research.records.length} research rows, source links, anchors, and onboarding files.`);
