@@ -54,6 +54,20 @@ bound of 16 survives the three additional characteristics in this window.
 The full result is a written proof with exact computation. Lean verifies
 the algebra and the passage from core agreements to individual bad events.
 
+**2026-12-16 · Two named inputs of the half-rate list floor in Lean.**
+[`HalfListSecondaryStep`](../../../ArkLib/Research/ProximityGap/Frontier/HalfListSecondaryStep.lean)
+proves inputs (a) and (c) of the [half-rate kernel-floor map](half-list-kernel-floors.md).
+Every nonzero first-order equation has an exact local contact order at
+every point, and an irreducible equation of positive derivative degree
+has boundedly many polynomial solutions in common with any equation it
+does not divide. The module also assembles the secondary step: the
+quotient-contact surplus inequality at the exact contact orders of a
+factor bounds its group by the resultant count. `HeavyGroupBound`
+remains a hypothesis. The mean-order rows and the certificates uniform
+in the weight of the factor are still missing, so the kernel-checked
+floors 314,491,700 and 314,491,713 do not move.
+[Lane log](swarm-2026-12-16-lean-closure.md)
+
 **2026-12-17 · Lossless affine lifting for operational MCA.**
 An upper bound of $P$ bad scalars per pair gives error at most $P/q$
 in every affine input dimension, including for vector alphabets.
