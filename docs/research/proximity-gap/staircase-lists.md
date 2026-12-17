@@ -1,5 +1,9 @@
 # Clipping the third derivative in the list certificate
 
+For subsequent improvements, see the
+[weighted Taylor profiles](weighted-list-profiles.md) and the
+[current operational bounds](full-prize-review.md).
+
 Let $n=2^{30}$ and $B=\lfloor p/2^{128}\rfloor$. The table bounds the
 **first failing error count**, the first integer $e$ for which a ball
 at radius $e/n$ contains more than $B$ codewords. The bounds apply to

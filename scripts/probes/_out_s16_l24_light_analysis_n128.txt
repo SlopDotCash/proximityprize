@@ -1,0 +1,10 @@
+=== n = 128: 99 (p, z) instances, weights <= 8
+  log10 E    instances  with accident  model   orbits observed  orbits expected
+  [ -6, -5)         41              0    0.00                0             0.00
+  [ -5, -4)         12              0    0.00                0             0.00
+  [ -4, -3)         10              0    0.00                0             0.00
+  [ -3, -2)         12              0    0.05                0             0.05
+  [ -2, -1)          9              0    0.31                0             0.32
+  [ -1,  0)         10              4    2.56                7             3.12
+  [  0,  1)          5              5    4.60               25            15.92
+  outliers (accident with E < 0.01):

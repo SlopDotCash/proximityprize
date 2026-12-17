@@ -1,0 +1,50 @@
+# sanity: ABF26 Section 6.4 (KoalaBear sextic, n=2^21, rho=1/2): paper Table 4 and Table 6 give 0.468
+KoalaBear^6 n=2^21 (ABF26 sanity)      log2|F|= 185.93 n=2^21 rho=1/2  Johnson=0.29289 (B)ceiling t=981106 d=0.467828 (A)ceiling t=981112 d=0.467831 cap-gap(A)=0.032169 1/log2p=0.032270
+# production-shape rows
+Goldilocks^3 n=2^30                    log2|F|= 192.00 n=2^30 rho=1/2  Johnson=0.29289 (B)ceiling t=520105502 d=0.484386 (A)ceiling t=520105504 d=0.484386 cap-gap(A)=0.015614 1/log2p=0.015625
+Goldilocks^4 n=2^30                    log2|F|= 256.00 n=2^30 rho=1/2  Johnson=0.29289 (B)ceiling t=520105503 d=0.484386 (A)ceiling t=520105505 d=0.484386 cap-gap(A)=0.015614 1/log2p=0.015625
+BabyBear^5 n=2^27                      log2|F|= 154.53 n=2^27 rho=1/2  Johnson=0.29289 (B)ceiling t=62779266 d=0.467742 (A)ceiling t=62779409 d=0.467743 cap-gap(A)=0.032257 1/log2p=0.032355
+BabyBear^8 n=2^27                      log2|F|= 247.26 n=2^27 rho=1/2  Johnson=0.29289 (B)ceiling t=62779269 d=0.467742 (A)ceiling t=62779412 d=0.467743 cap-gap(A)=0.032257 1/log2p=0.032355
+KoalaBear^8 n=2^24                     log2|F|= 247.91 n=2^24 rho=1/2  Johnson=0.29289 (B)ceiling t=7848833 d=0.467827 (A)ceiling t=7848854 d=0.467828 cap-gap(A)=0.032172 1/log2p=0.032270
+Goldilocks^3 n=2^30                    log2|F|= 192.00 n=2^30 rho=1/4  Johnson=0.50000 (B)ceiling t=791360784 d=0.737012 (A)ceiling t=791360786 d=0.737012 cap-gap(A)=0.012988 1/log2p=0.015625
+Goldilocks^4 n=2^30                    log2|F|= 256.00 n=2^30 rho=1/4  Johnson=0.50000 (B)ceiling t=791360785 d=0.737012 (A)ceiling t=791360787 d=0.737012 cap-gap(A)=0.012988 1/log2p=0.015625
+BabyBear^5 n=2^27                      log2|F|= 154.53 n=2^27 rho=1/4  Johnson=0.50000 (B)ceiling t=96962844 d=0.722429 (A)ceiling t=96962979 d=0.722430 cap-gap(A)=0.027570 1/log2p=0.032355
+BabyBear^8 n=2^27                      log2|F|= 247.26 n=2^27 rho=1/4  Johnson=0.50000 (B)ceiling t=96962847 d=0.722430 (A)ceiling t=96962982 d=0.722431 cap-gap(A)=0.027569 1/log2p=0.032355
+KoalaBear^8 n=2^24                     log2|F|= 247.91 n=2^24 rho=1/4  Johnson=0.50000 (B)ceiling t=12121638 d=0.722506 (A)ceiling t=12121658 d=0.722507 cap-gap(A)=0.027493 1/log2p=0.032270
+Goldilocks^3 n=2^30                    log2|F|= 192.00 n=2^30 rho=1/8  Johnson=0.64645 (B)ceiling t=929995157 d=0.866125 (A)ceiling t=929995159 d=0.866125 cap-gap(A)=0.008875 1/log2p=0.015625
+Goldilocks^4 n=2^30                    log2|F|= 256.00 n=2^30 rho=1/8  Johnson=0.64645 (B)ceiling t=929995158 d=0.866125 (A)ceiling t=929995160 d=0.866125 cap-gap(A)=0.008875 1/log2p=0.015625
+BabyBear^5 n=2^27                      log2|F|= 154.53 n=2^27 rho=1/8  Johnson=0.64645 (B)ceiling t=114855382 d=0.855739 (A)ceiling t=114855493 d=0.855740 cap-gap(A)=0.019260 1/log2p=0.032355
+BabyBear^8 n=2^27                      log2|F|= 247.26 n=2^27 rho=1/8  Johnson=0.64645 (B)ceiling t=114855385 d=0.855739 (A)ceiling t=114855496 d=0.855740 cap-gap(A)=0.019260 1/log2p=0.032355
+KoalaBear^8 n=2^24                     log2|F|= 247.91 n=2^24 rho=1/8  Johnson=0.64645 (B)ceiling t=14357858 d=0.855795 (A)ceiling t=14357875 d=0.855796 cap-gap(A)=0.019204 1/log2p=0.032270
+Goldilocks^3 n=2^30                    log2|F|= 192.00 n=2^30 rho=1/16 Johnson=0.75000 (B)ceiling t=1000613003 d=0.931893 (A)ceiling t=1000613005 d=0.931893 cap-gap(A)=0.005607 1/log2p=0.015625
+Goldilocks^4 n=2^30                    log2|F|= 256.00 n=2^30 rho=1/16 Johnson=0.75000 (B)ceiling t=1000613004 d=0.931893 (A)ceiling t=1000613006 d=0.931893 cap-gap(A)=0.005607 1/log2p=0.015625
+BabyBear^5 n=2^27                      log2|F|= 154.53 n=2^27 rho=1/16 Johnson=0.75000 (B)ceiling t=124161361 d=0.925074 (A)ceiling t=124161449 d=0.925075 cap-gap(A)=0.012425 1/log2p=0.032355
+BabyBear^8 n=2^27                      log2|F|= 247.26 n=2^27 rho=1/16 Johnson=0.75000 (B)ceiling t=124161364 d=0.925074 (A)ceiling t=124161452 d=0.925075 cap-gap(A)=0.012425 1/log2p=0.032355
+KoalaBear^8 n=2^24                     log2|F|= 247.91 n=2^24 rho=1/16 Johnson=0.75000 (B)ceiling t=15520798 d=0.925112 (A)ceiling t=15520813 d=0.925113 cap-gap(A)=0.012387 1/log2p=0.032270
+# n = 2^30 over a base field: the only base primes below 2^40 with 2^30 | p-1 and p < 40*2^30 is 3*2^30+1
+(3*2^30+1)^5 n=2^30                    log2|F|= 157.92 n=2^30 rho=1/2  Johnson=0.29289 (B)ceiling t=502973390 d=0.468430 (A)ceiling t=502974251 d=0.468431 cap-gap(A)=0.031569 1/log2p=0.031661
+(3*2^30+1)^6 n=2^30                    log2|F|= 189.51 n=2^30 rho=1/2  Johnson=0.29289 (B)ceiling t=502973391 d=0.468430 (A)ceiling t=502974252 d=0.468431 cap-gap(A)=0.031569 1/log2p=0.031661
+(3*2^30+1)^7 n=2^30                    log2|F|= 221.09 n=2^30 rho=1/2  Johnson=0.29289 (B)ceiling t=502973392 d=0.468430 (A)ceiling t=502974253 d=0.468431 cap-gap(A)=0.031569 1/log2p=0.031661
+(3*2^30+1)^5 n=2^30                    log2|F|= 157.92 n=2^30 rho=1/4  Johnson=0.50000 (B)ceiling t=776367361 d=0.723048 (A)ceiling t=776368174 d=0.723049 cap-gap(A)=0.026951 1/log2p=0.031661
+(3*2^30+1)^6 n=2^30                    log2|F|= 189.51 n=2^30 rho=1/4  Johnson=0.50000 (B)ceiling t=776367362 d=0.723048 (A)ceiling t=776368175 d=0.723049 cap-gap(A)=0.026951 1/log2p=0.031661
+(3*2^30+1)^7 n=2^30                    log2|F|= 221.09 n=2^30 rho=1/4  Johnson=0.50000 (B)ceiling t=776367363 d=0.723048 (A)ceiling t=776368176 d=0.723049 cap-gap(A)=0.026951 1/log2p=0.031661
+(3*2^30+1)^5 n=2^30                    log2|F|= 157.92 n=2^30 rho=1/8  Johnson=0.64645 (B)ceiling t=919326371 d=0.856189 (A)ceiling t=919327035 d=0.856190 cap-gap(A)=0.018810 1/log2p=0.031661
+(3*2^30+1)^6 n=2^30                    log2|F|= 189.51 n=2^30 rho=1/8  Johnson=0.64645 (B)ceiling t=919326372 d=0.856189 (A)ceiling t=919327036 d=0.856190 cap-gap(A)=0.018810 1/log2p=0.031661
+(3*2^30+1)^7 n=2^30                    log2|F|= 221.09 n=2^30 rho=1/8  Johnson=0.64645 (B)ceiling t=919326373 d=0.856189 (A)ceiling t=919327037 d=0.856190 cap-gap(A)=0.018810 1/log2p=0.031661
+(3*2^30+1)^5 n=2^30                    log2|F|= 157.92 n=2^30 rho=1/16 Johnson=0.75000 (B)ceiling t=993614487 d=0.925376 (A)ceiling t=993615004 d=0.925376 cap-gap(A)=0.012124 1/log2p=0.031661
+(3*2^30+1)^6 n=2^30                    log2|F|= 189.51 n=2^30 rho=1/16 Johnson=0.75000 (B)ceiling t=993614488 d=0.925376 (A)ceiling t=993615005 d=0.925376 cap-gap(A)=0.012124 1/log2p=0.031661
+(3*2^30+1)^7 n=2^30                    log2|F|= 221.09 n=2^30 rho=1/16 Johnson=0.75000 (B)ceiling t=993614489 d=0.925376 (A)ceiling t=993615007 d=0.925376 cap-gap(A)=0.012124 1/log2p=0.031661
+# Task 2: classical bound |eta_b| <= ((m-1)sqrt(p)+1)/m for the index-m subgroup of F_p^x (in-tree eta_constIndex_norm_le)
+  Goldilocks n=2^30      m=17179869180  log2 n=30.00 log2 M_classical= 32.00 M/n=4.000e+00 M/sqrt(2 n ln m)=19091.6181 nontrivial=NO
+  Goldilocks n=2^32      m=4294967295   log2 n=32.00 log2 M_classical= 32.00 M/n=1.000e+00 M/sqrt(2 n ln m)=9839.5948 nontrivial=yes
+  BabyBear n=2^27        m=15           log2 n=27.00 log2 M_classical= 15.35 M/n=3.120e-04 M/sqrt(2 n ln m)=1.5532 nontrivial=yes
+  KoalaBear n=2^24       m=127          log2 n=24.00 log2 M_classical= 15.48 M/n=2.730e-03 M/sqrt(2 n ln m)=3.5921 nontrivial=yes
+  3*2^30+1 n=2^30        m=3            log2 n=30.00 log2 M_classical= 15.21 M/n=3.524e-05 M/sqrt(2 n ln m)=0.7790 nontrivial=yes
+# prime-field comparison (README brackets, n=2^30, |F| ~ 2^158..2^256 prime):
+#   rho=1/2 [344548886, 520093677]/2^30 = [0.320886, 0.484375]
+#   rho=1/4 [588098623, 792723457]/2^30 = [0.547710, 0.738281]
+#   rho=1/8 [751506825, 926941185]/2^30 = [0.699895, 0.863281]
+#   rho=1/16 [859957825, 1000341505]/2^30 = [0.800898, 0.931641]
+# what the same two bounds give for a PRIME field F = B (e=1), n=2^30:
+prime ~2^158 (e=1) n=2^30              log2|F|= 158.00 n=2^30 rho=1/2  Johnson=0.29289 (B)ceiling t=530075864 d=0.493672 (A)ceiling t=530075865 d=0.493672 cap-gap(A)=0.006328 1/log2p=0.006329
+prime ~2^256 (e=1) n=2^30              log2|F|= 256.00 n=2^30 rho=1/2  Johnson=0.29289 (B)ceiling t=532676794 d=0.496094 (A)ceiling t=532676794 d=0.496094 cap-gap(A)=0.003906 1/log2p=0.003906

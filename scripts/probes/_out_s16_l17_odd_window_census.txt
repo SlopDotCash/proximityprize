@@ -1,0 +1,118 @@
+
+== S(n=16, m=3, z=2): weight 6, frequencies 1,3,..,3
+   phi vectors: 448   primes = 1 mod 16 up to 145: 3
+   norm ceiling (4m)^(n/(4z)) = 144   census complete to the ceiling: True
+   counting scale (one expected accident orbit per prime): p ~ 25
+   accident primes: 1   (scan time 0s)
+   first: [17]
+   last : [17]
+   last accident prime P* = 17;  log P*/log ceiling = 0.570;  P*/counting scale = 0.68
+   witness at P*: x = 3, d (exponent: coefficient) = {0: 2, 1: 1, 2: 1, 3: -1, 4: 1}
+     primes in (16, 64]:       1  accident primes:     1  Poisson model:     0.89
+     primes in (64, 256]:       2  accident primes:     0  Poisson model:     0.11
+
+== S(n=32, m=3, z=2): weight 6, frequencies 1,3,..,3
+   phi vectors: 4480   primes = 1 mod 32 up to 20737: 150
+   norm ceiling (4m)^(n/(4z)) = 20736   census complete to the ceiling: True
+   counting scale (one expected accident orbit per prime): p ~ 177
+   accident primes: 3   (scan time 0s)
+   first: [97, 193, 257]
+   last : [97, 193, 257]
+   last accident prime P* = 257;  log P*/log ceiling = 0.558;  P*/counting scale = 1.45
+   witness at P*: x = 136, d (exponent: coefficient) = {0: 2, 4: 1, 5: 1, 6: -1, 13: -1}
+     primes in (32, 128]:       1  accident primes:     1  Poisson model:     0.96
+     primes in (128, 512]:       4  accident primes:     2  Poisson model:     1.31
+     primes in (512, 2048]:      13  accident primes:     0  Poisson model:     0.44
+     primes in (2048, 8192]:      43  accident primes:     0  Poisson model:     0.09
+     primes in (8192, 32768]:      89  accident primes:     0  Poisson model:     0.02
+
+== S(n=32, m=4, z=3): weight 8, frequencies 1,3,..,5
+   phi vectors: 29120   primes = 1 mod 32 up to 1626: 15
+   norm ceiling (4m)^(n/(4z)) = 1625   census complete to the ceiling: True
+   counting scale (one expected accident orbit per prime): p ~ 72
+   accident primes: 1   (scan time 0s)
+   first: [97]
+   last : [97]
+   last accident prime P* = 97;  log P*/log ceiling = 0.619;  P*/counting scale = 1.34
+   witness at P*: x = 28, d (exponent: coefficient) = {0: 2, 1: 1, 3: 1, 4: -1, 6: 1, 11: -1, 13: -1}
+     primes in (32, 128]:       1  accident primes:     1  Poisson model:     0.34
+     primes in (128, 512]:       4  accident primes:     0  Poisson model:     0.09
+     primes in (512, 2048]:      10  accident primes:     0  Poisson model:     0.01
+
+== S(n=64, m=3, z=2): weight 6, frequencies 1,3,..,3
+   phi vectors: 39680   primes = 1 mod 64 up to 429981697: 713550
+   norm ceiling (4m)^(n/(4z)) = 429981696   census complete to the ceiling: True
+   counting scale (one expected accident orbit per prime): p ~ 1109
+   accident primes: 10   (scan time 120s)
+   first: [193, 257, 449, 577, 641, 769, 1409, 2113, 7937, 65537]
+   last : [449, 577, 641, 769, 1409, 2113, 7937, 65537]
+   last accident prime P* = 65537;  log P*/log ceiling = 0.558;  P*/counting scale = 59.09
+   witness at P*: x = 8224, d (exponent: coefficient) = {0: 2, 1: 1, 4: -1, 17: 1, 22: 1}
+     primes in (64, 256]:       1  accident primes:     1  Poisson model:     1.00
+     primes in (256, 1024]:       5  accident primes:     5  Poisson model:     4.80
+     primes in (1024, 4096]:      10  accident primes:     2  Poisson model:     2.88
+     primes in (4096, 16384]:      49  accident primes:     1  Poisson model:     0.87
+     primes in (16384, 65536]:     144  accident primes:     0  Poisson model:     0.16
+     primes in (65536, 262144]:     500  accident primes:     1  Poisson model:     0.04
+     primes in (262144, 1048576]:    1862  accident primes:     0  Poisson model:     0.01
+     primes in (1048576, 4194304]:    6664  accident primes:     0  Poisson model:     0.00
+     primes in (4194304, 16777216]:   24379  accident primes:     0  Poisson model:     0.00
+     primes in (16777216, 67108864]:   89855  accident primes:     0  Poisson model:     0.00
+     primes in (67108864, 268435456]:  333522  accident primes:     0  Poisson model:     0.00
+     primes in (268435456, 1073741824]:  256559  accident primes:     0  Poisson model:     0.00
+
+== S(n=64, m=4, z=3): weight 8, frequencies 1,3,..,5
+   phi vectors: 575360   primes = 1 mod 64 up to 2642246: 6034
+   norm ceiling (4m)^(n/(4z)) = 2642245   census complete to the ceiling: True
+   counting scale (one expected accident orbit per prime): p ~ 420
+   accident primes: 3   (scan time 181s)
+   first: [193, 257, 449]
+   last : [193, 257, 449]
+   last accident prime P* = 449;  log P*/log ceiling = 0.413;  P*/counting scale = 1.07
+   witness at P*: x = 391, d (exponent: coefficient) = {0: -1, 1: 1, 3: -1, 10: 1, 12: -1, 16: -1, 18: -1, 28: -1}
+     primes in (64, 256]:       1  accident primes:     1  Poisson model:     1.00
+     primes in (256, 1024]:       5  accident primes:     2  Poisson model:     2.26
+     primes in (1024, 4096]:      10  accident primes:     0  Poisson model:     0.15
+     primes in (4096, 16384]:      49  accident primes:     0  Poisson model:     0.01
+     primes in (16384, 65536]:     144  accident primes:     0  Poisson model:     0.00
+     primes in (65536, 262144]:     500  accident primes:     0  Poisson model:     0.00
+     primes in (262144, 1048576]:    1862  accident primes:     0  Poisson model:     0.00
+     primes in (1048576, 4194304]:    3463  accident primes:     0  Poisson model:     0.00
+
+== S(n=128, m=3, z=2): weight 6, frequencies 1,3,..,3
+   phi vectors: 333312   primes = 1 mod 128 up to 200000000: 173146
+   norm ceiling (4m)^(n/(4z)) = 184884258895036416   census complete to the ceiling: False
+   counting scale (one expected accident orbit per prime): p ~ 6588
+   accident primes: 26   (scan time 649s)
+   first: [257, 641, 769, 1153, 1409, 2689, 3329, 3457, 4481, 4993, 7297, 7937]
+   last : [19457, 25601, 26497, 65537, 131969, 264961, 6700417, 65456257]
+   last accident prime P* = 65456257;  log P*/log ceiling = 0.453;  P*/counting scale = 9936.20
+   witness at P*: x = 30667130, d (exponent: coefficient) = {0: -1, 2: 1, 6: -1, 14: 1, 31: -1, 41: 1}
+     primes in (128, 512]:       1  accident primes:     1  Poisson model:     1.00
+     primes in (512, 2048]:       4  accident primes:     4  Poisson model:     4.00
+     primes in (2048, 8192]:       9  accident primes:     7  Poisson model:     6.88
+     primes in (8192, 32768]:      40  accident primes:     9  Poisson model:     6.11
+     primes in (32768, 131072]:     134  accident primes:     1  Poisson model:     1.35
+     primes in (131072, 524288]:     476  accident primes:     2  Poisson model:     0.31
+     primes in (524288, 2097152]:    1778  accident primes:     0  Poisson model:     0.07
+     primes in (2097152, 8388608]:    6361  accident primes:     1  Poisson model:     0.02
+     primes in (8388608, 33554432]:   23407  accident primes:     0  Poisson model:     0.00
+     primes in (33554432, 134217728]:   86604  accident primes:     1  Poisson model:     0.00
+     primes in (134217728, 536870912]:   54332  accident primes:     0  Poisson model:     0.00
+
+== S(n=128, m=4, z=3): weight 8, frequencies 1,3,..,5
+   phi vectors: 10166016   primes = 1 mod 128 up to 1000000: 1223
+   norm ceiling (4m)^(n/(4z)) = 6981463658331   census complete to the ceiling: False
+   counting scale (one expected accident orbit per prime): p ~ 2259
+   accident primes: 6   (scan time 802s)
+   first: [257, 641, 769, 1153, 1409, 3457]
+   last : [257, 641, 769, 1153, 1409, 3457]
+   last accident prime P* = 3457;  log P*/log ceiling = 0.276;  P*/counting scale = 1.53
+   witness at P*: x = 3093, d (exponent: coefficient) = {0: -1, 1: 1, 9: 1, 19: 1, 21: -1, 30: -1, 37: 1, 52: -1}
+     primes in (128, 512]:       1  accident primes:     1  Poisson model:     1.00
+     primes in (512, 2048]:       4  accident primes:     4  Poisson model:     3.98
+     primes in (2048, 8192]:       9  accident primes:     1  Poisson model:     1.29
+     primes in (8192, 32768]:      40  accident primes:     0  Poisson model:     0.14
+     primes in (32768, 131072]:     134  accident primes:     0  Poisson model:     0.01
+     primes in (131072, 524288]:     476  accident primes:     0  Poisson model:     0.00
+     primes in (524288, 2097152]:     559  accident primes:     0  Poisson model:     0.00

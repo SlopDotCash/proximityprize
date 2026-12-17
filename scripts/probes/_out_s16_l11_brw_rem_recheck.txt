@@ -1,0 +1,20 @@
+SUMMARY tower(J>=8), primes 61..180 n=64 primes=120 log2(p)~30.0 log2(d)~24.0  mean_u=0.948 median_u=0.719 KS_p(Exp1)=0.932  [iid: mean 1, median 0.693; log-correlated: u larger by ~17x]  mean_u_gaussref=4.612
+   z2: mean=-0.002 sd=0.000 max|z|=0.00   [iid: 0, 1;  no-relation value: -0.00166]
+   z3: mean=-0.011 sd=0.000 max|z|=0.01   [iid: 0, 1;  no-relation value: -0.0111]
+   z4: mean=-0.037 sd=0.079 max|z|=0.51   [iid: 0, 1;  no-relation value: -0.0557]
+   z5: mean=-0.065 sd=0.215 max|z|=1.47   [iid: 0, 1;  no-relation value: -0.227]
+   N4 (nontrivial 4-term relations): mean=-0.0  predicted mean=0.0  #zero=120/120
+   low moment q=0.25: mean=0.82339 sd=0.00002  iid model=0.82338  Gaussian=0.82218
+   low moment q=0.5: mean=0.79946 sd=0.00002  iid model=0.79944  Gaussian=0.79788
+   low moment q=0.75: mean=0.86131 sd=0.00001  iid model=0.86130  Gaussian=0.86004
+   tree: mean signed sibling of the 32 largest leaves / sqrt n: mean=-0.0073 sd=0.1756 se=0.0160 [iid 0]
+   tree: pairs among the 64 largest leaves sharing the top probed ancestor: total=1 over 120 primes, expected for independent placement=3.60
+   tree (120 primes): sibling of max / sqrt n: mean=-0.097 sd=0.961 [iid 0, 1];  max|D|/max|P|: mean=1.008;  corr(A,B) mean=-5.83e-08;  corr(A^2,B^2) mean=-1.80e-06 sd=7.76e-08
+   level j=1: ancestor-of-max residual mean=-0.097 sd=0.961 [iid 0, 1];  conditional-variance ratio mean=1.000 [iid 1]
+   level j=2: ancestor-of-max residual mean=-0.139 sd=1.027 [iid 0, 1];  conditional-variance ratio mean=1.000 [iid 1]
+   level j=3: ancestor-of-max residual mean=-0.035 sd=0.970 [iid 0, 1];  conditional-variance ratio mean=1.000 [iid 1]
+   level j=4: ancestor-of-max residual mean=0.015 sd=0.954 [iid 0, 1];  conditional-variance ratio mean=1.000 [iid 1]
+   level j=5: ancestor-of-max residual mean=-0.129 sd=0.964 [iid 0, 1];  conditional-variance ratio mean=1.000 [iid 1]
+   level j=6: ancestor-of-max residual mean=-0.061 sd=1.012 [iid 0, 1];  conditional-variance ratio mean=1.000 [iid 1]
+   level j=7: ancestor-of-max residual mean=-0.183 sd=0.921 [iid 0, 1];  conditional-variance ratio mean=1.000 [iid 1]
+   level j=8: ancestor-of-max residual mean=-0.145 sd=0.937 [iid 0, 1];  conditional-variance ratio mean=1.001 [iid 1]

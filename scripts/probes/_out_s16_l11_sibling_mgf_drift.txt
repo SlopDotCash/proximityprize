@@ -1,0 +1,13 @@
+PART A: drift of the REM statistic u = 2 d G(M) over the recorded p-sweep
+   source: _out_s16_l11_brw_rem_full.txt, rows with n >= 64: 1464
+   second-order coefficient kappa_hat = 0.508 +- 0.014   [REM 0.5, BRW 1.5]
+   slope of log u on log log d, intercept per n: 0.105 +- 0.112   [REM 0, BRW 1]
+   n=64: primes=720  log2 d in [6.1, 24.0]  mean log u=-0.511 (Exp(1): -0.577)  slope=0.228
+   n=256: primes=360  log2 d in [8.0, 24.0]  mean log u=-0.694 (Exp(1): -0.577)  slope=-0.072
+   n=1024: primes=240  log2 d in [10.0, 22.0]  mean log u=-0.353 (Exp(1): -0.577)  slope=-0.184
+   n=4096: primes=144  log2 d in [12.0, 20.1]  mean log u=-0.825 (Exp(1): -0.577)  slope=0.031
+   beta in [1.5,2.5): primes=281 mean u=0.983 se=0.062  mean log u=-0.626  KS p=0.945
+   beta in [2.5,3.5): primes=498 mean u=1.044 se=0.049  mean log u=-0.559  KS p=0.935
+   beta in [3.5,4.5): primes=445 mean u=0.967 se=0.041  mean log u=-0.610  KS p=0.510
+   beta in [4.5,6.0): primes=240 mean u=1.116 se=0.064  mean log u=-0.398  KS p=0.037
+   Predicted u inflation under BRW relative to REM: a factor log d = 4.2 to 16.6.

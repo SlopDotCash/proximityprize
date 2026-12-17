@@ -20,7 +20,7 @@ the assumptions behind them.
 
 ## How close are the two prize solutions?
 
-**17 December 2026** · [Starting revision](https://github.com/SlopDotCash/proximityprize/tree/191833e0681722b6a603cd366637b852171bf277) · [Updated Lean MCA ceiling](docs/research/proximity-gap/mca-pole-adjacency.md) · [Written list bound](docs/research/proximity-gap/joint-caps-half.md)
+**17 December 2026** · [Starting revision](https://github.com/SlopDotCash/proximityprize/tree/a4b431257dbc7db344e4a35fd2401505e0abf6c6) · [Updated Lean MCA ceiling](docs/research/proximity-gap/mca-pole-adjacency.md) · [Written list bound](docs/research/proximity-gap/joint-caps-half.md)
 
 **Both exact thresholds remain open in the general case.** At half rate,
 the written proofs leave **175,524,483** undecided error counts for MCA
@@ -37,7 +37,7 @@ count and exhibit failure at the next one.
 | Challenge | Gap closed in Lean | Gap closed with written proofs | Gap still open | Proof infrastructure (est.) | Full solution (est.) |
 |---|---:|---:|---:|---:|---:|
 | Mutual correlated agreement (MCA) | 20.95% | 25.82% | **74.18%** | 75–85% | 20–30% |
-| List decoding | 26.17% | 28.64% | **71.36%** | 80–90% | 25–35% |
+| List decoding | 26.29% | 28.64% | **71.36%** | 80–90% | 25–35% |
 
 The gap columns measure uncertainty between the Johnson radius and capacity.
 The open share uses the strongest written bounds, which include
@@ -65,7 +65,7 @@ The reference is the [Dao–Kominers–Thaler first-order curve](https://opencry
 evaluated at each rate in the [literature survey](docs/research/proximity-gap/surveys/2026-11-27-contract-and-literature.md).
 At half rate the written bounds exceed that curve by **1.080 percentage points
 for MCA** and **1.721 points for lists**. Lean alone certifies **31.1693%**
-for MCA (+0.51% relative) and **32.3414%** for lists (+4.29% relative).
+for MCA (+0.51% relative) and **32.3879%** for lists (+4.44% relative).
 
 Across the four rates, the reference accounts for **13.15%** of the
 Johnson-to-capacity interval. Written safety bounds cover another
@@ -123,7 +123,7 @@ since the start of the comparison, using its own pinned revision.
    reaches 722,292,558 agreements, adding 442 safe errors to the
    [weighted comparison](docs/research/proximity-gap/combined-722293.md).
    Closing the gap from Lean to the written half-rate bound would certify
-   **4,186,483** more safe errors. Derive the chart ranks from an over-budget
+   **3,687,303** more safe errors. Derive the chart ranks from an over-budget
    list, then handle singular intersections and count the candidates on
    each surviving component. The [one-fraction estimate](docs/research/proximity-gap/section-interpolation.md)
    handles proper intersections given smooth local coordinates.

@@ -1,0 +1,106 @@
+# n=12 d=3 phi=4 columns=3 norm bound 2^28.5, 1 primes with product 2^31.0
+certificate n=12 d=3 dump=dump_12_3.txt listed=16
+verify n=12 d=3 p=2147483629 g=1803057106 listed=16 same=16 lower=0 higher=0 | delta1 hist: 3:16 4:0
+# n=12 d=4 phi=4 columns=6 norm bound 2^93.1, 4 primes with product 2^124.0
+certificate n=12 d=4 dump=dump_12_4.txt listed=8
+verify n=12 d=4 p=2147483629 g=1803057106 listed=8 same=8 lower=0 higher=0 | delta1 hist: 4:8 5:0 6:0
+verify n=12 d=4 p=2147483497 g=1234014362 listed=8 same=8 lower=0 higher=0 | delta1 hist: 4:8 5:0 6:0
+verify n=12 d=4 p=2147483353 g=1515282030 listed=8 same=8 lower=0 higher=0 | delta1 hist: 4:8 5:0 6:0
+verify n=12 d=4 p=2147483269 g=288859989 listed=8 same=8 lower=0 higher=0 | delta1 hist: 4:8 5:0 6:0
+# n=16 d=3 phi=8 columns=3 norm bound 2^57.1, 2 primes with product 2^62.0
+certificate n=16 d=3 dump=dump_16_3.txt listed=64
+verify n=16 d=3 p=2147483489 g=1550676160 listed=64 same=64 lower=0 higher=0 | delta1 hist: 3:64 4:0
+verify n=16 d=3 p=2147483249 g=2056890868 listed=64 same=64 lower=0 higher=0 | delta1 hist: 3:64 4:0
+# n=16 d=4 phi=8 columns=6 norm bound 2^186.1, 7 primes with product 2^217.0
+certificate n=16 d=4 dump=dump_16_4.txt listed=4328
+verify n=16 d=4 p=2147483489 g=1550676160 listed=4328 same=4328 lower=0 higher=0 | delta1 hist: 4:72 5:4256 6:0
+verify n=16 d=4 p=2147483249 g=2056890868 listed=4328 same=4328 lower=0 higher=0 | delta1 hist: 4:72 5:4256 6:0
+verify n=16 d=4 p=2147483137 g=38373349 listed=4328 same=4328 lower=0 higher=0 | delta1 hist: 4:72 5:4256 6:0
+verify n=16 d=4 p=2147482817 g=1896380667 listed=4328 same=4328 lower=0 higher=0 | delta1 hist: 4:72 5:4256 6:0
+verify n=16 d=4 p=2147482801 g=1541819067 listed=4328 same=4328 lower=0 higher=0 | delta1 hist: 4:72 5:4256 6:0
+verify n=16 d=4 p=2147482577 g=1644598515 listed=4328 same=4328 lower=0 higher=0 | delta1 hist: 4:72 5:4256 6:0
+verify n=16 d=4 p=2147482481 g=168667441 listed=4328 same=4328 lower=0 higher=0 | delta1 hist: 4:72 5:4256 6:0
+# n=18 d=6 phi=6 columns=9 norm bound 2^319.0, 11 primes with product 2^341.0
+certificate n=18 d=6 dump=dump_18_6.txt listed=11236
+verify n=18 d=6 p=2147483647 g=1337788149 listed=11236 same=11236 lower=0 higher=0 | delta1 hist: 6:4 7:0 8:11232 9:0
+verify n=18 d=6 p=2147483629 g=263058988 listed=11236 same=11236 lower=0 higher=0 | delta1 hist: 6:4 7:0 8:11232 9:0
+verify n=18 d=6 p=2147483323 g=1457610177 listed=11236 same=11236 lower=0 higher=0 | delta1 hist: 6:4 7:0 8:11232 9:0
+verify n=18 d=6 p=2147483269 g=711764255 listed=11236 same=11236 lower=0 higher=0 | delta1 hist: 6:4 7:0 8:11232 9:0
+verify n=18 d=6 p=2147483179 g=558562727 listed=11236 same=11236 lower=0 higher=0 | delta1 hist: 6:4 7:0 8:11232 9:0
+verify n=18 d=6 p=2147483053 g=2115899828 listed=11236 same=11236 lower=0 higher=0 | delta1 hist: 6:4 7:0 8:11232 9:0
+verify n=18 d=6 p=2147482873 g=217623845 listed=11236 same=11236 lower=0 higher=0 | delta1 hist: 6:4 7:0 8:11232 9:0
+verify n=18 d=6 p=2147482819 g=603043817 listed=11236 same=11236 lower=0 higher=0 | delta1 hist: 6:4 7:0 8:11232 9:0
+verify n=18 d=6 p=2147482801 g=385753009 listed=11236 same=11236 lower=0 higher=0 | delta1 hist: 6:4 7:0 8:11232 9:0
+verify n=18 d=6 p=2147482693 g=247105221 listed=11236 same=11236 lower=0 higher=0 | delta1 hist: 6:4 7:0 8:11232 9:0
+verify n=18 d=6 p=2147482621 g=513846878 listed=11236 same=11236 lower=0 higher=0 | delta1 hist: 6:4 7:0 8:11232 9:0
+# n=21 d=7 phi=12 columns=9 norm bound 2^725.1, 24 primes with product 2^744.0
+certificate n=21 d=7 dump=dump_21_7.txt listed=190
+verify n=21 d=7 p=2147483647 g=1180629309 listed=190 same=190 lower=0 higher=0 | delta1 hist: 7:1 8:0 9:189 10:0
+verify n=21 d=7 p=2147483563 g=1873447694 listed=190 same=190 lower=0 higher=0 | delta1 hist: 7:1 8:0 9:189 10:0
+verify n=21 d=7 p=2147483353 g=2069642927 listed=190 same=190 lower=0 higher=0 | delta1 hist: 7:1 8:0 9:189 10:0
+verify n=21 d=7 p=2147483269 g=188759305 listed=190 same=190 lower=0 higher=0 | delta1 hist: 7:1 8:0 9:189 10:0
+verify n=21 d=7 p=2147483059 g=216233721 listed=190 same=190 lower=0 higher=0 | delta1 hist: 7:1 8:0 9:189 10:0
+verify n=21 d=7 p=2147482681 g=1688517340 listed=190 same=190 lower=0 higher=0 | delta1 hist: 7:1 8:0 9:189 10:0
+verify n=21 d=7 p=2147482093 g=799995531 listed=190 same=190 lower=0 higher=0 | delta1 hist: 7:1 8:0 9:189 10:0
+verify n=21 d=7 p=2147481967 g=1192454986 listed=190 same=190 lower=0 higher=0 | delta1 hist: 7:1 8:0 9:189 10:0
+verify n=21 d=7 p=2147481883 g=1111782753 listed=190 same=190 lower=0 higher=0 | delta1 hist: 7:1 8:0 9:189 10:0
+verify n=21 d=7 p=2147481673 g=151307688 listed=190 same=190 lower=0 higher=0 | delta1 hist: 7:1 8:0 9:189 10:0
+verify n=21 d=7 p=2147481337 g=1094793599 listed=190 same=190 lower=0 higher=0 | delta1 hist: 7:1 8:0 9:189 10:0
+verify n=21 d=7 p=2147480791 g=732831047 listed=190 same=190 lower=0 higher=0 | delta1 hist: 7:1 8:0 9:189 10:0
+verify n=21 d=7 p=2147480707 g=1546712188 listed=190 same=190 lower=0 higher=0 | delta1 hist: 7:1 8:0 9:189 10:0
+verify n=21 d=7 p=2147480623 g=2118466061 listed=190 same=190 lower=0 higher=0 | delta1 hist: 7:1 8:0 9:189 10:0
+verify n=21 d=7 p=2147480161 g=2137784994 listed=190 same=190 lower=0 higher=0 | delta1 hist: 7:1 8:0 9:189 10:0
+verify n=21 d=7 p=2147479657 g=113340787 listed=190 same=190 lower=0 higher=0 | delta1 hist: 7:1 8:0 9:189 10:0
+verify n=21 d=7 p=2147479573 g=1576196436 listed=190 same=190 lower=0 higher=0 | delta1 hist: 7:1 8:0 9:189 10:0
+verify n=21 d=7 p=2147479531 g=1572428018 listed=190 same=190 lower=0 higher=0 | delta1 hist: 7:1 8:0 9:189 10:0
+verify n=21 d=7 p=2147479489 g=1267700063 listed=190 same=190 lower=0 higher=0 | delta1 hist: 7:1 8:0 9:189 10:0
+verify n=21 d=7 p=2147479447 g=1099169357 listed=190 same=190 lower=0 higher=0 | delta1 hist: 7:1 8:0 9:189 10:0
+verify n=21 d=7 p=2147478859 g=581270603 listed=190 same=190 lower=0 higher=0 | delta1 hist: 7:1 8:0 9:189 10:0
+verify n=21 d=7 p=2147478733 g=182283301 listed=190 same=190 lower=0 higher=0 | delta1 hist: 7:1 8:0 9:189 10:0
+verify n=21 d=7 p=2147478649 g=816215058 listed=190 same=190 lower=0 higher=0 | delta1 hist: 7:1 8:0 9:189 10:0
+verify n=21 d=7 p=2147478481 g=2047095180 listed=190 same=190 lower=0 higher=0 | delta1 hist: 7:1 8:0 9:189 10:0
+# n=24 d=8 phi=8 columns=12 norm bound 2^760.5, 25 primes with product 2^775.0
+certificate n=24 d=8 dump=dump_24_8.txt listed=10456
+verify n=24 d=8 p=2147483497 g=138348335 listed=10456 same=10456 lower=0 higher=0 | delta1 hist: 8:8 9:0 10:1680 11:8768 12:0
+verify n=24 d=8 p=2147483353 g=279001241 listed=10456 same=10456 lower=0 higher=0 | delta1 hist: 8:8 9:0 10:1680 11:8768 12:0
+verify n=24 d=8 p=2147483137 g=2056559897 listed=10456 same=10456 lower=0 higher=0 | delta1 hist: 8:8 9:0 10:1680 11:8768 12:0
+verify n=24 d=8 p=2147482921 g=1669785914 listed=10456 same=10456 lower=0 higher=0 | delta1 hist: 8:8 9:0 10:1680 11:8768 12:0
+verify n=24 d=8 p=2147482873 g=413531539 listed=10456 same=10456 lower=0 higher=0 | delta1 hist: 8:8 9:0 10:1680 11:8768 12:0
+verify n=24 d=8 p=2147482801 g=537457967 listed=10456 same=10456 lower=0 higher=0 | delta1 hist: 8:8 9:0 10:1680 11:8768 12:0
+verify n=24 d=8 p=2147482681 g=1111654151 listed=10456 same=10456 lower=0 higher=0 | delta1 hist: 8:8 9:0 10:1680 11:8768 12:0
+verify n=24 d=8 p=2147482417 g=427174136 listed=10456 same=10456 lower=0 higher=0 | delta1 hist: 8:8 9:0 10:1680 11:8768 12:0
+verify n=24 d=8 p=2147482273 g=1359262469 listed=10456 same=10456 lower=0 higher=0 | delta1 hist: 8:8 9:0 10:1680 11:8768 12:0
+verify n=24 d=8 p=2147482081 g=1084952925 listed=10456 same=10456 lower=0 higher=0 | delta1 hist: 8:8 9:0 10:1680 11:8768 12:0
+verify n=24 d=8 p=2147481937 g=950986362 listed=10456 same=10456 lower=0 higher=0 | delta1 hist: 8:8 9:0 10:1680 11:8768 12:0
+verify n=24 d=8 p=2147481793 g=2144128501 listed=10456 same=10456 lower=0 higher=0 | delta1 hist: 8:8 9:0 10:1680 11:8768 12:0
+verify n=24 d=8 p=2147481673 g=473351843 listed=10456 same=10456 lower=0 higher=0 | delta1 hist: 8:8 9:0 10:1680 11:8768 12:0
+verify n=24 d=8 p=2147481529 g=224074094 listed=10456 same=10456 lower=0 higher=0 | delta1 hist: 8:8 9:0 10:1680 11:8768 12:0
+verify n=24 d=8 p=2147481337 g=1157375839 listed=10456 same=10456 lower=0 higher=0 | delta1 hist: 8:8 9:0 10:1680 11:8768 12:0
+verify n=24 d=8 p=2147480641 g=1934866376 listed=10456 same=10456 lower=0 higher=0 | delta1 hist: 8:8 9:0 10:1680 11:8768 12:0
+verify n=24 d=8 p=2147480161 g=1807712198 listed=10456 same=10456 lower=0 higher=0 | delta1 hist: 8:8 9:0 10:1680 11:8768 12:0
+verify n=24 d=8 p=2147479897 g=2001158919 listed=10456 same=10456 lower=0 higher=0 | delta1 hist: 8:8 9:0 10:1680 11:8768 12:0
+verify n=24 d=8 p=2147479753 g=907645439 listed=10456 same=10456 lower=0 higher=0 | delta1 hist: 8:8 9:0 10:1680 11:8768 12:0
+verify n=24 d=8 p=2147479681 g=1162271140 listed=10456 same=10456 lower=0 higher=0 | delta1 hist: 8:8 9:0 10:1680 11:8768 12:0
+verify n=24 d=8 p=2147479657 g=894746592 listed=10456 same=10456 lower=0 higher=0 | delta1 hist: 8:8 9:0 10:1680 11:8768 12:0
+verify n=24 d=8 p=2147479513 g=1179050528 listed=10456 same=10456 lower=0 higher=0 | delta1 hist: 8:8 9:0 10:1680 11:8768 12:0
+verify n=24 d=8 p=2147479489 g=924018564 listed=10456 same=10456 lower=0 higher=0 | delta1 hist: 8:8 9:0 10:1680 11:8768 12:0
+verify n=24 d=8 p=2147479273 g=131011736 listed=10456 same=10456 lower=0 higher=0 | delta1 hist: 8:8 9:0 10:1680 11:8768 12:0
+verify n=24 d=8 p=2147479129 g=1833456703 listed=10456 same=10456 lower=0 higher=0 | delta1 hist: 8:8 9:0 10:1680 11:8768 12:0
+CERT DONE
+# n=20 d=6 phi=8 columns=9 norm bound 2^425.3, 14 primes with product 2^434.0
+certificate n=20 d=6 dump=dump_20_6.txt listed=118540
+verify n=20 d=6 p=2147482921 g=759095567 listed=118540 same=118540 lower=0 higher=0 | delta1 hist: 6:0 7:0 8:118540 9:0
+verify n=20 d=6 p=2147482801 g=1009397440 listed=118540 same=118540 lower=0 higher=0 | delta1 hist: 6:0 7:0 8:118540 9:0
+verify n=20 d=6 p=2147482681 g=277336799 listed=118540 same=118540 lower=0 higher=0 | delta1 hist: 6:0 7:0 8:118540 9:0
+verify n=20 d=6 p=2147482661 g=868473339 listed=118540 same=118540 lower=0 higher=0 | delta1 hist: 6:0 7:0 8:118540 9:0
+verify n=20 d=6 p=2147482621 g=1471661433 listed=118540 same=118540 lower=0 higher=0 | delta1 hist: 6:0 7:0 8:118540 9:0
+verify n=20 d=6 p=2147482501 g=1826856468 listed=118540 same=118540 lower=0 higher=0 | delta1 hist: 6:0 7:0 8:118540 9:0
+verify n=20 d=6 p=2147482481 g=118299971 listed=118540 same=118540 lower=0 higher=0 | delta1 hist: 6:0 7:0 8:118540 9:0
+verify n=20 d=6 p=2147482361 g=2124112165 listed=118540 same=118540 lower=0 higher=0 | delta1 hist: 6:0 7:0 8:118540 9:0
+verify n=20 d=6 p=2147482121 g=1911021188 listed=118540 same=118540 lower=0 higher=0 | delta1 hist: 6:0 7:0 8:118540 9:0
+verify n=20 d=6 p=2147482081 g=554914202 listed=118540 same=118540 lower=0 higher=0 | delta1 hist: 6:0 7:0 8:118540 9:0
+verify n=20 d=6 p=2147482021 g=613104516 listed=118540 same=118540 lower=0 higher=0 | delta1 hist: 6:0 7:0 8:118540 9:0
+verify n=20 d=6 p=2147481901 g=1746946172 listed=118540 same=118540 lower=0 higher=0 | delta1 hist: 6:0 7:0 8:118540 9:0
+verify n=20 d=6 p=2147480941 g=249420275 listed=118540 same=118540 lower=0 higher=0 | delta1 hist: 6:0 7:0 8:118540 9:0
+verify n=20 d=6 p=2147480921 g=614121198 listed=118540 same=118540 lower=0 higher=0 | delta1 hist: 6:0 7:0 8:118540 9:0
+CERT20 DONE

@@ -1,5 +1,9 @@
 # Pinned agreements sharpen all four list bounds
 
+For subsequent improvements, see the
+[weighted Taylor profiles](weighted-list-profiles.md) and the
+[current operational bounds](full-prize-review.md).
+
 Fix $n=2^{30}$, a prime $p$ at least the BLS scalar prime, an injective
 evaluation grid and an arbitrary interleaving width. Every closed ball
 through the error count in the second column has list size at most

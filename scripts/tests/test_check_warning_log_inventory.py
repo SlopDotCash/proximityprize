@@ -51,6 +51,17 @@ class MalformedInventory(unittest.TestCase):
         self.assertIn("ERROR: cannot read source inventory", err)
         self.assertNotIn("Traceback", err)
 
+    def test_deeply_nested_json_fails_with_clean_error(self):
+        # The JSON decoder can exceed Python’s recursion limit in C.
+        depth = 20_000
+        inv = self._inventory("deep.json", "[" * depth + "]" * depth)
+        code, _out, err = run_main(
+            ["check-warning-log", str(self.log), "--source-inventory", str(inv)]
+        )
+        self.assertEqual(code, 1)
+        self.assertIn("ERROR: cannot read source inventory", err)
+        self.assertNotIn("Traceback", err)
+
     def test_missing_files_key_fails_with_clean_error(self):
         inv = self._inventory("nokey.json", "{}")
         code, _out, err = run_main(
