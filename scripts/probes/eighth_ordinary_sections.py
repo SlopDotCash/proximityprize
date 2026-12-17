@@ -75,9 +75,10 @@ def core(A):
     cap = n - F(L * (M * A - (M - m) * D) - D * K - n * R(m), R(M) - R(m))
     debt = F((M - m) * L, R(M) - R(m))
     require(debt <= F(13, 5) and cap > 0 and M * A + b * D < c.P, "core inequality")
-    require(H >= b and 25 * D < c.P and (2 * D + 2) * (A - D) >= n, "descent guards")
+    require(H >= b and 27 * D < c.P and (2 * D + 2) * (A - D) >= n, "descent guards")
     off = H * ((4 * D + 2) * b - 2 * D) + b * (n - A + 1)
-    on = 558 * ((4 * D + 2) * 11 - 2 * D) + 11 * (n - A + 1)
+    v = 12 if A == 321600000 else 11
+    on = 558 * ((4 * D + 2) * v - 2 * D) + v * (n - A + 1)
     return cap, on, off
 
 
@@ -90,11 +91,13 @@ def tabulate(name, row, z, U, hmin, d, i, j, A):
         "signed chamber",
     )
     require(
-        (U is None) == (z is None) and 2 <= d <= 13 and max(hmin, d) <= y <= 560,
+        (U is None) == (z is None)
+        and 2 <= d <= (14 if A == 321600000 else 13)
+        and max(hmin, d) <= y <= 560,
         "degree chamber",
     )
     require(
-        hi <= (16 if A == 321700000 else 15) * D
+        hi <= {321850000: 15, 321700000: 16, 321600000: 17}[A] * D
         and b in [4, 5]
         and (b == 5 or (i - j) % 3 == 0),
         "caps",
@@ -148,12 +151,30 @@ def partition_checks(key, A, d, cap, margin, beta, delta):
         set(ROWS[key]) == {"".join(map(str, p)) for p in cases},
         ("complete census", key, d),
     )
+    prices = {p: ROWS[key]["".join(map(str, p))] for p in cases}
+    return check_prices(key, A, cap, margin, beta, delta - 3 * D, prices, 0)
+
+
+def excess_choices(dims, es, ms, v, loss, prices):
+    if v or loss == 0:
+        yield loss, 0
+        return
+    possible = [j for j, (d, m) in enumerate(zip(dims, ms)) if 2 <= m < d]
+    for bits in product((0, 1), repeat=len(possible)):
+        active = [j for j, b in zip(possible, bits) if b]
+        extra = sum(es[j] * (dims[j] - ms[j]) for j in active)
+        extra_cost = 2 * sum(prices[j] for j in active)
+        yield min(loss, extra), extra_cost
+
+
+def check_prices(key, A, cap, margin, beta, budget, prices, loss):
+    """Check every local state against one global price per moment."""
     worst = None
     states = 0
-    for p in sorted(cases):
+    for p in sorted(prices):
         es = sorted(set(p))
         ds = [p.count(e) for e in es]
-        row = ROWS[key]["".join(map(str, p))]
+        row = prices[p]
         lam, vert, *coeffs = row
         require(all(type(t) is int for t in row), "integer prices")
         require(
@@ -163,7 +184,8 @@ def partition_checks(key, A, d, cap, margin, beta, delta):
         idx = 0
         charges = []
         debts = [F(0)] * len(ds)
-        base = lam * (delta - (3 + sum(p)) * D)
+        base = lam * (budget - sum(p) * D)
+        disc = {}
 
         def add(fn, intercept, slope):
             nonlocal idx, base
@@ -176,6 +198,7 @@ def partition_checks(key, A, d, cap, margin, beta, delta):
 
         for j, dj in enumerate(ds):
             if dj > 1:
+                disc[j] = coeffs[idx]
                 add(
                     lambda s, j=j: s[j] * (s[j] - 1),
                     2 * dj * (dj - 1) * D,
@@ -199,23 +222,115 @@ def partition_checks(key, A, d, cap, margin, beta, delta):
         for v in range((len(margin) + 1) // 2 + 1):
             for s in product(*(range(dj + 1) for dj in ds)):
                 contact = 2 * v + sum(x * e for x, e in zip(s, es))
-                local = (
-                    min(margin[: contact + 1])
-                    + vert * v
-                    + sum(cost * fn(s) for cost, fn in charges)
-                )
-                minimum = local if minimum is None else min(minimum, local)
-                states += 1
+                charge = vert * v + sum(cost * fn(s) for cost, fn in charges)
+                for extra, cost in excess_choices(ds, es, s, v, loss, disc):
+                    local = min(margin[: contact + extra + 1]) + charge + cost
+                    minimum = local if minimum is None else min(minimum, local)
+                    states += 1
         gap = minimum - base / n
         require(gap > 0, ("weighted contradiction", key, p, gap))
         worst = min(worst, (gap, p)) if worst is not None else (gap, p)
-    return len(cases), states, worst
+    return len(prices), states, worst
+
+
+def top_index():
+    """Extract each of the six possible first nonzero coefficients."""
+    from probe_mca_eighth_integral_rows import table, solve, monomials
+
+    tests = [
+        ((1, 1, 1), 0, 11),
+        ((0, 3, 0), 0, 11),
+        ((2, 2, 0), 1, 10),
+        ((3, 0, 1), 1, 10),
+        ((4, 1, 0), 1, 10),
+        ((6, 0, 0), 2, 8),
+    ]
+    require(set(monomials(6, 1, 0)) == {t[0] for t in tests}, "top coefficient census")
+    deleted = set()
+    count = 0
+    den = 1
+    for target, loss, cap in tests:
+        require(
+            14 - sum(target) <= cap and loss == {11: 0, 10: 1, 8: 2}[cap],
+            "degree and contact",
+        )
+        for a in range(7):
+            # Specialization at T=0 allows no loss.
+            limit = 6 - sum(target) + a + (loss if a else 0)
+            _, rows = table(6, 1, a, limit)
+            allowed = {
+                r: {m: v for m, v in col.items() if m not in deleted}
+                for r, col in rows.items()
+            }
+            d, _ = solve(allowed, target)
+            den = lcm(den, d)
+            count += 1
+        deleted.add(target)
+    require(count == 42 and 6 % den == 0, ("chart denominators", count, den))
+    print("top coefficient identities", count, "denominator", den, flush=True)
+
+
+def verify_top14(rows, A, core, on, off):
+    from eighth_top_prices import TOP14
+
+    top_index()
+    name, row, z, U = next(r for r in rows if r[0] == "E3x14")
+    w, a, x, y, dl, dh, lo, hi, m, W, L, V, H, i, b = row
+    require((w, a, z, dl, dh, lo, b) == (6, 1, 3, 14, 14, 14 * D, 5), "degree-14 row")
+    margin, beta, anchor, count = tabulate(name, row, z, U, 185, 14, i, 0, A)
+    require(
+        anchor == 14 * D and hi <= 17 * D and set(TOP14) == {8, 10, 11}, "degree bounds"
+    )
+    total = states = 0
+    for cap, loss in ((11, 0), (10, 1), (8, 2)):
+        cases = {p for a in range(cap + 1) for p in charts.partitions(a)}
+        require(set(TOP14[cap]) == cases, "all multiplicity partitions")
+        sizes, s, poorest = check_prices(
+            cap, A, core, margin, beta, cap * D, TOP14[cap], loss
+        )
+        print(
+            "top coefficient group",
+            cap,
+            "loss",
+            loss,
+            "partitions",
+            sizes,
+            "states",
+            s,
+            "margin",
+            int(poorest[0]),
+            poorest[1],
+            flush=True,
+        )
+        total += sizes
+        states += s
+    fee = min(
+        c.mixed((y, dh, w), (H, V, W), True, L),
+        c.combined_mixed((y, dh, w), (H, V, W), U, z),
+    )
+    require(off <= fee and on + fee + c.prefix((0, 0, 0)) <= c.B, "degree-14 fee")
+    require((count, total, states) == (74, 401, 72695), "degree-14 census")
+    print(
+        "degree-14 ranks",
+        count,
+        "partitions",
+        total,
+        "states",
+        states,
+        "proper plus on",
+        fee + on,
+        flush=True,
+    )
+    return {(name, 14): ((185, y), fee, on)}
 
 
 def verify(rows, A):
-    require(A in (321850000, 321700000), "certified eighth-rate parameters")
-    expanded = A == 321700000
-    expected = (22, 4452, 374, 56377) if expanded else (21, 4304, 374, 56377)
+    require(A in (321850000, 321700000, 321600000), "certified eighth-rate parameters")
+    expected = {
+        321850000: (21, 4304, 374, 56377),
+        321700000: (22, 4452, 374, 56377),
+        321600000: (23, 4596, 374, 56377),
+    }[A]
     local()
     cap, on, off = core(A)
     cert = {}
@@ -225,8 +340,13 @@ def verify(rows, A):
         if name not in PROFILES:
             continue
         hmin, dlo, dhi, i, j, i0 = PROFILES[name]
-        if name == "Q2high" and expanded:
+        if name == "Q2high" and A == 321700000:
             dhi = 13
+        if A == 321600000:
+            if name == "Q2high":
+                hmin, dhi, i, j = 95, 14, 1710, 285
+            if name == "E3x":
+                i, j = 40100, 2500
         w, a, x, y, dl, dh, lo, hi, m, W, L, V, H, old, b = row
         require(dl <= dlo <= dhi <= dh and (a == 2) == (i0 is None), "target shape")
         gg = (y, max(dh, w + 3), w)
@@ -239,7 +359,10 @@ def verify(rows, A):
             ("charge", name, fee, on, off),
         )
         for d in range(dlo, dhi + 1):
-            require(d - 2 <= 11 and (a == 2 or d - 3 <= 10), "coefficient cap")
+            require(
+                d - 2 <= (12 if A == 321600000 else 11) and (a == 2 or d - 3 <= 10),
+                "coefficient cap",
+            )
             margins, _, _, count = tabulate(name, row, z, U, hmin, d, i, j, A)
             require(min(margins) > 0, ("ordinary", name, d, min(margins)))
             ranks += count
@@ -290,4 +413,6 @@ def verify(rows, A):
         states,
         flush=True,
     )
+    if A == 321600000:
+        cert.update(verify_top14(rows, A, cap, on, off))
     return cert

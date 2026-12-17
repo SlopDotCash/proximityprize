@@ -80,13 +80,13 @@ ceilings are in the linked list table.
 |---|---:|---:|---:|---:|---:|
 | 1/2 | 314,491,699 | 332,969,542 | 351,505,564 | 346,051,824 | 528,482,305 |
 | 1/4 | 536,870,913 | 570,379,879 | 599,662,224 | 588,218,622 | 796,917,761 |
-| 1/8 | 694,116,762 | 731,154,480 | 763,069,705 | 752,041,824 | 931,135,489 |
+| 1/8 | 694,116,762 | 731,154,480 | 763,069,705 | 752,141,824 | 931,135,489 |
 | 1/16 | 805,306,370 | 839,549,996 | 869,444,371 | 860,170,824 | 1,002,438,657 |
 
 The table includes the [full-degree coefficient bound](list-top-coefficient.md)
 and [polar compression](mca-polar-terminal.md) at half rate,
 [two quartic intersections](quarter-multiplicity.md) at quarter rate,
-[the early degree split](mca-eighth-split.md) at eighth rate
+[leading coefficients](mca-eighth-top.md) at eighth rate
 and [product contact](sixteenth-product-bridge-03g.md) at sixteenth rate. The written first-failure tables are [list first failures](grand-list-experiments.md#what-still-needs-a-proof)
 and [MCA first failures](full-prize-review.md).
 Each lower endpoint is one greater than the last integer known safe.
