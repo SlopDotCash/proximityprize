@@ -125,3 +125,11 @@ function field. Projecting there gives the same bound for every
 interleaving width on an injective prime-field grid of length $2^{30}$.
 The numerical theorem for a specific profile must still verify the rank,
 source, guards and final charge.
+
+## Removing the product restriction
+
+When $r<k$, each lift coordinate has degree at most the incidence price.
+The [finite-fibre argument](fiber-cut-incidence.md) applies that bound
+one coordinate at a time. It removes the restriction on the product of
+the weights from the regular count. The distinct-root and Taylor
+hypotheses still apply.

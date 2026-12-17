@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · The regular Taylor count now allows more lifts per solution.**
+[Finite fibres](fiber-cut-incidence.md) replace the product bound
+$\prod_i w_i\le R$ with individual coordinate bounds, automatic when
+$r<k$. Lean checks the affine and rational incidence arguments and
+the weighted regular count over any field satisfying the stated
+characteristic conditions. This extends the admissible weights and
+leaves the numerical certificates unchanged.
+
 **2026-12-17 · Half-rate MCA safety through 344,569,193 errors.**
 The [moving primary argument](mca-moving-primary.md) raises the
 written first-failure floor by **20,308** on every injective grid

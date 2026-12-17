@@ -610,6 +610,8 @@ import ArkLib.Research.ProximityGap.Frontier.FarCosetCardLower
 import ArkLib.Research.ProximityGap.Frontier.FarLineProxyBelowJohnson
 import ArkLib.Research.ProximityGap.Frontier.FejerPeriodAlignment
 import ArkLib.Research.ProximityGap.Frontier.FermatPowerMoment
+import ArkLib.Research.ProximityGap.Frontier.FiberCutIncidence
+import ArkLib.Research.ProximityGap.Frontier.FiberCutIncidenceChecks
 import ArkLib.Research.ProximityGap.Frontier.FiberReverseRatio
 import ArkLib.Research.ProximityGap.Frontier.FieldListAtMinimumDistance
 import ArkLib.Research.ProximityGap.Frontier.FieldSizeProjection
@@ -623,6 +625,7 @@ import ArkLib.Research.ProximityGap.Frontier.FineGridWideLists
 import ArkLib.Research.ProximityGap.Frontier.FiniteFibreIncidence
 import ArkLib.Research.ProximityGap.Frontier.FiniteFingerprintCount
 import ArkLib.Research.ProximityGap.Frontier.FiniteGaussianNullity
+import ArkLib.Research.ProximityGap.Frontier.FiniteMapDegreeBoundary
 import ArkLib.Research.ProximityGap.Frontier.FiniteNormalizationColength
 import ArkLib.Research.ProximityGap.Frontier.FiniteObstructionGoodPrime
 import ArkLib.Research.ProximityGap.Frontier.FirstInteriorLevelDirectionBlind
@@ -1725,6 +1728,7 @@ import ArkLib.Research.ProximityGap.Frontier.RatioProductNorm
 import ArkLib.Research.ProximityGap.Frontier.RatioProductNormSieve
 import ArkLib.Research.ProximityGap.Frontier.RatioProfileDegreeObstruction
 import ArkLib.Research.ProximityGap.Frontier.RationalFiberEndpoint
+import ArkLib.Research.ProximityGap.Frontier.RationalFiberIncidence
 import ArkLib.Research.ProximityGap.Frontier.RationalObservableHankel
 import ArkLib.Research.ProximityGap.Frontier.RationalTetrahedronLimits
 import ArkLib.Research.ProximityGap.Frontier.RawJacobianWindow
@@ -2369,11 +2373,13 @@ import ArkLib.Research.ProximityGap.Frontier.WF407_T371_01_CensusMomentDepth
 import ArkLib.Research.ProximityGap.Frontier.WF407_T389_03_PhaseInert
 import ArkLib.Research.ProximityGap.Frontier.WF407_T400_05_defect
 import ArkLib.Research.ProximityGap.Frontier.WeightedCappedList
+import ArkLib.Research.ProximityGap.Frontier.WeightedFiberPricing
 import ArkLib.Research.ProximityGap.Frontier.WeightedHessianResultant
 import ArkLib.Research.ProximityGap.Frontier.WeightedHodgeWindows
 import ArkLib.Research.ProximityGap.Frontier.WeightedJetResultant
 import ArkLib.Research.ProximityGap.Frontier.WeightedList64
 import ArkLib.Research.ProximityGap.Frontier.WeightedPinnedCount
+import ArkLib.Research.ProximityGap.Frontier.WeightedPinnedFiniteMap
 import ArkLib.Research.ProximityGap.Frontier.WeightedPinnedList
 import ArkLib.Research.ProximityGap.Frontier.WeightedPinnedTaylor
 import ArkLib.Research.ProximityGap.Frontier.WeightedPinnedTests
