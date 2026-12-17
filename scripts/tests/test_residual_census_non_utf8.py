@@ -64,7 +64,17 @@ class ResidualCensusNonUtf8Tests(unittest.TestCase):
                 out.write_text("previous census\n", encoding="utf-8")
                 args = [str(SCRIPT), "--root", str(root), "--out", str(out)]
                 stderr = io.StringIO()
-                with patch.object(Path, "rglob", return_value=[bad]), \
+                # collect() walks the directory and checks each file before
+                # rejecting an unencodable path. Simulate only this entry.
+                fixture = folder / "Valid.lean"
+                fixture.write_text("def FooResidual : Prop := True\n", encoding="utf-8")
+                original_stat = Path.stat
+
+                def stat_file(path, *args, **kwargs):
+                    return original_stat(fixture if path == bad else path, *args, **kwargs)
+
+                with patch.object(os, "walk", return_value=[(bad.parent, [], [bad.name])]), \
+                        patch.object(Path, "stat", stat_file), \
                         patch.object(sys, "argv", args), contextlib.redirect_stderr(stderr):
                     self.assertEqual(residual_census.main(), 2)
                 diagnostic = stderr.getvalue()

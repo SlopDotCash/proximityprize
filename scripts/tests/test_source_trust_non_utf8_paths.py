@@ -8,6 +8,7 @@ every other one).
 
 from __future__ import annotations
 
+from contextlib import ExitStack
 import importlib.util
 import json
 import os
@@ -16,6 +17,11 @@ import subprocess
 import sys
 import tempfile
 import unittest
+
+if __package__:
+    from ._git_byte_paths import track_bytes
+else:
+    from _git_byte_paths import track_bytes
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "source-trust-audit.py"
@@ -29,17 +35,16 @@ SPEC.loader.exec_module(AUDIT)
 class NonUtf8PathTests(unittest.TestCase):
     def test_non_utf8_tracked_path_is_inventoried(self) -> None:
         previous = Path.cwd()
-        with tempfile.TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory() as directory, ExitStack() as stack:
             try:
                 os.chdir(directory)
                 subprocess.run(["git", "init", "-q"], check=True)
                 Path("ArkLib").mkdir()
-                bad = os.path.join(os.fsencode(directory), b"ArkLib", b"Bad\xff.lean")
-                with open(bad, "wb") as handle:
-                    handle.write(b"example : True := by sorry\n")
                 Path("ArkLib/Good.lean").write_text(
                     "example : True := by sorry\n", encoding="utf-8")
-                subprocess.run(["git", "add", "-A"], check=True)
+                subprocess.run(["git", "add", "ArkLib/Good.lean"], check=True)
+                track_bytes(Path("."), b"ArkLib/Bad\xff.lean",
+                            b"example : True := by sorry\n", stack)
                 tree = subprocess.check_output(
                     ["git", "write-tree"], text=True).strip()
                 for ref in [None, tree]:
