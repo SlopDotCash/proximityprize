@@ -111,6 +111,21 @@ class TitleTests(unittest.TestCase):
                 self.assertEqual(TITLE.main(["check-pr-title.py", "--strict", "bad title"]), 1)
         self.assertIn("::error title=Pull request title::", output.getvalue())
 
+    def test_missing_or_malformed_contributing_is_a_clean_error(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            missing = Path(directory) / "CONTRIBUTING.md"
+            with mock.patch.object(TITLE, "CONTRIBUTING", missing):
+                with mock.patch("sys.stderr", io.StringIO()) as output:
+                    self.assertEqual(
+                        TITLE.main(["check-pr-title.py", "fix: a title"]), 2)
+                self.assertIn("cannot read the allowed types", output.getvalue())
+            malformed = Path(directory) / "MALFORMED.md"
+            malformed.write_text("# Contributing\n\nNo type list here.\n")
+            with mock.patch.object(TITLE, "CONTRIBUTING", malformed):
+                with mock.patch("sys.stderr", io.StringIO()):
+                    self.assertEqual(
+                        TITLE.main(["check-pr-title.py", "fix: a title"]), 2)
+
     def test_strict_title_check_accepts_valid_format(self) -> None:
         with mock.patch("sys.stdout", io.StringIO()):
             self.assertEqual(TITLE.main(["check-pr-title.py", "--strict", "docs: explain the bounds"]), 0)

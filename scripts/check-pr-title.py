@@ -6,6 +6,7 @@ backticked names in the `**Types:**` list of CONTRIBUTING.md, so that list is th
 
 Usage: check-pr-title.py [--strict] [TITLE]. Without a title argument, read `PR_TITLE` from the
 environment. Findings are advisory by default. With `--strict`, an invalid format exits with 1.
+A missing or malformed type list exits with 2 in either mode.
 """
 
 from __future__ import annotations
@@ -92,7 +93,13 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--strict", action="store_true", help="Exit with 1 for an invalid format.")
     options = parser.parse_args(argv[1:])
     title = options.title
-    found = problems(title, allowed_types())
+    try:
+        types = allowed_types(CONTRIBUTING)
+    except (OSError, ValueError) as error:
+        print(f"Pull request title check failed: cannot read the allowed types "
+              f"from {CONTRIBUTING}: {error}", file=sys.stderr)
+        return 2
+    found = problems(title, types)
     github = os.environ.get("GITHUB_ACTIONS") == "true"
     suggestions = warnings(title)
     for advice in suggestions:
