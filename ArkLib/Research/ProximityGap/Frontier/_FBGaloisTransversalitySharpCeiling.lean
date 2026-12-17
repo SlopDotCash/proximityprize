@@ -237,7 +237,7 @@ theorem normSq_normProd_le_pow {ζ : ℂ} (hζ : IsPrimitiveRoot ζ (2 * m)) (hm
     rw [← Finset.mul_sum, hpar]
     field_simp
   have hlhs : ∏ t ∈ range m, z t ^ (m : ℝ)⁻¹ = (∏ t ∈ range m, z t) ^ (m : ℝ)⁻¹ :=
-    Real.finset_prod_rpow _ _ hz0 _
+    Real.finsetProd_rpow _ _ hz0 _
   rw [hrhs, hlhs] at hamgm
   have hprod0 : 0 ≤ ∏ t ∈ range m, z t := Finset.prod_nonneg hz0
   have hpow := pow_le_pow_left₀ (Real.rpow_nonneg hprod0 _) hamgm m
