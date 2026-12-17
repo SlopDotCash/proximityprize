@@ -569,6 +569,8 @@ def dependent_witness_trade_counterexample():
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run with assertions enabled")
     modes = {"--packing-extension", "--witness-trade"}
     if len(sys.argv[1:]) > 1 or not set(sys.argv[1:]) <= modes:
         print("usage: probe_half_radius_grassmann.py "
