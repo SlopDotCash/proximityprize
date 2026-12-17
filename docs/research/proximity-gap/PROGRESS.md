@@ -71,6 +71,15 @@ certificates. Lean proves local inequalities in each argument.
 | MCA | 1/8 | 751,741,825 | 199,888 | [Sparse derivatives](pp26-cascade.md) |
 | MCA | 1/16 | 860,030,152 | 48,327 | [Entry-specific charges](pp26-clips.md) |
 
+**2026-12-17 · A larger necessary locator degree and cubic rank.**
+At 549,453,955 agreements and combined dimension 133,
+[three omitted positions](cubic-locator-quotient.md) force locator
+degree at least $s+9$ for a list above the BLS budget. The space of
+cubic multiples has dimension at least $s+13$. The two lower bounds
+rise by one at $r\le64$ and by two at $r\le62$. Lean proves
+triangular independence, gluing and the numerical comparison. The
+application to the quotient and the two population bounds are written.
+
 **2026-12-17 · Equal ratio fields at combined dimension 133.**
 An over-budget list at the half-rate BLS predecessor must have
 [the same rational parameter on both sides](pp26-distinctfields.md)
