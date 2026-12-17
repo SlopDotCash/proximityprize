@@ -1024,12 +1024,15 @@ import ArkLib.Research.ProximityGap.Frontier.ListCenterEntropyCeiling
 import ArkLib.Research.ProximityGap.Frontier.ListCongruenceEighthDP
 import ArkLib.Research.ProximityGap.Frontier.ListCongruenceEighthR16
 import ArkLib.Research.ProximityGap.Frontier.ListContentReserve
+import ArkLib.Research.ProximityGap.Frontier.ListFourDeletion
 import ArkLib.Research.ProximityGap.Frontier.ListInterpolationBoundary
+import ArkLib.Research.ProximityGap.Frontier.ListPairMatching
 import ArkLib.Research.ProximityGap.Frontier.ListPairProjection
 import ArkLib.Research.ProximityGap.Frontier.ListPairSupport
 import ArkLib.Research.ProximityGap.Frontier.ListPairTriangle
 import ArkLib.Research.ProximityGap.Frontier.ListQuasirandomConcentration
 import ArkLib.Research.ProximityGap.Frontier.ListScalarExtension
+import ArkLib.Research.ProximityGap.Frontier.ListSeparated
 import ArkLib.Research.ProximityGap.Frontier.ListSidon
 import ArkLib.Research.ProximityGap.Frontier.ListSingleFactorBudget
 import ArkLib.Research.ProximityGap.Frontier.ListSupportForcedPair
@@ -1142,6 +1145,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaPairedRemoval
 import ArkLib.Research.ProximityGap.Frontier.McaPairedRemovalPrice
 import ArkLib.Research.ProximityGap.Frontier.McaPartialBudget
 import ArkLib.Research.ProximityGap.Frontier.McaPartialRestoration
+import ArkLib.Research.ProximityGap.Frontier.McaPatchLabels
 import ArkLib.Research.ProximityGap.Frontier.McaPolarMaximum
 import ArkLib.Research.ProximityGap.Frontier.McaPolarMoments
 import ArkLib.Research.ProximityGap.Frontier.McaPoleAdjacency
@@ -1341,6 +1345,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyCommonFrequency
 import ArkLib.Research.ProximityGap.Frontier.PaleyCommonPowers
 import ArkLib.Research.ProximityGap.Frontier.PaleyComplexBox
 import ArkLib.Research.ProximityGap.Frontier.PaleyConsecutiveMoments
+import ArkLib.Research.ProximityGap.Frontier.PaleyCoreArea
 import ArkLib.Research.ProximityGap.Frontier.PaleyCornerOperator
 import ArkLib.Research.ProximityGap.Frontier.PaleyCornerPhase
 import ArkLib.Research.ProximityGap.Frontier.PaleyCorrectionBudget
