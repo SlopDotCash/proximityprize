@@ -1,5 +1,18 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Linear-size-field RS list bounds do not reach the prize subgroup.**
+[Arc folding, subspace designs and Yuan-Zhu over mu_n](arc-folding-subgroup.md).
+The near-capacity `O(1/eps)` list results (Yuan-Zhu 2612.20746, AGG26b,
+Guruswami-Wang folded RS) all rest on a root-equidistribution step
+`sum_i min{r, ord_{x_i} F} <= nD/p + o(n)` for the subspace-design minor,
+proved by spreading roots over the orbit of a primitive ratio. For `E = mu_n`
+(single coset, ratio of order exactly `n`) the dilation hypothesis fails
+(`|mu_n*S| = 30n`, not `<= 2n`) and the root bound is violated by the factor
+`p/n`, since every root of a divisor of `X^n-1` lies in `mu_n`. No arc-folding
+hybrid beats order three: its advantage is on arc-aligned errors, the binding
+attacks are coset-aligned (J6). Exact probe `arc_equidistribution.py` (PASS).
+The surviving route is a coset dichotomy for the minor (Target D05). [C/P]
+
 **2026-12-17 · What the Paley lane can deliver for the prize.**
 [No proved chain runs from a Paley estimate to a prize bound](paley-prize-bridge.md).
 Every Paley link to Reed–Solomon codes goes from a list bound to Paley,
