@@ -5,6 +5,8 @@ import argparse
 
 if __name__ == "__main__":
     argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+    if not __debug__:
+        raise SystemExit("Run with assertions enabled")
 
 def depth_entry(L: int) -> int:
     return 11 if L == 2 else 3 * (2**L) - 3
