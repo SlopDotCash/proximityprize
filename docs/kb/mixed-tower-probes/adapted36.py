@@ -48,3 +48,8 @@ for t in (4,6,9):
             bad+=1
             if bad<=4: print(f"NO-GOOD t={t} |S|={len(S)} x={x}")
 print(f"cases: {tot}, no-good-completion: {bad}")
+if bad or not tot:
+    # A probe that found no-good completions (or tested no cases) must
+    # not exit 0: callers gating on the exit code would read a refuted
+    # completion claim as a pass.
+    raise SystemExit(1)
