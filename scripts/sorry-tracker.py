@@ -637,8 +637,12 @@ def process_sorries(sorries: list[dict], repo_name: str, reference_context: str,
 
 def main():
     check_dependencies()
+    # allow_abbrev=False: --diff/--dry/--lab must not be silently accepted
+    # as --diff-file/--dry-run/--label; a mistyped flag should fail loudly
+    # instead of filing issues under options the caller never spelled out.
     parser = argparse.ArgumentParser(
-        description="Find new 'sorry' statements in a git diff and create GitHub issues."
+        description="Find new 'sorry' statements in a git diff and create GitHub issues.",
+        allow_abbrev=False,
     )
     parser.add_argument(
         "--diff-file",
