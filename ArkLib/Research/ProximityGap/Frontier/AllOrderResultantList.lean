@@ -30,7 +30,7 @@ private theorem binomial_guard {K d R : ℕ}
 /-- A common price per unit of original jet degree. -/
 def unitCharge (r n A k K c ν : ℕ) : ℚ :=
   dimensionSensitiveIncidenceProduct n A k 1 (r + 1) * (1 + 2 * K * (ν - 1) : ℕ) ^ (r + 1) +
-  (2 * c : ℕ)* (dimensionSensitiveIncidenceProduct n A k 1 r * (2 * c * ν : ℕ) *
+  (2 * c : ℕ) * (dimensionSensitiveIncidenceProduct n A k 1 r * (2 * c * ν : ℕ) *
     (1 + 2 * K * (2 * c * ν - 1) : ℕ) ^ r)
 
 private theorem highest_last {Q : DifferentialPolynomial F (r + 1)}
@@ -42,28 +42,39 @@ private theorem highest_last {Q : DifferentialPolynomial F (r + 1)}
   congr 1
   exact le_antisymm (Fin.le_last _) (Finset.le_max' _ _ hm)
 
+
+/-- Per-degree price of a step whose lower-order equations cost `L` per jet degree. -/
+def stepPrice (r n A k K c ν : ℕ) (L : ℚ) : ℚ :=
+  dimensionSensitiveIncidenceProduct n A k 1 (r + 1) *
+    (1 + 2 * K * (ν - 1) : ℕ) ^ (r + 1) + (2 * c : ℕ) * L
+
+/-- The smaller equation can have arbitrary factors and may have an inactive top jet. -/
+def LowerBound {n : ℕ} (r A k R : ℕ) (domain : Fin n ↪ F) (received : Fin n → F)
+    (L : ℚ) : Prop :=
+  ∀ q : DifferentialPolynomial F r, q ≠ 0 → jetTotalDegree q ≤ R →
+    ∀ T : Finset (Polynomial F),
+      (∀ P ∈ T, P ∈ directJetAgreementSolutions q domain received k A) →
+        (T.card : ℚ) ≤ (jetTotalDegree q : ℚ) * L
+
 /-- An irreducible equation pays one regular charge at its full order.
 Its singular solutions are counted one order lower via the nonzero resultant. -/
-theorem irreducible_card {n A c ν : ℕ} (Q : DifferentialPolynomial F (r + 1)) (hQ : Irreducible Q)
+private theorem irreducible_step {n A c ν : ℕ} (Q : DifferentialPolynomial F (r + 1))
+    (hQ : Irreducible Q)
     (hc : 0 < c) (hdegree : jetTotalDegree Q ≤ ν) (htop : jetDegree Q (Fin.last (r + 1)) ≤ c)
     (K k : ℕ) (hK : r + 1 < K) (hkK : k ≤ K)
-    (domain : Fin n ↪ F) (received : Fin n → F) (hkA : k ≤ A) (hAn : A ≤ n)
+    (domain : Fin n ↪ F) (received : Fin n → F) (hkA : k ≤ A)
     (hchar : ringChar F = 0 ∨ max (K - 1) (2 * c * ν) < ringChar F)
+    {L : ℚ} (hL : 0 ≤ L) (low : LowerBound r A k (2 * c * ν) domain received L)
     (S : Finset (Polynomial F))
     (hS : ∀ P ∈ S, P ∈ directJetAgreementSolutions Q domain received k A) :
-    (S.card : ℚ) ≤ (jetTotalDegree Q : ℚ) * unitCharge r n A k K c ν := by
+    (S.card : ℚ) ≤ (jetTotalDegree Q : ℚ) * stepPrice r n A k K c ν L := by
   classical
   have hRν : ν ≤ 2 * c * ν := by nlinarith
   have hR : jetTotalDegree Q ≤ 2 * c * ν := hdegree.trans hRν
-  have hqchar : ringChar F = 0 ∨ max (K - 1) (jetTotalDegree Q) < ringChar F :=
-    hchar.imp_right (fun h => (max_le_max_left _ hR).trans_lt h)
   have hbin := binomial_guard (d := r + 1) hchar
-  have hp2 := dimensionSensitiveIncidenceProduct_nonneg n A k 1 r
   have hp3 := dimensionSensitiveIncidenceProduct_nonneg n A k 1 (r + 1)
   have hunit0 : 0 ≤ dimensionSensitiveIncidenceProduct n A k 1 (r + 1) *
       (1 + 2 * K * (ν - 1) : ℕ) ^ (r + 1) := by positivity
-  have hlow0 : 0 ≤ dimensionSensitiveIncidenceProduct n A k 1 r * (2 * c * ν : ℕ) *
-      (1 + 2 * K * (2 * c * ν - 1) : ℕ) ^ r := by positivity
   by_cases ht : jetDegree Q (Fin.last (r + 1)) = 0
   · let q := (JetSeparantElimination.presentation r Q).coeff 0
     have he : JetSeparantElimination.presentation r Q = Polynomial.C q := by
@@ -80,13 +91,14 @@ theorem irreducible_card {n A c ν : ℕ} (Q : DifferentialPolynomial F (r + 1))
       have hh := JetSeparantElimination.presentation_eval Q P
       rw [he, Polynomial.map_C, Polynomial.eval_C, hP] at hh
       exact hh
-    have hb := finite_common q hq K k (2 * c * ν) (by omega) hkK domain received hkA hAn
-      (hqd.trans hR) hchar S (fun P hP => ⟨hqs P (hS P hP).1, (hS P hP).2⟩)
+    have hb := low q hq (hqd.trans hR) S (fun P hP => ⟨hqs P (hS P hP).1, (hS P hP).2⟩)
     apply hb.trans
     have hqd' : (jetTotalDegree q : ℚ) ≤ jetTotalDegree Q := by exact_mod_cast hqd
     have hmul : (1 : ℚ) ≤ (2 * c : ℕ) := by exact_mod_cast (by omega : 1 ≤ 2 * c)
-    unfold unitCharge
-    nlinarith [mul_le_mul_of_nonneg_right hqd' hlow0]
+    apply (mul_le_mul_of_nonneg_right hqd' hL).trans
+    apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
+    unfold stepPrice
+    exact (le_mul_of_one_le_left hL hmul).trans (le_add_of_nonneg_left hunit0)
   · have hpos : 0 < jetDegree Q (Fin.last (r + 1)) := Nat.pos_of_ne_zero ht
     have hcast : (jetDegree Q (Fin.last (r + 1)) : F) ≠ 0 :=
       (jetDegreeCastsNeZero_of_jetTotalDegree_charGuard hR
@@ -99,7 +111,7 @@ theorem irreducible_card {n A c ν : ℕ} (Q : DifferentialPolynomial F (r + 1))
       (highest_last hpos) K k hK hkK domain received hkA hbin regular
       (fun P hP => (Finset.mem_filter.mp hP).2)
       (fun P hP => hS P (Finset.mem_filter.mp hP).1)
-    have hreg' : (regular.card : ℚ) ≤ (jetTotalDegree Q : ℚ)*
+    have hreg' : (regular.card : ℚ) ≤ (jetTotalDegree Q : ℚ) *
         (dimensionSensitiveIncidenceProduct n A k 1 (r + 1) *
           (1 + 2 * K * (ν - 1) : ℕ) ^ (r + 1)) := by
       apply hreg.trans
@@ -110,25 +122,22 @@ theorem irreducible_card {n A c ν : ℕ} (Q : DifferentialPolynomial F (r + 1))
     have hrdeg := JetSeparantElimination.lower_degree_coarse Q htop le_rfl
     have hrbound : jetTotalDegree (JetSeparantElimination.lower Q) ≤ 2 * c * ν :=
       hrdeg.trans (Nat.mul_le_mul_left _ hdegree)
-    have hsing := finite_common (JetSeparantElimination.lower Q)
-      (JetSeparantElimination.lower_ne_zero_of_degree hQ hcast) K k (2 * c * ν) (by omega)
-      hkK domain received hkA hAn hrbound hchar singular (by
+    have hsing := low (JetSeparantElimination.lower Q)
+      (JetSeparantElimination.lower_ne_zero_of_degree hQ hcast) hrbound singular (by
         intro P hP
         have hm := Finset.mem_filter.mp hP
         exact ⟨JetSeparantElimination.singular_solution Q hpos P (hS P hm.1).1
           (not_ne_iff.mp hm.2), (hS P hm.1).2⟩)
-    have hsing' : (singular.card : ℚ) ≤ (jetTotalDegree Q : ℚ) * ((2 * c : ℕ)*
-        (dimensionSensitiveIncidenceProduct n A k 1 r * (2 * c * ν : ℕ) *
-          (1 + 2 * K * (2 * c * ν - 1) : ℕ) ^ r)) := by
+    have hsing' : (singular.card : ℚ) ≤ (jetTotalDegree Q : ℚ) * ((2 * c : ℕ) * L) := by
       apply hsing.trans
       have hrdeg' : (jetTotalDegree (JetSeparantElimination.lower Q) : ℚ) ≤
           (2 * c : ℕ) * (jetTotalDegree Q : ℚ) := by exact_mod_cast hrdeg
       calc
-        _ ≤ ((2 * c : ℕ) * (jetTotalDegree Q : ℚ)) * _ := mul_le_mul_of_nonneg_right hrdeg' hlow0
+        _ ≤ ((2 * c : ℕ) * (jetTotalDegree Q : ℚ)) * _ := mul_le_mul_of_nonneg_right hrdeg' hL
         _ = _ := by ring
     have hsplit : regular.card + singular.card = S.card := Finset.card_filter_add_card_filter_not
       (s := S) (p := fun P => differentialSpecialization (separant Q (Fin.last (r + 1))) P ≠ 0)
-    rw [← hsplit, Nat.cast_add, unitCharge, mul_add]
+    rw [← hsplit, Nat.cast_add, stepPrice, mul_add]
     exact add_le_add hreg' hsing'
 
 /-- Every vanishing specialization vanishes on an irreducible factor.
@@ -149,16 +158,17 @@ private theorem factor_solution {Q : DifferentialPolynomial F (r + 1)} (hQ : Q �
   obtain ⟨g,hg,hg0⟩ := Multiset.mem_map.mp h2
   exact ⟨g,hg,hg0⟩
 
-/-- Unconditional counting bound at every positive derivative order.
-Factorization is internal; no irreducibility assumption remains. -/
-theorem card_le {n A c ν : ℕ} (Q : DifferentialPolynomial F (r + 1)) (hQ : Q ≠ 0)
+/-- Lift any lower-order bound to the next order, factoring the equation internally.
+The multiplier is the actual jet degree, even for a loose input cap. -/
+theorem step {n A c ν : ℕ} (Q : DifferentialPolynomial F (r + 1)) (hQ : Q ≠ 0)
     (hc : 0 < c) (hdegree : jetTotalDegree Q ≤ ν) (htop : jetDegree Q (Fin.last (r + 1)) ≤ c)
     (K k : ℕ) (hK : r + 1 < K) (hkK : k ≤ K)
-    (domain : Fin n ↪ F) (received : Fin n → F) (hkA : k ≤ A) (hAn : A ≤ n)
+    (domain : Fin n ↪ F) (received : Fin n → F) (hkA : k ≤ A)
     (hchar : ringChar F = 0 ∨ max (K - 1) (2 * c * ν) < ringChar F)
+    {L : ℚ} (hL : 0 ≤ L) (low : LowerBound r A k (2 * c * ν) domain received L)
     (S : Finset (Polynomial F))
     (hS : ∀ P ∈ S, P ∈ directJetAgreementSolutions Q domain received k A) :
-    (S.card : ℚ) ≤ (ν : ℚ) * unitCharge r n A k K c ν := by
+    (S.card : ℚ) ≤ (jetTotalDegree Q : ℚ) * stepPrice r n A k K c ν L := by
   classical
   let fs := UniqueFactorizationMonoid.factors Q
   let T := fs.toFinset
@@ -171,15 +181,14 @@ theorem card_le {n A c ν : ℕ} (Q : DifferentialPolynomial F (r + 1)) (hQ : Q 
       Finset.mem_filter.mpr ⟨hP,hg0⟩⟩
   have hprod : (∏ g ∈ T, g) ∣ Q :=
     fs.toFinset_prod_dvd_prod.trans (UniqueFactorizationMonoid.factors_prod hQ).dvd
-  have htotal : (∑ g ∈ T, jetTotalDegree g) ≤ ν :=
-    (sum_weightedTotalDegree_le_of_prod_dvd jetDegreeWeight T id hQ hprod).trans hdegree
-  have hunit : 0 ≤ unitCharge r n A k K c ν := by
-    have hp2 := dimensionSensitiveIncidenceProduct_nonneg n A k 1 r
+  have htotal : (∑ g ∈ T, jetTotalDegree g) ≤ jetTotalDegree Q :=
+    sum_weightedTotalDegree_le_of_prod_dvd jetDegreeWeight T id hQ hprod
+  have hunit : 0 ≤ stepPrice r n A k K c ν L := by
     have hp3 := dimensionSensitiveIncidenceProduct_nonneg n A k 1 (r + 1)
-    unfold unitCharge
+    unfold stepPrice
     positivity
   have hgroup : ∀ g ∈ T,
-      ((grp g).card : ℚ) ≤ (jetTotalDegree g : ℚ) * unitCharge r n A k K c ν := by
+      ((grp g).card : ℚ) ≤ (jetTotalDegree g : ℚ) * stepPrice r n A k K c ν L := by
     intro g hg
     have hmem : g ∈ fs := Multiset.mem_toFinset.mp hg
     have hgQ : g ∣ Q := UniqueFactorizationMonoid.dvd_of_mem_factors hmem
@@ -189,8 +198,8 @@ theorem card_le {n A c ν : ℕ} (Q : DifferentialPolynomial F (r + 1)) (hQ : Q 
       apply le_trans ?_ htop
       have h := weightedTotalDegree_le_of_dvd (Pi.single (some (Fin.last (r + 1))) 1) hgQ hQ
       simpa only [weightedTotalDegree_piSingle, jetDegree] using h
-    apply irreducible_card g (UniqueFactorizationMonoid.irreducible_of_factor g hmem)
-      hc hd hc' K k hK hkK domain received hkA hAn hchar (grp g)
+    apply irreducible_step g (UniqueFactorizationMonoid.irreducible_of_factor g hmem)
+      hc hd hc' K k hK hkK domain received hkA hchar hL low (grp g)
     intro P hP
     have hm := Finset.mem_filter.mp hP
     exact ⟨hm.2,(hS P hm.1).2⟩
@@ -199,11 +208,55 @@ theorem card_le {n A c ν : ℕ} (Q : DifferentialPolynomial F (r + 1)) (hQ : Q 
       exact_mod_cast Finset.card_le_card hcover
     _ ≤ ∑ g ∈ T, ((grp g).card : ℚ) := by
       exact_mod_cast Finset.card_biUnion_le
-    _ ≤ ∑ g ∈ T, (jetTotalDegree g : ℚ) * unitCharge r n A k K c ν := sum_le_sum hgroup
-    _ = (∑ g ∈ T, (jetTotalDegree g : ℚ)) * unitCharge r n A k K c ν := by rw [sum_mul]
-    _ ≤ (ν : ℚ) * unitCharge r n A k K c ν := by
+    _ ≤ ∑ g ∈ T, (jetTotalDegree g : ℚ) * stepPrice r n A k K c ν L := sum_le_sum hgroup
+    _ = (∑ g ∈ T, (jetTotalDegree g : ℚ)) * stepPrice r n A k K c ν L := by rw [sum_mul]
+    _ ≤ (jetTotalDegree Q : ℚ) * stepPrice r n A k K c ν L := by
       apply mul_le_mul_of_nonneg_right _ hunit
       exact_mod_cast htotal
+
+/-- An irreducible equation pays one regular charge at its full order.
+Its singular solutions are counted one order lower via the nonzero resultant. -/
+theorem irreducible_card {n A c ν : ℕ} (Q : DifferentialPolynomial F (r + 1)) (hQ : Irreducible Q)
+    (hc : 0 < c) (hdegree : jetTotalDegree Q ≤ ν) (htop : jetDegree Q (Fin.last (r + 1)) ≤ c)
+    (K k : ℕ) (hK : r + 1 < K) (hkK : k ≤ K)
+    (domain : Fin n ↪ F) (received : Fin n → F) (hkA : k ≤ A) (hAn : A ≤ n)
+    (hchar : ringChar F = 0 ∨ max (K - 1) (2 * c * ν) < ringChar F)
+    (S : Finset (Polynomial F))
+    (hS : ∀ P ∈ S, P ∈ directJetAgreementSolutions Q domain received k A) :
+    (S.card : ℚ) ≤ (jetTotalDegree Q : ℚ) * unitCharge r n A k K c ν := by
+  have hp := dimensionSensitiveIncidenceProduct_nonneg n A k 1 r
+  let L := dimensionSensitiveIncidenceProduct n A k 1 r * (2 * c * ν : ℕ) *
+    (1 + 2 * K * (2 * c * ν - 1) : ℕ) ^ r
+  have hL : 0 ≤ L := by unfold L; positivity
+  have low : LowerBound r A k (2 * c * ν) domain received L := by
+    intro q hq hqd T hT
+    exact finite_common q hq K k (2 * c * ν) (by omega) hkK domain received hkA hAn
+      hqd hchar T hT
+  exact irreducible_step Q hQ hc hdegree htop K k hK hkK domain received hkA hchar hL low S hS
+
+/-- Unconditional counting bound at every positive derivative order.
+Factorization is internal; no irreducibility assumption remains. -/
+theorem card_le {n A c ν : ℕ} (Q : DifferentialPolynomial F (r + 1)) (hQ : Q ≠ 0)
+    (hc : 0 < c) (hdegree : jetTotalDegree Q ≤ ν) (htop : jetDegree Q (Fin.last (r + 1)) ≤ c)
+    (K k : ℕ) (hK : r + 1 < K) (hkK : k ≤ K)
+    (domain : Fin n ↪ F) (received : Fin n → F) (hkA : k ≤ A) (hAn : A ≤ n)
+    (hchar : ringChar F = 0 ∨ max (K - 1) (2 * c * ν) < ringChar F)
+    (S : Finset (Polynomial F))
+    (hS : ∀ P ∈ S, P ∈ directJetAgreementSolutions Q domain received k A) :
+    (S.card : ℚ) ≤ (ν : ℚ) * unitCharge r n A k K c ν := by
+  have hp := dimensionSensitiveIncidenceProduct_nonneg n A k 1 r
+  have hl := dimensionSensitiveIncidenceProduct_nonneg n A k 1 (r + 1)
+  let L := dimensionSensitiveIncidenceProduct n A k 1 r * (2 * c * ν : ℕ) *
+    (1 + 2 * K * (2 * c * ν - 1) : ℕ) ^ r
+  have hL : 0 ≤ L := by unfold L; positivity
+  have low : LowerBound r A k (2 * c * ν) domain received L := by
+    intro q hq hqd T hT
+    exact finite_common q hq K k (2 * c * ν) (by omega) hkK domain received hkA hAn
+      hqd hchar T hT
+  apply (step Q hQ hc hdegree htop K k hK hkK domain received hkA hchar hL low S hS).trans
+  apply mul_le_mul_of_nonneg_right (show (jetTotalDegree Q : ℚ) ≤ ν by exact_mod_cast hdegree)
+  unfold stepPrice
+  positivity
 
 open Classical in
 /-- A supported received-curve certificate now yields the resultant list charge. -/
@@ -240,6 +293,7 @@ theorem close_list_le {F : Type} [Field F] {n k A ν c H : ℕ}
     Set.finite_of_forall_finset_card_le hbound
   exact ⟨hfinite.toFinset, hfinite.coe_toFinset, hbound hfinite.toFinset (by simp)⟩
 
+#print axioms step
 #print axioms close_list_le
 #print axioms card_le
 #print axioms irreducible_card

@@ -1624,7 +1624,9 @@ import ArkLib.Research.ProximityGap.Frontier.ReciprocalFiberLists
 import ArkLib.Research.ProximityGap.Frontier.ReciprocalPolePalette
 import ArkLib.Research.ProximityGap.Frontier.ReciprocalSubsetSeparation
 import ArkLib.Research.ProximityGap.Frontier.ReciprocalTupleEnergy
+import ArkLib.Research.ProximityGap.Frontier.RecursiveCappedList
 import ArkLib.Research.ProximityGap.Frontier.RecursiveListPacking
+import ArkLib.Research.ProximityGap.Frontier.RecursiveResultantList
 import ArkLib.Research.ProximityGap.Frontier.ReflectionListArithmetic
 import ArkLib.Research.ProximityGap.Frontier.ReflectionListBound
 import ArkLib.Research.ProximityGap.Frontier.ReflectionListMobius

@@ -8,6 +8,14 @@ failures are 28 and 31 errors respectively. The geometric proof is
 written. Two exact replays covered 4,186,495 local profiles and all
 96 point profiles. Lean checks the summation and component arithmetic.
 
+**2026-12-17 · Recursive elimination down to polynomial roots.**
+[The recursive list theorem](recursive-resultants.md) now handles every
+derivative order in Lean. Each resultant is factored again, so its
+singular part can be counted one order lower until the ordinary root
+bound applies. The proof charges the actual degree of each factor and
+tracks the larger characteristic requirement. It applies to supported
+interpolation certificates at every finite interleaving width.
+
 **2026-12-17 · Ten more exact budgets on 32 sites.**
 [Charging line pencils by their pair partitions](affine-flat-pair-prices.md)
 bounds the number of five-hit bad labels by **662** at dimension two
