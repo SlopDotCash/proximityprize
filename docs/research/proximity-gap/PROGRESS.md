@@ -1,5 +1,18 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Half-rate safety through 346,051,824 errors.**
+[Successive interpolation spaces](mca-polar-compression.md) and
+[one regular estimate per factor](mca-polar-terminal.md) raise the
+written first-failure floor by 200,000 to 346,051,825 on every
+injective sponsor grid at positive width. The rank proof assigns the
+spare budget only after bounding the product of all factors above
+their original limits. Ten exceptional terminal comparisons use
+[additional resultants](mca-polar-resultants.md), a quadratic mark
+or a finer split. Lean verifies the allocation implication, arbitrary
+degree mean estimate, index-five block identities and cancellation
+at two fractional slopes given the local data. The full half-rate
+interval in the [review](full-prize-review.md) remains open.
+
 **2026-12-17 · The smooth 32-site plane count is at most 1,367.**
 [The meeting-site argument](plane-eight-overlaps.md) and the
 [disjoint case](plane-eight-disjoint.md) exclude eight units of

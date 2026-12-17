@@ -1095,6 +1095,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaCalibrated
 import ArkLib.Research.ProximityGap.Frontier.McaCappedRank
 import ArkLib.Research.ProximityGap.Frontier.McaCenterLayers
 import ArkLib.Research.ProximityGap.Frontier.McaChartLoss
+import ArkLib.Research.ProximityGap.Frontier.McaClearedMean
 import ArkLib.Research.ProximityGap.Frontier.McaClippedMass
 import ArkLib.Research.ProximityGap.Frontier.McaClippedVolume
 import ArkLib.Research.ProximityGap.Frontier.McaCoefficientWindow
@@ -1110,6 +1111,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaDivisionDescent
 import ArkLib.Research.ProximityGap.Frontier.McaElevenIncidence
 import ArkLib.Research.ProximityGap.Frontier.McaExactSupports
 import ArkLib.Research.ProximityGap.Frontier.McaFactorQuotient
+import ArkLib.Research.ProximityGap.Frontier.McaFiveRows
 import ArkLib.Research.ProximityGap.Frontier.McaForcedCount
 import ArkLib.Research.ProximityGap.Frontier.McaForcedLift
 import ArkLib.Research.ProximityGap.Frontier.McaForcedRank
@@ -1148,6 +1150,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaPartialRestoration
 import ArkLib.Research.ProximityGap.Frontier.McaPatchLabels
 import ArkLib.Research.ProximityGap.Frontier.McaPolarMaximum
 import ArkLib.Research.ProximityGap.Frontier.McaPolarMoments
+import ArkLib.Research.ProximityGap.Frontier.McaPolarSlack
 import ArkLib.Research.ProximityGap.Frontier.McaPoleAdjacency
 import ArkLib.Research.ProximityGap.Frontier.McaPoleAdjacencyPatterns
 import ArkLib.Research.ProximityGap.Frontier.McaPoleExchange
@@ -1181,6 +1184,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaSharedPrice
 import ArkLib.Research.ProximityGap.Frontier.McaShiftedRank
 import ArkLib.Research.ProximityGap.Frontier.McaSignedDimension
 import ArkLib.Research.ProximityGap.Frontier.McaSignedHits
+import ArkLib.Research.ProximityGap.Frontier.McaSimpleCancellation
 import ArkLib.Research.ProximityGap.Frontier.McaSite
 import ArkLib.Research.ProximityGap.Frontier.McaSiteCredit
 import ArkLib.Research.ProximityGap.Frontier.McaSitePackets

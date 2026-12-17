@@ -88,7 +88,7 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
-| 1/2 | 345,851,825 | 520,093,677 | 520,093,638 |
+| 1/2 | 346,051,825 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,218,623 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,864,644 | 926,941,185 | 926,941,185 |
 | 1/16 | 860,170,825 | 1,000,341,505 | 1,000,341,505 |
@@ -98,6 +98,17 @@ add **17,320 safe errors**. The calculation covers 801,151 shapes on
 every injective grid. Five Lean files verify supporting algebra including
 the determinant, section prices and integer budget. The global bound uses
 written geometry and exact arithmetic.
+
+At half rate [compressing the product of factors above their limits](mca-polar-compression.md)
+adds **200,000** safe errors. The [regular estimates](mca-polar-terminal.md)
+use [a derivative correction at two slopes](mca-polar-resultants.md).
+The [rank replay](../../../scripts/probes/probe_mca_polar_compression.py)
+checks six rank sums and the distribution of the remaining budget.
+The [terminal replay](../../../scripts/probes/probe_mca_polar_terminal.py)
+checks 414 triples, including ten separate cases. Lean proves the
+finite allocation implication, the general mean bound, the index-five
+block identities and the local valuation improvement under the chart
+hypotheses. The geometry and the full safety implication remain written.
 
 At half rate [polar intersections](mca-polar-orders.md) control the
 orders of every fixed divisor of an auxiliary space, including

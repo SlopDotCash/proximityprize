@@ -1,5 +1,28 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-17 · Lowering the agreement count with fixed terminal profiles
+
+At 727,690,000 agreements, the old grouped test for
+$(w,d,\ell,t_0,j,\lambda)=(4,11,1,13,2,0)$ at $h=11$ with caps
+$(1626624800,8136,3900,1020,10200)$ and intercept 5991 gives
+normalized surplus
+
+    −89121313003164598227126965512 / 445632251189935842046041.
+
+Its floor drops from 11 to −199,989. This refutes direct reuse of
+the [previous comparison](mca-two-mark-bounds.md) at the new count.
+The earlier endpoint is unaffected. The
+[new calculation](mca-polar-terminal.md) changes the choices and
+separates the remaining cases.
+
+An initial search for index-five resultant weights also failed the
+content extension test. For degree 14, $t_0=17$, coprime degree 11,
+case A, the proposed weight $4427724/10^8$ spent $48704964/10^8$
+of the whole excess, above the 0.27 limit used by the replay.
+Retaining an unadjusted content term would count part of the excess
+twice. The [corrected argument](mca-polar-resultants.md) discounts
+that term and checks the rank slope at both heights.
+
 ## 2026-12-17 · Large degrees alone permit mixed rank 16
 
 The [mixed-cut controls](mixed-cut-rank.md#reproduction-and-scope)
