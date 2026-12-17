@@ -485,8 +485,29 @@ class InheritedSourcePolicy:
         self.root = root.resolve()
         baseline = self.root / "scripts/upstream-source-policy.json"
         inventory = self.root / "scripts/arklib-upstream.json"
-        self.data = json.loads(baseline.read_text()) if baseline.is_file() else {}
-        self.inventory = json.loads(inventory.read_text()) if inventory.is_file() else {}
+        # Reject duplicate keys instead of keeping the last silently: a
+        # policy spelling "exceptions" (or "revision") twice, or an
+        # inventory spelling "revision"/"files" twice, would exempt
+        # declarations under whichever list/revision came last, not the
+        # reviewed one. Other manifest readers in this repo refuse
+        # duplicates the same way.
+        def no_duplicate_keys(pairs):
+            result = {}
+            for key, value in pairs:
+                if key in result:
+                    raise ValueError(f"duplicate key {key!r}")
+                result[key] = value
+            return result
+
+        def load(path):
+            try:
+                return json.loads(path.read_text(),
+                                  object_pairs_hook=no_duplicate_keys)
+            except ValueError as error:
+                raise ValueError(f"{path.name}: {error}") from error
+
+        self.data = load(baseline) if baseline.is_file() else {}
+        self.inventory = load(inventory) if inventory.is_file() else {}
         self.blob_hashes: dict[str, str | None] = {}
         self.blob_contents: dict[str, bytes | None] = {}
 
