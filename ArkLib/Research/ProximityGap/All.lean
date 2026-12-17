@@ -1397,6 +1397,7 @@ import ArkLib.Research.ProximityGap.Frontier.PrizeNextSplit
 import ArkLib.Research.ProximityGap.Frontier.PrizePigeonhole
 import ArkLib.Research.ProximityGap.Frontier.PrizeRegimeDCEnergyBridge
 import ArkLib.Research.ProximityGap.Frontier.PrizeSandwich
+import ArkLib.Research.ProximityGap.Frontier.PrizeSecantGain
 import ArkLib.Research.ProximityGap.Frontier.PrizeSecants
 import ArkLib.Research.ProximityGap.Frontier.PrizeSharp
 import ArkLib.Research.ProximityGap.Frontier.PrizeSignedEighth
