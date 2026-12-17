@@ -1,5 +1,12 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Broken pair constraints of the cubic quartet form a Reed–Solomon code.**
+[The image calculation](pp26-puncture.md) covers arbitrary punctures.
+Lean proves the direction bound for two and three directions. On 64 sites,
+every saturated degree-13 deformation must break at least 12 old pairs
+at the second prime. The exact projection test considered 85,120 maps
+for each of its 32 primitive roots. The production interval is unchanged.
+
 **2026-12-17 · Revised cubic supports add up to 15,785 safe errors in Lean.**
 The [MCA certificates](shaped-cubic-mca.md) add **458**, **8,825** and
 **15,785** errors at quarter, eighth and sixteenth rate. Half rate is

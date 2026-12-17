@@ -1515,6 +1515,7 @@ import ArkLib.Research.ProximityGap.Frontier.PrizeMaximalSupport
 import ArkLib.Research.ProximityGap.Frontier.PrizeNextSplit
 import ArkLib.Research.ProximityGap.Frontier.PrizeOrbit
 import ArkLib.Research.ProximityGap.Frontier.PrizePigeonhole
+import ArkLib.Research.ProximityGap.Frontier.PrizePuncture
 import ArkLib.Research.ProximityGap.Frontier.PrizeRegimeDCEnergyBridge
 import ArkLib.Research.ProximityGap.Frontier.PrizeSandwich
 import ArkLib.Research.ProximityGap.Frontier.PrizeSecantGain
