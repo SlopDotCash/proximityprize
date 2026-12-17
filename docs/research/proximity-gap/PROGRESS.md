@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · The weighted list proof now prices the actual support.**
+[One affine grade](affine-grade-taylor.md) bounds all terms, including
+when the largest total degree and the largest derivative index occur
+in different terms. The Lean proof covers regular solutions, singular
+solutions and supported interpolation certificates. A checked small
+example drops the regular cost per cut from 21 to 9. The production
+profiles require a separate rank and source calculation.
+
 **2026-12-17 · Three dimension-two intervals proved in Lean.**
 At length 32 the [full five-agreement argument](affine-pencil-kernel.md)
 extends the smooth 28-error first MCA failure to budgets **672–1,127**.
