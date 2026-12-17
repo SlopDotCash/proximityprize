@@ -39,6 +39,8 @@ if __name__ == "__main__":
     import sys as _sys
     if len(_sys.argv) > 1:
         _sys.exit("usage: sw1_hd_coset_relations.py")
+    if not __debug__:
+        _sys.exit("Run with assertions enabled")
 
 import cmath
 import math
