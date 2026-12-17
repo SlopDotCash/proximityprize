@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Cubic fibres on 64 smooth sites.**
+[A reciprocal determinant and four finite-field censuses](pp26-secants.md)
+show that a degree-three rational map has at most three full fibres
+on a coset of the 64th roots in characteristic zero or above $3^{56}$.
+Three are attained. For 17 bad labels at 15 errors and dimension 32,
+the only remaining locator component degrees in the parameter are
+$5$ and $2+3$. The first failing error for budgets 16 and 17 remains
+in $\{15,16\}$.
+
 **2026-12-17 · Local choices in over-budget line families.**
 [Counting triples of labels](affine-site-choices.md) forces more than
 two local affine functions on at least **536,870,916** sites at rate
