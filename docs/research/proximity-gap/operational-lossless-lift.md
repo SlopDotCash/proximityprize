@@ -55,7 +55,9 @@ subspaces with the pair property. The family may be infinite.
 applies this to the kernels of the projected quotient maps. Its
 `affine_bad_density_le` and `mcaError_affineSpace_le` prove the upper
 bound for the canonical `IsMCA` size threshold and arbitrary module code.
-The reverse padding observation above is elementary. The earlier
+For finite alphabets, `mcaError_affineSpace_eq_line` proves equality by
+padding. The combined `mcaError_affine_interleaved_eq_line` handles all
+positive input dimensions and nonempty finite output widths in one step. The earlier
 [affine-space estimate](../../../ArkLib/Data/CodingTheory/ProximityGenerator/AffineGenerator.lean)
 has denominator $q-1$. Output interleaving is a separate variable, treated
 by `ProximityGap.epsMCA_interleaved_eq`. The scalar line

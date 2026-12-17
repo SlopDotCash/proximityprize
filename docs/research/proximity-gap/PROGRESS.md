@@ -12,8 +12,9 @@ the algebra and the passage from core agreements to individual bad events.
 An upper bound of $P$ bad scalars per pair gives error at most $P/q$
 in every affine input dimension, including for vector alphabets.
 [The proof](operational-lossless-lift.md) chooses a direction that
-preserves all relevant support obstructions at once. Lean checks the
-bound on the canonical predicate without a list-size premise. This
+preserves all relevant support obstructions at once. Lean also checks
+equality of worst errors for positive affine dimension and positive
+finite output width, over a finite alphabet with no list-size premise. This
 removes the previous factor $q/(q-1)$ in the conversion and leaves the
 scalar line problem open.
 

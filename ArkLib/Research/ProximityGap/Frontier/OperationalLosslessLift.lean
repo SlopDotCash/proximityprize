@@ -3,6 +3,7 @@ Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import ArkLib.Data.CodingTheory.ProximityGenerator.AffineGenerator
+import ArkLib.Data.CodingTheory.ProximityGenerator.Interleaving
 import ArkLib.Research.ProximityGap.Frontier.OperationalSubspaceEscape
 
 /-!
@@ -13,7 +14,7 @@ use the canonical operational `IsMCA` with its witness-local nonjointness.
 Neither a list bound nor a product condition involving a list bound is used.
 -/
 
-open scoped BigOperators
+open scoped BigOperators ProbabilityTheory
 open CoreDefinitions LinearCode LinearTransformations AffineMCALemmas Affine
 
 namespace ProximityGap.OperationalLosslessLift
@@ -95,7 +96,6 @@ theorem exists_clean_direction {s : ℕ} (MC : ModuleCode ι F A) (δ : ℝ)
   refine ⟨lam, fun T hsize hbad => ?_⟩
   exact (not_congr (hmem ⟨T, hsize, hbad⟩ lam)).mp (hlam ⟨T, hsize, hbad⟩)
 
-
 open Classical in
 /-- The operational line count transfers with denominator `q`, in every affine
 input dimension, including zero. All exceptional joint supports are retained. -/
@@ -158,9 +158,95 @@ theorem mcaError_affineSpace_le {s : ℕ} [SampleableType F]
   apply ENNReal.ofReal_le_ofReal
   simpa [Fintype.card_fun, Fintype.card_fin] using affine_bad_density_le MC δ hline U
 
+open Classical in
+/-- The worst affine-space error is at most the worst line error, with no
+field-size or list-budget side condition. Finite output alphabets suffice for
+all scalar and finite-width interleaved applications. -/
+theorem mcaError_affineSpace_le_line {s : ℕ} [SampleableType F] [Fintype A]
+    (MC : ModuleCode ι F A) (δ : ℝ) :
+    mcaError (AffineSpaceGenerator F s) MC δ ≤
+      mcaError (AffineLineGenerator F) MC δ := by
+  let count : (Fin 2 → ι → A) → ℕ := fun W =>
+    (Finset.univ.filter fun z : F => IsMCA (AffineLineGenerator F) MC z W δ).card
+  let P := Finset.univ.sup count
+  have hline : ∀ W, count W ≤ P := fun W => Finset.le_sup (Finset.mem_univ W)
+  obtain ⟨W, _, hmax⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty count
+  have hu := mcaError_affineSpace_le (s := s) MC δ hline
+  apply hu.trans
+  change ENNReal.ofReal ((P : ℝ) / (Fintype.card F : ℝ)) ≤ _
+  have hp := le_iSup (fun V : Fin 2 → ι → A =>
+    Pr{let z ←$ᵗ F}[IsMCA (AffineLineGenerator F) MC z V δ]) W
+  rw [SampleableType.prEvent_uniformSample_eq_ofReal] at hp
+  simpa only [mcaError, P, hmax, count] using hp
+
+omit [Fintype F] in
+open Classical in
+/-- Zero-padding a pair shows the reverse inequality for every positive affine
+input dimension. -/
+theorem mcaError_line_le_affineSpace (s : ℕ) [SampleableType F]
+    (MC : ModuleCode ι F A) (δ : ℝ) :
+    mcaError (AffineLineGenerator F) MC δ ≤
+      mcaError (AffineSpaceGenerator F (s + 1)) MC δ := by
+  unfold mcaError
+  apply iSup_le
+  intro W
+  let U : Fin (s + 2) → ι → A := Fin.cons (W 0) (Fin.cons (W 1) (fun _ => 0))
+  have hcomb (x : Fin (s + 1) → F) :
+      affineComb U x = W 0 + x 0 • W 1 := by
+    funext k
+    simp [Affine.affineComb, U, Fin.sum_univ_succ]
+  have hevent (x : Fin (s + 1) → F) :
+      IsMCA (AffineSpaceGenerator F (s + 1)) MC x U δ ↔
+      IsMCA (AffineLineGenerator F) MC (x 0) W δ := by
+    unfold IsMCA
+    simp only [affineSpaceGenerator_sum_smul, affineLineGenerator_sum_smul, hcomb]
+    apply exists_congr
+    intro T
+    have hzT : projectedWord (0 : ι → A) T ∈ projectedCodeSubmod MC T :=
+      (projectedCodeSubmod MC T).zero_mem
+    simp [U, Fin.exists_fin_succ, hzT]
+  have hequiv := SampleableType.prEvent_uniformSample_equiv
+    (Fin.consEquiv (fun _ : Fin (s + 1) => F)).symm
+    (fun y : F × (Fin s → F) => IsMCA (AffineLineGenerator F) MC y.1 W δ)
+  have hprob :
+      Pr{let x ←$ᵗ (Fin (s + 1) → F)}[
+        IsMCA (AffineSpaceGenerator F (s + 1)) MC x U δ] =
+      Pr{let z ←$ᵗ F}[IsMCA (AffineLineGenerator F) MC z W δ] := by
+    simp_rw [hevent]
+    calc _ = Pr{let y ←$ᵗ (F × (Fin s → F))}[
+          IsMCA (AffineLineGenerator F) MC y.1 W δ] := hequiv
+      _ = _ := SampleableType.prEvent_uniformSample_fst (α := F) (β := Fin s → F)
+        (fun z => IsMCA (AffineLineGenerator F) MC z W δ)
+  rw [← hprob]
+  exact le_iSup (fun V : Fin ((s + 1) + 1) → ι → A =>
+    Pr{let x ←$ᵗ (Fin (s + 1) → F)}[
+      IsMCA (AffineSpaceGenerator F (s + 1)) MC x V δ]) U
+
+/-- Exact operational affine-input invariance. This includes arbitrary finite
+vector-valued output alphabets and needs no list-budget condition. -/
+theorem mcaError_affineSpace_eq_line (s : ℕ) [SampleableType F] [Fintype A]
+    (MC : ModuleCode ι F A) (δ : ℝ) :
+    mcaError (AffineSpaceGenerator F (s + 1)) MC δ =
+      mcaError (AffineLineGenerator F) MC δ :=
+  le_antisymm (mcaError_affineSpace_le_line MC δ)
+    (mcaError_line_le_affineSpace s MC δ)
+
+/-- Both independent dimensions are free: positive affine input dimension and
+positive output interleaving width have exactly the scalar-line MCA error. -/
+theorem mcaError_affine_interleaved_eq_line {κ : Type} [Fintype κ] [Nonempty κ]
+    (s : ℕ) [SampleableType F] [Fintype A] (MC : ModuleCode ι F A) (δ : ℝ) :
+    mcaError (AffineSpaceGenerator F (s + 1)) (MC^⋈κ) δ =
+      mcaError (AffineLineGenerator F) MC δ := by
+  classical
+  rw [mcaError_affineSpace_eq_line]
+  exact mcaError_moduleInterleavedCode_eq_of_card_le _ MC δ le_rfl
+
 end ProximityGap.OperationalLosslessLift
 
 #print axioms ProximityGap.OperationalLosslessLift.exists_clean_direction
-
 #print axioms ProximityGap.OperationalLosslessLift.affine_bad_density_le
 #print axioms ProximityGap.OperationalLosslessLift.mcaError_affineSpace_le
+#print axioms ProximityGap.OperationalLosslessLift.mcaError_affineSpace_le_line
+#print axioms ProximityGap.OperationalLosslessLift.mcaError_line_le_affineSpace
+#print axioms ProximityGap.OperationalLosslessLift.mcaError_affineSpace_eq_line
+#print axioms ProximityGap.OperationalLosslessLift.mcaError_affine_interleaved_eq_line
