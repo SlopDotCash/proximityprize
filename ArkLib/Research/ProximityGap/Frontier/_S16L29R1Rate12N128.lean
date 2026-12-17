@@ -26,11 +26,10 @@ come from the character computation of `_S16L29ClassCountChar`:
 
 The worst anchor complexity is `j = 62`, with ratio `0.7293`.
 
-`r1_rate_half_n128_of_charP`: the same statements over every field of characteristic
-`p > 12^32` with a primitive `128`-th root of unity. IL₃ on `μ_128 ⊆ μ_{2^7}` needs lane 18's
-classification at `m = 6`. Our resultant transfer is proved only for `m = 5` (`μ_64`), so for
-`n = 128` that statement is **conditional** on `ClassifiesTriples ζ 6`
-(`r1_rate_half_n128_of_classifies`).
+Over other fields: `r1_rate_half_n128_of_classifies` gives the same statements conditional on
+lane 18's `ClassifiesTriples ζ 6`. `_S16L29FpTransferGen` proves that hypothesis in every
+characteristic `p > 12^64`, which yields `r1_rate_half_n128_of_charP` and the explicit field
+`𝔽_p`, `p = 2^136 · 3^59 + 1`.
 -/
 
 set_option autoImplicit false
