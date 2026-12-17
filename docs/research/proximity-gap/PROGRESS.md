@@ -1,5 +1,11 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Count every lifted jet and separate two factor charges.**
+[Shifted powers and weighted factorization](weighted-pinned-taylor.md#how-to-lift-and-how-to-handle-factors)
+give an exact multiplicity for finite sets away from the branch values.
+The Lean factor bound lets the singular cases reuse the existing resultant
+estimate. These are intermediate results for the list calculation.
+
 **2026-12-17 · The reverse count excludes 159 active sites.**
 A [second count using the locator relations](dual-shift-growth.md)
 raises the half-rate minimum at combined affine dimension 134 to **160**.

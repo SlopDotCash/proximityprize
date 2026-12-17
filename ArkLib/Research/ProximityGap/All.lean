@@ -1955,6 +1955,8 @@ import ArkLib.Research.ProximityGap.Frontier.ShiftedCubicMca
 import ArkLib.Research.ProximityGap.Frontier.ShiftedHeightChain
 import ArkLib.Research.ProximityGap.Frontier.ShiftedJetHeight
 import ArkLib.Research.ProximityGap.Frontier.ShiftedPowerCurveCount
+import ArkLib.Research.ProximityGap.Frontier.ShiftedPowerLift
+import ArkLib.Research.ProximityGap.Frontier.ShiftedPowerLiftChecks
 import ArkLib.Research.ProximityGap.Frontier.ShiftedRankPrice
 import ArkLib.Research.ProximityGap.Frontier.ShortListExtension
 import ArkLib.Research.ProximityGap.Frontier.ShortTupleOrders
@@ -2350,6 +2352,7 @@ import ArkLib.Research.ProximityGap.Frontier.WeightedJetResultant
 import ArkLib.Research.ProximityGap.Frontier.WeightedList64
 import ArkLib.Research.ProximityGap.Frontier.WeightedPinnedTaylor
 import ArkLib.Research.ProximityGap.Frontier.WeightedPinnedTests
+import ArkLib.Research.ProximityGap.Frontier.WeightedRegularStep
 import ArkLib.Research.ProximityGap.Frontier.WeightedResultantInitial
 import ArkLib.Research.ProximityGap.Frontier.WeightedRichLinePacking
 import ArkLib.Research.ProximityGap.Frontier.WeightedRootContact

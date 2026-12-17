@@ -52,3 +52,30 @@ coordinates the resulting bound upstairs is $D R^r$.
 These lemmas isolate the regular part of the count. A list theorem also
 needs a lift of known multiplicity, a bound for singular solutions, and
 a verified interpolation certificate.
+
+## How to lift and how to handle factors
+
+Over an algebraic closure choose one shift $\gamma_i$ outside each finite
+set of initial coordinates. Each equation $x_i^{w_i}+\gamma_i=y_i$
+then has exactly $w_i$ distinct roots provided $w_i>0$ and the
+characteristic does not divide $w_i$. The
+[shifted power proof](../../../ArkLib/Research/ProximityGap/Frontier/ShiftedPowerLift.lean)
+counts every preimage, proves injectivity of polynomial pullback and shows
+that its degree is at most the original weighted degree.
+[Specializations](../../../ArkLib/Research/ProximityGap/Frontier/ShiftedPowerLiftChecks.lean)
+also check what happens at branch values and in characteristic three.
+
+When an equation factors, the regular charge uses the sum of weighted
+degrees. The singular charge uses the sum of ordinary jet degrees. The
+[weighted factor step](../../../ArkLib/Research/ProximityGap/Frontier/WeightedRegularStep.lean)
+bounds these separately. For a regular price $H$, a lower-order price $L$
+and a last-variable cap $c_r$, it gives the conditional bound
+
+$$
+\deg_w(Q)H + 2c_r\deg_{\rm jet}(Q)L.
+$$
+
+The regular estimate only has to hold on divisors of the input equation.
+Thus a derivative-index bound can be inherited from the input. The
+resultant can use the existing lower-order estimate without inheriting
+the affine weights.
