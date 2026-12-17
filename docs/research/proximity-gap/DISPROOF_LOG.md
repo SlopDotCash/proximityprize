@@ -22,6 +22,17 @@ third exponent one and site order 12. Its surplus goes from
 and 728,959,598 agreements. These tests only rule out extending
 the fixed numerical certificate by substitution.
 
+## 2026-12-17 · Paired supports cannot supply a uniform moving-cofactor witness
+
+With a fixed denominator, common residue and one reserved site,
+[corrected locators](moving-locator.md) sharing $m$ ordinary roots coincide.
+At half rate, 131-sets containing at least 64 complete antipodal pairs
+contribute at most $\binom{127}{64}$ distinct products. At eighth rate,
+fully paired 68-sets contribute at most
+$\lfloor\binom{255}{34}/7515\rfloor$ by radius-one packing. Both counts
+are below $2^{128}$ for every cofactor degree. The eighth-rate count
+exceeds the BLS budget. These exclusions leave other supports open.
+
 ## 2026-12-17 · The cubic norm height cannot bound coefficient energy
 
 The [order-16 quartet](pp26-sharpheight.md#the-unrestricted-four-row-bound-and-its-limitation)
