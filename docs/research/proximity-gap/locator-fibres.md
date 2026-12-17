@@ -305,11 +305,14 @@ Use one such coordinate per exceptional fibre, say $b_0$ in all.
 The corresponding evaluations are independent on the span of
 the error rows, since the chosen error rows restrict to a diagonal
 matrix with nonzero diagonal on these sites. Their common kernel
-there has dimension at most $r+1-b_0$ and contains $u_i$. It
-suffices to consider competitors still in this kernel, since
-the product of the chosen coordinates already kills every other
-label. Each remaining competitor has overlap on at least two
-fibres, so its nonzero coordinates on $T_i$ span $P_i^*$ on
+there has dimension at most $r+1-b_0$ and contains $u_i$.
+Discard every plane on which the product of the chosen coordinates
+vanishes identically. This removes all exceptional competitors,
+[even if their error rows are still in the kernel](pp26-fiberrank.md#audit-boundary-and-remaining-gap).
+It also removes every competitor outside the kernel, since a nonzero
+error at a chosen site forces the locator to vanish there.
+Each remaining competitor has overlap on at least two fibres, so
+the coordinates of its overlap on $T_i$ span $P_i^*$ on
 restriction. The [restriction argument](shared-locator-rank.md#restriction-to-whole-subspaces)
 now prescribes arbitrary forms of degree $r-b_0$ on $P_i$ while
 annihilating the surviving competitors. Indeed each retained
