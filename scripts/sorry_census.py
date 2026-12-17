@@ -615,6 +615,15 @@ def summarize(rows: list[dict]) -> dict:
     }
 
 
+def _no_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r}")
+        result[key] = value
+    return result
+
+
 def main() -> int:
     # allow_abbrev=False: --f/--fail must not be silently accepted as
     # --fail-on-holes (nor --o as --out), or a typo'd flag quietly
@@ -645,7 +654,11 @@ def main() -> int:
         ap.error(f"sorry baseline must be a regular file: {args.baseline}")
     if args.baseline.is_file():
         try:
-            data = json.loads(args.baseline.read_text())
+            # Plain `json.loads` keeps the last duplicate silently, so a
+            # baseline carrying two "holes" lists gated on the second
+            # while a reader of the baseline saw the first.
+            data = json.loads(args.baseline.read_text(),
+                              object_pairs_hook=_no_duplicate_keys)
         except (OSError, ValueError, RecursionError) as error:
             ap.error(f"cannot read sorry baseline {args.baseline}: {error}")
         entries = data.get("holes") if isinstance(data, dict) else None
