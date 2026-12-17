@@ -1,4 +1,4 @@
-STATUS: IN PROGRESS
+STATUS: EXHAUSTED
 
 # Lane 24 — the rigidity band (ternary vectors with consecutive vanishing power sums)
 
@@ -10,6 +10,38 @@ lane (Section 1.4). Every statement below is about **centres of low interpolatio
 Evidence labels: **[L]** kernel-checked Lean (axioms `propext`, `Classical.choice`,
 `Quot.sound` only), **[C]** exact computation with a script in `scripts/probes/`, **[P]** written
 argument in this report, **[H]** heuristic, **[T]** already in tree.
+
+## 0. Summary
+
+1. **Task 1 [P].** The two formulations (lane 08's ternary window vector, lane 17's folded
+   `{−2..2}` vector) are one question: does the ideal `A_z ⊂ Z[ζ_n]` of `z` consecutive odd
+   degree-one primes above `p` contain a nonzero vector with entries in `{−1,0,1}` (a genuine
+   accident: two equal-size sets with `2z` equal power sums, not of characteristic-zero type)
+   or `{−2..2}` (an obstruction to the proof). Proved region: above the norm edge
+   `K/n > log₂(2n)/(2 log₂ p)`; accidents provably exist below the pigeonhole edge
+   `H(τ)/log₂ p`; open in between: `0.0039–0.0608` at sponsor primes, `0.0063–0.0981` on the
+   named fields (`τ = 1/2`). **Closing the band moves no bracket endpoint at any rate**: lower
+   ends need every word (Step A), upper ends are constructions. It would only show that
+   centres of interpolation degree `≤ t` are safe throughout the sponsor brackets.
+2. **Data [C].** `n = 64`: complete census (195 primes up to `2^72`, 649 instances). The
+   truth follows the counting law, not the norm law: 183 instances where the norm law permits
+   a ternary accident and the counting law forbids it have none. `n = 128, 256`: complete
+   enumeration is out of reach (about `2^42` enumeration nodes at `n = 128`); exact
+   light-layer counts (weights `≤ 8`, `≤ 7`) agree with counting, with no accident in 146
+   norm-permitted, counting-forbidden instances. Exceptions are arithmetic (small powers of 2
+   in `μ_n`) or the one-congruence tail.
+3. **Attack [P].** Several norms, BCH/Roos/Hartmann–Tzeng, the 2-power tower with lane 17 as
+   base, weight-sensitive norms and the Fourier form all reduce to the volume of one ideal or
+   to counting accidents. Dead, with reasons.
+4. **Lean [L].** `_S16L24WindowNormDescent.lean` (`b7cdf6fbec`): the norm descent for an
+   arbitrary window, kernel-checked down to the norm edge; production instance: at every
+   prime `p > 2^248` (all sponsor primes) the first `n/16` power sums force period 8 at
+   `n = 2^30` (the tree had `n/8`, period 4). `_S16L24BandAccident.lean` (`63e3b5261e`): a
+   kernel-checked accident inside the band at `(n, p, K) = (64, 641, 10)`. Axioms
+   `[propext, Classical.choice, Quot.sound]` (one lemma `[propext, Quot.sound]`).
+5. **Verdict.** Band not closed; its kernel-checked edge moved from `n/8` to the norm edge;
+   no production accident shown or predicted above the counting edge; the brackets are
+   untouched.
 
 ## 1. One statement (task 1)
 
@@ -24,9 +56,9 @@ argument in this report, **[H]** heuristic, **[T]** already in tree.
   identities turn equal top locator coefficients into equal power sums (`SplitFiberNewton`,
   [T]).
 * **Characteristic-zero type.** `b_j` depends only on `j mod M_K`, `M_K = n / 2^{⌊log₂ K⌋+1}`.
-  Over `C` (Galois plus Lam–Leung for 2-powers) every window vector is of this type, and every
-  vector of this type is a window vector in every field [T, `LamLeungTwoPow`; the second half
-  is the geometric-sum identity].
+  Over `C` every window vector is of this type (Galois conjugation makes `b` vanish at every
+  `ζ^u` with `2^{v_2(u)} ≤ K`, so `b(x)` is divisible by `(x^n − 1)/(x^{M_K} − 1)`), and every
+  vector of this type is a window vector in every field (geometric sums) [P].
 * **Rigidity** `R(n, p, K)`: every window vector is of characteristic-zero type.
 * **Folded (top-level) object.** `B_j = b_j − b_{j+h}` lies in
   `A_z = ∏_{i<z} (p, ζ − g^{2i+1}) ⊂ Z[ζ_n] = Z[x]/(x^h + 1)`, `z = ⌈K/2⌉`, with entries in
@@ -47,7 +79,7 @@ proof)?** Since `A_{z+1} ⊂ A_z`, existence is monotone in `z`.
 | Region | `p ≈ 2^158` (named fields) | `p ∈ [P_BLS, 2^256)` (sponsor) | Status |
 |---|---|---|---|
 | rigid, kernel-checked before this lane | `K ≥ n/8` (period 4), `p > (2n)^4` | same | [L] `LowDegreeCenterListRigidity.period_four` |
-| rigid, kernel-checked by this lane | `K/n` above the norm edge, every level checked by `window_period` | `K ≥ n/16` gives period 8 for every `p > 2^248` | [L] `_S16L24WindowNormDescent` |
+| rigid, kernel-checked by this lane | `K/n` above the norm edge via the general `window_period` (no named-field instance built) | `K ≥ n/16` gives period 8 for every `p > 2^248` | [L] `_S16L24WindowNormDescent` |
 | norm edge `log₂(2n)/(2 log₂ p)` | 0.0981 | 0.0608 | [L] (general theorem), [T] analysis |
 | **open band** | 0.0063 – 0.0981 | 0.0039 – 0.0608 | — |
 | counting threshold for ternary accidents `log₂3 / log₂ p` | 0.0100 | 0.0062 | [H]; matches exact data at `n = 64` (complete) and light layers at `n = 128, 256` [C] |
@@ -203,11 +235,22 @@ instance, so every instance with `E ≪ 1` separates the two laws.
 | `[−1,0)` | 10 | 4 | 2.56 | 7 | 3.12 |
 | `[0,1)` | 5 | 5 | 4.60 | 25 | 15.92 |
 
-N256TABLE
+`n = 256`, `w ≤ 7`, `z = 2..5`, 77 instances (`_out_s16_l24_light_n256.txt`):
 
-Reading. In 84 norm-permitted instances with `E < 0.1` at `n = 128` there is no light
-accident (the model expects 0.36). Where accidents are expected, the observed number of
-orbits exceeds the naive count by a factor 1.6 to 2.2 (also visible at `n = 64`: 14 against
+| `log₁₀ E` | instances | with an accident | model `Σ(1−e^{−E})` | orbits observed | orbits expected |
+|---|---:|---:|---:|---:|---:|
+| `< −3` | 44 | 0 | 0.00 | 0 | 0.00 |
+| `[−3,−2)` | 8 | 0 | 0.03 | 0 | 0.03 |
+| `[−2,−1)` | 10 | 0 | 0.38 | 0 | 0.39 |
+| `[−1,0)` | 8 | 3 | 2.22 | 4 | 2.86 |
+| `[0,1)` | 6 | 6 | 5.54 | 39 | 28.90 |
+| `[1,2)` | 1 | 1 | 1.00 | 11 | 10.81 |
+
+No outlier (accident with `E < 0.01`) at either size.
+
+Reading. In 84 (`n = 128`) and 62 (`n = 256`) norm-permitted instances with `E < 0.1` there is no
+light accident (the model expects 0.36 and 0.41). Where accidents are expected, the observed number of
+orbits exceeds the naive count by a factor 1.3 to 2.2 (also visible at `n = 64`: 14 against
 8.8 in the `[−1,0)` bin, and 7 against 3.8 for the single-congruence tail). I have no
 explanation for this factor; it is a constant, against the norm law's room of `2^{Θ(h)}`.
 
@@ -306,7 +349,7 @@ counting law also predicts it, and 641 divides `2^32 + 1`. Axioms: `order_77`, `
 * **The truth follows the counting law, not the norm law, wherever it can be computed.**
   Complete at `n = 64` (649 instances, 183 of them norm-permitted and counting-forbidden, all
   accident-free); exact for light layers at `n = 128` (84 norm-permitted instances with
-  `E < 0.1`, all accident-free) and `n = 256` (N256SUMMARY). The exceptions are arithmetic
+  `E < 0.1`, all accident-free) and `n = 256` (62 such instances, all accident-free). The exceptions are arithmetic
   (small powers of 2 in `μ_n`) or the single-congruence tail, and a constant-factor excess of
   accident orbits near the threshold. If the counting law holds at `n = 2^30` [H], rigidity
   holds for `K/n > c(τ)/log₂p` (at most `0.0062` at sponsor primes, `0.0100` on the named
@@ -329,7 +372,7 @@ counting law also predicts it, and 641 divides `2^32 + 1`. Axioms: `order_77`, `
    weight 14–16 where 20–33 is expected, though `z*` rises by only one. Whether sponsor-range
    primes of this kind exist at `n = 2^30` (factors of `2^{k·2^{j}} + 1`, `j ≤ 29`) is a finite
    question nobody has asked.
-4. **The constant excess** (factor 1.6–2.2) of accident orbits over the naive orbit count. Cheap
+4. **The constant excess** (factor 1.3–2.2) of accident orbits over the naive orbit count. Cheap
    to probe with the light counter; probably a symmetry or a correlation of low-weight
    vectors. Immaterial for the band.
 
