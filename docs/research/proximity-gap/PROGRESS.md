@@ -1,5 +1,12 @@
 # Proximity Prize research progress
 
+**2026-12-17 · A sharp loss for a generator with one extra seed.**
+The [three-column construction](conic-generator.md) gives a scalar
+linear code with worst error $q/(q+1)$ at width one and $1$ at width
+two, attaining the general interleaving bound. It uses the full
+projective line of $q+1$ seeds. This is a written proof with exact
+checks at $q=37,41,43$, separate from the affine-line prize problem.
+
 **2026-12-16 · A wider field interval for quarter-rate MCA failure.**
 [Choosing targets independently on four-leaf blocks](quarter-block-anchor.md)
 gives the **792,723,456** upper endpoint for primes up to a strict cutoff
