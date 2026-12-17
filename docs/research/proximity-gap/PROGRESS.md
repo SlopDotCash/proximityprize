@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Written half-rate list safety reaches 351,449,266 errors.**
+[Two joint degree caps](joint-caps-half.md) add **442** safe errors beyond
+the weighted grade result on every injective grid and at every positive
+width over primes at least the BLS scalar prime. The exact verifier checks
+the 268 possible residual cases, and the independent audit checks the
+moment comparisons. Lean proves the grade ranges and the endpoint
+arithmetic. The complete geometric reduction remains written.
+
 **2026-12-17 · Weighted Taylor counting now covers singular solutions and all widths.**
 [The full list estimate](weighted-pinned-taylor.md#from-a-differential-equation-to-an-interleaved-list)
 uses affine weights at order three, then follows the lower-order
