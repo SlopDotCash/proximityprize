@@ -2,12 +2,14 @@
 """Reproduce the README gap chart and check the four-rate comparisons.
 
 Run from the repository root with Python 3.12 and a checkout containing
-the two snapshots. Pass --write to regenerate the chart.
+the two snapshots. Pass --write to regenerate the chart, or --compare REV
+to report a local revision without writing files.
 """
 from __future__ import annotations
 
 import argparse
 import math
+import subprocess
 from pathlib import Path
 
 from probe_prize_comparison import N, dkt, read_snapshot
@@ -15,42 +17,74 @@ from probe_prize_comparison import N, dkt, read_snapshot
 ROOT = Path(__file__).resolve().parents[2]
 CHART = ROOT / "docs/research/proximity-gap/prize-gaps-2026-12-17.svg"
 START = "ba61d48da9204a869ffad3d4d20d8e8d58d082c0"
-END = "d6cdbf0240b94da38398137ff22458a68707cbae"
+END = "6a5eb480744a28aea38484179f8521d79c8db39b"
 RATES = (2, 4, 8, 16)
 WIDTHS = [N * (math.sqrt(1 / d) - 1 / d) for d in RATES]
 
 
-def compare():
-    old, new = read_snapshot(START), read_snapshot(END)
-    readme = (ROOT / "README.md").read_text()
+def compare(revision=None):
+    if revision is None:
+        start, end = START, END
+        readme = (ROOT / "README.md").read_text()
+    else:
+        start = END
+        end = subprocess.check_output(
+            ["git", "rev-parse", "--verify", "--end-of-options", f"{revision}^{{commit}}"],
+            cwd=ROOT, text=True,
+        ).strip()
+        readme = None
+        print(f"README snapshot {start}  compared with  {end}")
+        print("Rate | First-order reference | MCA safe (gain) | MCA open | List safe (gain) | List open")
+
+    def check(text):
+        if readme is None:
+            print(text)
+        elif text not in readme:
+            raise ValueError(f"Missing README figure or row: {text}")
+
+    old, new = read_snapshot(start), read_snapshot(end)
     for data in (old, new):
         for key in ("mca", "list"):
-            assert len(data[key]) == len(data["lean_" + key]) == len(RATES)
-            for (l, u), (a, b) in zip(data[key], data["lean_" + key], strict=True):
-                assert 0 <= a <= l <= u <= b <= N
+            if len(data[key]) != len(RATES) or len(data["lean_" + key]) != len(RATES):
+                raise ValueError(f"Expected four {key} rows in each ledger")
+            for (lower, upper), (a, b) in zip(data[key], data["lean_" + key], strict=True):
+                if not 0 < a <= lower <= upper <= b <= N:
+                    raise ValueError(f"Unexpected {key} intervals: {(lower, upper)} and {(a, b)}")
+    intervals = []
     for i, d in enumerate(RATES):
         reference = float(dkt(d)[1])
         line = f"| 1/{d} | {reference:.3%} |"
         raw = f"| 1/{d} |"
         for key in ("mca", "list"):
-            l, u = new[key][i]
-            safe = (l - 1) / N
-            line += f" {safe:.3%} ({safe/reference-1:+.2%}) | {(u-l)/WIDTHS[i]:.2%} |"
-            raw += f" {l:,}–{u:,} | {u-l:,} |"
-        assert line in readme, line
-        assert raw in readme, raw
+            lower, upper = new[key][i]
+            safe = (lower - 1) / N
+            line += f" {safe:.3%} ({safe/reference-1:+.2%}) | {(upper-lower)/WIDTHS[i]:.2%} |"
+            raw += f" {lower:,}–{upper:,} | {upper-lower:,} |"
+        check(line)
+        intervals.append(raw)
+    if readme is None:
+        print("Rate | MCA first failure | Undecided | List first failure | Undecided")
+    for raw in intervals:
+        check(raw)
     widths = {}
     for key in new:
-        widths[key] = sum(u - l for l, u in new[key])
-        gain = sum(u - l for l, u in old[key]) - widths[key]
-        assert f"**{gain:,}**" in readme
-        print(f"{key:<10}   narrowed by {gain:>10,}   remaining {widths[key]:,}")
+        widths[key] = sum(upper - lower for lower, upper in new[key])
+        gain = sum(upper - lower for lower, upper in old[key]) - widths[key]
+        if readme is not None:
+            check(f"**{gain:,}**")
+        direction = "narrowed" if gain >= 0 else "widened"
+        print(f"{key:<10}   {direction} by {abs(gain):>10,}   remaining {widths[key]:,}")
+    summary = []
     for key, label in (("mca", "MCA"), ("list", "List decoding")):
         formal = 1 - widths["lean_" + key] / sum(WIDTHS)
         unknown = widths[key] / sum(WIDTHS)
         row = f"| {formal:.2%} | {1-unknown:.2%} | **{unknown:.2%}** |"
-        assert row in readme, row
-        yield label, formal, unknown, widths[key]
+        if readme is None:
+            print(f"{label}: {formal:.2%} closed in Lean, {1-unknown:.2%} written, {unknown:.2%} open")
+        else:
+            check(row)
+        summary.append((label, formal, unknown, widths[key]))
+    return summary
 
 
 def chart():
@@ -95,8 +129,16 @@ def chart():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--write", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--write", action="store_true", help="regenerate the pinned SVG")
+    mode.add_argument("--compare", metavar="REV", help="compare a local Git revision to the README")
     args = parser.parse_args()
+    if args.compare is not None:
+        try:
+            compare(args.compare)
+        except (subprocess.CalledProcessError, ValueError) as error:
+            parser.error(f"Cannot compare {args.compare!r}. {error}")
+        raise SystemExit(0)
     rendered = chart()
     if args.write:
         CHART.write_text(rendered)
