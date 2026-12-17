@@ -939,6 +939,8 @@ import ArkLib.Research.ProximityGap.Frontier.JohnsonQuarticDomain
 import ArkLib.Research.ProximityGap.Frontier.JohnsonQuarticMca
 import ArkLib.Research.ProximityGap.Frontier.JointBoundaryList
 import ArkLib.Research.ProximityGap.Frontier.JointCapsHalf
+import ArkLib.Research.ProximityGap.Frontier.JointColumnsHalf
+import ArkLib.Research.ProximityGap.Frontier.JointColumnsQuarter
 import ArkLib.Research.ProximityGap.Frontier.JointContactBudget
 import ArkLib.Research.ProximityGap.Frontier.JointHeightBudget
 import ArkLib.Research.ProximityGap.Frontier.JointHitOrders
@@ -2401,6 +2403,7 @@ import ArkLib.Research.ProximityGap.Frontier.ThirdGradedSlots
 import ArkLib.Research.ProximityGap.Frontier.ThirdHeadComplement
 import ArkLib.Research.ProximityGap.Frontier.ThirdJointKernelBlock
 import ArkLib.Research.ProximityGap.Frontier.ThirdJointKernelRank
+import ArkLib.Research.ProximityGap.Frontier.ThirdJointSourceCount
 import ArkLib.Research.ProximityGap.Frontier.ThirdMcaStageBarrier
 import ArkLib.Research.ProximityGap.Frontier.ThirdOrderAllWidthLists
 import ArkLib.Research.ProximityGap.Frontier.ThirdOrderCappedLists

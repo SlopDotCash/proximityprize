@@ -14,6 +14,13 @@ has a Lean proof of the coefficient restrictions and stopping
 argument. Interpolation, geometry and the reduction from the full
 MCA problem to these inputs remain written.
 
+**2026-12-17 · Lean counts the columns under a joint high-jet cap.**
+[Two triangular differences](joint-column-count.md) replace two loops over
+exponents. The half- and quarter-rate production column counts and their
+arithmetic surplus tests pass in the kernel. Independent enumeration
+confirms the formula on **6,912** small cases. These are source dimensions.
+The corresponding rank bounds still need to be checked separately.
+
 **2026-12-17 · Weighted contacts add 3,253 safe eighth-rate MCA errors.**
 [One common interpolant](weighted-contact-eighth.md) counts the entire
 family off the ordinary coefficient, even when distinct witnesses hit
