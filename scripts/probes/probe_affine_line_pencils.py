@@ -197,7 +197,7 @@ def profile_rows():
                     yield x, d, a, w, e, budget
 
 
-def near_shapes(a, w, e, budget):
+def near_shapes(a, w, e, budget, *, limit=1):
     for degrees in combinations_with_replacement(range(1, (w - 1) // 2 + 1), w):
         if sum(degrees) != 3 * a:
             continue
@@ -222,7 +222,7 @@ def near_shapes(a, w, e, budget):
             if (a - 1) * lo <= 2 * actual - (sum(q) - 3) <= (a - 1) * hi
         }
         gap = budget - upper(a, actual)
-        if options and gap <= 1:
+        if options and gap <= limit:
             yield actual, degrees, gap, options
 
 

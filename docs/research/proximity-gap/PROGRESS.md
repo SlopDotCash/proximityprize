@@ -1,5 +1,52 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Odd pairs give the smooth 32-site cap 1373.**
+[Counting odd planes through full two-site lines](odd-plane-pencils.md)
+extends the dimension-two interval to budgets **1373–4959** at every
+positive width. First MCA failure is **29** and list failure is **31**.
+A putative 1374-plane configuration would have at least nine requests
+for another odd plane and enough surplus for at most eight. Lean checks
+the parity implication, line charges, star arithmetic and final count.
+The geometric assembly is written and the local classification uses an
+exact finite replay.
+
+**2026-12-17 · Count every lifted jet and separate two factor charges.**
+[Shifted powers and weighted factorization](weighted-pinned-taylor.md#how-to-lift-and-how-to-handle-factors)
+give an exact multiplicity for finite sets away from the branch values.
+The Lean factor bound lets the singular cases reuse the existing resultant
+estimate. These are intermediate results for the list calculation.
+
+**2026-12-17 · The reverse count excludes 159 active sites.**
+A [second count using the locator relations](dual-shift-growth.md)
+raises the half-rate minimum at combined affine dimension 134 to **160**.
+Of 360,050 profile pairs, one pattern needed an additional rank loss.
+Lean verifies the strict two-step shift inequality used to exclude it.
+The profile exhaustion is a separate integer calculation and the reduction
+is written. Larger quotients and the unrestricted threshold remain open.
+
+**2026-12-17 · Half-rate written list floor rises to 351,445,312.**
+[Marking one trajectory](marked-contact-half.md) saves **1,470** errors
+over the previous comparison on every injective grid for primes at least
+the BLS scalar prime. The exact replay checks all 268 possible residual
+cases and charges up to 32 moment sections. Lean checks the local cost and
+endpoint arithmetic. The operational Lean floor remains **347,262,784**.
+
+**2026-12-17 · Two near-equality cases in the 32-site plane count are impossible.**
+[Ten sites with thirteen triples](tight-plane-exclusion.md) and no four
+collinear have no injective projection onto an order-32 coset. Both runs
+exhausted all 755,160 frames in the exceptional characteristic five.
+At nine sites a ten-triple arrangement with a degree-two site forces two
+further triples over every field. Lean proves the coordinate obstructions
+and projection uniqueness. The finite incidence and projection censuses
+are separate exact checks.
+
+**2026-12-17 · Weighted Taylor cuts for lifted solution sets.**
+[Two simultaneous degree bounds](weighted-pinned-taylor.md) control each
+cleared Taylor evaluation after a polynomial substitution. The incidence
+proof can stop on subsets whose entire image is one initial jet when the
+fibre fits the density bound. All three modules passed Lean and the axiom
+checks. The numerical endpoints are unchanged at this step.
+
 **2026-12-17 · Lean reaches budget 704 on smooth 32-site grids.**
 [Small-plane exclusions](affine-small-grid-exclusions.md) extend the
 end-to-end operational interval to **704–1127**. At dimension two and

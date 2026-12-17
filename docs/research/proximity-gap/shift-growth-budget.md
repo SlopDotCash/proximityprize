@@ -201,7 +201,7 @@ number of independent generic cuts are independent of the names of
 the indeterminates. Combining with (2) proves the general estimate
 $$
  M\binom{b+t}t\le
-    [z^{c+t}](1-z)^{-b-1}\prod_{i=1}^u(1-z^{m_i})^{-1}.      \tag{7}
+    [z^{c+t}]\,(1-z)^{-b-1}\prod_{i=1}^u(1-z^{m_i})^{-1}.      \tag{7}
 $$
 
 ## 5. Finite certificates
