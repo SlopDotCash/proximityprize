@@ -42,6 +42,21 @@ certificates. Lean proves local inequalities in each argument.
 | MCA | 1/8 | 751,741,825 | 199,888 | [Sparse derivatives](pp26-cascade.md) |
 | MCA | 1/16 | 860,030,152 | 48,327 | [Entry-specific charges](pp26-clips.md) |
 
+**2026-12-17 · Equal ratio fields at combined dimension 133.**
+An over-budget list at the half-rate BLS predecessor must have
+[the same rational parameter on both sides](pp26-distinctfields.md)
+at this dimension sum. Contraction on whole fibres, a projection of
+the locators and a count by eigenspaces remove the earlier high-degree
+exception. The field argument is written. Lean checks the abstract
+rank and counting implications.
+
+**2026-12-17 · Eighth-rate list safety through 763,069,705 errors.**
+A [signed section on the limiting cubic](pp26-signedeighth.md) adds
+39 errors to the safe range on every injective production grid at
+primes at least the BLS scalar prime. The new first-failure floor is
+763,069,706. Lean verifies parts of the comparison and an exact
+program checks the numerical inputs to the written proof.
+
 **2026-12-17 · A shorter received word from the locator parameter.**
 At the half-rate BLS predecessor, [interpolating entire locator fibres](pp26-maximal-support.md)
 retains every message on a common quotient even when the parameter

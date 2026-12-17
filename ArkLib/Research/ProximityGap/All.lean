@@ -1361,6 +1361,7 @@ import ArkLib.Research.ProximityGap.Frontier.PrizeClips
 import ArkLib.Research.ProximityGap.Frontier.PrizeConditionalPinCapstone
 import ArkLib.Research.ProximityGap.Frontier.PrizeCurvature
 import ArkLib.Research.ProximityGap.Frontier.PrizeCurves
+import ArkLib.Research.ProximityGap.Frontier.PrizeDistinctFields
 import ArkLib.Research.ProximityGap.Frontier.PrizeEighth
 import ArkLib.Research.ProximityGap.Frontier.PrizeEquivalencePin
 import ArkLib.Research.ProximityGap.Frontier.PrizeFiberRank
@@ -1377,6 +1378,7 @@ import ArkLib.Research.ProximityGap.Frontier.PrizeRegimeDCEnergyBridge
 import ArkLib.Research.ProximityGap.Frontier.PrizeSandwich
 import ArkLib.Research.ProximityGap.Frontier.PrizeSecants
 import ArkLib.Research.ProximityGap.Frontier.PrizeSharp
+import ArkLib.Research.ProximityGap.Frontier.PrizeSignedEighth
 import ArkLib.Research.ProximityGap.Frontier.PrizeSixteenth
 import ArkLib.Research.ProximityGap.Frontier.PrizeSmallLines
 import ArkLib.Research.ProximityGap.Frontier.PrizeSmallNext
