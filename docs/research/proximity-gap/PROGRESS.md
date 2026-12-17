@@ -1,5 +1,25 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Covered hits raise two P2 MCA floors.**
+[Charging tangents on the line](mca-covered-hits.md) and using a common
+subset of fractional misses yield first-failure floors of **314,070,001**
+and **536,080,001** at half and quarter rate. The sharpest quarter-rate
+case leaves 360 labels unused. Removing the on-line credit exceeds the
+budget by 4,558,349. Lean checks the new local arguments. The geometric
+proof and integer replay are separate.
+
+**2026-12-17 · Four serving fibres and all eight named list floors.**
+The [literature review](surveys/2026-12-17-opencryptology.md) now covers
+1,500 titles and abstracts. The [fourth-root construction](fourth-root-palettes.md)
+gives 1,074,901,042 messages at 918,552,539 errors for P1 at rate 1/8.
+[Separating contact components](contact-components.md), the
+[half-rate argument](contact-half-limit.md) and
+[reduced discriminants](contact-discriminant.md) improve all eight written
+list floors in the [benchmark table](full-prize-review.md#earlier-joint-lean-bracket-and-named-benchmark-fields).
+Lean checks selected implications, with the production counts external.
+[Sampled folds](deep-weighted-stages.md) give separate guarantees
+when the verifier enforces simultaneous replies.
+
 **2026-12-17 · Weighted contacts add 3,253 safe eighth-rate MCA errors.**
 [One common interpolant](weighted-contact-eighth.md) counts the entire
 family off the ordinary coefficient, even when distinct witnesses hit

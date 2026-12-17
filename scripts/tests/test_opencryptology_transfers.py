@@ -14,16 +14,19 @@ PROBES = (
     "shifted_pair_rank", "short_residual_products", "deep_list_budget",
     "short_contact_profiles", "short_first_order", "pair_excess", "deep_batch_directions",
     "deep_linear_checks", "two_fibre_limit", "shifted-pair-extraction",
-    "shifted-pair-specialization",
+    "shifted-pair-specialization", "shifted-pair-erasure", "shifted-coset-cubic",
+    "shifted-marked-list", "contact_branches", "contact_components", "contact_half_limit", "contact_discriminant",
+    "deep_flat_moments", "deep_quartic_projection", "deep_paired_projection",
+    "mca_covered_hits", "fourth_root_palettes", "deep_weighted_stages",
 )
 
 
 def run_probe(name, *args):
-    stem = name if "-" in name else f"probe_{name}"
+    stem = name if "-" in name or name == "fourth_root_palettes" else f"probe_{name}"
     path = ROOT / "scripts/probes" / f"{stem}.py"
     return subprocess.run(
         [sys.executable, "-B", str(path), *args], cwd=ROOT,
-        text=True, capture_output=True, timeout=120,
+        text=True, capture_output=True, timeout=300,
     )
 
 
@@ -31,12 +34,12 @@ class OpenCryptologyReview(unittest.TestCase):
     def test_coverage(self):
         with SURVEY.with_suffix(".tsv").open(encoding="utf8", newline="") as src:
             rows = list(csv.DictReader(src, delimiter="\t", quoting=csv.QUOTE_NONE))
-        self.assertEqual(len(rows), 1494)
+        self.assertEqual(len(rows), 1500)
         self.assertEqual(Counter(r["month"] for r in rows), {
-            "2026-09": 434, "2026-10": 426, "2026-11": 420, "2026-12": 214,
+            "2026-09": 434, "2026-10": 426, "2026-11": 420, "2026-12": 220,
         })
         self.assertEqual({r["paper"] for r in rows},
-                         {f"2026/{i}" for i in range(1850, 3349)
+                         {f"2026/{i}" for i in range(1850, 3355)
                           if i not in {2020, 2127, 2564, 3010, 3267}})
         for row in rows:
             self.assertEqual(row["url"], "https://opencryptology.org/" + row["paper"])
@@ -58,8 +61,8 @@ class OpenCryptologyReview(unittest.TestCase):
                     self.assertIn("usage:", result.stderr)
                     self.assertEqual(result.stdout, "")
 
-    def replay(self, name):
-        result = run_probe(name)
+    def replay(self, name, *args):
+        result = run_probe(name, *args)
         self.assertEqual(result.returncode, 0, result.stderr)
         return result.stdout
 
@@ -128,3 +131,117 @@ class OpenCryptologyReview(unittest.TestCase):
         text = self.replay("deep_linear_checks")
         rows = [line.split(" | ") for line in text.splitlines() if line.startswith("1/")]
         self.assertEqual([int(r[2]) for r in rows], [35, 35, 37, 33])
+
+    def test_shifted_erasure(self):
+        text = self.replay("shifted-pair-erasure")
+        self.assertIn("34 certified labels, all 33 erasure patterns [(61, 6), (62, 27)]", text)
+        self.assertEqual(re.findall(r"minimum (\d+)", text), ["65", "64", "64"])
+
+    def test_shifted_rotations(self):
+        text = self.replay("shifted-coset-cubic")
+        self.assertIn("production minima [15790318, 2308410, 1154203", text)
+        self.assertIn("F_17 marked cases 128 rational moving branches 51", text)
+        text = self.replay("shifted-marked-list")
+        self.assertIn("interpolation surplus 57860 roots 8533352616 degree 8331499167", text)
+        self.assertIn("no fifth site", text)
+        self.assertIn("four rebased charts, universal heights (15, 20)", text)
+
+    def test_contact_branch_costs(self):
+        text = self.replay("contact_branches")
+        rows = [line.split(" | ") for line in text.splitlines() if line.startswith("1/")]
+        self.assertEqual(len(rows), 8)
+        self.assertEqual([r[6] for r in rows[::2]], [
+            "191 (8 weighted)", "120 (2 weighted)", "200 (9 weighted)", "454 (17 weighted)",
+        ])
+        self.assertEqual(len(re.findall(r"to -[0-9]+ with one more error", text)), 8)
+
+    def test_contact_components(self):
+        text = self.replay("contact_components")
+        rows = [line.split(" | ") for line in text.splitlines() if line.startswith("1/")]
+        self.assertEqual([r[2] for r in rows], [
+            "324,048,110", "324,048,141", "555,064,642", "555,064,643",
+            "713,960,326", "713,960,360", "822,441,853", "822,441,858",
+        ])
+        for row in rows:
+            M, U, G = (int(n.replace(",", "")) for n in row[3:6])
+            self.assertEqual(U - M, G)
+            self.assertGreater(G, 0)
+        self.assertIn("Quarter-rate secant obstructed at 555,064,644", text)
+
+    def test_contact_half_limit(self):
+        text = self.replay("contact_half_limit")
+        self.assertIn("Half rate safe through 324,049,861 at budget n", text)
+        self.assertIn("2 <= h <= 195,225,786", text)
+        self.assertIn("324,049,863 errors the high-weight test fails for all h >= 2", text)
+
+    def test_sampled_flat_moments(self):
+        text = self.replay("deep_flat_moments")
+        self.assertEqual(re.findall(r"obstruction through j=(\d+)", text), ["65", "51", "42", "35"])
+        self.assertEqual(re.findall(r"2 output\(s\), e=([0-9,]+), L", text), [
+            "362,694,021", "616,084,091", "778,846,645", "882,157,775",
+        ])
+        self.assertEqual(len(re.findall("conditional ", text)), 8)
+
+    def test_sampled_projections(self):
+        for name, col, expected in [
+            ("deep_quartic_projection", 1, [805306368, 402653184, 201326592, 100663296]),
+            ("deep_paired_projection", 2, [94, 92, 91, 86]),
+        ]:
+            text = self.replay(name)
+            rows = [line.split(" | ") for line in text.splitlines() if line.startswith("1/")]
+            self.assertEqual([int(row[col].replace(",", "")) for row in rows], expected)
+            for row in rows:
+                self.assertLess(int(row[col+1].replace(",", "")), int(row[col+2].replace(",", "")))
+
+    def test_fourth_root_controls(self):
+        text = self.replay("fourth_root_palettes", "--controls")
+        self.assertIn("direct joint census comparisons 324", text)
+        self.assertIn("2 fields, 24 words, 8192 sites, 4 simultaneous fibres", text)
+        self.assertNotIn("list at least", text)
+
+    def test_weighted_stages(self):
+        text = self.replay("deep_weighted_stages")
+        rows = [line.split(" | ") for line in text.splitlines() if line.startswith("1/")]
+        self.assertEqual([r[1] for r in rows[:4]], [
+            "351,459,876", "599,662,224", "763,069,705", "869,444,371",
+        ])
+        self.assertEqual(len(rows), 16)
+        two = [r for r in rows[4:] if r[4:6] == ["15", "2"]]
+        self.assertEqual([r[2] for r in two], [
+            "355,073,562", "605,467,933", "768,067,154", "872,540,353",
+        ])
+        self.assertTrue(all(int(r[6]) >= 128 for r in rows[4:]))
+
+    def test_contact_discriminant(self):
+        text = self.replay("contact_discriminant")
+        rows = [line.split(" | ") for line in text.splitlines() if line.startswith("1/")]
+        self.assertEqual([r[2] for r in rows], [
+            "714,302,884", "714,302,915", "823,352,009", "823,352,014",
+        ])
+        self.assertEqual([r[6] for r in rows], ["17", "17", "10", "10"])
+        self.assertIn("impossible at 823,352,015 errors for every r and h", text)
+        self.assertIn("impossible at 714,302,917 errors for every h >= 2", text)
+
+    def test_named_list_ledger(self):
+        text = SURVEY.with_suffix(".md").read_text(encoding="utf8")
+        prize = (SURVEY.parent.parent / "full-prize-review.md").read_text(encoding="utf8")
+        for a, b in [(324049861, 324049861), (555064642, 555064643),
+                     (714302884, 714302915), (823352009, 823352014)]:
+            self.assertIn(f"| {a+1:,} | {b+1:,} |", text)
+            self.assertRegex(prize, f"{a+1:,}–[0-9,]+ [|] {b+1:,}–")
+        self.assertIn("714,302,885–918,552,539", prize)
+        self.assertIn("714,302,916–918,552,565", prize)
+
+    def test_mca_covered_hit_credits(self):
+        for rate, intervals, heads, tight, line in [
+            ("2", 5270, 750, 2147480933, "with credit 2147477790 without 2162201397"),
+            ("4", 9450, 699, 2147483288, "with credit 2147483288 without 2152041997"),
+        ]:
+            text = self.replay("mca_covered_hits", "--rate", rate, "--local-only")
+            self.assertIn(f"surviving intervals {intervals} head cases {heads}", text)
+            self.assertIn(f"with credit {tight}", text)
+            self.assertIn(line, text)
+            self.assertIn("Controls only", text)
+            self.assertNotIn("written safety", text)
+        for opts in (("--rate", "8"), ("--workers", "0"), ("--local",)):
+            self.assertEqual(run_probe("mca_covered_hits", *opts).returncode, 2)

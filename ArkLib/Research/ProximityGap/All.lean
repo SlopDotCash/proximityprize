@@ -364,6 +364,7 @@ import ArkLib.Research.ProximityGap.Frontier.ConicGeneratorSharpness
 import ArkLib.Research.ProximityGap.Frontier.ConstantFlagRank
 import ArkLib.Research.ProximityGap.Frontier.ConstantIndexGaussBarrier
 import ArkLib.Research.ProximityGap.Frontier.ContactBox
+import ArkLib.Research.ProximityGap.Frontier.ContactBranches
 import ArkLib.Research.ProximityGap.Frontier.ContactDeficit
 import ArkLib.Research.ProximityGap.Frontier.ContactDivision
 import ArkLib.Research.ProximityGap.Frontier.ContactHankelDifference
@@ -452,7 +453,11 @@ import ArkLib.Research.ProximityGap.Frontier.DeepBandCensusMarginRatio
 import ArkLib.Research.ProximityGap.Frontier.DeepBandOrbitCountDescent
 import ArkLib.Research.ProximityGap.Frontier.DeepBatchDirection
 import ArkLib.Research.ProximityGap.Frontier.DeepBatchLinearChecks
+import ArkLib.Research.ProximityGap.Frontier.DeepFlat
+import ArkLib.Research.ProximityGap.Frontier.DeepFlatMoment
 import ArkLib.Research.ProximityGap.Frontier.DeepListMcaTransfer
+import ArkLib.Research.ProximityGap.Frontier.DeepPairedProjection
+import ArkLib.Research.ProximityGap.Frontier.DeepQuarticProjection
 import ArkLib.Research.ProximityGap.Frontier.DegreeTenDeficitWindow
 import ArkLib.Research.ProximityGap.Frontier.DelsarteLPNoGo
 import ArkLib.Research.ProximityGap.Frontier.DeltaStarConditionalEntropyPin
@@ -774,6 +779,7 @@ import ArkLib.Research.ProximityGap.Frontier.FourSubsetProductFiber
 import ArkLib.Research.ProximityGap.Frontier.FourSupportSpectrum
 import ArkLib.Research.ProximityGap.Frontier.FourteenGraphLines
 import ArkLib.Research.ProximityGap.Frontier.FourthOrderListObstruction
+import ArkLib.Research.ProximityGap.Frontier.FourthRootPalettes
 import ArkLib.Research.ProximityGap.Frontier.FrobeniusBlocks
 import ArkLib.Research.ProximityGap.Frontier.FrobeniusJetCompression
 import ArkLib.Research.ProximityGap.Frontier.FullFiberMcaLift
@@ -1062,6 +1068,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaColonIdeal
 import ArkLib.Research.ProximityGap.Frontier.McaColumnShortening
 import ArkLib.Research.ProximityGap.Frontier.McaComponentDescent
 import ArkLib.Research.ProximityGap.Frontier.McaConstantCover
+import ArkLib.Research.ProximityGap.Frontier.McaCoveredHits
 import ArkLib.Research.ProximityGap.Frontier.McaDerivativeProducts
 import ArkLib.Research.ProximityGap.Frontier.McaElevenIncidence
 import ArkLib.Research.ProximityGap.Frontier.McaExactSupports
@@ -1074,6 +1081,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaForcedVandermonde
 import ArkLib.Research.ProximityGap.Frontier.McaFourCaps
 import ArkLib.Research.ProximityGap.Frontier.McaFourCapsCount
 import ArkLib.Research.ProximityGap.Frontier.McaFourCapsPrice
+import ArkLib.Research.ProximityGap.Frontier.McaFractionalMiss
 import ArkLib.Research.ProximityGap.Frontier.McaFreeChart
 import ArkLib.Research.ProximityGap.Frontier.McaFreshHits
 import ArkLib.Research.ProximityGap.Frontier.McaFullVariationBudget
@@ -2109,10 +2117,13 @@ import ArkLib.Research.ProximityGap.Frontier.ShawValueBracketCenter
 import ArkLib.Research.ProximityGap.Frontier.ShawValueCapstone
 import ArkLib.Research.ProximityGap.Frontier.ShiftGrowthBudget
 import ArkLib.Research.ProximityGap.Frontier.ShiftShortening
+import ArkLib.Research.ProximityGap.Frontier.ShiftedCosetCubic
+import ArkLib.Research.ProximityGap.Frontier.ShiftedCriticalPairs
 import ArkLib.Research.ProximityGap.Frontier.ShiftedCubicMca
 import ArkLib.Research.ProximityGap.Frontier.ShiftedHeightChain
 import ArkLib.Research.ProximityGap.Frontier.ShiftedJetHeight
 import ArkLib.Research.ProximityGap.Frontier.ShiftedPairAffine
+import ArkLib.Research.ProximityGap.Frontier.ShiftedPairErasure
 import ArkLib.Research.ProximityGap.Frontier.ShiftedPairRank
 import ArkLib.Research.ProximityGap.Frontier.ShiftedPowerCurveCount
 import ArkLib.Research.ProximityGap.Frontier.ShiftedPowerLift

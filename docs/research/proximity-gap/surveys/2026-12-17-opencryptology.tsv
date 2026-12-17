@@ -1493,3 +1493,9 @@ month	paper	review	title	url	full_text_phrase_hits	abstract_sha256
 2026-12	2026/3346	Screened	Gordias: A Verifiable Delay Function from Richelot Isogeny Chains	https://opencryptology.org/2026/3346	-	37b14507549decbfc6577f211cdd3e52171ad1961ef3f4b3af65015de3aa5b5f
 2026-12	2026/3347	Screened	ProSwiftSNNI: Memory-Aware Scheduling for Distributed Secure Neural Network Inference under Network Constraints	https://opencryptology.org/2026/3347	-	b32ebe0e8904e37f56d3faac4412124debeee6c5af71853b93ab95c9d3fa7d27
 2026-12	2026/3348	Screened	Efficient SIS$^\infty$ Algorithms with Fewer Columns	https://opencryptology.org/2026/3348	-	2c9cd7d3733f07efbe370f2416531197f966ea1634917897e429849e8fd13f0d
+2026-12	2026/3349	Screened	AuTHENA: Verifiable Identity, Delegation, and Mandates for Autonomous AI Agents	https://opencryptology.org/2026/3349	-	6a520b98a3ac40831ddd139c78f5cb9c2f238a77708fc618b47a1058a13d1513
+2026-12	2026/3350	Screened	Chosen-Ciphertext Secure Flexible Broadcast Encryption	https://opencryptology.org/2026/3350	-	d5073476dd853e9a7c6e73924f8c91e499d370f4ef65b4970df28c771368a2a3
+2026-12	2026/3351	Screened	Breaking the Square-Root Barrier for Full-Threshold Multiparty DPFs from One-Way Functions	https://opencryptology.org/2026/3351	-	75052d497122e531452f9bfe953d5d3be19dc2d37b061afa41409de520757aaf
+2026-12	2026/3352	Screened	Assumption Cut Sets for Hybrid Cryptography: Common Causes Inside the Post-Quantum Standards	https://opencryptology.org/2026/3352	-	09cb7c499d23af2882bebe6f1e9f63674e470d345629f8215f1d8f48e190395a
+2026-12	2026/3353	Screened	Pairing-Based Non-Interactive VOLE, Revisited	https://opencryptology.org/2026/3353	-	f177e4558d045f98ca3e9cf07afdb468aa26cf551502c43dd4fb1dd299d3da28
+2026-12	2026/3354	Screened	A Key-Recovery Attack on HGIDH via the Public Adjoint Kernel	https://opencryptology.org/2026/3354	-	130c13a8f8b708a7b00fc253636bb8a2dcd1f54fa04b6e89cc1bf15c72760fa5

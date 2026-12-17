@@ -8,7 +8,50 @@ For a verifier that can ask for extra evaluations, read
 [BEEP](https://opencryptology.org/2026/2930) with
 [DEEP Revisited](https://opencryptology.org/2026/3053).
 
-## Follow-up results
+## What the follow-up changed
+
+The review covers **1,500 titles and abstracts**, with 26 papers retained.
+The following results are our applications and extensions of the paper
+ideas. The papers do not claim these finite endpoints.
+
+| Rate | P1 list first failure at least | P2 list first failure at least | Application |
+|---|---:|---:|---|
+| 1/2 | 324,049,862 | 324,049,862 | [Half-rate comparison](../contact-half-limit.md) |
+| 1/4 | 555,064,643 | 555,064,644 | [Component counts](../contact-components.md) |
+| 1/8 | 714,302,885 | 714,302,916 | [Discriminant](../contact-discriminant.md) |
+| 1/16 | 823,352,010 | 823,352,015 | [Discriminant](../contact-discriminant.md) |
+
+* **List safety.** Dao, Kominers and Thaler, Gabizon and Vitto suggested
+  keeping contact information when a differential equation splits.
+  [Counting branches](../contact-branches.md) and then controlling
+  repeated factors improves every named list floor. The table adds one
+  to the largest certified safe integer. The bounds are written, with
+  exact arithmetic, solver checks and selected Lean lemmas.
+* **List failure.** Al Kindi's subgroup lift suggested testing whether
+  both fourth-root fibres could contribute. [Paired splits](../fourth-root-palettes.md)
+  give 1,074,901,042 messages and lower the P1 eighth-rate failure
+  ceiling to **918,552,539**. Lean checks the scalar lift conditional
+  on the finite family. The construction and census are external.
+* **Ordinary MCA at P2.** Combining BEEP's affine graphs with the
+  incidence counting suggested by Huang and Zhang gives
+  [two stronger first-failure floors](../mca-covered-hits.md),
+  **314,070,001** at half rate and **536,080,001** at quarter rate.
+  These are written improvements of 40,000 and 50,000 safe errors.
+* **Ordinary MCA at P1.** The Polygero rank test now gives
+  [recovery under erasures](../shifted-pair-erasure.md), a
+  [cubic restriction on each error set](../shifted-coset-cubic.md)
+  and at most [seven nearby private sets](../shifted-marked-list.md)
+  at the proposed P1 half-rate successor. These rule out families of
+  witnesses. They leave the decision for arbitrary supports open.
+* **Modified sampling.** The BEEP triple count extends to [higher
+  moments](../deep-flat-moments.md). At the pinned BLS radii use
+  [three replies from four draws](../deep-quartic-projection.md)
+  or [two from six draws and 86–94 bits](../deep-paired-projection.md).
+  [Weighted stages](../deep-weighted-stages.md) test the newer written
+  radii too. With the extra checks enforced, eleven field draws and two
+  replies give at least 173 bits overall at those four radii.
+
+## Earlier experiments
 
 The first pass identified 25 candidates. A second pass added Wang and
 Xiang, giving **26 papers**. Applying the interpolation papers to the
@@ -95,7 +138,7 @@ subgroup construction suggested by Al Kindi.
 
 | Paper | Useful test and its boundary |
 |---|---|
-| [2019 · Wang and Xiang, The Geometry of Zero Knowledge, Proposition B.3](https://opencryptology.org/2026/2019.pdf#page=50) · Sep | A minimax kernel bound limits how well a fixed number of linear checks can filter a list. With the BEEP estimate two outputs fall short. A [quartic extension construction](../deep-linear-checks.md) with three simultaneous outputs passes at all pinned BLS radii. |
+| [2019 · Wang and Xiang, The Geometry of Zero Knowledge, Proposition B.3](https://opencryptology.org/2026/2019.pdf#page=50) · Sep | A minimax kernel bound limits how well a fixed number of linear checks can filter a list. With the single-difference BEEP estimate two outputs fall short. [Two differences](../deep-paired-projection.md) change that test. A [quartic extension construction](../deep-linear-checks.md) with three simultaneous outputs passes at all pinned BLS radii. |
 | [3151 · Kudo and Yokoyama, Gröbner specialization, Thm 3.1](https://opencryptology.org/2026/3151.pdf#page=9) · Dec | Before transporting a homogeneous ideal calculation, compare the two Hilbert functions through the degree used and verify the required initial segment condition. The [punctured four-word census](../shifted-pair-specialization.md) demonstrates this distinction over all splitting primes at length 16. |
 | [3123 · Huang and Zhang, expand-accumulate-accumulate codes, Lemma 20 and §8](https://opencryptology.org/2026/3123.pdf) · Nov | For three words, total agreements with one center are bounded by $n$ plus the three pair equality counts minus the triple equality count. For an application of the pair term see [joint list charges](../pair-excess.md). The random encoder estimates do not transfer to a fixed grid. |
 | [2454 · Nguyen, Shamir leakage, §6.1](https://opencryptology.org/2026/2454.pdf) · Oct | Zeros on the complement of a dual support already count as agreements to zero. Grouping by support size before charging the remaining hits is useful. Leakage distance averages over a distribution, whereas the prize maximizes over received words. |
@@ -130,11 +173,11 @@ window.
 | [September](https://opencryptology.org/2026?month=9#papers) | 434 | 434 | 9 |
 | [October](https://opencryptology.org/2026?month=10#papers) | 426 | 426 | 6 |
 | [November](https://opencryptology.org/2026?month=11#papers) | 420 | 420 | 7 |
-| [December to date](https://opencryptology.org/2026?month=12#papers) | 214 | 214 | 4 |
-| **Total** | **1,494** | **1,494** | **26** |
+| [December to date](https://opencryptology.org/2026?month=12#papers) | 220 | 220 | 4 |
+| **Total** | **1,500** | **1,500** | **26** |
 
 1. Use the four month pages for membership, with ePrint IDs as keys.
-   The snapshot runs from 2026/1850 through 2026/3348, excluding the five
+   The snapshot runs from 2026/1850 through 2026/3354, excluding the five
    unlisted IDs 2020, 2127, 2564, 3010 and 3267. All titles matched the
    [IACR year index](https://eprint.iacr.org/2026/) by ID after whitespace
    normalization. The ledger hashes the UTF-8 abstract after stripping
@@ -150,12 +193,14 @@ window.
    window. There were 60 IDs for “list decoding”, 40 for “proximity gap”,
    24 for “correlated agreement”, 5 for “proximity prize” and 3 for
    “hidden derivative”, with 72 distinct IDs in the union. This includes
-   references in bibliographies. The specialization paper illustrates
+   references in bibliographies. The six December additions, 3349–3354,
+   had no PDF in that index at the time of the refresh. Their titles and
+   abstracts were screened separately. The specialization paper illustrates
    why the abstract and method search is also needed.
 4. Read relevant sections of the strongest candidates and compare the
    assumptions with the [campaign exclusions](2026-11-27-no-go-map.md#8-a-filter-for-new-proposals).
    The last two adjacent settings use abstracts and indexed passages.
-   The 1,468 entries marked Screened had no transfer worth retaining
+   The 1,474 entries marked Screened had no transfer worth retaining
    in this pass. This is a screening review with targeted full-text
    checks. It cannot exclude useful details hidden in other proofs or
    missed by the text extraction.
@@ -184,11 +229,13 @@ python3 -B scripts/probes/probe_deep_list_budget.py
 python3 -B -m unittest discover -s scripts/tests -p 'test_opencryptology_transfers.py'
 ```
 
-The tests also replay the extraction, contact, first-order rank, pair
-and modified-fold probes. For the longer computations use the [16-site sieve and
+The tests replay extraction, contact, first-order rank, pair and
+modified-fold probes. They run the short controls for the
+[fourth-root census](../fourth-root-palettes.md#verification-boundary). For the longer computations use the [16-site sieve and
 independent lift check](../shifted-pair-specialization.md#reproduce),
 [allocation search](../two-fibre-limit.md), [interval verification](../short-contact-profiles.md)
-and [affine fold recount](../deep-batch-directions.md). These notes
+the [full MCA replays](../mca-covered-hits.md#reproducing-the-integer-bill)
+and the [affine fold recount](../deep-batch-directions.md). These notes
 give the compiler, solver and input requirements for each run.
 
 For the older baselines, run the [four-rate comparison](../../../../scripts/probes/probe_prize_comparison.py)

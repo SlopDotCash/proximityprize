@@ -1,5 +1,22 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-17 · Limits of the new tests
+
+* The [half-rate comparison](contact-half-limit.md) fails at
+  324,049,862 errors under its cap. The [quarter-rate secant](contact-components.md)
+  fails at 555,064,644. The [lower-rate comparisons](contact-discriminant.md)
+  fail at 714,302,916 with the stated cap and at 823,352,015 for the
+  uniform secant. These failures concern the comparison rules only.
+* The [shifted pair](shifted-pair-erasure.md) passes a nonsubgroup
+  positive example at 32 sites. At production length an error set
+  cannot lie within 26,000 deletions of a union of complete cosets of
+  order at least eight, by the [nearby-set bound](shifted-marked-list.md).
+  Arbitrary error sets remain possible.
+* The [two-output sampler](deep-paired-projection.md) works at the
+  pinned radii because it controls two independent differences. A
+  one-difference estimate alone has a [minimax obstruction](deep-flat-moments.md).
+  The sampled result requires extra checks.
+
 ## 2026-12-17 · Limits of the second round of literature tests
 
 * [Six-column recovery](shifted-pair-extraction.md) on a 20-site
