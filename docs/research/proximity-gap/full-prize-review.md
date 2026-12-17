@@ -261,6 +261,11 @@ at that agreement count remains open.
 
 ### Specific domain bounds
 
+The [17 December comparison](bounds-2026-12-17.md) shows the remaining
+intervals at all four rates and the gains over finite Johnson and the
+first-order limit of Dao, Kominers and Thaler. It separates written
+arguments from end-to-end Lean bounds.
+
 The [resultant list proof](resultant-list-floors.md), its
 [stabilized quarter-rate extension](mixed-resultant-quarter.md),
 [repeated elimination](recursive-resultants.md#production-certificates),
