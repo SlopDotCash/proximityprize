@@ -178,6 +178,71 @@ agreements the same numerator becomes −1232616698891641564770.
 The failing row has index three, degree and height 13, and one
 selected factor with zero offset in the Newton test. This limits
 the displayed profiles. It gives no unsafe witness.
+## 2026-12-17 · Four changed labels need not give four independent directions
+
+The [inversion example](list-pole-components.md#6-a-counterexample-to-a-uniform-rank-assumption)
+has 112 disjoint completing pairs with rank two at one core in the
+BLS field. Its small list refutes a proposed uniform rank assumption.
+The prime pole count and the separate charge for reducible curves
+avoid using that assumption.
+
+## 2026-12-17 · Same-parity exchanges can leave a missing equation
+
+Flipping separately the label pairs of exponents $\{8,10\}$ and
+$\{3,15\}$ gives four rows of a common product whose checks have
+rank at most three. The two endpoint predictions still differ.
+[The shared quadratic span](list-five-rows.md#4-why-two-separate-parity-groups-can-fail)
+explains the dependence. A mixed exchange leaves a private
+coordinate for the last row and avoids the failure.
+
+## 2026-12-17 · Separated changes cannot certify a common word
+
+At eighth rate the [one-site extension](list-separated-marks.md)
+gives more than $2^{128}$ sets of $34h$ marks, $h=2^{22}$,
+with pairwise intersection below $32h$ and distance at least
+$h-2$ between changes under every rotation of order at least
+$2h$. Every 90 uniformly sampled distinct rows are jointly
+realizable with probability above 0.999, yet the full collection
+has no realization. This refutes sufficiency of these tests.
+
+A proposed basis construction also failed. With a common set $I$
+of 31 labels, the pair checks on $I\cup\{a,b\}$ merely compare
+two free values. Subtract the degree-at-most-30 interpolant on
+$I$ and divide the remaining values by the vanisher of $I$.
+Make the new values equal on as many disjoint replacement pairs
+as desired and unequal on the original disjoint pair. Thus a
+linear functional nonzero on the original check can vanish on
+all the replacements. The [triple construction](list-six-chords.md#3-a-basis-whose-predictions-are-all-different)
+introduces a fresh coordinate at every step.
+
+## 2026-12-17 · A common pattern of changes can be invisible to individual losses
+
+At eighth rate a degree-$68r$ word admits 3381098545 messages of
+exactly $68r$ hits each with loss above $2r$ under every nontrivial
+rotation. [Comparing the changes themselves](list-rotation-boundary.md#why-compare-with-a-common-reference)
+gives distance zero across the list for a generator of $\mu_r$.
+This distinguishes the two tests below the budget.
+
+## 2026-12-17 · A single corrupted fibre defeats global rotation recovery
+
+On 512 labels at eighth rate, a word obtained by changing one fibre
+of $(Y^4-1)Y^{64}$ admits 3872894697 distinct messages with perfect
+68-fibre selectors but no global rotation identity within the
+[stated degree and error allowance](list-octet-moments.md#6-what-remains).
+The local version can still apply. This population is below budget.
+
+## 2026-12-17 · Limits of local list recovery
+
+* **A full tally and a uniform sample have different information.**
+  At eighth rate and 142606335 hits a known over-budget word and a
+  word with only one list member can give identical local decodings
+  on all but a fraction below $2^{-8385855}$ of windows of 142606463
+  sites. See [the sampling obstruction](list-error-moments.md#5-uniform-sampling-loses-almost-everything).
+* **The lower bound on the shortest degree matters.**
+  When $N-k=2d+c$, two nonproportional syndromes of shortest
+  degree $d$ can give the same shortest form after every deletion
+  of $c$ sites. The [explicit pair](list-erased-syndrome.md#5-two-limits-of-the-result)
+  works even with the erasure indices supplied.
 
 ## 2026-12-17 · Arbitrary injective 32-site grids can exceed 1128 four-hit labels
 
@@ -271,6 +336,17 @@ would witness the missing point of $W_i$ using just two erased sites
 and make the scalar error one as well. Checking only full blocks misses
 this obstruction. The example leaves the positive affine theorem intact.
 
+## 2026-12-14 · Grand list decoding
+
+* **Three disjoint nonantipodal pairs in a pencil need not have
+  a common product.** In exponents modulo 256 use $(0,132)$,
+  $(1,130)$ and $(3,126)$. Their product exponents are 132, 131
+  and 129, while the three quadratic locators are dependent.
+  This gives [six matches](list-triple-exchange.md#5-six-matches-on-a-dyadic-grid)
+  for a projective map outside the rotations and reflections.
+  Seven matches do force those symmetries at the eligible primes.
+  The three-pair case incurs a separate cost in §4.
+
 ## 2026-12-14 · Two failed estimates at combined dimension 132
 
 For a message linear series of degree $d_U=r+2$, the two multiples
@@ -322,6 +398,31 @@ One fewer agreement (729,192,938) forces the primary height up
 by one in the same interpolation profile. Its index-62 count
 then exceeds the budget by 28,322,015,478,054,258,637,078,608,829,881,232.
 The failed estimate gives no example of unsafe MCA.
+
+## 2026-12-13 · Grand list decoding
+
+* **Changing the word can remove every low-degree nonlinear
+  operation at once.** If an eighth-rate overflow exists at
+  $17k/16$, any $2^{126}+1$ of its rows with their marked hit
+  sets admit another filling over the same prime field for which
+  no polynomial in the message of degree two through
+  $\lceil(2^{126}+1)/110\rceil$ yields a compatible coordinate.
+  The [derivation proof](list-power-height.md#5-changing-the-filling-eliminates-even-low-nonlinear-powers)
+  excludes a universal conversion of this kind conditional on
+  overflow. It does not establish existence of an overflow.
+
+* **One active parameter can support more than the whole budget.**
+  The [binary example](list-binary-hyperplanes.md) has the eighth-rate
+  physical counts on an additive grid in characteristic two. It
+  defeats a rank-only proof independent of characteristic and grid.
+  In odd characteristic one must separately account for common
+  roots of the corrected vanishers, even after the corrections
+  themselves have been made primitive.
+* **The missing fraction changes after selecting a column.**
+  The [disjoint-pair example](list-locator-rank.md#3-counting-simultaneous-misses)
+  drops from $5/7$ to $3/5$ on the remaining sites. Tracking each
+  site separately through the basis selection and taking the convex
+  average at the end repairs the population bound.
 
 ## 2026-12-13 · The old degree cutoffs fail at five weights
 
@@ -527,6 +628,187 @@ Thus counting the exceptional generators uniformly over the
 parents, even down to a subpolynomial number near the square-root
 length for logarithmic cancellation, does not justify a uniform
 claim for a prescribed generator.
+
+## 2026-12-12 · Grand list decoding
+
+* **The witnesses on separate samples need not fit together.**
+  [One pattern](list-local-witnesses.md) passes exact tests on
+  any 20 messages and tests on any 78 percent of the sites, but
+  fails on every 113 messages even after 400000 changes.
+
+* **Two private sites can force a moving direction.**
+  In the [two-atom construction](list-hole-anchors.md#5-the-example-and-what-the-extra-hit-destroys)
+  more than $1.12B$ candidates have a nonconstant ratio of their two
+  row differences for every pair. The example misses the physical
+  target. A common support smaller than a fibre can also fail on
+  [217 messages](list-dense-checks.md#4-why-the-population-condition-matters)
+  even when each has $34h$ hits.
+
+* **The bound 280 for two direction counts fails.**
+  A [five by 37 grid](list-coupled-directions.md#a-failed-inequality-and-its-repair)
+  gives $280+9/19$ with no repeated cell. Counting the first member
+  of each cell separately gives a valid budget of 293. Also
+  [240 labels alone](list-coupled-directions.md#1-result) can
+  carry more than $B$ selectors, leaving the other labels free.
+
+* **A high count of mixed triples can coexist with a short list.**
+  At each prize prime the [projected product of two reciprocal grids](list-palette-stars.md#a-test-the-product-example-defeats)
+  has at least 24,130 mixed incidences through every colour for any
+  choice of reference copy. Preserving the common scale across disjoint
+  pairs gives a list below $0.802B$ for this 65,025-element alphabet.
+
+* **Four independent predicted differences at three marks can occur at every colour.**
+  A [set of subset sums](list-palette-planes.md#6-a-palette-that-imitates-every-local-test-at-three-marks)
+  with at most $2^{21}$ elements supplies all these quartets on the
+  same 33 labels, outside the stated exceptional primes. At each
+  mark seven independent choices of bits provide four with a common
+  sign. This construction allows a separate scale at each colour
+  and mark. It gives no received word realizing those scales.
+
+* **A single graph with many exact cycles need not have a low-degree formula.**
+  The [antipodal construction](list-lifted-paths.md#6-a-counterexample-at-one-message)
+  gives 81 independent exact cycles at one of 163 messages, with
+  residual levels of size at most two. A rational fit of pole degree
+  at most 108 would make the normalized data even, which they are
+  not. The example makes no assertion about a full-list average.
+
+* **All ordinary code tensor cuts can miss the change across the budget.**
+  The [finite comparison](list-local-heights.md) at 256 sites gives
+  identical ranks on all splits and different answers to the same
+  33-agreement list question. This does not exclude using a tensor
+  that stores comparisons between several messages.
+
+* **A large structured core can have no visible whole-list symmetry.**
+  At $34h-1$ hits [three outsiders](list-mobius-rows.md#6-three-extra-messages-can-destroy-the-pattern)
+  can destroy every fractional linear equivalence between different
+  rows and make the cross-ratio field the entire rational function
+  field. The core already exceeds the budget at every eligible prime.
+  This example is one hit short of the open eighth-rate safety test.
+
+* **Projective descent need not be affine on small lists.**
+  Eight products of three signed factors in $U=X^{8h}$ have
+  [cross-ratios in the even field](list-projective-descent.md#6-a-check-on-the-need-for-a-population-bound).
+  The involution acts by inversion on their values. All eight
+  achieve $34h$ hits against one word, with ratios of differences
+  that do not all descend.
+
+
+* **A moving pencil need not be constant.** Appending distinct
+  points to 254 power fibres gives degree-two relations on every
+  triple of [block vanishers](list-block-pencils.md#why-a-moving-pencil-is-different)
+  and no constant relation on any triple. Sixfold congruence also
+  fails to detect a general partition, by the seven-coordinate
+  parity example in the same note. Neither example is a list overflow.
+
+
+* **A nonconstant ratio can survive many rotations.** With
+  $u=X^{h/2}$, the two multipliers $1$ and $X^{h/4}$ are
+  independent over $K(u)$, yet half the rotations fixing $u$
+  give identically zero two-row determinants. Pricing
+  [individual predictions](list-overlap.md#clocks-on-individual-predictions)
+  gives enough simultaneous modal starts to use just a generator.
+
+* **Passage to a larger field index can lose a factor above 512.**
+  The [two-branch construction](list-fibre-clocks.md#5-why-extracting-the-first-scale-can-cost-many-messages)
+  has over $2^{75}$ messages at $34h$ hits but every subfamily
+  with ratio-field index at least $h$ has fewer than $2^{66}$.
+  One extra message can make the whole family birational.
+  This tests the extraction strategy below the prize budget.
+
+* **A partition into 256 projective evaluation classes does not
+  force coarse rank two.** The space in the
+  [reflection example](list-projective-blocks.md#6-the-reflection-is-real-and-how-to-handle-several-rows)
+  has dimension 32 and 256 equal blocks of proportional observations.
+  Its first four powers after division by a common factor are
+  independent over the coarse function field. This is a failure of
+  the rank implication alone. No overflow is demonstrated.
+
+* **A difference of signed chord products cannot be bounded by the
+  larger modulus alone.** Already $1-i$ and $1+i$ have difference
+  of magnitude $2>\sqrt2$. Even with the same product of roots and
+  a common phase modulo sign, the selectors with exponents
+  $\{1,2,125\}$ and $\{-1,-2,-125\}$ have equal product $-1$
+  and equal locator value, while replacing 125 by 253 gives product
+  $1$ and opposite locator values. Indeed the sum of the exponents
+  is then 256 and conjugation negates the three-factor product.
+  The [signed kernel](list-uniform-anchor.md#2-a-polynomial-price-for-signs-and-exact-collisions)
+  controls the cost averaged over pairs.
+
+* **A generic scalar projection can create spurious rational dependence.**
+  Let $Z=X^h$ and take vector generators $(1,0)$ and $(0,Z)$.
+  Projection with coefficients $1,\tau$ gives two generators on the
+  same line over $\mathbb F_p(\tau)(Z)$, while the original vectors
+  are independent even over $\mathbb F_p(X)$. The
+  [rank-two descent](list-physical-descent.md) counts the full vector
+  evaluations and uses a nonzero minor in this case.
+
+* **Packing by 30 common labels at a fixed external prediction is invalid.**
+  Two degree-at-most-31 messages can share all 30 sites and the
+  query label. Take zero and the monic locator of those 31 sites.
+  Extend each by three separate sites of agreement with the same word.
+  Thus a fixed prediction permits this pair of 33-selectors. A packing
+  argument with 31 common data labels is valid. The stronger
+  [32-shadow calculation](list-exchange-cycles.md) instead uses
+  interpolation independently of the external prediction.
+
+* **The original matching estimate exhausts its savings at degree seven.**
+  Even setting all span losses to zero in the singleton-only regime
+  leaves a prefactor above 18 at normalized incidence count one. The
+  [triangle and repeated-triple argument](list-reciprocal-matching.md)
+  uses the odd remaining site and three independent exchanges with the
+  same deleted pair. This repairs degree seven but does not give an
+  arbitrary-degree induction.
+
+* **The rational rank-three theorem cannot extend to rank four
+  independently of the base field.** At sixteenth rate over the prime
+  $3\cdot2^{30}+1$ a common locator and one reserved fibre give more
+  than the numerical BLS budget at $34\cdot2^{21}$ hits. This
+  [counterexample](list-fibre-modes.md#46-why-a-general-rank-four-theorem-needs-field-information)
+  is outside the large-prime range.
+
+* **The hit count alone does not control the sparse relations graph.**
+  A word with exactly $34h$ hits, one miss on each selected fibre and
+  no complete fibre can have a clique of 222 exterior errors. This
+  [example](list-fibre-directions.md#a-way-to-recognize-an-exterior-residual)
+  leaves open the mean number of edges across a large list.
+
+* **Missing one cyclic sample can release distinct paths.** At order 32
+  the two 14-sets distinguished by the odd part of their indices modulo
+  eight agree at zero and every primitive seventh root but disagree at one.
+  The full cyclic converse can also fail after reduction. Over the field
+  of order 97 there are two 7-sets on the order-32 grid with the same
+  constant term and fifth-root remainder and different paths.
+  [Proof and finite witness](list-cyclic-inverse.md#5-removing-just-one-pole)
+  · [Replay](../../../scripts/probes/probe_list_cyclic_inverse.py).
+
+* **Spreading the extra agreements over unrelated physical sites does
+  not rescue the BLS order-256 reserved-fibre construction at eighth
+  rate.** Every additional hit away from the guaranteed sites fixes a
+  nonzero locator value, including at a cancelled pole. Counting all
+  sites and products gives fewer messages than the budget. This
+  [obstruction](list-bls-chords.md#5-recovering-the-common-rational-function)
+  also covers scattered misses in selected fibres under the stated
+  reference-word hypothesis. It leaves dispersed lists open.
+
+* **Local optimality fails to characterize the largest list.** At $k+2$
+  agreements each attainable sum-and-product centre is a strict local
+  maximum under one-site edits. A locator divided by $X(X-b)$ for a
+  nonzero off-grid $b$ gives a strictly larger list. The same
+  [obstruction](list-pole-separation.md) holds through $k+32$
+  agreements in the stated prime range.
+
+## 2026-12-12 · List centres and leftover roots
+
+The off-grid part of a nearly split residual can vary on a split prime
+field even when six leading coefficients per leftover root are fixed.
+At length 32 over the field of 97 elements the two messages have 21
+hits at dimension 16, with leftover roots 62 and 35. At length $2^{30}$
+the [power-sum distribution theorem](list-power-descent.md) gives all
+off-grid choices at $t=k+5$ for every monic degree-$k+6$ centre over
+each sponsor prime. The cubing automorphism used in characteristic
+zero does not exist on these prime fields. The example and the
+[arithmetic checks](../../../scripts/probes/probe_list_power_descent.py)
+concern this proposed inverse argument only.
 
 ## 2026-12-12 · A uniform shift loses four weight-eleven rows
 
