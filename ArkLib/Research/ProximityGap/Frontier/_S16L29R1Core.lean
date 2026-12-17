@@ -212,7 +212,8 @@ theorem mu_formula (hT : T.card = e) (hR : Repr Φ e T c) {α β : F} {γ : F �
       Φ f = α * f.eval 0 + β * f.coeff e + ∑ y ∈ J, γ y * f.eval y)
     {x : F} (hx : x ∈ T) :
     mu T c x = β + ∑ y ∈ J, γ y * (y * (loc (T.erase x)).eval y) := by
-  have hcard : (T.erase x).card + 1 = e := by rw [card_erase_of_mem hx]; have := card_pos.mpr ⟨x, hx⟩; omega
+  have hcard : (T.erase x).card + 1 = e := by
+    rw [card_erase_of_mem hx]; have := card_pos.mpr ⟨x, hx⟩; omega
   have hdeg : (X * loc (T.erase x)).natDegree = e := by
     rw [natDegree_X_mul (loc_monic _).ne_zero, natDegree_loc, hcard]
   have hcoeff : (X * loc (T.erase x)).coeff e = 1 := by
@@ -810,7 +811,8 @@ theorem double_count (hD : Dom G n) (hk : 1 ≤ k) (hkn : k + 3 ≤ n) (u : F �
         isOther_of_good hTc (hR _ hp) (hc _ hp) hx hy hxy hmu hanti⟩,
         ⟨hTG hx, hTG hy, hxy⟩, ?_⟩
       · rw [card_erase_of_mem hyx, card_erase_of_mem hx, hTc]; omega
-      · have hloc : loc T = loc ((T.erase a.2.1).erase a.2.2) * ((X - C a.2.1) * (X - C a.2.2)) := by
+      · have hloc : loc T
+            = loc ((T.erase a.2.1).erase a.2.2) * ((X - C a.2.1) * (X - C a.2.2)) := by
           rw [loc_erase hx, loc_erase hyx]; ring
         rw [← hloc]
         exact repr_loc hTc (hR _ hp)
@@ -824,7 +826,8 @@ theorem double_count (hD : Dom G n) (hk : 1 ≤ k) (hkn : k + 3 ≤ n) (u : F �
       subst hqq'
       simp only [good, mem_filter, mem_offDiag] at ha hb
       have hT : err G u p = err G u p' := by
-        rw [← insert_erase ha.2.1.1, ← insert_erase (mem_erase.mpr ⟨Ne.symm ha.2.1.2.2, ha.2.1.2.1⟩),
+        rw [← insert_erase ha.2.1.1,
+          ← insert_erase (mem_erase.mpr ⟨Ne.symm ha.2.1.2.2, ha.2.1.2.1⟩),
           ← insert_erase hb.2.1.1, ← insert_erase (mem_erase.mpr ⟨Ne.symm hb.2.1.2.2, hb.2.1.2.1⟩),
           hRR]
       rw [eq_of_err_eq (hLE p ha.1).1 (hLE p' hb.1).1 hT]
