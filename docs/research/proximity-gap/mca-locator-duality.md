@@ -15,6 +15,13 @@ point the weighted message sum can equal the entire grid
 vanisher. The coefficient of this one new possibility measures
 the obstruction to lowering the degree.
 
+The underlying polynomial sum already occurs in the
+[equal-size kernel splitting](mca-compensation.md#5-detecting-spare-degree-without-knowing-the-received-pair).
+Here the two sides can be paired directly without choosing a
+polynomial basis, including when every mask has its own degree
+bound. This form makes it possible to study deletion of labels
+and the smallest number needed to support the identity.
+
 At the [maximum of total excess](mca-excess-rigidity.md), the
 relevant space of relations modulo shifts has dimension exactly
 one. Yet the nonzero class has representatives supported on

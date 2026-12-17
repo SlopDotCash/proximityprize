@@ -766,6 +766,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaJointMoments
 import ArkLib.Research.ProximityGap.Frontier.McaLabelFiltration
 import ArkLib.Research.ProximityGap.Frontier.McaLocatorDuality
 import ArkLib.Research.ProximityGap.Frontier.McaMarkerProjections
+import ArkLib.Research.ProximityGap.Frontier.McaMinimalCertificates
 import ArkLib.Research.ProximityGap.Frontier.McaMissProducts
 import ArkLib.Research.ProximityGap.Frontier.McaMissingTriples
 import ArkLib.Research.ProximityGap.Frontier.McaMixedProjections

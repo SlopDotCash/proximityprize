@@ -219,6 +219,12 @@ of $V$. Formula (5) allows the whole space of compatible rows.
 
 ## 5. The obstruction to projection is a quartic relation
 
+This section gives the scalar instance of
+[locator duality](mca-locator-duality.md#1-an-exact-duality-on-arbitrary-masks).
+The [two-row version](mca-locator-duality.md#5-the-quartic-obstruction-applies-before-testing-jointness)
+allows the same projection test even if some cores are
+already genuine.
+
 There is a more powerful move when the long coefficient
 splits. Suppose $L\le M$ labels of one pair have these joint
 cores, genuine full masks and scores at least $132m+2451$.
