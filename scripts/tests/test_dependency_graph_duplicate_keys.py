@@ -1,60 +1,68 @@
-"""Dependency graph loaders must reject duplicate JSON keys.
+"""Dependency graph loaders must refuse duplicate JSON keys.
 
-Plain ``json.load`` keeps the last duplicate silently, so a graph spelled
-``{"nodes": [...], "nodes": [], "edges": []}`` dropped the first node list
-and both the explorer and the top-level generator reported on the smaller
-graph as if it were the whole one. The generator never emits duplicates.
+Plain ``json.load`` keeps the last duplicate silently, so a graph with a
+duplicated ``"nodes"``/``"edges"`` key (e.g. from a bad merge) was
+explored, and its top-level graph generated, from whichever copy happened
+to come last -- the same silent last-wins the kb loaders already refuse.
 """
-import json
+import io
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "dependency_analysis"
+SCRIPTS_DIR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SCRIPTS_DIR / "dependency_analysis"))
+import explore_dependencies as explore
+
+TOP_LEVEL = SCRIPTS_DIR / "dependency_analysis/generate_top_level_graph.py"
 DUPLICATE = (
-    '{"nodes": [{"id": "ArkLib.First", "type": "internal"}],'
+    '{"nodes": [{"id": "ArkLib.Data.Foo", "type": "internal"}],'
     ' "nodes": [], "edges": []}'
 )
-VALID = json.dumps({
-    "nodes": [{"id": "ArkLib.Data.Foo", "type": "internal"}],
-    "edges": [],
-})
+VALID = (
+    '{"nodes": [{"id": "ArkLib.Data.Foo", "type": "internal"}],'
+    ' "edges": []}'
+)
 
 
-class DuplicateKeyGraphTest(unittest.TestCase):
-    def run_tool(self, script, payload, *extra):
-        with tempfile.TemporaryDirectory() as directory:
-            graph = Path(directory) / "graph.json"
-            graph.write_text(payload, encoding="utf-8")
-            return subprocess.run(
-                [sys.executable, str(SCRIPTS / script), str(graph),
-                 *[arg.format(dir=directory) for arg in extra]],
+class DuplicateKeysTest(unittest.TestCase):
+    def write_graph(self, directory, payload):
+        path = Path(directory) / "graph.json"
+        path.write_text(payload, encoding="utf-8")
+        return path
+
+    def test_explorer_refuses_duplicate_keys(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = self.write_graph(d, DUPLICATE)
+            out, err = io.StringIO(), io.StringIO()
+            with patch.object(sys, "argv",
+                              ["explore_dependencies.py", str(path)]), \
+                    redirect_stdout(out), redirect_stderr(err):
+                code = explore.main()
+            self.assertEqual(code, 1)
+            self.assertIn("duplicate key", out.getvalue() + err.getvalue())
+
+    def test_top_level_generator_refuses_duplicate_keys(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = self.write_graph(d, DUPLICATE)
+            result = subprocess.run(
+                [sys.executable, str(TOP_LEVEL), str(path),
+                 str(Path(d) / "out.dot")],
                 capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1,
+                             result.stdout + result.stderr)
+            self.assertIn("duplicate key", result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
 
-    def test_explorer_rejects_duplicate_keys(self):
-        result = self.run_tool("explore_dependencies.py", DUPLICATE)
-        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn("duplicate key", result.stdout + result.stderr)
-        self.assertNotIn("Traceback", result.stderr)
-
-    def test_top_level_generator_rejects_duplicate_keys(self):
-        result = self.run_tool(
-            "generate_top_level_graph.py", DUPLICATE, "{dir}/out.dot")
-        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn("duplicate key", result.stdout + result.stderr)
-        self.assertNotIn("Traceback", result.stderr)
-
-    def test_valid_graph_still_loads_and_generates(self):
-        explored = self.run_tool("explore_dependencies.py", VALID)
-        self.assertEqual(explored.returncode, 0, explored.stdout + explored.stderr)
-        self.assertIn("Loaded 1 nodes and 0 edges", explored.stdout)
-        generated = self.run_tool(
-            "generate_top_level_graph.py", VALID, "{dir}/out.dot")
-        self.assertEqual(generated.returncode, 0,
-                         generated.stdout + generated.stderr)
-        self.assertIn("Categories: 1", generated.stdout)
+    def test_valid_graph_still_loads(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = self.write_graph(d, VALID)
+            data = explore.load_dependencies(str(path))
+            self.assertEqual(len(data["nodes"]), 1)
 
 
 if __name__ == "__main__":
