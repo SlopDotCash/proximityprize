@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from collections.abc import Iterator
 from pathlib import Path, PurePosixPath
 import json
 import re
@@ -20,6 +21,15 @@ from common import (
 )
 
 
+def _no_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r}")
+        result[key] = value
+    return result
+
+
 def load_reference_keys(references_json: Path, bib_path: Path) -> list[str]:
     """Load known BibTeX keys from references.json, falling back to references.bib."""
 
@@ -32,7 +42,8 @@ def load_reference_keys(references_json: Path, bib_path: Path) -> list[str]:
                 f"{references_json} is not a regular file; "
                 "regenerate it with sync_from_bib.py")
         try:
-            payload = json.loads(references_json.read_text(encoding="utf-8"))
+            payload = json.loads(references_json.read_text(encoding="utf-8"),
+                                 object_pairs_hook=_no_duplicate_keys)
         except (ValueError, RecursionError) as error:
             # A deeply nested export makes the decoder raise
             # RecursionError, which is not a ValueError, so it escaped
@@ -43,7 +54,7 @@ def load_reference_keys(references_json: Path, bib_path: Path) -> list[str]:
                 f"{references_json} is not valid JSON ({error}); "
                 "regenerate it with sync_from_bib.py") from error
         entries = payload.get("entries") if isinstance(payload, dict) else None
-        if not isinstance(entries, dict):
+        if not isinstance(entries, dict) or not entries:
             # A malformed export must not degrade into char-by-char keys
             # (entries="abc") or an empty key set that writes an empty
             # citation map over the good one.
@@ -51,7 +62,12 @@ def load_reference_keys(references_json: Path, bib_path: Path) -> list[str]:
                 f"{references_json} is missing an `entries` object; "
                 "regenerate it with sync_from_bib.py")
         return sorted(entries)
-    return sorted(entry.key for entry in load_bib_entries(bib_path))
+    keys = sorted(entry.key for entry in load_bib_entries(bib_path))
+    if not keys:
+        raise ValueError(
+            f"{bib_path} contains no bibliography entries; "
+            "regenerate it with sync_from_bib.py")
+    return keys
 
 
 def reference_source(path: Path) -> str:
@@ -68,7 +84,30 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import lean_lexer  # noqa: E402
 
-BRACKET_SPAN_RE = re.compile(r"\[([^\[\]]*)\]")
+
+def _bracket_groups(text: str) -> Iterator[str]:
+    """Contents of every balanced ``[...]`` group, outermost included.
+
+    A locator may itself be bracketed (``[BCIKS20, Theorem [5]]``), so the
+    outer group is a citation group too; matching only bracket-free spans
+    saw ``[5]`` alone and dropped the key. An unbalanced ``[`` yields no
+    group, so it cannot swallow a later citation, and a stray ``]`` is
+    ignored. Groups nested deeper than a few levels are code structure,
+    not citations: only leaf groups are yielded there, which also keeps
+    the total yielded text linear in the input instead of quadratic in
+    the nesting depth.
+    """
+
+    stack: list[list] = []  # [open index, contains a nested group]
+    for index, char in enumerate(text):
+        if char == "[":
+            if stack:
+                stack[-1][1] = True
+            stack.append([index, False])
+        elif char == "]" and stack:
+            start, nested = stack.pop()
+            if len(stack) < 8 or not nested:
+                yield text[start + 1:index]
 
 
 def mask_literals(text: str) -> str:
@@ -93,9 +132,10 @@ def extract_bracket_keys(text: str, keys: set[str]) -> set[str]:
     segment inside a ``[...]`` group. Besides the bare ``[KEY]`` form this
     catches locator citations (``[KEY Thm 1.1]``, ``[KEY, Claim 5.4]``) and
     multi-key lists (``[KEY1, KEY2]``), which a bare-``[KEY]`` match misses.
-    Groups are matched without nested brackets, so an unbalanced ``[`` in prose
-    cannot swallow a later citation; unbracketed prose mentions of a key are
-    out of scope.
+    A locator may itself be bracketed (``[KEY, Theorem [5]]``): every
+    balanced group, outermost included, is scanned, while an unbalanced
+    ``[`` in prose yields no group and so cannot swallow a later citation.
+    Unbracketed prose mentions of a key are out of scope.
     """
 
     cited: set[str] = set()
@@ -106,12 +146,12 @@ def extract_bracket_keys(text: str, keys: set[str]) -> set[str]:
     folded: dict[str, str] = {}
     for key in sorted(keys):
         folded.setdefault(key.lower(), key)
-    for match in BRACKET_SPAN_RE.finditer(text):
+    for group in _bracket_groups(text):
         # `and` joins keys in any case (`[Smith2020 AND Jones2021]`):
         # the leading-word check below already folds case for the
         # comma spelling (`[Smith2020, AND Jones2021]`), so the bare
         # spelling must not swallow the second key as locator text.
-        for segment in re.split(r"[,;]|\s+(?:and|&)\s+", match.group(1),
+        for segment in re.split(r"[,;]|\s+(?:and|&)\s+", group,
                                 flags=re.IGNORECASE):
             words = segment.strip().split(None, 1)
             if words and words[0].lower() in ('and', '&'):
@@ -151,6 +191,12 @@ def extract_bracket_keys(text: str, keys: set[str]) -> set[str]:
                             for part in parts)
                 ):
                     candidates = parts
+            if len(words) > 1 and (token.lower() in folded
+                                   or token.rstrip(':.').lower() in folded):
+                for extra in words[1].split():
+                    if extra.rstrip(':.').lower() not in folded:
+                        break
+                    candidates.append(extra)
             for candidate in candidates:
                 for spelling in (candidate, candidate.rstrip(':.')):
                     if spelling in keys:

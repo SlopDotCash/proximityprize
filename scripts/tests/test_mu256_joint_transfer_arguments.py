@@ -40,6 +40,18 @@ class Mu256JointTransferArguments(unittest.TestCase):
                 self.assertEqual(result.stdout, "")
                 self.assertNotIn("Traceback", result.stderr)
 
+    def test_abbreviated_long_options_refused(self):
+        for args in [("--bl", "36"), ("--sh", "3"),
+                     ("--b", "0"), ("--s", "3")]:
+            with self.subTest(args=args):
+                result = subprocess.run(
+                    [sys.executable, "-S", str(PROBE), *args],
+                    capture_output=True, text=True, timeout=30)
+                self.assertNotEqual(result.returncode, 0, result.stderr)
+                self.assertIn("unrecognized arguments", result.stderr)
+                self.assertEqual(result.stdout, "")
+                self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

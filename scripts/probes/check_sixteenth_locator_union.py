@@ -324,7 +324,7 @@ def small_board(program, directory, order, spare, degree, workers, check_cap=Fal
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--workers', type=int, choices=(1,2,3), default=2)
     parser.add_argument('--controls-only', action='store_true')
     parser.add_argument('--gain-five-cap', action='store_true',

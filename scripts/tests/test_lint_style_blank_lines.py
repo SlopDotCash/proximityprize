@@ -94,7 +94,9 @@ class LintEndToEndTests(unittest.TestCase):
             buffer = io.StringIO()
             with redirect_stdout(buffer):
                 lint_style.lint(path)
-            self.assertEqual(buffer.getvalue(), "")
+            output = buffer.getvalue().splitlines()
+            self.assertEqual(len(output), 1)
+            self.assertIn("line=10,code=ERR_TWS", output[0])
 
 
 if __name__ == "__main__":

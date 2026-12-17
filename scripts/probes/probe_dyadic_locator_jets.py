@@ -491,13 +491,22 @@ def main():
         raise RuntimeError("Assertions are required. Run Python without -O.")
     parser = ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--length-log", type=int)
-    parser.add_argument("--r", type=int, default=2)
+    parser.add_argument("--r", type=int)
     parser.add_argument("--mca", action="store_true")
     parser.add_argument("--characteristic-log", type=int,
                         help="Supply a guaranteed strict lower bound p > 2^this_number")
     args = parser.parse_args()
-    if args.length_log is not None:
-        result = finite_test(args.length_log, args.r, args.mca, args.characteristic_log)
+    if args.length_log is None:
+        if args.r is not None or args.mca or args.characteristic_log is not None:
+            parser.error("--r, --mca and --characteristic-log only apply "
+                         "with --length-log")
+    else:
+        if args.length_log < 4:
+            parser.error("--length-log must be at least 4")
+        if args.r is not None and args.r < 2:
+            parser.error("--r must be at least 2")
+        result = finite_test(args.length_log, 2 if args.r is None else args.r,
+                             args.mca, args.characteristic_log)
         if result:
             print(dict(zip(("m", "log2_N", "L0", "K", "saving_bits"), result)))
         else:

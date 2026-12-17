@@ -13,14 +13,14 @@ from lean_lexer import NAME
 # a report can be indented; requiring single spaces let a wrapped report
 # naming an unapproved axiom pass the audit entirely.
 SORRY_WARNING = re.compile(
-    r"(?m)^(?:[^\n]*:\d+:\d+:\s*)?warning:\s*declaration\s+uses\s+[`'\"]sorry[`'\"]"
+    r"(?m)^(?:[^\n]*:\d+:\d+:\s*|[ \t]*)?warning:\s*declaration\s+uses\s+[`'\"]sorry[`'\"]"
 )
 # Lean wraps long reports: the break can fall after the declaration name,
 # inside `depends on axioms:`, or before the `[`.  Requiring the whole
 # `'name' depends on axioms: [` on one line made a wrapped report invisible
 # to the audit, unapproved axioms included.
 AXIOM_REPORT_START = re.compile(
-    r"(?m)^(?:[^\n]*:\d+:\d+:\s*(?:info:\s*)?|[ \t]*)?"
+    r"(?m)^(?:[^\n]*:\d+:\d+:\s*(?:info:\s*)?|info:[ \t]*|[ \t]*)?"
     r"'(?:«[^»]*»|[^\n']|'(?!\s+depends\s+on\s+axioms\s*:))+'"
     r"\s+depends\s+on\s+axioms\s*:\s*\["
 )
@@ -39,6 +39,8 @@ AXIOM_REPORT_LIKE = re.compile(
 )
 AXIOM_NAME = re.compile(NAME)
 STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+ANSI_RE = re.compile(
+    r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\\\)|[@-Z\\-_])")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -61,6 +63,7 @@ def main(argv: list[str] | None = None) -> int:
     buffer = getattr(sys.stdin, "buffer", None)
     output = (buffer.read().decode("utf-8", errors="replace")
               if buffer is not None else sys.stdin.read())
+    output = ANSI_RE.sub("", output)
     residuals, manifest_errors = load_manifest(ALLOWLIST_PATH)
     if manifest_errors:
         print("\n".join(manifest_errors))

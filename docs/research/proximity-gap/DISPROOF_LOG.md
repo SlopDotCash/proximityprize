@@ -1,5 +1,69 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-17 · Dropping arbitrary coefficient heights invalidates the pivot count
+
+For first jets at order three with cap one, allowing only $H^2$ at
+height one gives rank one. A termwise truncation would give zero because
+it assumes the missing $HY$ column. The
+[interval formula](finite-jet-heights.md) handles holes. Its compatible
+height condition restores the triangular calculation. At the
+[new half-rate marking](combined-722349.md), the initial site is already
+saturated, and changing only the height slope still leaves a negative
+margin of 47,401. Changing the support as well is essential to this proof.
+
+## 2026-12-17 · Generator equality can fail with $q+1$ seeds
+
+The [projective-line example](conic-generator.md) refutes exact
+interleaving invariance for arbitrary generators, even over a scalar
+alphabet. Using the three differences in each block requires two
+distinct linear factors per difference. A square side in block $i$
+would witness the missing point of $W_i$ using just two erased sites
+and make the scalar error one as well. Checking only full blocks misses
+this obstruction. The example leaves the positive affine theorem intact.
+
+## 2026-12-14 · Two failed estimates at combined dimension 132
+
+For a message linear series of degree $d_U=r+2$, the two multiples
+of the received word add up to two further dimensions. The plane
+estimate has upper binomial index $s+d_U+3=r+s+5$. Using $r+s+4$
+there loses one dimension. The correct expression exceeds the BLS
+budget at $(r,s)=(64,68)$. Passing that degree to the pencil
+argument leaves only four residual points on the message side.
+The old recurrence then gives
+$158373771541557517359297260966894256600$ at $(66,66)$, again
+too large. The [two concavity arguments](secant-rank.md#two-applications-of-concavity)
+remove one unit from the tensor count at $(3,4)$ and close the gap.
+
+A separate failure in the first iterated overlap calculation came
+from evaluating slopes per grid tick at unscaled coordinates.
+The [corrected check](iterated-sublists.md) verifies the interpolants
+at their defining vertices. Only the corrected thresholds are used.
+## 2026-12-14 · Two limits of the derivative product estimate
+
+In the [projected volume formula](mca-derivative-products.md) §3
+each successive product in the telescoping series has strictly
+higher minimum degree. Only the quadratic contributes after the
+first graph and two base directions. A third product of the same
+form gives no further saving when the residual caps stay in the
+same closed chamber. This is specific to the displayed allocation
+of weights.
+
+One fewer agreement (729,192,938) forces the primary height up
+by one in the same interpolation profile. Its index-62 count
+then exceeds the budget by 28,322,015,478,054,258,637,078,608,829,881,232.
+The failed estimate gives no example of unsafe MCA.
+
+## 2026-12-13 · The old degree cutoffs fail at five weights
+
+With $722350000$ half-rate hits and the [previous supports](extended-722382.md),
+the margins for $(w,d)=(8,37),(9,34),(10,31),(11,28),(12,24)$
+at slope $1/3$ are $-262171,-1963604,-2373808,-1194243,-655644$.
+These failures concern those particular degree tests. The
+[68-case proof](combined-722350.md) retains extra triples,
+uses actual degree in the quotient, and bounds excess at grade
+96 to handle two coefficient patterns. The [four-block test](four-observables.md)
+has a separate obstruction when the leading symbols are dependent.
+
 ## 2026-12-14 · Two failures when counting derivatives and labels
 
 In the [mixed graph calculation](mca-mixed-graph.md) giving R weight

@@ -44,7 +44,8 @@ def _optional_sha(value: str | None, field: str) -> str | None:
 
 
 def _parse_optional_bool(value: str | None) -> bool | None:
-    if not value:
+    value = _optional_string(value)
+    if value is None:
         return None
     lowered = value.lower()
     if lowered == "true":
@@ -109,7 +110,13 @@ def _require_keys(mapping: dict[str, Any], section: str, keys: tuple[str, ...]) 
 
 
 def _checkout_sha() -> str:
-    supplied = os.environ.get("BUILD_TIMING_CHECKOUT_SHA")
+    # A whitespace-only value is the absent spelling too (see
+    # _optional_string): the empty string already falls back to
+    # `git rev-parse HEAD`, but " " was truthy, so it suppressed the
+    # fallback and _optional_sha then normalised it to None -- the
+    # artifact lost its checkout attribution to a blank CI variable
+    # instead of recording the commit that was actually checked out.
+    supplied = _optional_string(os.environ.get("BUILD_TIMING_CHECKOUT_SHA"))
     if supplied:
         return supplied
     return subprocess.run(

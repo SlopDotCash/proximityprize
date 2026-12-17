@@ -195,6 +195,11 @@ linear in R with generically nonzero coefficient S. For $b<3$ cut
 the cylinder by $R=0$ instead and include $T_0M=0$ with $Y=U_{b+1}$
 among the compatibility tests. The latter equation identifies that
 retained jet with the unique ambient next jet. Both cuts fit G.
+At lower order R is a dummy variable. Lift the selected point with
+R equal to zero and compute its actual higher jets by the active
+recurrence. At order three any vertical component of the graph cut
+over $S=0$ belongs to the boundary already charged. Retain only
+components meeting the chosen open.
 
 Here is a check of the recurrence for every order. Write $u_j$ for
 the seven weights of the jth jet letter, including $u_4$ for R.

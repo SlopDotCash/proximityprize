@@ -22,6 +22,18 @@ have separate primality and order certificates.
 
 ### Exact small-budget results
 
+At length 32 and rate $1/16$, [five and eight affine messages](pp26-smallnext.md)
+give exact list cutoffs for budgets four through seven. On every smooth
+coset and at every positive width, Lean proves first failure at 24 errors
+for budget four and 25 errors for budgets five through seven. It also
+proves that the maximum list at eight agreements is exactly five.
+
+At length 32 and rate $1/8$, [five cubics](pp26-small.md) first fit
+in a ball at **21 errors** in characteristic zero or above $2^{104}$.
+The budget-four result holds at every positive width. A written
+transfer and an exhaustive computation give the upper list bound
+at 20 errors. The lower example uses integral cyclotomic identities.
+
 At dimension two, [successive pair deletion](affine-pair-deletion.md)
 determines the exact smooth MCA threshold through budget 47 at length
 16 and through budget 135 at length 32. At the latter length the
@@ -52,12 +64,28 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
-| 1/2 | 344,347,825 | 520,093,677 | 520,093,638 |
+| 1/2 | 344,548,886 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,098,623 | 792,723,457 | 792,723,456 |
-| 1/8 | 751,506,825 | 926,941,185 | 926,941,185 |
-| 1/16 | 859,957,825 | 1,000,341,505 | 1,000,341,505 |
+| 1/8 | 751,541,937 | 926,941,185 | 926,941,185 |
+| 1/16 | 859,981,825 | 1,000,341,505 | 1,000,341,505 |
 
-The latest half-rate [mixed graph argument](mca-mixed-graph.md)
+At rate $1/8$, [partial summation over three rounds](pp26-eighth.md)
+uses the degree of the final factor to reduce earlier charges. It adds
+35,112 safe errors. At rate $1/16$, [an extra degree constraint on a
+quadratic graph](pp26-sixteenth.md) and a reservation for the final
+factor add 24,000. Both proofs cover all injective grids. Lean verifies
+parts of the accounting and the graph constraints. The geometric
+arguments and their application to the production bounds remain written.
+
+At half rate [two products of derivatives](mca-derivative-products.md)
+add 201,061 safe errors on every injective grid. Keeping two products
+of the fourth derivative with partials of the active equation bounds
+its surviving powers. A volume calculation includes the cost of both
+defining equations. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/McaDerivativeProducts.lean)
+checks the numerical implication given the rank, volume and counting
+inputs. The proof of those inputs remains written.
+
+The preceding half-rate [mixed graph argument](mca-mixed-graph.md)
 adds 156,000 safe errors. Keeping the fourth derivative in the same
 degree bounds as the lower jets reduces the cost at the largest index.
 The last factor is treated by retaining entire Newton edges and
@@ -80,8 +108,10 @@ degree. For the remaining equation a discriminant estimate controls
 the variance of the root counts. The production implication uses
 written geometry and exact rank calculations.
 
-The [quarter-rate split construction](quarter-split-anchor.md) extends
-the smaller failure bound to more fields. At half rate,
+[Unequal sibling targets](quarter-paired-targets.md) extend the quarter-rate
+ceiling of **792,723,456** beyond the [four-leaf construction](quarter-block-anchor.md)
+to field orders below
+$68770345248463737470024803523479887446975366909187226323555075791077513363456$. At half rate,
 [159 field intervals](mca-pole-intervals.md) refine the two uniform
 ceilings for intermediate field orders. An alternative proof using
 [balanced discriminant weights](mca-balanced-discriminant.md)
@@ -155,7 +185,7 @@ at that agreement count remains open.
 ### Specific domain bounds
 
 The [operational list bounds for `RankReview.listAnswer`](../../../ArkLib/Research/ProximityGap/Frontier/StaircaseListBracket.lean)
-and the [MCA proof](../../../ArkLib/Research/ProximityGap/Frontier/ColumnBudgetMca.lean),
+and the [half-rate](half-mca-degree-slots.md) and [lower-rate](graded-classcap-mca.md) MCA proofs,
 with the sharper failure witnesses below, bound both answers on **each** smooth domain of length $2^{30}$,
 at every positive width and tolerance $2^{-128}$ for primes
 $P_{\rm BLS}\le p<2^{256}$. The entries are inclusive bounds on the
@@ -164,29 +194,38 @@ unresolved tests are $a$ through $b-1$.
 
 | Rate | MCA lower bound | MCA upper bound | List lower bound | List upper bound |
 |---|---:|---:|---:|---:|
-| 1/2 | 332,964,310 | 520,093,680 | 344,871,287 | 524,287,996 |
-| 1/4 | 574,553,031 | 792,723,457 | 591,291,302 | 794,820,609 |
-| 1/8 | 737,616,471 | 926,941,185 | 753,992,956 | 931,135,489 |
-| 1/16 | 846,304,255 | 1,000,341,505 | 860,761,349 | 1,002,438,657 |
+| 1/2 | 332,964,311 | 520,093,680 | 344,871,287 | 524,287,996 |
+| 1/4 | 575,795,697 | 792,723,457 | 591,291,769 | 794,820,609 |
+| 1/8 | 738,374,266 | 926,941,185 | 753,993,260 | 931,135,489 |
+| 1/16 | 846,719,715 | 1,000,341,505 | 860,761,411 | 1,002,438,657 |
 
-For $p\ge2^{255}$ the [stronger list lower bounds](../../../ArkLib/Research/ProximityGap/Frontier/StaircaseUpper.lean) are
-**344,938,524**, **591,366,766**, **754,062,227** and **860,825,113**.
+For $p\ge2^{255}$ the list lower bounds are **344,938,963**, **591,367,086**,
+**754,062,350** and **860,825,294**. The [half-rate profiles](staircase-half-adaptive.md)
+reach **345,352,567** for $p\ge31\cdot 2^{251}$.
+[Coupled degree exchanges](lower-rate-exchange.md) give the other three rows.
 For $p<2^{255}$ the half-rate list ceiling becomes **524,287,975** and
 the MCA ceiling becomes **520,093,656**. At the BLS scalar prime the
 half-rate ceilings drop further to **520,093,649** for MCA and
 **524,287,964** for list decoding.
 
-The MCA safety proof uses the [exact half-rate budget](../../../ArkLib/Research/ProximityGap/Frontier/ExactHalfSlots.lean)
-and [column-dependent scalar degrees](column-budget-mca.md) at the other
-rates. The increases in the four lower bounds relative to
+The MCA safety proofs retain the full location-degree count at half rate
+and combine [truncated supports](truncated-column-mca.md) with graded row
+heights and class-dependent degree caps at the other rates. The increases in the four lower bounds relative to
 [the previous tiered proof](../../../ArkLib/Research/ProximityGap/Frontier/SponsorTieredMca.lean)
-are **838**, **2,398,864**, **2,077,375**, **1,607,817** errors in rate order.
+are **839**, **3,641,530**, **2,835,170**, **2,023,277** errors in rate order.
 The [padded transfer](padded-deep-mca.md) supplies the MCA failures, with
 [weighted masks at half rate](../../../ArkLib/Research/ProximityGap/Frontier/McaPoleProduction.lean).
 The list proof combines [a decreasing degree cap](staircase-lists.md),
 [triangular contact in order-three interpolation](triangular-three.md)
 with [both orientations and optimized scores](oriented-stronger.md), the [cubic construction](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 and the earlier lower-rate witnesses.
+
+At each of the four rates, [full maximum list sizes](../../../ArkLib/Research/ProximityGap/Frontier/McaProjectionProduction.lean)
+agree at all positive widths through **434,917,611**, **690,551,032**,
+**838,949,181** and **926,676,337** errors respectively. This holds for
+every injective grid of length $2^{30}$ over every prime $p\ge P_{\rm BLS}$.
+These radii concern equality across widths. The value of the common maximum
+can still exceed the list budget.
 
 [Width independence on smooth domains](smooth-width-all-rates.md) also
 holds at every length and all four rates when $q\le 2^{340\cdot2^{120}}$.
@@ -204,7 +243,13 @@ The [projection criterion](mca-projected-supports.md) eliminates guessed challen
 
 For **every** smooth prize domain with $B=\lfloor q/2^{128}\rfloor\le4$, the first failing count equals $B$ at every prize rate and positive width. The missing length-16 half-rate case follows from a [written cubic-pencil classification](sixteen-mca-cubics.md) with an exhaustive modular verifier. Only characteristics 17 and 31 admit five hits at three errors there, and neither admits budget four.
 
-[The length-16 quarter-rate calculation](sixteen-mca-seven.md) gives exactly **16** bad labels at seven errors in characteristic at least 449. At eight errors two heads give at least 18 labels. The first failure is therefore **eight** for budgets 16 and 17, including over extension fields. Lean checks the overlap and partition inequalities. The cubic list analysis and cyclotomic computation are external.
+At length 16 and quarter rate the first MCA failure is **eight** for every
+budget **16 through 26**, including over extension fields. The
+[seven-error census](sixteen-mca-seven.md) bounds the bad count by 16.
+Two heads give 18 labels at eight errors. A [triangle of cubic heads](sixteen-cubic-triangle.md)
+gives at least 27 for budgets 18 through 26, with the preceding census
+extended to characteristics 307, 311 and 313. Lean checks the algebra
+and local MCA witnesses. The finite census and transfer use exact external computations.
 
 [The complete table through budget fifteen](mca-budget-fifteen.md#all-intermediate-budgets) now covers every smooth dyadic domain of length at least 16, all four rates and every positive width. At length 16 and half rate, [the eleven-scalar exclusion](mca-eleven.md) gives exactly ten bad scalars at four errors for $10\le B\le14$. Thus the first failing count is five for $10\le B\le15$. This combines a written proof and an exhaustive cyclotomic computation. Lean verifies the [second-moment step](../../../ArkLib/Research/ProximityGap/Frontier/McaElevenIncidence.lean).
 

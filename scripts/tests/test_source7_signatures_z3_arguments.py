@@ -6,7 +6,11 @@ sizes) tracebacked, negative timeout/threads/witness caps and an
 out-of-range --regular-count were handed to the solver as a
 misleading UNSAT, negative --heuristic-restarts exited 1 with no
 output, and the z3 import at module top blocked even the pure
-heuristic path where z3 is absent.
+heuristic path where z3 is absent.  The heuristic path also
+silently dropped the exact-backend solver knobs
+(--timeout-ms/--engine/--pb-solver/--threads), the exact path
+silently dropped --seed/--heuristic-steps, and abbreviated long
+options such as --eng/--thr were accepted.
 """
 
 import subprocess
@@ -48,6 +52,27 @@ class Source7SignaturesZ3Arguments(unittest.TestCase):
             ("--heuristic-restarts", "-1"),
             ("--heuristic-restarts", "1", "--heuristic-steps", "0"),
             ("--seed", "-1"),
+            # Exact-backend knobs orphaned on the heuristic path,
+            # including values equal to the old defaults.
+            ("--signatures", "3", "--heuristic-restarts", "1",
+             "--heuristic-steps", "10", "--timeout-ms", "5000"),
+            ("--signatures", "3", "--heuristic-restarts", "1",
+             "--heuristic-steps", "10", "--engine", "smt"),
+            ("--signatures", "3", "--heuristic-restarts", "1",
+             "--heuristic-steps", "10", "--engine", "qffd"),
+            ("--signatures", "3", "--heuristic-restarts", "1",
+             "--heuristic-steps", "10", "--pb-solver", "circuit"),
+            ("--signatures", "3", "--heuristic-restarts", "1",
+             "--heuristic-steps", "10", "--threads", "1"),
+            # Heuristic knobs orphaned on the exact path.
+            ("--seed", "466"),
+            ("--heuristic-steps", "20000"),
+            # Abbreviated long options.
+            ("--signatures", "3", "--heuristic-restarts", "1",
+             "--heuristic-steps", "10", "--eng", "smt"),
+            ("--signatures", "3", "--heuristic-restarts", "1",
+             "--heuristic-steps", "10", "--thr", "4"),
+            ("--signatures", "3", "--heuristic-r", "1"),
         ]
         for args in cases:
             with self.subTest(args=args):

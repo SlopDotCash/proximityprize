@@ -17,7 +17,8 @@ private abbrev Word := Vector UInt8 1
 
 private def schedule : StaticProtocol := .message Word (.challenge Word .done)
 private def codec : StaticCodec UInt8 schedule :=
-  .message 1 id some (fun _ => rfl) (fun h => (Option.some.inj h).symm) (.challenge 1 id Function.surjective_id .done)
+  .message 1 id some (fun _ => rfl) (fun h => (Option.some.inj h).symm)
+    (.challenge 1 id Function.surjective_id .done)
 
 example : schedule.challengeCount = 1 := rfl
 example : StaticNondegenerateRounds schedule (StaticCodec.toCodec schedule codec) := by

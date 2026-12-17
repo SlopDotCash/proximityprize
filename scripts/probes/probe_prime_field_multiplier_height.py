@@ -37,7 +37,7 @@ def first_collision(prime, height):
 
 
 def main():
-    parser = ArgumentParser(description=__doc__)
+    parser = ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--height", type=int, default=1 << 20)
     args = parser.parse_args()
     if not 1 <= args.height < min(PRIMES):

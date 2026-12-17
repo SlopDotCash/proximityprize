@@ -145,6 +145,12 @@ arguments before computing a result. For example, run
 arguments. An extra flag or positional value prints usage on standard error
 and exits with a nonzero status before the computation starts.
 
+Run `python3 scripts/probes/fourth_order_lists/extended_higher.py` and
+`python3 scripts/probes/fourth_order_lists/half_tilted_trace.py` without arguments
+and with Python assertions enabled. To select a different supported agreement
+count for the first probe, import `extended_higher` and call `verify(A=...)`
+with an integer from 722382500 through 722385000.
+
 The Sum-check, toy-problem and FRI extractor
 runtime checks also take no arguments. Use a plain seed file for
 `scripts/probes/sixteen_lines/star_verify.py SEED_FILE`. Keep generated reports

@@ -3,6 +3,9 @@
 --jobs 0 or negative reached multiprocessing.Pool (after the
 cyclic control) and tracebacked; the flint-backed sibling import at
 module top also blocked argument handling where flint is absent.
+The parser also accepted unambiguous abbreviations (``--job 4``
+for the documented ``--jobs 4``, ``--g 128`` for ``--grid 128``),
+starting the census under a spelling no document uses.
 """
 
 import runpy
@@ -37,6 +40,30 @@ class QuarterMonomialArguments(unittest.TestCase):
         for args in [("--jobs", "0"), ("--jobs", "-2")]:
             with self.subTest(args=args):
                 self.assert_refused(*args)
+
+    def test_abbreviated_arguments_refused(self):
+        for args in [("--j", "4"), ("--jo", "4"), ("--job", "4"),
+                     ("--g", "128"), ("--gr", "128"), ("--gri", "128"),
+                     ("--h",), ("--he",), ("--hel",),
+                     ("--grid", "64")]:
+            with self.subTest(args=args):
+                result = subprocess.run(
+                    [sys.executable, "-S", str(PROBE), *args],
+                    capture_output=True, text=True, timeout=30)
+                self.assertEqual(result.returncode, 2, result.stdout)
+                self.assertEqual(result.stdout, "")
+                self.assertIn("usage:", result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+
+    def test_help_still_works(self):
+        for args in [("--help",), ("-h",)]:
+            with self.subTest(args=args):
+                result = subprocess.run(
+                    [sys.executable, "-S", str(PROBE), *args],
+                    capture_output=True, text=True, timeout=30)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                for option in ("--jobs", "--grid"):
+                    self.assertIn(option, result.stdout)
 
 
 if __name__ == "__main__":

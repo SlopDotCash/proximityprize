@@ -129,7 +129,7 @@ def public_declarations(source: str) -> list[dict]:
 def audit(root: Path = ROOT, limit: int = 50) -> dict:
     paths = subprocess.check_output(
         ["git", "ls-files", "-z", "--", *SOURCE_ROOTS], cwd=root,
-    ).decode().split("\0")
+    ).decode(errors="surrogateescape").split("\0")
     owners = defaultdict(list)
     failures = []
     inventory = hashlib.sha256()
@@ -148,7 +148,8 @@ def audit(root: Path = ROOT, limit: int = 50) -> dict:
             continue
         source = file.read_bytes()
         source_count += 1
-        inventory.update(path.encode() + b"\0" + hashlib.sha256(source).digest())
+        inventory.update(path.encode(errors="surrogateescape") + b"\0"
+                         + hashlib.sha256(source).digest())
         try:
             records = public_declarations(source.decode())
         except (ValueError, UnicodeError) as error:
@@ -226,11 +227,11 @@ def main() -> int:
             parser.error(f"invalid --output {args.output}: {error}")
     report = audit(limit=args.limit)
     if args.output:
-        args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+        args.output.write_text(json.dumps(report, ensure_ascii=True, indent=2) + "\n")
     print(f"Public declaration audit: {report['public_named_records']} records; "
           f"{report['duplicate_names']} repeated names; {report['parse_failure_count']} parse failures")
     if not args.output:
-        print(json.dumps(report, ensure_ascii=False, indent=2))
+        print(json.dumps(report, ensure_ascii=True, indent=2))
     return int(bool(report["duplicate_names"] or report["parse_failure_count"]))
 
 

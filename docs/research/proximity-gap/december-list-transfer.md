@@ -46,6 +46,19 @@ The [shared tensor label](https://github.com/openai/math/blob/0a7d702ba75db81ba0
 suggests treating a message and its complementary locator as two
 ways of recovering the same index. On the grid this yields a
 [binomial rank bound with equality examples](shared-locator-rank.md).
+Applying it on [overlapping sublists](overlapping-sublists.md)
+raises the necessary sum of affine dimensions to 132 at the first
+agreement count above the BLS half-rate construction.
+There is also a simultaneous version of the divisibility idea.
+Keep the same label in every factor of a tensor. The received
+word then forces [vanishing on all the diagonals](locator-product-rank.md)
+after passing to the next degree. The [secant argument](secant-rank.md)
+uses independent evaluation points to count those tensors and
+raises the required dimension to 133. For the local polynomial
+calculation, retaining both parameter degrees gives a
+[rectangular determinant](jet-rectangle.md) whose polarizations
+control every direction.
+
 For products at conjugate anchors, a single occupied site recovers
 a whole multiset. The [multiplicity comparison](shared-product-packets.md)
 and [cubic expansion](anchor-triples.md) keep track of how many
@@ -146,3 +159,23 @@ on one irreducible equation. At [722,500,000 hits](combined-7225.md)
 a new degree test on that equation suffices to finish the population
 bound. Neither the block argument nor the numerical comparisons use
 the arithmetic conclusions of the preprints.
+
+## One denominator for four observables
+
+For one trajectory, use the same marked sites when forming four
+expressions in the linearized differential equation. After the
+locator cancellation all four have denominator dividing the cube
+of a single polynomial of degree at most $U$. The row operations
+for that denominator work across all four Taylor blocks at once.
+The [four-block calculation](four-observables.md) reduces the
+ratio of degree to vanishing order from $8U+2$ to $15U/2+4$
+for the stated determinant, provided it is nonzero on the equation.
+[Lean checks the recurrence step](../../../ArkLib/Research/ProximityGap/Frontier/BlockHankel.lean).
+The proof of nonvanishing applies to specific classes.
+
+The [722,350,000-agreement proof](combined-722350.md) uses a
+different simultaneous comparison. A large grade restricts the
+degree still available for the coefficients of a fixed equation.
+Keeping that restriction all the way to the local contact estimate
+settles two exceptional patterns. It avoids any nonvanishing
+hypothesis on the four-block determinant.

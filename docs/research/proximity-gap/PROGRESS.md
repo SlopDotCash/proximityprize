@@ -1,5 +1,195 @@
 # Proximity Prize research progress
 
+**2026-12-16 · Two unequal pairs extend the quarter-rate field range.**
+The [paired-target construction](quarter-paired-targets.md) improves the
+MCA upper endpoint by one error to **792,723,456** on an additional field
+interval, raising its strict cutoff from about $1.16801$ to $1.18782$
+times $2^{255}$. Of 1,572,864 signatures per anchor, 151,232 have two
+unequal sibling pairs. Shared roots reduce the required surplus to
+14 labels. Lean checks the new collision estimate and a 256-bit prime
+in the interval. The mask count and the physical construction use
+the written proof and an exact integer verifier.
+
+**2026-12-17 · At most three exceptional decoders per line.**
+At the half-rate predecessor on the named length-$2^{30}$ subgroups,
+a putative $e+2$ bad labels require [at least 89,478,486
+lines](predecessor-line-packing.md). At $e+3$ there can be no collinear
+triple. Lean proves that four collinear labels force two disjoint blocks
+of slack three from the incidence hypotheses. The apolar and subgroup
+steps are written. Both populations remain to be excluded.
+
+**2026-12-17 · Half-rate list safety through 351,392,824 errors.**
+At length $2^{30}$, primes at least the BLS scalar prime and tolerance
+$2^{-128}$, the [68-case comparison](combined-722349.md) raises the
+written first-failure floor by 1,000 to **351,392,825** on any injective
+grid and at every positive width. A new weighted source at degree 28
+and 142 additional weight-twelve patterns account for the change.
+Lean checks the largest numerical comparison. The full proof uses
+written geometry and exact counts.
+
+**2026-12-16 · Graded MCA interpolation on the three lower rates.**
+At length $2^{30}$ the [graded row and class-cap proofs](graded-classcap-mca.md)
+raise the Lean first-failure lower bounds to **575,795,697**,
+**738,374,266** and **846,719,715** at rates $1/4$, $1/8$ and $1/16$.
+The increases are 1,235,721, 726,677 and 384,742 errors over the
+[uniform truncation](truncated-column-mca.md). The [full-list projection](../../../ArkLib/Research/ProximityGap/Frontier/McaProjectionProduction.lean)
+now uses these bounds.
+
+**2026-12-16 · Savings in evaluation collisions.**
+If each candidate marks $r$ points of a common set $V$, double counting
+forces shared marks across pairs. [Lean proves a collision inequality](../../../ArkLib/Research/ProximityGap/Frontier/ReservedCollisionBudget.lean)
+that subtracts those marks whenever they consume part of the same
+pairwise degree bound as the evaluation collisions.
+
+**2026-12-17 · A sharp loss for a generator with one extra seed.**
+The [three-column construction](conic-generator.md) gives a scalar
+linear code with worst error $q/(q+1)$ at width one and $1$ at width
+two, attaining the general interleaving bound. It uses the full
+projective line of $q+1$ seeds. This is a written proof with exact
+checks at $q=37,41,43$, separate from the affine-line prize problem.
+
+**2026-12-16 · A wider field interval for quarter-rate MCA failure.**
+[Choosing targets independently on four-leaf blocks](quarter-block-anchor.md)
+gives the **792,723,456** upper endpoint for primes up to a strict cutoff
+of approximately $1.16801\cdot 2^{255}$, up from $1.15863\cdot 2^{255}$.
+Lean verifies an explicit prime in the added interval, an element of
+order $2^{30}$, the numerical bound and the collision calculation.
+The count uses an external integer verifier and the construction is written.
+
+**2026-12-16 · Nine more exact quarter-rate budgets at length 16.**
+The first MCA failure is **eight** for every smooth domain and positive
+width at budgets **18–26**. A [triangle of three cubic heads](sixteen-cubic-triangle.md)
+yields 27 bad parameters for one received pair. The seven-error upper
+bound of 16 survives the three additional characteristics in this window.
+The full result is a written proof with exact computation. Lean verifies
+the algebra and the passage from core agreements to individual bad events.
+
+**2026-12-16 · Two named inputs of the half-rate list floor in Lean.**
+[`HalfListSecondaryStep`](../../../ArkLib/Research/ProximityGap/Frontier/HalfListSecondaryStep.lean)
+proves inputs (a) and (c) of the [half-rate kernel-floor map](half-list-kernel-floors.md).
+Every nonzero first-order equation has an exact local contact order at
+every point, and an irreducible equation of positive derivative degree
+has boundedly many polynomial solutions in common with any equation it
+does not divide. The module also assembles the secondary step: the
+quotient-contact surplus inequality at the exact contact orders of a
+factor bounds its group by the resultant count. `HeavyGroupBound`
+remains a hypothesis. The mean-order rows and the certificates uniform
+in the weight of the factor are still missing, so the kernel-checked
+floors 314,491,700 and 314,491,713 do not move.
+[Lane log](swarm-2026-12-16-lean-closure.md)
+
+**2026-12-17 · Lossless affine lifting for operational MCA.**
+An upper bound of $P$ bad scalars per pair gives error at most $P/q$
+in every affine input dimension, including for vector alphabets.
+[The proof](operational-lossless-lift.md) chooses a direction that
+preserves all relevant support obstructions at once. Lean also checks
+equality of worst errors for positive affine dimension and positive
+finite output width, over a finite alphabet with no list-size premise. This
+removes the previous factor $q/(q-1)$ in the conversion and leaves the
+scalar line problem open.
+
+**2026-12-16 · List bounds by field size and full-list comparisons.**
+[Coupled degree exchanges](lower-rate-exchange.md) raise the three
+lower-rate Lean bounds by 467, 304 and 62 errors across the sponsor
+regime. The [half-rate profiles](staircase-half-adaptive.md) exploit
+larger field budgets, reaching **345,352,567** for $31\cdot2^{251}\le p<2^{256}$.
+The half-rate floor at the BLS scalar prime remains **344,871,287**.
+[Applying the MCA projection](../../../ArkLib/Research/ProximityGap/Frontier/McaProjectionProduction.lean)
+also proves equality of maximum list sizes across all positive widths
+on arbitrary length-$2^{30}$ grids through the four radii recorded in the
+[review](full-prize-review.md#specific-domain-bounds).
+
+**2026-12-16 · Two more dimension splits excluded at half rate.**
+At the BLS half-rate predecessor of 549,453,955 hits, any list
+over budget with message and complementary locator dimensions
+$r+s=133$ must have $61\le r\le72$. The [degreewise contraction](pp26-sandwich.md)
+excludes the splits $(60,73)$ and $(73,60)$. The
+[Schur-square constraints](pp26-squares.md) also apply without an MDS
+hypothesis. Both arguments cover every marking and positive width.
+Lean checks the graded recurrence and selected inequalities. The
+polynomial geometry remains written.
+
+**2026-12-16 · A stretched exponential list bound at two extra hits.**
+For $J=\min(n,\log_2 p)$ and $P=\binom n{k+1}/n$, the
+[gradient argument](dyadic-gradient.md) proves
+$L(k+2)\le P\,2^{-\Omega(J^{1/6})}$ on dyadic cosets at the four
+rates. It uses two omitted hits to force large rational rank, then
+counts overlaps of short odd powers to recover a constant fraction
+of that rank. This gives the exact first failure $n-k-1$ for a
+larger range of exponentially large fields, uniformly over all
+positive widths. It leaves the length-$2^{30}$ benchmarks open.
+The proof is written. The [exact checks](../../../scripts/probes/probe_dyadic_gradient.py)
+exercise the linear algebra, lattice count and finite estimates.
+
+**2026-12-16 · Higher written bounds for list decoding and MCA.**
+At length $2^{30}$, tolerance $2^{-128}$ and primes at least the BLS
+scalar prime, three results improve first-failure lower bounds on
+every injective grid at every positive interleaving width.
+
+| Problem | Rate | First failure at least | Additional safe errors | Method |
+|---|---:|---:|---:|---|
+| List | 1/4 | 599,661,025 | 54 | [Signed degree caps](pp26-curves.md) |
+| MCA | 1/8 | 751,541,937 | 35,112 | [Partial summation](pp26-eighth.md) |
+| MCA | 1/16 | 859,981,825 | 24,000 | [Grading the separant graph](pp26-sixteenth.md) |
+
+Lean checks selected inequalities and identities. The full estimates
+use written geometry and exact arithmetic. The earlier eighth-rate
+note now specifies the reduced excess in both relevant cases, E6 and Q1,
+as in its verifier.
+
+**2026-12-16 · Higher Lean MCA bounds at all four rates.**
+At length $2^{30}$ and tolerance $2^{-128}$, the first failures on each
+smooth sponsor-regime domain are at least **332,964,311**, **574,559,976**,
+**737,647,589** and **846,334,973**, in decreasing rate order.
+[Retaining the location-degree slots](half-mca-degree-slots.md) adds one
+error at half rate. [Truncating the interpolation columns](truncated-column-mca.md)
+adds 6,945, 31,118 and 30,718 at the other rates. The safety results hold
+on arbitrary injective grids and at every positive width. The stronger
+written bounds and the [remaining intervals](full-prize-review.md#specific-domain-bounds)
+are separate.
+
+**2026-12-16 · A single projection for a whole list.**
+For a linear code of distance at least $D$, assume the MCA error at $L$
+errors is strictly below one. At $E<D$ with $2E\le D+L$, every received
+array has one linear projection that preserves all distinct codewords
+in its radius-$E$ list. [Lean proves](../../../ArkLib/Research/ProximityGap/Frontier/McaListProjection.lean)
+equality of the full maximum list sizes at every positive width.
+The proof uses a collision's union of agreement sites to certify a bad
+scalar. It requires no budget or upper bound on the field size.
+
+**2026-12-14 · A dimension obstruction at the BLS predecessor.**
+With 549,453,955 agreements, any list above the BLS scalar budget
+needs [combined affine dimension at least 133](secant-rank.md)
+for its messages and complementary locators. This holds on every
+injective grid at length $2^{30}$ and half rate, for all positive
+widths and every marking. The proof projects the two polynomial
+spaces at independently chosen points. Lean checks the rank
+implication, the contraction at dimensions three and four and the
+numerical reduction from geometric inputs. The [iterated overlap
+estimate](iterated-sublists.md) also treats dimension caps 133 and
+134 at larger agreement counts. No upper bound on the dimensions
+of arbitrary lists follows.
+
+The [uniform jet estimate](jet-rectangle.md) improves seven local
+order-four entries. Separate written exclusions cover
+[affine third derivatives](affine-third.md) at 722,236,260 agreements,
+[movable branches](movable-branches.md),
+[first-derivative denominators](linear-denominator.md),
+[a logarithmic change of variable](logarithmic-jet.md), and
+[squarefree second-derivative poles](jet-pole-resonances.md)
+under the hypotheses of those notes. These exclude individual
+types of equation. The [68-case bound](combined-722350.md)
+still requires 722,350,000 agreements for arbitrary lists.
+
+**2026-12-14 · Two products on the fourth derivative graph.**
+At half rate and length $2^{30}$, the [written proof](mca-derivative-products.md)
+raises the MCA first-failure floor to **344,548,886** for every prime
+at least the BLS scalar prime, injective grid and positive width.
+The [verifier](../../../scripts/probes/probe_mca_derivative_products.py)
+checks 15,294 terminal comparisons and 220 combinations with a
+survivor. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/McaDerivativeProducts.lean)
+checks arithmetic from supplied geometric and rank inputs.
+
 **2026-12-14 · A mixed graph for the fourth derivative.**
 For every prime at least the BLS scalar prime, all positive widths
 and every injective grid of length $2^{30}$, the [half-rate proof](mca-mixed-graph.md)
@@ -8,6 +198,21 @@ The worst case uses all 58 derivative-index units on one factor.
 The [verifier](../../../scripts/probes/probe_mca_mixed_graph.py)
 checks 15,294 final comparisons and 204 combinations with a survivor.
 The numerical Lean checks rely on written geometric and rank arguments.
+
+**2026-12-13 · Joint height and grade at half rate.**
+The [68-case proof](combined-722350.md) reaches a written
+first-failure floor of **351,391,825** on injective grids at
+length $2^{30}$, prime at least the BLS scalar prime and every
+positive width. Lean verifies the height cutoff and numerical
+reduction from explicit geometric inputs. A separate
+[four-block determinant](four-observables.md) uses a common
+recurrence, with nonvanishing proved in certain classes.
+At 549,453,955 agreements the [shortened estimate](shortened-ladder.md)
+covers residual degree through 1,066,275 in every dimension.
+The [restricted first failure](multiple-pole-centres.md) of
+524,287,870 at BLS survives unions of 7,000 rational centres
+under the stated presentation hypotheses. The unrestricted
+first failure remains open.
 
 **2026-12-13 · Replacing the BLS source approximants.**
 At 520,091,245 errors the [characteristic obstruction](mca-quotient-choice.md)

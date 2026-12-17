@@ -8,7 +8,8 @@ import { fileURLToPath } from "node:url";
 const site = fileURLToPath(new URL("../", import.meta.url));
 const root = resolve(site, "../..");
 const out = resolve(site, "out");
-const html = readFileSync(resolve(out, "index.html"), "utf8");
+const htmlBytes = readFileSync(resolve(out, "index.html"));
+const html = htmlBytes.toString("utf8");
 const research = JSON.parse(readFileSync(resolve(site, "data/research.json"), "utf8"));
 const fail = (message) => { throw new Error(message); };
 const contained = (base, urlPath) => {
@@ -100,16 +101,17 @@ for (const asset of assets) {
   const local = url.pathname.slice("/_next/".length);
   if (!contained(resolve(out, "_next"), local)) fail(`Missing exported asset: ${asset}`);
 }
-const files = { "index.html": html };
+const files = { "index.html": htmlBytes };
 for (const [name, source, marker] of [
   ["mission.md", "docs/contributing/agent-workflows/MISSION.md", "mission-version:"],
   ["skill.md", "docs/contributing/agent-workflows/claude/proximity-prize/SKILL.md", "bootstrap-version:"],
   ["codex.md", "docs/contributing/agent-workflows/codex/AGENTS.md", "bootstrap-version:"],
 ]) {
-  const value = readFileSync(resolve(out, name), "utf8");
-  if (value !== readFileSync(resolve(root, source), "utf8") || !value.includes(marker)) fail(`Stale onboarding file: ${name}`);
+  const valueBytes = readFileSync(resolve(out, name));
+  const value = valueBytes.toString("utf8");
+  if (!valueBytes.equals(readFileSync(resolve(root, source))) || !value.includes(marker)) fail(`Stale onboarding file: ${name}`);
   if (/deltastar\.computer|lalalune\/ArkLib/.test(value)) fail(`Obsolete onboarding destination: ${name}`);
-  files[name] = value;
+  files[name] = valueBytes;
 }
 const manifest = { commit: research.sourceCommit, files: Object.fromEntries(Object.entries(files).map(([name, value]) => [name, createHash("sha256").update(value).digest("hex")])) };
 writeFileSync(resolve(out, "deployment.json"), JSON.stringify(manifest, null, 2) + "\n");

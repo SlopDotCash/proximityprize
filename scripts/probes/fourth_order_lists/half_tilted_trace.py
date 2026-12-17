@@ -1,4 +1,8 @@
 """Exact cofactor, moment and population checks for half-tilted-trace.md."""
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: half_tilted_trace.py")
 
 import json
 from fractions import Fraction as F

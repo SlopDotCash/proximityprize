@@ -15,6 +15,7 @@ import posixpath
 import re
 import stat
 import subprocess
+import unicodedata
 from collections import defaultdict
 from pathlib import Path
 from urllib.parse import unquote
@@ -30,7 +31,7 @@ def is_evidence_path(path: str) -> bool:
     return path == EVIDENCE_ROOTS[2] or path.startswith(EVIDENCE_ROOTS[:2])
 
 
-_TOKEN_CHAR = r"[^\s\\'\"()\[\]{}<>|`]"
+_TOKEN_CHAR = r"[^\s'\"()\[\]{}<>|`]"
 _TOKEN = re.compile(_TOKEN_CHAR + "+")
 
 
@@ -78,6 +79,7 @@ def reference_targets(text: str, by_name: dict[str, list[str]], *,
         # punctuation is still found. Keep each path intact to avoid
         # counting its basename again as a bare mention.
         variants = {token, token.rstrip('.-,;:!?')}
+        variants |= {v.replace('\\', '/') for v in list(variants)}
         # A GitHub-style mention may carry a query string
         # (`a/foo.py?plain=1#L7`), and a relative mention may climb
         # with `../` (`../probes/a/foo.py` from a sibling directory):
@@ -113,6 +115,9 @@ def reference_targets(text: str, by_name: dict[str, list[str]], *,
             for v in decoded
             | {posixpath.normpath(v) for v in decoded if '/' in v}
         }
+        variants |= {unicodedata.normalize(form, variant)
+                     for variant in list(variants)
+                     for form in ('NFC', 'NFD')}
         for mention in variants:
             basename = mention.rsplit('/', 1)[-1]
             for path in by_name.get(basename, []):
@@ -222,6 +227,20 @@ def main() -> None:
         ):
             raise SystemExit(
                 f'Refusing to write inventory over retained evidence: {rel}')
+        if rel is not None and (REPO_ROOT / '.git').exists():
+            tracked = subprocess.run(
+                # Literal pathspec magic: `a[1].json` must not glob-match
+                # `a1.json`, and `:foo.json` must not parse as magic.
+                ['git', 'ls-files', '--error-unmatch', '--',
+                 ':(literal)' + rel],
+                cwd=REPO_ROOT, capture_output=True, check=False)
+            if tracked.returncode == 0:
+                raise SystemExit(
+                    f'Refusing to write inventory over tracked file: {rel}')
+            if tracked.returncode != 1:
+                raise SystemExit(
+                    'Cannot tell whether inventory output is tracked: '
+                    + tracked.stderr.decode(errors='replace').strip())
     result = inventory()
     if args.output:
         try:

@@ -89,15 +89,20 @@ import lean_lexer
 # declaration name may wrap to the line after its keyword; requiring a
 # same-line name attributed those holes to the previous declaration.
 DECL_RE = re.compile(
-    r"^[ \t]*(?:@\[[^\]]*\]\s*)?(?:public\s+|private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+|meta\s+|local\s+)*"
-    r"(?:(theorem|lemma|def|abbrev|opaque|structure|class\s+inductive|class|inductive|coinductive|axiom)\s+([^\s({\[:]+)"
+    r"^[ \t]*(?:@\[(?:[^\[\]]|\[(?:[^\[\]]|\[[^\]]*\])*\])*\]\s*)*(?:public\s+|private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+|meta\s+|local\s+)*"
+    r"(?:(theorem|lemma|def|abbrev|opaque|structure|class\s+inductive|class|inductive|coinductive|axiom)\s+(" + lean_lexer.NAME + r")"
     r"|(example|instance)" + lean_lexer.ID_END + ")",
     re.MULTILINE,
 )
 # Lean identifiers may continue with `'`/`!`/`?` and friends (ID_REST), so
 # `sorry'` is a different name, not a hole; a trailing `\b` would match inside
-# it. The leading `\b` stays, so qualified or quoted `sorryAx` still counts.
-TOKEN_RE = re.compile(r"\b(sorry|admit|sorryAx)" + lean_lexer.ID_END)
+# it. The leading guard is Lean's identifier characters, not `\b`: `'`/`!`/`?`
+# continue a name (`x'sorry` is one identifier), while a preceding `.` or `«`
+# still matches, so qualified or quoted `sorryAx` still counts.
+TOKEN_RE = re.compile(
+    "(?<![" + lean_lexer.ID_REST + r"])(sorry|admit|sorryAx)"
+    + lean_lexer.ID_END
+)
 # Keywords that a `«...»` quote turns into an ordinary identifier. Every other
 # hole target (`sorryAx`, the SORRY_API_RE names) is already an identifier, so
 # quoting it changes nothing and it stays a hole.
@@ -106,7 +111,8 @@ QUOTABLE_KEYWORDS = frozenset({"sorry", "admit"})
 # `sorry` token, e.g. `elab "t" : tactic => do (← getMainGoal).assign (← mkSorry ..)`.
 # (`sorryAx` itself is already in TOKEN_RE.)
 SORRY_API_RE = re.compile(
-    r"\b(mkSorry|mkLabeledSorry|mkSyntheticSorry\w*|admitGoal|elabSorry|evalSorry)"
+    "(?<![" + lean_lexer.ID_REST
+    + r"])(mkSorry|mkLabeledSorry|mkSyntheticSorry\w*|admitGoal|elabSorry|evalSorry)"
     + lean_lexer.ID_END
 )
 # `exact?` / `apply?` are tactics, not identifiers, but `?` is an identifier
@@ -546,7 +552,8 @@ def census(root: Path) -> list[dict]:
         dirnames.sort(
             key=lambda name: (Path(directory, name).is_symlink(), name))
         files.extend(Path(directory) / name for name in filenames
-                     if name.endswith(".lean"))
+                     if name.endswith(".lean")
+                     and (Path(directory) / name).is_file())
     for f in sorted(files):
         text = f.read_text(encoding="utf-8", errors="replace")
         mask = strip_comments_map(text)
@@ -609,7 +616,10 @@ def summarize(rows: list[dict]) -> dict:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
+    # allow_abbrev=False: --f/--fail must not be silently accepted as
+    # --fail-on-holes (nor --o as --out), or a typo'd flag quietly
+    # turns on the CI gate / writes a report unnoticed.
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--root", type=Path, default=Path("."), help="ArkLib checkout root")
     ap.add_argument("--out", type=Path, help="write census JSON here")
     ap.add_argument(

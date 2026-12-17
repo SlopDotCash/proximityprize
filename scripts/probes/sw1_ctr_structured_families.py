@@ -983,7 +983,7 @@ def write_witness(n, k, a, p, rng, path, max_pairs=None):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("stage", choices=["selftest", "cell", "sweep", "hill", "witness"])
     ap.add_argument("--n", type=int)
     ap.add_argument("--k", type=int)

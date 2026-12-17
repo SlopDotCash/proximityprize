@@ -288,14 +288,33 @@ def sweep(rho, ds_list, hs=(0.02, 0.01, 0.005), jmax=None):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("cmd", choices=["validate", "solve", "sweep"])
-    ap.add_argument("--rho", type=float, default=0.5)
-    ap.add_argument("--d", type=int, default=4)
-    ap.add_argument("--ds", type=str, default="1,2,3,4,6,8,12,16")
+    ap.add_argument("--rho", type=float, default=None)
+    ap.add_argument("--d", type=int, default=None)
+    ap.add_argument("--ds", type=str, default=None)
     ap.add_argument("--jmax", type=float, default=None)
-    ap.add_argument("--hs", type=str, default="0.02,0.01,0.005")
+    ap.add_argument("--hs", type=str, default=None)
     args = ap.parse_args()
+    # Options a command does not use were silently dropped: sweep
+    # --d 99 still swept the --ds orders, solve --ds was parsed and
+    # ignored, and validate ran its fixed grid whatever was passed.
+    if args.cmd == "validate" and any(
+            x is not None for x in
+            (args.rho, args.d, args.ds, args.jmax, args.hs)):
+        ap.error("validate takes no options; it runs a fixed grid")
+    if args.cmd == "solve" and args.ds is not None:
+        ap.error("--ds only applies to sweep; solve uses --d")
+    if args.cmd == "sweep" and args.d is not None:
+        ap.error("--d only applies to solve; sweep uses --ds")
+    if args.rho is None:
+        args.rho = 0.5
+    if args.d is None:
+        args.d = 4
+    if args.ds is None:
+        args.ds = "1,2,3,4,6,8,12,16"
+    if args.hs is None:
+        args.hs = "0.02,0.01,0.005"
     try:
         hs = tuple(float(x) for x in args.hs.split(","))
         ds = [int(x) for x in args.ds.split(",")]

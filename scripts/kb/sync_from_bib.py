@@ -23,6 +23,10 @@ def build_payload(bib_path: Path) -> dict[str, object]:
     """Build the JSON payload written to ``references.json``."""
 
     entries = sorted(load_bib_entries(bib_path), key=lambda entry: entry.key)
+    if not entries:
+        raise ValueError(
+            f"{bib_path} contains no bibliography entries; "
+            "refusing to write an empty bibliography export")
     seen: set[str] = set()
     duplicates: list[str] = []
     for entry in entries:
@@ -42,7 +46,10 @@ def build_payload(bib_path: Path) -> dict[str, object]:
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments."""
 
-    parser = argparse.ArgumentParser(description=__doc__)
+    # allow_abbrev=False: --b/--o must not be silently accepted as
+    # --bib/--output, or a truncated flag quietly reads or writes a
+    # different file than the caller spelled.
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument(
         "--bib",
         type=Path,
@@ -84,13 +91,13 @@ def main() -> int:
         output_path.is_file() and output_path.stat().st_nlink > 1
     ):
         raise SystemExit(f"Refusing linked bibliography export output: {args.output}")
-    if output_path.suffix.casefold() == ".lean":
+    if output_path.suffix.casefold() in {".lean", ".bib"}:
         # A Lean source is a plain, unlinked, regular file, so it passes
         # the checks above and write_json would replace it with the
         # bibliography export. The sibling report writers (sorry_census,
         # extract_declarations) already refuse a .lean output.
         raise SystemExit(
-            f"Refusing to write bibliography export over a Lean source: {args.output}")
+            f"Refusing to write bibliography export over a Lean or BibTeX source: {args.output}")
     try:
         payload = build_payload(bib_path)
     except (OSError, ValueError) as error:

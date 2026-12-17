@@ -28,7 +28,7 @@ the Lean invariant (first half +1, second half -1 by phase order) for honesty.
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 import numpy as np, cmath, math
 

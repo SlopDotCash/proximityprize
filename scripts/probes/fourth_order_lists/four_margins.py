@@ -10,7 +10,7 @@ else:
 
 
 def main():
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
     if not __debug__:
         raise SystemExit("Run with assertions enabled")
     N, D, A, scale = 2**30, 2**29 - 1, 723145000, 76698
