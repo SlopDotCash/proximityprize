@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Lean raises all four large-prime MCA floors.**
+[Separate covers for each jet displacement](positive-jet-covers.md)
+give first failure at least **334,447,657**, **576,430,942**,
+**739,320,307** and **847,967,371** at length $2^{30}$ in rate order.
+Safety holds on all injective grids over primes at least the BLS
+scalar prime, at every positive width. The [projection consequence](../../../ArkLib/Research/ProximityGap/Frontier/McaProjectionProduction.lean)
+compares the full scalar and interleaved list sizes. The exact
+matching replay checks 26,453 blocks separately from the Lean proof.
+
 **2026-12-17 · Half-rate lists above the BLS budget require combined dimension at least 134.**
 At length $2^{30}$ and 549,453,955 marked agreements, the
 [common annihilator argument](pp26-secantgain.md) and the

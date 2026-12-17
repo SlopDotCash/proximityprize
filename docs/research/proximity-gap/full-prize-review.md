@@ -215,7 +215,7 @@ at that agreement count remains open.
 
 The [operational list bounds for `RankReview.listAnswer`](../../../ArkLib/Research/ProximityGap/Frontier/StaircaseListBracket.lean)
 with the [new half-rate proof](flag-bls-half104.md)
-and the [four-rate MCA proof](positive-jet-mca.md),
+and the [four-rate MCA proof](positive-jet-covers.md),
 with the sharper failure witnesses below, bound both answers on **each** smooth domain of length $2^{30}$,
 at every positive width and tolerance $2^{-128}$ for primes
 $P_{\rm BLS}\le p<2^{256}$. The entries are inclusive bounds on the
@@ -224,10 +224,10 @@ unresolved tests are $a$ through $b-1$.
 
 | Rate | MCA lower bound | MCA upper bound | List lower bound | List upper bound |
 |---|---:|---:|---:|---:|
-| 1/2 | 334,353,221 | 520,093,680 | 345,008,792 | 524,287,996 |
-| 1/4 | 576,305,478 | 792,723,457 | 591,291,769 | 794,820,609 |
-| 1/8 | 739,279,042 | 926,941,185 | 753,993,260 | 931,135,489 |
-| 1/16 | 847,907,947 | 1,000,341,505 | 860,761,411 | 1,002,438,657 |
+| 1/2 | 334,447,657 | 520,093,680 | 345,008,792 | 524,287,996 |
+| 1/4 | 576,430,942 | 792,723,457 | 591,291,769 | 794,820,609 |
+| 1/8 | 739,320,307 | 926,941,185 | 753,993,260 | 931,135,489 |
+| 1/16 | 847,967,371 | 1,000,341,505 | 860,761,411 | 1,002,438,657 |
 
 For $p\ge2^{255}$ the list lower bounds are **345,008,792**, **591,367,086**,
 **754,062,350** and **860,825,294**. The [half-rate profiles](staircase-half-adaptive.md)
@@ -238,11 +238,11 @@ the MCA ceiling becomes **520,093,656**. At the BLS scalar prime the
 half-rate ceilings drop further to **520,093,649** for MCA and
 **524,287,964** for list decoding.
 
-The MCA proof restricts the allowed pairs of positive derivative exponents
+The MCA proof [covers rows and columns separately at each displacement](positive-jet-covers.md)
 while retaining [graded row heights and class-dependent degree caps](graded-classcap-mca.md).
 The increases in the four lower bounds relative to
 [the previous tiered proof](../../../ArkLib/Research/ProximityGap/Frontier/SponsorTieredMca.lean)
-are **1,389,749**, **4,151,311**, **3,739,946**, **3,211,509** errors in rate order.
+are **1,484,185**, **4,276,775**, **3,781,211**, **3,270,933** errors in rate order.
 The [padded transfer](padded-deep-mca.md) supplies the MCA failures, with
 [weighted masks at half rate](../../../ArkLib/Research/ProximityGap/Frontier/McaPoleProduction.lean).
 The list proof combines [a decreasing degree cap](staircase-lists.md),
@@ -251,8 +251,8 @@ with [both orientations and optimized scores](oriented-stronger.md), the [cubic 
 and the earlier lower-rate witnesses.
 
 At each of the four rates, [full maximum list sizes](../../../ArkLib/Research/ProximityGap/Frontier/McaProjectionProduction.lean)
-agree at all positive widths through **435,612,066**, **690,805,923**,
-**839,401,569** and **927,270,453** errors respectively. This holds for
+agree at all positive widths through **435,659,284**, **690,868,655**,
+**839,422,201** and **927,300,165** errors respectively. This holds for
 every injective grid of length $2^{30}$ over every prime $p\ge P_{\rm BLS}$.
 These radii concern equality across widths. The value of the common maximum
 can still exceed the list budget.

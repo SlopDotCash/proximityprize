@@ -1316,6 +1316,10 @@ import ArkLib.Research.ProximityGap.Frontier.PolynomialSectionJacobian
 import ArkLib.Research.ProximityGap.Frontier.PopulatedCubicChart
 import ArkLib.Research.ProximityGap.Frontier.PositiveCharacteristicHeightDescent
 import ArkLib.Research.ProximityGap.Frontier.PositiveJetCertificate
+import ArkLib.Research.ProximityGap.Frontier.PositiveJetCoverCertificate
+import ArkLib.Research.ProximityGap.Frontier.PositiveJetCoverMca
+import ArkLib.Research.ProximityGap.Frontier.PositiveJetCoverRank
+import ArkLib.Research.ProximityGap.Frontier.PositiveJetCoverSlots
 import ArkLib.Research.ProximityGap.Frontier.PositiveJetMca
 import ArkLib.Research.ProximityGap.Frontier.PositiveJetRank
 import ArkLib.Research.ProximityGap.Frontier.PositiveJetSlots
