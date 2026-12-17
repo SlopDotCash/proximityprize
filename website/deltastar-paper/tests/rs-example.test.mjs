@@ -43,3 +43,12 @@ test('Horner evaluation agrees with exact integer arithmetic near 2^53', () => {
     assert.deepEqual(encode(coefficients), expected);
   }
 });
+
+test('encode refuses sparse and non-array coefficients', () => {
+  // Holes are skipped by some/map/reduceRight, so [1, , 3] used to
+  // encode as 3x + 1 rather than [1, 0, 3] or an error.
+  for (const invalid of [[1, , 3], [,], '123', null, { 0: 1, length: 1 }]) {
+    assert.throws(() => encode(invalid), RangeError);
+  }
+  assert.deepEqual(encode([1, 0, 3]), [4, 13, 15, 6, 4, 13, 15, 6]);
+});
