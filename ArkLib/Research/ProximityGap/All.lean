@@ -1095,6 +1095,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaJetTangent
 import ArkLib.Research.ProximityGap.Frontier.McaLayerDiscriminant
 import ArkLib.Research.ProximityGap.Frontier.McaListProjection
 import ArkLib.Research.ProximityGap.Frontier.McaLocalCharts
+import ArkLib.Research.ProximityGap.Frontier.McaMeanOrder
 import ArkLib.Research.ProximityGap.Frontier.McaMixedGraph
 import ArkLib.Research.ProximityGap.Frontier.McaMonicLayer
 import ArkLib.Research.ProximityGap.Frontier.McaMovingPrimary
@@ -1104,6 +1105,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaPairedRemoval
 import ArkLib.Research.ProximityGap.Frontier.McaPairedRemovalPrice
 import ArkLib.Research.ProximityGap.Frontier.McaPartialBudget
 import ArkLib.Research.ProximityGap.Frontier.McaPartialRestoration
+import ArkLib.Research.ProximityGap.Frontier.McaPolarMoments
 import ArkLib.Research.ProximityGap.Frontier.McaPoleAdjacency
 import ArkLib.Research.ProximityGap.Frontier.McaPoleAdjacencyPatterns
 import ArkLib.Research.ProximityGap.Frontier.McaPoleExchange
@@ -1117,6 +1119,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaPrimitiveLayer
 import ArkLib.Research.ProximityGap.Frontier.McaProjectionProduction
 import ArkLib.Research.ProximityGap.Frontier.McaProjectiveShear
 import ArkLib.Research.ProximityGap.Frontier.McaQuarticFibers
+import ArkLib.Research.ProximityGap.Frontier.McaQuarticMean
 import ArkLib.Research.ProximityGap.Frontier.McaQuotient
 import ArkLib.Research.ProximityGap.Frontier.McaQuotientBudget
 import ArkLib.Research.ProximityGap.Frontier.McaQuotientChoice
@@ -1150,6 +1153,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaThirdFlags
 import ArkLib.Research.ProximityGap.Frontier.McaThirdTangent
 import ArkLib.Research.ProximityGap.Frontier.McaThreeRoundOptimum
 import ArkLib.Research.ProximityGap.Frontier.McaTriangularLayer
+import ArkLib.Research.ProximityGap.Frontier.McaTwoMarkBounds
 import ArkLib.Research.ProximityGap.Frontier.McaUncovered
 import ArkLib.Research.ProximityGap.Frontier.McaVariationBudget
 import ArkLib.Research.ProximityGap.Frontier.McaVerticalBudget
