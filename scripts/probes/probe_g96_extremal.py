@@ -26,6 +26,8 @@ if __name__ == "__main__":
     import sys as _sys
     if len(_sys.argv) > 1:
         _sys.exit("usage: probe_g96_extremal.py")
+    if not __debug__:
+        _sys.exit("Run with assertions enabled")
 
 import numpy as np
 from numpy.polynomial import polynomial as npp
