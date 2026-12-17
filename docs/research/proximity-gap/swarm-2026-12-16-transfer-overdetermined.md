@@ -18,6 +18,10 @@ Probes: `scripts/probes/transfer_overdetermined/`. Result note:
 | Production shape `(32, 7)` (`d = n/4 - 1`), all symmetric strata, all primes | largest accident prime 353 (the known certificate) | [C] |
 | Moebius maps preserving `mu_n` in `F_p` (`p = 1 mod n`, `n >= 3`) are dihedral | so the five strata (reflection fix/swap with `s = 0, 1`, half-turn swap) are all symmetric accidents; no `F_p`-only symmetries | [P] note section 4 |
 | Tails of the complete strata lists vs. the stratified first moment | fitted `r = 2.0-2.1` as predicted; at most about one class predicted beyond each observed maximum; no excess tail | [C] `fit_strata.py` |
+| Census strata at `(32, 5)`, complete below `10^5` | largest accident prime: generic (4 conditions) 1697, equal products (3) 4801, reflection (2) 9697 | [C] `strata_max.py` |
+| One-condition strata | `(32, 4)` reflection fixing all fibres: accidents up to 2,289,697, set by norm size | [C] |
+| Characteristic-0 near-pencils (R exactly constant on `d - k` points) | `(32, 6)`: none of defect 1; defect 2 complete over all primes, largest 2657. `(32, 5)`: defect 1 largest 257, defect 2 largest 449 | [C] `nearpencil.c`, `np_primes.py` |
+| Coincidences absorb at most 3/4 of the conditions unless `B, C` are antipodal on a parity class | corollary of the in-tree three-centre lemma; no violations in any class found | [P] + [C] `np_check.py` |
 | `(32, 5)` reflection stratum, all primes | largest 9697 (previous `(32, 5)` record 4801, generic) | [C] |
 | Tail of accidents | comes from the strata with fewest conditions (reflections: about `(d-1)/2`) | [C] + [H] |
 | Obstruction group `Q(T)` | 78% of `(32, 5)` accident classes have `Q = Z/32 + Z/(p-1)` exactly; no finite-`Q` class is a pencil at two rational primes | [C] `qtype.py`, `multi.py` |
@@ -41,7 +45,15 @@ reflection strata at `(32, 7..9)` and `(32, 4)` (`~/l3/symjob.log`).
   prime above 9697 have different relation spaces; the clustering at 9697 is one Galois class per
   degree.
 
-## Live / next
+## Live / next (updated)
+
+- The open stratum at production is: triples whose relation lattice has small rank *without*
+  value coincidences or a Moebius symmetry. Every low-rank accident found at `n = 32` is a
+  reflection or a near-pencil; whether other low-rank mechanisms exist is the next
+  characteristic-0 question (compute the rank of `Lambda_A` over all `(B, C)` and all `A` at
+  `(32, 6)` with small rank, in C).
+
+## Live / next (first pass)
 
 - Finish the `n = 32` tables (`d = 7, 8`, generic census bounds) and fit
   `p_max(n, d)` per stratum against `(N_s n/2)^{1/r_s}`.

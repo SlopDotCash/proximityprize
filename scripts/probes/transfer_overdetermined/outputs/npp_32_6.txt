@@ -1,0 +1,3 @@
+# n=32 d=6 near-pencil lines by tag: {'P': 8}; distinct defect-1 classes (affine, unordered): 0
+# primes: 
+# largest accident prime in defect-1 stratum: None

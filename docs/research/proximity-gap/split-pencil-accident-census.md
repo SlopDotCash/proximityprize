@@ -26,8 +26,9 @@ computations at `n = 16, 32` and one short written argument.
 3. **The tail is the reflection strata [C + H].** Inside each stratum the accident counts fall
    like `p^{-r}` with `r` the stratum's number of conditions (`d - 1` generic, about `(d - 1)/2`
    or `(d - 2)/2` with a reflection). The largest accident primes at `n = 32` all come from the
-   strata with fewest conditions. The largest generic (trivial-stabiliser) accident found at
-   `(32, 5)` is 4801 (Case II, equal fibre products); the reflection stratum reaches 9697.
+   strata with fewest conditions. At `(32, 5)`, with the census complete below `10^5`, the
+   generic stratum (4 conditions) ends at 1697, equal-product triples (3) at 4801 and the
+   reflection stratum (2) at 9697.
 4. **Obstruction group [P + C].** Every triple has a finitely generated abelian group `Q(T)`,
    computed from `T` alone in characteristic 0, such that `T` is a pencil modulo `P` iff the
    reduction map of the cyclotomic units at `P` factors through `Q(T)`. For generic accidents
@@ -98,7 +99,9 @@ group, by prime:
 | (32, 6) | swapr | 97, 193, 257, 353, 449, 641, 1889 | 1889 |
 | (32, 7) | swap0 | 97, 193, 257, 353 | **353** |
 | (32, 7) | swap1, fix0, fix1, swapr | no admissible triples for odd `d` | none |
-| (32, 8) | swap0 / swap1 / fix0 | see `outputs/sym_32_8_*.txt` | 257 / 97 / 193 |
+| (32, 8) | swap0 / swap1 / fix0 / fix1 / swapr | see `outputs/sym_32_8_*.txt` | 257 / 97 / 193 / 193 / 193 |
+| (32, 9) | all four reflection strata | none at any prime | none |
+| (32, 4) | swap0 / swap1 / fix0 / fix1 / swapr | see `outputs/sym_32_4_*.txt` | 32257 / 1409 / 1,603,073 / 2,289,697 / 1409 |
 
 (Unmarked counts are 1; `swapr` is the half-turn `x -> x + n/2` fixing `A` and exchanging
 `B, C`, which needs `d` even.) Together these are all accidents with a nontrivial Moebius symmetry
@@ -133,6 +136,17 @@ accidents above `X` is about `N_s X^{1 - r_s} / ((r_s - 1) log X)` per residue c
 consistent with every largest prime above: 9697 at `(32, 5)` and `(32, 6)` both come from
 `r = 2` strata.
 
+The per-prime `penum` census at `(32, 5)`, complete over all primes `p = 1 mod 32` below
+99,809 (`strata_max.py`), separates the three kinds of accident cleanly:
+
+| stratum at `(32, 5)` | conditions | largest accident prime | classes at 97, 193, 353 |
+|---|---:|---:|---|
+| generic (trivial stabiliser, distinct fibre products) | 4 | 1697 | 12889, 813, 54 |
+| Case II (trivial stabiliser, equal fibre products) | 3 | 4801 | 1239, 137, 19 |
+| reflection exchanging two fibres | 2 | 9697 (all primes) | 245, 53, 22 |
+
+The largest prime grows exactly as the number of conditions falls.
+
 Since the strata lists are complete over all primes, the tail can be tested without a cutoff.
 `fit_strata.py` fits `h(p) = c p^{-r}` to the number of affine classes over `17 < p < 1200` and
 sums the fit over all primes `p = 1 mod 32` above the largest observed accident prime:
@@ -147,6 +161,16 @@ sums the fit over all primes `p = 1 mod 32` above the largest observed accident 
 The fitted exponents agree with the condition counts (`r = 2` for these strata), and the observed
 tails end where the fit predicts about one more class, or earlier. There is no excess of accidents
 at large `p` beyond the first moment of each stratum.
+
+The extreme case is a stratum with one condition. At `(32, 4)`, a reflection fixing all three
+fibres leaves the congruence `sum B = sum C (mod 32)` and a single `F_p` condition
+`R(a_1) = R(a_0)`, that is, one algebraic integer `delta` must lie in `P`. Such a triple is an
+accident at every prime dividing `N(delta)`, so the counting heuristic gives no cutoff and the
+largest primes are set by norm size: 1,603,073 and 2,289,697 (`log p / log n = 4.22`). At the
+production shape a Moebius symmetry lowers the count only to about `(d - 2)/2`, of order `n/8`.
+Whether some non-symmetric degeneracy (additive, like Case II, or a low-rank relation lattice,
+Section 3) can leave `O(1)` conditions on many triples is a characteristic-0 question that this
+note does not settle; it is the precise place where the counting heuristic could fail.
 
 [H] At production the same bookkeeping gives every reflection stratum about `n/8` conditions and
 about `exp(n H / 2)` triples, so the reflection strata have the same critical prime
@@ -179,6 +203,43 @@ kernel of reduction at `P`; 3,013 have another finite `Q`; 447 (mostly reflectio
 `q = 1 mod 32` with `(q - 1) | exp Q(T)` was tested directly (`multi.py`): no class is a pencil at
 two rational primes. Together with the Teichmueller-depth result of the wild-padic lane, accidents
 behave like transversal, isolated solutions.
+
+## 3a. Characteristic-0 near-pencils: how many conditions a coincidence can absorb
+
+The low-rank accidents of Section 3 with trivial stabiliser have a simple cause: `R_A` is
+*exactly* constant, in `Q(zeta)`, on `d - 1` of the `d` points of `A`. Call `(B, C, A')` a
+*near-pencil of defect `k`* if `R = Z_C/Z_B` takes one value on exactly the `d - k` points
+`A'` of `mu_n` outside `B u C`, in characteristic 0. A triple `(A' + X, B, C)` with `|X| = k` is
+then a pencil modulo `P` iff `P` divides the `k` algebraic integers `delta(a_0, x)`, `x in X`: `k`
+conditions, all primes read off from one gcd of norms.
+
+`nearpencil.c` lists every near-pencil of defect at most `K` exactly: by independence of the
+`eps_r`, `R(x) = R(y)` in `Q(zeta)` iff the integer exponent vectors and torsion agree, so value
+classes are found by sorting integer vectors (`B` over affine representatives, `C` over all
+`d`-subsets). `np_primes.py` then gives the accident primes of each stratum over all primes.
+
+| `(n, d)` | defect 1: classes, largest accident prime | defect 2: classes, largest accident prime |
+|---|---|---|
+| (32, 5) | 6, **257** | 273, **449** |
+| (32, 6) | **none exist** (only the 8 characteristic-0 pencil lines) | 111, **2657** |
+
+**Bound on coincidences [P, from the in-tree three-centre lemma].** If `Z_C/Z_B` takes one value
+at three sites of one parity class, then `B` and `C` are invariant under `i -> i + n/2` on the
+opposite class ([quarter-dyadic-parity.md](quarter-dyadic-parity.md), kernel-checked
+`DyadicAntiperiodicReflection`, `DyadicParityLemma`). Hence if neither parity class carries this
+invariance, every characteristic-0 value class of `R` has at most two sites per parity class and
+at most four in all, and for every triple `(A, B, C)` with such `(B, C)` the `d` values
+`R(a)`, `a in A`, fall into at least `ceil(d/4)` distinct elements of `Q(zeta)`. A pencil modulo
+`P` then needs at least `ceil(d/4) - 1` coincidences modulo `P` between distinct cyclotomic
+numbers. At the production shape that is at least `2^26 - 1` coincidences, unless `B, C` carry
+antipodal structure on a parity class, which is the case the in-tree parity descent addresses.
+The coincidences need not be independent (the reflection strata of Section 1 link `R(x)` and
+`R(sigma x)` multiplicatively), so this bounds what value coincidences can absorb, not the number
+of independent conditions.
+
+`np_check.py` confirms the lemma on every class found (no violations), and shows more: at `(32, 5)`
+every value class of size 3 or 4, and at `(32, 6)` every class of size 4 except 16 of 377 (split
+2 + 2), has `B, C` antipodally invariant on some parity class.
 
 ## 4. Direction (c) is closed for unramified pencils [P]
 
@@ -230,6 +291,10 @@ python3 verify_certs.py
 python3 pog.py --selftest
 python3 qtype.py RAWDIR 32 5; python3 multi.py RAWDIR 32 5   # RAWDIR: penum census files
 bash census_job.sh                     # per-prime penum census (hours, 16 threads)
+python3 strata_max.py RAWDIR 32 5      # largest prime per stratum in the census
+gcc -O3 -march=native -pthread -o nearpencil nearpencil.c
+python3 breps.py 32 6 > br.txt; ./nearpencil 32 6 2 16 < br.txt > np2_32_6.txt
+python3 np_check.py 32 np2_32_6.txt; python3 np_primes.py 32 6 np2_32_6.txt 16 2
 ```
 Saved outputs are in `outputs/`.
 
