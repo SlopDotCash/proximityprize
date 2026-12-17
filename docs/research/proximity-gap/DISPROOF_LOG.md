@@ -1,5 +1,15 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-17 · Changing the phase of a calibrated 131-fibre fold
+
+When the two received rows admit representatives on the calibration
+patches, the top coefficient block forces the quotient even for a new
+choice of 131 complete ordinary fibres. Thus a nonexceptional label
+cannot change the three anchor values in the same chart. Parallel
+pole sites also fail to decrease the total incidence requirement for
+the full fixed-phase family under the [calibration hypotheses](mca-calibrated.md).
+This leaves uncalibrated words and incomplete patches open.
+
 ## 2026-12-17 · Coprime residual equations can lose their affine base locus
 
 The span of x and y has gcd one and both coordinate minima zero.

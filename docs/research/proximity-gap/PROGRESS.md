@@ -1,5 +1,20 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Half-rate list safety through 351,460,234 errors.**
+The [grade-93 calculation](content-reserve-half.md) adds 358 safe
+errors for every injective grid and positive width in the stated
+prime range. It uses the earlier geometric arguments and a new replay
+of all 268 cases. Lean verifies the signed summation under its explicit
+hypotheses. The [cross-pair bound](list-pair-projection.md) reduces
+ten to **one** pair for each support of three eighths of the grid.
+The [half-grid bound](list-root-cover.md) handles larger supports.
+
+For MCA, [the calibrated construction](mca-calibrated.md) limits the
+use of additional parameters. For Paley, [short samples](paley-seed-catalogue.md)
+bound the number of exceptional rectangles and give a
+[probability formulation](paley-rare-tail.md) of the remaining conjecture.
+Neither establishes the unrestricted conclusion.
+
 **2026-12-17 · A rank bound for the actual joint-cap interpolation matrix.**
 [Seven Taylor products](third-joint-contact-density.md) give a
 [constructive rank proof](third-joint-product-rank.md) over every field.
