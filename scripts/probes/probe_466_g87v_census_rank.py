@@ -198,4 +198,6 @@ def main():
     print("Coverage refers to the full census, not a separately selected independent subfamily.")
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run with assertions enabled")
     main()
