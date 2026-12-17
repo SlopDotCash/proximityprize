@@ -2858,6 +2858,9 @@ import ArkLib.Research.ProximityGap.Frontier._F1PolytopeMiddleCountermodel
 import ArkLib.Research.ProximityGap.Frontier._F1RegionMiddleCounterexample
 import ArkLib.Research.ProximityGap.Frontier._F1RegionSyzygyInterface
 import ArkLib.Research.ProximityGap.Frontier._FAKatzPerCosetFloorVerdict
+import ArkLib.Research.ProximityGap.Frontier._FBDepthFourSectorDischarge
+import ArkLib.Research.ProximityGap.Frontier._FBGaloisTransversalitySharpCeiling
+import ArkLib.Research.ProximityGap.Frontier._FBGrandLDBox
 import ArkLib.Research.ProximityGap.Frontier._FCPhaseAwareChainingMetric
 import ArkLib.Research.ProximityGap.Frontier._FErightedgeLDPRateFloor
 import ArkLib.Research.ProximityGap.Frontier._FFCompositeDiscrepancyChaining
