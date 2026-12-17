@@ -4,9 +4,9 @@
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
-
-
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+    if not __debug__:
+        raise SystemExit("Run with assertions enabled")
 from itertools import combinations
 from math import comb
 
