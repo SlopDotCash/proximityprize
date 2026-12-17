@@ -66,6 +66,7 @@ import ArkLib.Research.ProximityGap.Frontier.AffinePlaneDefect
 import ArkLib.Research.ProximityGap.Frontier.AffinePrimitiveDirection
 import ArkLib.Research.ProximityGap.Frontier.AffineRankMoment
 import ArkLib.Research.ProximityGap.Frontier.AffineRankMomentEndpoints
+import ArkLib.Research.ProximityGap.Frontier.AffineSiteChoices
 import ArkLib.Research.ProximityGap.Frontier.AgreementGram
 import ArkLib.Research.ProximityGap.Frontier.AgreementQuadratic
 import ArkLib.Research.ProximityGap.Frontier.AgreementSetMaximal

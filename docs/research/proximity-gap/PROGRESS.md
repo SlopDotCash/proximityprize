@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Local choices in over-budget line families.**
+[Counting triples of labels](affine-site-choices.md) forces more than
+two local affine functions on at least **536,870,916** sites at rate
+one eighth, for every over-budget family at length $2^{30}$ over
+fields at least as large as the BLS scalar field. Lean proves the
+uniform bound for operational interleaved RS witnesses. A written
+tangent estimate raises the count to **538,956,516** at 321,973,999
+agreements. These constrain constructions across all rates and leave
+the threshold intervals unchanged.
+
 **2026-12-17 · Third-order recovery and a larger half-rate width comparison.**
 [Graded interpolation and a direct stage count](third-graded-bridge.md)
 prove full scalar and interleaved list equality through **440,709,899**
