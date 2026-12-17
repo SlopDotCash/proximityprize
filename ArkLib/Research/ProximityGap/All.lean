@@ -1338,6 +1338,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaSupportRigidity
 import ArkLib.Research.ProximityGap.Frontier.McaSurfaceRows
 import ArkLib.Research.ProximityGap.Frontier.McaSurfaceSections
 import ArkLib.Research.ProximityGap.Frontier.McaTangentRank
+import ArkLib.Research.ProximityGap.Frontier.McaTaperHalf
 import ArkLib.Research.ProximityGap.Frontier.McaTaylorBaseCharge
 import ArkLib.Research.ProximityGap.Frontier.McaTaylorBaseLoci
 import ArkLib.Research.ProximityGap.Frontier.McaTaylorReservation
@@ -1508,6 +1509,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyDefectDiscrepancy
 import ArkLib.Research.ProximityGap.Frontier.PaleyDefectMinor
 import ArkLib.Research.ProximityGap.Frontier.PaleyDeletedCenter
 import ArkLib.Research.ProximityGap.Frontier.PaleyDenseCutTransfer
+import ArkLib.Research.ProximityGap.Frontier.PaleyDilationClosure
 import ArkLib.Research.ProximityGap.Frontier.PaleyDilationPacking
 import ArkLib.Research.ProximityGap.Frontier.PaleyDistinctBudget
 import ArkLib.Research.ProximityGap.Frontier.PaleyDistinctCubic
@@ -2671,6 +2673,7 @@ import ArkLib.Research.ProximityGap.Frontier.ThirdGradedProduction
 import ArkLib.Research.ProximityGap.Frontier.ThirdGradedRank
 import ArkLib.Research.ProximityGap.Frontier.ThirdGradedSlots
 import ArkLib.Research.ProximityGap.Frontier.ThirdHeadComplement
+import ArkLib.Research.ProximityGap.Frontier.ThirdJointAllWidth
 import ArkLib.Research.ProximityGap.Frontier.ThirdJointCapBoundary
 import ArkLib.Research.ProximityGap.Frontier.ThirdJointContactGain
 import ArkLib.Research.ProximityGap.Frontier.ThirdJointGradeCount
@@ -2686,6 +2689,8 @@ import ArkLib.Research.ProximityGap.Frontier.ThirdJointProductRank
 import ArkLib.Research.ProximityGap.Frontier.ThirdJointProductWitness
 import ArkLib.Research.ProximityGap.Frontier.ThirdJointProfileList
 import ArkLib.Research.ProximityGap.Frontier.ThirdJointRankSupport
+import ArkLib.Research.ProximityGap.Frontier.ThirdJointRateHalf
+import ArkLib.Research.ProximityGap.Frontier.ThirdJointRateQuarter
 import ArkLib.Research.ProximityGap.Frontier.ThirdJointSourceCount
 import ArkLib.Research.ProximityGap.Frontier.ThirdJointTerminalCount
 import ArkLib.Research.ProximityGap.Frontier.ThirdJointTriangularComparison
