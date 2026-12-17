@@ -178,7 +178,7 @@ private noncomputable def suffixRules
 theorem suffix_rbrKnowledgeSoundness (config : Config) [NeZero config.toFri.logInvRate]
     (hValid : config.toFri.isValid = true) (hDomain : config.toFri.logLength < 128)
     (hProfile : hasOpeningProfile config = true) :
-    (suffixVerifier config gaoMateerTwiddle).rbrKnowledgeSoundnessOfNodes
+    (suffixVerifier config gaoMateerTwiddle).rbrKnowledgeSoundnessUsing
       (suffixClaimProximity config hDomain) (W := fun _ _ => Unit) (fun _ _ _ _ => True)
       (Interaction.suffixDraw Ghash (suffixSchedule config)) (batchedSuffixError config) := by
   exact suffix_rbrKnowledgeSoundness_of_executableRules config hValid hDomain

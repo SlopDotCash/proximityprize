@@ -104,7 +104,7 @@ theorem fullReduction_perfectCompleteness :
 /-- The native verifier keeps the same error at each challenge node. -/
 theorem fullVerifier_rbrKnowledgeSoundness :
     (fullVerifier K β γ multiplier (ϑ := ϑ) (h_rate := h_rate) (𝓑 := 𝓑))
-      |>.rbrKnowledgeSoundnessOfNodes
+      |>.rbrKnowledgeSoundnessUsing
         (fun stmt wit => (stmt, wit) ∈ fullInput)
         (fun _ _ out wit => (out, wit) ∈ acceptRejectOracleRel)
         (fullChallengeImpl K β γ (ϑ := ϑ) (h_rate := h_rate))
@@ -118,7 +118,7 @@ theorem fullVerifier_rbrKnowledgeSoundness :
 /-- Ordinary knowledge soundness holds at the original sum of challenge errors. -/
 theorem fullVerifier_knowledgeSoundness :
     (fullVerifier K β γ multiplier (ϑ := ϑ) (h_rate := h_rate) (𝓑 := 𝓑))
-      |>.classicalKnowledgeSoundness (challengeOracle (pSpec := fullSpec))
+      |>.nonAdaptiveKnowledgeSoundness (challengeOracle (pSpec := fullSpec))
         fullInput acceptRejectOracleRel
         (knowledgeOutputDecoderOn (fullProtocol K β γ (ϑ := ϑ) (h_rate := h_rate)))
         fullError :=
@@ -131,7 +131,7 @@ theorem fullVerifier_knowledgeSoundness :
 /-- Ordinary soundness holds at the same sum of challenge errors. -/
 theorem fullVerifier_soundness :
     (fullVerifier K β γ multiplier (ϑ := ϑ) (h_rate := h_rate) (𝓑 := 𝓑))
-      |>.soundness (challengeOracle (pSpec := fullSpec))
+      |>.nonAdaptiveSoundness (challengeOracle (pSpec := fullSpec))
         (fullInput).language acceptRejectOracleRel.language fullError :=
   Binius.Interaction.soundnessOfAgreement
     (pSpec := fullSpec) (outputInterface := fun i : Empty => nomatch i)
@@ -145,7 +145,7 @@ local notation "concreteError" =>
 /-- Ordinary knowledge soundness also holds at the original closed-form bound. -/
 theorem fullVerifier_knowledgeSoundness_concrete :
     (fullVerifier K β γ multiplier (ϑ := ϑ) (h_rate := h_rate) (𝓑 := 𝓑))
-      |>.classicalKnowledgeSoundness (challengeOracle (pSpec := fullSpec))
+      |>.nonAdaptiveKnowledgeSoundness (challengeOracle (pSpec := fullSpec))
         fullInput acceptRejectOracleRel
         (knowledgeOutputDecoderOn (fullProtocol K β γ (ϑ := ϑ) (h_rate := h_rate)))
         concreteError :=
@@ -159,7 +159,7 @@ theorem fullVerifier_knowledgeSoundness_concrete :
 /-- Ordinary soundness holds at the same closed-form bound. -/
 theorem fullVerifier_soundness_concrete :
     (fullVerifier K β γ multiplier (ϑ := ϑ) (h_rate := h_rate) (𝓑 := 𝓑))
-      |>.soundness (challengeOracle (pSpec := fullSpec))
+      |>.nonAdaptiveSoundness (challengeOracle (pSpec := fullSpec))
         (fullInput).language acceptRejectOracleRel.language concreteError :=
   Binius.Interaction.soundnessOfAgreement
     (pSpec := fullSpec) (outputInterface := fun i : Empty => nomatch i)
@@ -241,7 +241,7 @@ theorem nativeProductReduction_perfectCompleteness :
 /-- The product opening retains its round-by-round knowledge error. -/
 theorem productVerifier_rbrKnowledgeSoundness :
     (nativeProductVerifier K β γ multiplier toClaim (ϑ := ϑ) (h_rate := h_rate))
-      |>.rbrKnowledgeSoundnessOfNodes
+      |>.rbrKnowledgeSoundnessUsing
         (fun stmt wit => (stmt, wit) ∈ productInput)
         (fun _ _ out wit => (out, wit) ∈ acceptRejectOracleRel)
         (openingChallengeImpl K β γ (ϑ := ϑ) (h_rate := h_rate))
@@ -255,7 +255,7 @@ theorem productVerifier_rbrKnowledgeSoundness :
 /-- Ordinary knowledge soundness of the product opening at the sum of its challenge errors. -/
 theorem productVerifier_knowledgeSoundness :
     (nativeProductVerifier K β γ multiplier toClaim (ϑ := ϑ) (h_rate := h_rate))
-      |>.classicalKnowledgeSoundness (challengeOracle (pSpec := openingSpec))
+      |>.nonAdaptiveKnowledgeSoundness (challengeOracle (pSpec := openingSpec))
         productInput acceptRejectOracleRel
         (knowledgeOutputDecoderOn (openingProtocol K β γ (ϑ := ϑ) (h_rate := h_rate)))
         ((∑ j, openingError j : ℝ≥0) : ℝ≥0∞) :=
@@ -317,7 +317,7 @@ theorem nativeEvaluationReduction_perfectCompleteness :
 /-- The evaluation opening retains its round-by-round knowledge error. -/
 theorem evaluationVerifier_rbrKnowledgeSoundness :
     (nativeEvaluationVerifier K β γ evalQuery (ϑ := ϑ) (h_rate := h_rate))
-      |>.rbrKnowledgeSoundnessOfNodes
+      |>.rbrKnowledgeSoundnessUsing
         (fun stmt wit => (stmt, wit) ∈ evaluationInput)
         (fun _ _ out wit => (out, wit) ∈ acceptRejectOracleRel)
         (openingChallengeImpl K β γ (ϑ := ϑ) (h_rate := h_rate))
@@ -331,7 +331,7 @@ theorem evaluationVerifier_rbrKnowledgeSoundness :
 /-- Ordinary knowledge soundness of the evaluation opening at the sum of its challenge errors. -/
 theorem evaluationVerifier_knowledgeSoundness :
     (nativeEvaluationVerifier K β γ evalQuery (ϑ := ϑ) (h_rate := h_rate))
-      |>.classicalKnowledgeSoundness (challengeOracle (pSpec := openingSpec))
+      |>.nonAdaptiveKnowledgeSoundness (challengeOracle (pSpec := openingSpec))
         evaluationInput acceptRejectOracleRel
         (knowledgeOutputDecoderOn (openingProtocol K β γ (ϑ := ϑ) (h_rate := h_rate)))
         ((∑ j, openingError j : ℝ≥0) : ℝ≥0∞) :=

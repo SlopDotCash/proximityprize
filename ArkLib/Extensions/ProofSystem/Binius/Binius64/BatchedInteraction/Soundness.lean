@@ -41,7 +41,7 @@ for all claim lists of length at most `cap`. -/
 theorem rbrKnowledgeSoundness (config : Config) [NeZero config.toFri.logInvRate]
     (hDomain : config.toFri.logLength < 128)
     (hProfile : BatchedOpening.hasOpeningProfile config = true) (cap : ℕ) :
-    (oracleProof (F := Ghash) config gaoMateerTwiddle).verifier.rbrKnowledgeSoundnessOfNodes
+    (oracleProof (F := Ghash) config gaoMateerTwiddle).verifier.rbrKnowledgeSoundnessUsing
       (proximityRelationWithinCap config hDomain cap) (W := fun _ _ => Unit)
       (fun _ _ _ _ => True) (uniformDraw Ghash config)
       (batchedRbrError config cap) := by
@@ -50,7 +50,7 @@ theorem rbrKnowledgeSoundness (config : Config) [NeZero config.toFri.logInvRate]
     exact hProfile.1.1.1.2
   rw [oracleProof_verifier]
   unfold verifier uniformDraw batchedRbrError
-  exact OracleVerifier.rbrKnowledgeSoundnessOfNodes_append
+  exact OracleVerifier.rbrKnowledgeSoundnessUsing_append
     (W := fun _ _ => Unit) (relOut := fun _ _ _ _ => True) _ _ _ (headAccepts config)
     (fun _ _ => id) (fun _ _ _ _ => ())
     (batchedHead_rbrKnowledgeSoundness sampleableGhash config hDomain hProfile cap)

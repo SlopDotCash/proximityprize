@@ -161,24 +161,24 @@ def acceptanceDecoder :
 knowledge soundness into classical straight-line knowledge soundness. The extractor reads a
 single accepted transcript, without rewinding or querying any additional oracles. The theorem
 does not bound the extractor's running time. -/
-theorem classicalKnowledgeSoundness_of_rbrKnowledgeSoundnessOfNodes
-    (h : V.rbrKnowledgeSoundnessOfNodes (W := fun _ _ => Unit)
+theorem nonAdaptiveKnowledgeSoundness_of_rbrKnowledgeSoundnessUsing
+    (h : V.rbrKnowledgeSoundnessUsing (W := fun _ _ => Unit)
       (fun stmt w => (stmt, w) ∈ inputRelation) (fun _ _ _ _ => True) draw ε) :
-    V.classicalKnowledgeSoundness (.ofStateless draw) inputRelation Set.univ
+    V.nonAdaptiveKnowledgeSoundness (.ofStateless draw) inputRelation Set.univ
       (acceptanceDecoder (ProverOut := ProverOut))
       (⨆ path : Path protocol, ∑ c ∈ challengeNodesOn oracleRoles protocol path, ε c) := by
   obtain ⟨F, hF⟩ :=
-    (V.rbrKnowledgeSoundnessOfNodes_iff_nodes _ _ draw ε).mp h
+    (V.rbrKnowledgeSoundnessUsing_iff _ _ draw ε).mp h
   let D := acceptanceDecoder (ProverOut := ProverOut) (StmtOut := StmtOut)
     (outputOracles := outputOracles)
   let E : Extractor.OracleStraightLine protocol (StmtIn × inputOracles.Data) WitIn
       (fun _ => Unit) := fun stmt tr w => OptionT.mk (pure (F.extractAlong stmt tr w))
-  apply (V.classicalKnowledgeSoundness_iff (.ofStateless draw) inputRelation Set.univ D _).mpr
+  apply (V.nonAdaptiveKnowledgeSoundness_iff (.ofStateless draw) inputRelation Set.univ D _).mpr
   refine ⟨E, ?_⟩
-  simp only [classicalStraightLine, classicalModel,
+  simp only [nonAdaptiveStraightLine, nonAdaptiveModel,
     AdversaryModel.knowledgeSoundnessWith_ofFamily_iff]
   intro stmt p
-  refine ⟨V.classicalStraightLine_marginal WitIn (.ofStateless draw) D.reader E stmt p,
+  refine ⟨V.nonAdaptiveStraightLine_marginal WitIn (.ofStateless draw) D.reader E stmt p,
     le_rfl, ?_⟩
   let spec := unifSpec + challengeSpec oracleRoles protocol
   let Obs := Outcome oracleRoles protocol ProverOut (OracleVerifier.Output StmtOut outputOracles)

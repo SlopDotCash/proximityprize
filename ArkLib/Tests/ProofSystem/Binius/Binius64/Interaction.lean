@@ -61,7 +61,7 @@ example : (RingSwitchInteraction.oracleProof testConfig 0).completeness
     (RingSwitchInteraction.exactEncodingRelation testConfig 0) Set.univ 0 :=
   RingSwitchInteraction.oracleProof_perfectCompleteness testConfig 0
 
-example : (RingSwitchInteraction.oracleProof testConfig 0).verifier.rbrKnowledgeSoundnessOfNodes
+example : (RingSwitchInteraction.oracleProof testConfig 0).verifier.rbrKnowledgeSoundnessUsing
     (fun claim w => (claim, w) ∈ RingSwitchInteraction.proximityRelation testConfig 0)
     (W := fun _ _ => Unit) (fun _ _ _ _ => True) (RingSwitchInteraction.uniformDraw testConfig)
     (RingSwitchInteraction.rbrError testConfig

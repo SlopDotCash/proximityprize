@@ -117,7 +117,7 @@ theorem perfectCompleteness (γ : ℕ) :
 
 /-- Round-by-round knowledge soundness transfers with the same error at each challenge. -/
 theorem rbrKnowledgeSoundness (γ : ℕ) :
-    (verifier κ K β b (ϑ := ϑ) h_rate h_dim γ).rbrKnowledgeSoundnessOfNodes
+    (verifier κ K β b (ϑ := ϑ) h_rate h_dim γ).rbrKnowledgeSoundnessUsing
       (fun stmt w => (stmt, w) ∈ inputRelation κ K β b (ϑ := ϑ) h_rate h_dim)
       (fun _ _ out w => (out, w) ∈ acceptRejectOracleRel)
       (Binius.Interaction.draw (pSpec := FRIBinius.Unrolled.pSpec κ K β b (ϑ := ϑ) h_rate γ))
@@ -131,7 +131,7 @@ theorem rbrKnowledgeSoundness (γ : ℕ) :
 
 /-- Ordinary knowledge soundness at the sum of the original challenge errors. -/
 theorem knowledgeSoundness (γ : ℕ) :
-    (verifier κ K β b (ϑ := ϑ) h_rate h_dim γ).classicalKnowledgeSoundness
+    (verifier κ K β b (ϑ := ϑ) h_rate h_dim γ).nonAdaptiveKnowledgeSoundness
       (challengeOracle κ K β b (ϑ := ϑ) h_rate γ)
       (inputRelation κ K β b (ϑ := ϑ) h_rate h_dim) acceptRejectOracleRel
       (Interactive.Legacy.knowledgeOutputDecoderOn (protocol κ K β b (ϑ := ϑ) h_rate γ))
@@ -144,7 +144,7 @@ theorem knowledgeSoundness (γ : ℕ) :
 
 /-- Ordinary soundness for the input language at the same challenge-error sum. -/
 theorem soundness (γ : ℕ) :
-    (verifier κ K β b (ϑ := ϑ) h_rate h_dim γ).soundness
+    (verifier κ K β b (ϑ := ϑ) h_rate h_dim γ).nonAdaptiveSoundness
       (challengeOracle κ K β b (ϑ := ϑ) h_rate γ)
       (inputRelation κ K β b (ϑ := ϑ) h_rate h_dim).language acceptRejectOracleRel.language
       (↑(∑ j, FRIBinius.Unrolled.fullError κ K β b (ϑ := ϑ) h_rate γ j) : ℝ≥0∞) :=

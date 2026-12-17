@@ -251,7 +251,7 @@ and any error. -/
 theorem final_unchecked_no_security_T₇
     (draw : QueryImpl (challengeSpec oracleRoles (valuesProtocolSpec F 2)) ProbComp)
     (ε : ChallengeNode oracleRoles (valuesProtocolSpec F 2) → ℝ≥0∞) :
-    ¬ (Choreo.oracleVerifier T₇.finalValuesUnchecked).rbrKnowledgeSoundnessOfNodes
+    ¬ (Choreo.oracleVerifier T₇.finalValuesUnchecked).rbrKnowledgeSoundnessUsing
       (fun c (w : Unit) => (c, w) ∈ (T₇.family .highFirst unitWeights ν₇ triv).rel 0)
       (fun _ _ o (w : Unit) => (o, w) ∈ T₇.relOut triv) draw ε :=
   T₇.final_unchecked_no_security triv .highFirst unitWeights ν₇ (tTrue + 1) () #v[5, 3] ()
@@ -390,7 +390,7 @@ invariant `invR` reads the challenge, so no fixed side condition expresses it, a
 sound by `TableFormulaTest.Φ₁_sound`. -/
 example (hV : ∀ x o w, IndividualDegreeLE (TableFormulaTest.T₁.summand x o w) 1) :
     (Choreo.oracleVerifier (TableFormulaTest.T₁.sumcheckWith .highFirst unitWeights
-      TableFormulaTest.ν₁ TableFormulaTest.invR C₁ out₁)).rbrKnowledgeSoundnessOfNodes
+      TableFormulaTest.ν₁ TableFormulaTest.invR C₁ out₁)).rbrKnowledgeSoundnessUsing
       (fun c (w : Unit) => (c, w) ∈ TableFormulaTest.T₁.relInInv unitWeights TableFormulaTest.invR)
       (fun _ _ o (w : Unit) => (o, w) ∈ relOut₁)
       ⟨Choreo.uniformDraw (tableProtocolSpec C₁ 1 1)⟩ (tableRbrError C₁) :=
@@ -401,7 +401,7 @@ example (hV : ∀ x o w, IndividualDegreeLE (TableFormulaTest.T₁.summand x o w
 /-- **Knowledge soundness of the last message with the output map `out₁`**, for the same
 invariant. -/
 example :
-    (Choreo.oracleVerifier (TableFormulaTest.T₁.finalValuesWith out₁)).rbrKnowledgeSoundnessOfNodes
+    (Choreo.oracleVerifier (TableFormulaTest.T₁.finalValuesWith out₁)).rbrKnowledgeSoundnessUsing
       (fun c (w : Unit) => (c, w) ∈
         (TableFormulaTest.T₁.familyInv .highFirst unitWeights TableFormulaTest.ν₁
           TableFormulaTest.invR).rel 0)
@@ -423,7 +423,7 @@ example (hV : ∀ x o w, IndividualDegreeLE (T₇.summand x o w) 2) (ord : BindO
 /-- **Knowledge soundness of the whole protocol on the product instance**, with the prover state
 a subsingleton, from the degree bound. -/
 example (hV : ∀ x o w, IndividualDegreeLE (T₇.summand x o w) 2) (ord : BindOrder) :
-    (Choreo.oracleVerifier (T₇.sumcheck ord unitWeights ν₇ triv C₇)).rbrKnowledgeSoundnessOfNodes
+    (Choreo.oracleVerifier (T₇.sumcheck ord unitWeights ν₇ triv C₇)).rbrKnowledgeSoundnessUsing
       (fun c (w : Unit) => (c, w) ∈ T₇.relIn unitWeights triv)
       (fun _ _ o (w : Unit) => (o, w) ∈ T₇.relOut triv)
       ⟨Choreo.uniformDraw (tableProtocolSpec C₇ 2 2)⟩ (tableRbrError C₇) :=
@@ -475,7 +475,7 @@ example : Choreo.PerfectlyComplete (affine.sumcheck .lowFirst unitWeights TableF
 at the error of one challenge. -/
 example :
     (Choreo.oracleVerifier (affine.sumcheck .lowFirst unitWeights TableFormulaTest.ν₁ triv
-      C₁)).rbrKnowledgeSoundnessOfNodes
+      C₁)).rbrKnowledgeSoundnessUsing
       (fun c (w : Unit) => (c, w) ∈ affine.relIn unitWeights triv)
       (fun _ _ o (w : Unit) => (o, w) ∈ affine.relOut triv)
       ⟨Choreo.uniformDraw (tableProtocolSpec C₁ 1 1)⟩ (tableRbrError C₁) :=

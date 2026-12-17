@@ -109,12 +109,12 @@ most `cap` public relations. The theorem makes no claim for larger lists. -/
 theorem oracleProof_soundness (config : Config) [NeZero config.toFri.logInvRate]
     (hDomain : config.toFri.logLength < 128)
     (hProfile : hasOpeningProfile config = true) (cap : ℕ) :
-    (oracleProof (F := Ghash) config gaoMateerTwiddle).verifier.soundness
+    (oracleProof (F := Ghash) config gaoMateerTwiddle).verifier.nonAdaptiveSoundness
       (.ofStateless (uniformDraw Ghash config))
       {claim | ∃ w, proximityRelationWithinCap config hDomain cap claim w} Set.univ
       (ordinaryError config cap) := by
   rw [← iSup_sum_batchedRbrError config cap hProfile]
-  exact OracleVerifier.soundness_of_rbrKnowledgeSoundnessOfNodes_trueUnit
+  exact OracleVerifier.nonAdaptiveSoundness_of_rbrKnowledgeSoundnessUsing_trueUnit
     (rbrKnowledgeSoundness config hDomain hProfile cap)
 
 /-- Under fresh challenges, the verifier admits a classical straight-line extractor
@@ -124,13 +124,13 @@ theorem oracleProof_classicalKnowledgeSoundness (config : Config) [NeZero config
     (hDomain : config.toFri.logLength < 128)
     (hProfile : hasOpeningProfile config = true) (cap : ℕ)
     {ProverOut : OracleTranscript (protocol Ghash config) → Type} :
-    (oracleProof (F := Ghash) config gaoMateerTwiddle).verifier.classicalKnowledgeSoundness
+    (oracleProof (F := Ghash) config gaoMateerTwiddle).verifier.nonAdaptiveKnowledgeSoundness
       (.ofStateless (uniformDraw Ghash config))
       {pair | proximityRelationWithinCap config hDomain cap pair.1 pair.2}
       Set.univ (OracleVerifier.acceptanceDecoder (ProverOut := ProverOut))
       (ordinaryError config cap) := by
   rw [← iSup_sum_batchedRbrError config cap hProfile]
-  exact OracleVerifier.classicalKnowledgeSoundness_of_rbrKnowledgeSoundnessOfNodes
+  exact OracleVerifier.nonAdaptiveKnowledgeSoundness_of_rbrKnowledgeSoundnessUsing
     (rbrKnowledgeSoundness config hDomain hProfile cap)
 
 end Binius.Binius64.BatchedInteraction

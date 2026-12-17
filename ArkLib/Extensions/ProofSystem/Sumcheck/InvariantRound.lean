@@ -537,10 +537,10 @@ theorem sendMsg_rbrKnowledgeSoundness
       (OracleProtocolSpec.message C.Msg fun _ => OracleProtocolSpec.done)) ProbComp)
     (ε : ChallengeNode oracleRoles
       (OracleProtocolSpec.message C.Msg fun _ => OracleProtocolSpec.done) → ℝ≥0∞) :
-    (Choreo.oracleVerifier (Φ.sendMsg C k)).rbrKnowledgeSoundnessOfNodes
+    (Choreo.oracleVerifier (Φ.sendMsg C k)).rbrKnowledgeSoundnessUsing
       (fun c (w : W) => (c, w) ∈ Φ.rel (k + 1)) (fun _ _ o (w : W) => (o, w) ∈ Φ.relMid C k)
       draw ε := by
-  refine (OracleVerifier.rbrKnowledgeSoundnessOfNodes_iff_exists_locallyBounded ..).mpr
+  refine (OracleVerifier.rbrKnowledgeSoundnessUsing_iff_exists_locallyBounded ..).mpr
     ⟨Φ.sendMsgKnowledgeStateFunction C k, ?_⟩
   dsimp only [sendMsgKnowledgeStateFunction, sendMsg, id]
   exact Choreo.sendCheckedKnowledgeStateFunction_locallyBounded _ draw ε
@@ -549,7 +549,7 @@ theorem sendMsg_rbrKnowledgeSoundness
 consistent and sound. -/
 theorem drawChallenge_rbrKnowledgeSoundness {n : ℕ} (hk : k < n) (H : Φ.Consistent n)
     (S : Φ.Sound n) :
-    (Choreo.oracleVerifier (Φ.drawChallenge C k)).rbrKnowledgeSoundnessOfNodes
+    (Choreo.oracleVerifier (Φ.drawChallenge C k)).rbrKnowledgeSoundnessUsing
       (fun c (w : W) => (c, w) ∈ Φ.relMid C k) (fun _ _ o (w : W) => (o, w) ∈ Φ.rel k)
       ⟨Choreo.uniformDraw (OracleProtocolSpec.challenge F OracleProtocolSpec.done)⟩
       (fun _ => (d : ℝ≥0∞) / (Nat.card F : ℝ≥0∞)) := by
@@ -560,22 +560,22 @@ one challenge, with the uniform draw, for every codec, when the family is consis
 the prover state is a subsingleton. -/
 theorem roundKnowledgeStateFunction_locallyBounded [Fintype F] {n : ℕ} (hk : k < n)
     (H : Φ.Consistent n) (S : Φ.Sound n) :
-    (Φ.roundKnowledgeStateFunction C k).LocallyBoundedOfNodes
+    (Φ.roundKnowledgeStateFunction C k).LocallyBounded
       ⟨Choreo.uniformDraw C.roundProtocolSpec⟩
       (fun _ => (((d : ℝ≥0) / Fintype.card F : ℝ≥0) : ℝ≥0∞)) := by
   let p := OracleProtocolSpec.message C.Msg fun _ => OracleProtocolSpec.done
   let q := OracleProtocolSpec.challenge F OracleProtocolSpec.done
-  have h₁ : (Φ.sendMsgKnowledgeStateFunction C k).LocallyBoundedOfNodes
+  have h₁ : (Φ.sendMsgKnowledgeStateFunction C k).LocallyBounded
       ⟨Choreo.uniformDraw p⟩ (fun _ => 0) := by
     dsimp only [sendMsgKnowledgeStateFunction, sendMsg, id]
     exact Choreo.sendCheckedKnowledgeStateFunction_locallyBounded _ _ _
-  have h₂ : (Φ.drawChallengeKnowledgeStateFunction C k).LocallyBoundedOfNodes
+  have h₂ : (Φ.drawChallengeKnowledgeStateFunction C k).LocallyBounded
       ⟨Choreo.uniformDraw q⟩ (fun _ => (d : ℝ≥0∞) / Nat.card F) :=
     Choreo.sampleChallengeKnowledgeStateFunction_locallyBounded d
       (Φ.card_sampleBadChallenge_le C k hk H S)
   rw [show Choreo.uniformDraw C.roundProtocolSpec = _ from
     Choreo.uniformDraw_append p (fun _ => q)]
-  apply (Choreo.locallyBoundedOfNodes_bindKnowledgeStateFunction
+  apply (Choreo.locallyBounded_bindKnowledgeStateFunction
     (Φ.sendMsg C k) (Φ.drawChallenge C k) h₁ h₂).mono
   refine combineDraw_le oracleRoles p (fun _ => q) _ _ (fun _ => bot_le) ?_
   intro _ _
@@ -588,21 +588,21 @@ The relation at both ends is the relation of the stage, with the prover state, a
 that of `roundKnowledgeStateFunction`. -/
 theorem round_rbrKnowledgeSoundness [Fintype F] {n : ℕ} (hk : k < n) (H : Φ.Consistent n)
     (S : Φ.Sound n) :
-    (Choreo.oracleVerifier (Φ.round C k)).rbrKnowledgeSoundnessOfNodes
+    (Choreo.oracleVerifier (Φ.round C k)).rbrKnowledgeSoundnessUsing
       (fun c (w : W) => (c, w) ∈ Φ.rel (k + 1)) (fun _ _ o (w : W) => (o, w) ∈ Φ.rel k)
       ⟨Choreo.uniformDraw C.roundProtocolSpec⟩
       (fun _ => (((d : ℝ≥0) / Fintype.card F : ℝ≥0) : ℝ≥0∞)) :=
-  (OracleVerifier.rbrKnowledgeSoundnessOfNodes_iff_exists_locallyBounded ..).mpr
+  (OracleVerifier.rbrKnowledgeSoundnessUsing_iff_exists_locallyBounded ..).mpr
     ⟨Φ.roundKnowledgeStateFunction C k, Φ.roundKnowledgeStateFunction_locallyBounded C k hk H S⟩
 
 omit [Finite F] [Subsingleton W] [SampleableType F] in
 /-- The loop of no rounds is knowledge sound at error `0`: the claim and the prover state pass on
 unchanged. -/
 theorem rounds_zero_rbrKnowledgeSoundness :
-    (Choreo.oracleVerifier (Φ.rounds C 0)).rbrKnowledgeSoundnessOfNodes
+    (Choreo.oracleVerifier (Φ.rounds C 0)).rbrKnowledgeSoundnessUsing
       (fun c (w : W) => (c, w) ∈ Φ.rel 0) (fun _ _ o (w : W) => (o, w) ∈ Φ.rel 0)
       ⟨Choreo.uniformDraw (C.sumcheckProtocolSpec 0)⟩ (fun _ => 0) := by
-  refine RBRKnowledgeCert.oracleVerifier_rbrKnowledgeSoundnessOfNodes _ _ _ _ _ fun x => ?_
+  refine RBRKnowledgeCert.oracleVerifier_rbrKnowledgeSoundnessUsing _ _ _ _ _ fun x => ?_
   refine .ofTree <| .done id fun w hacc => ?_
   exact ((Choreo.oracleVerifier_validAcceptance_iff _ x.1 x.2 _ _).mp hacc).2
 
@@ -620,7 +620,7 @@ def roundsZeroKnowledgeStateFunction :
 omit [Finite F] [Subsingleton W] in
 /-- **The loop of no rounds has a state function that is locally bounded at error `0`.** -/
 theorem roundsZeroKnowledgeStateFunction_locallyBounded :
-    (Φ.roundsZeroKnowledgeStateFunction C).LocallyBoundedOfNodes
+    (Φ.roundsZeroKnowledgeStateFunction C).LocallyBounded
       ⟨Choreo.uniformDraw (C.sumcheckProtocolSpec 0)⟩ (fun _ => 0) := by
   erw [Choreo.uniformDraw_repeatDownProtocolSpec (fun _ => C.roundProtocolSpec) 0
     OracleProtocolSpec.done]
@@ -665,9 +665,9 @@ theorem roundsKnowledgeStateFunction_extractAlong (n : ℕ) (stmt : (F × Stmt n
 and the prover state to be a subsingleton. -/
 theorem roundsKnowledgeStateFunction_locallyBounded [Fintype F] (n : ℕ) (H : Φ.Consistent n)
     (S : Φ.Sound n) :
-    (Φ.roundsKnowledgeStateFunction C n).LocallyBoundedOfNodes
+    (Φ.roundsKnowledgeStateFunction C n).LocallyBounded
       ⟨Choreo.uniformDraw (C.sumcheckProtocolSpec n)⟩ (C.sumcheckRbrError n) := by
-  exact Choreo.locallyBoundedOfNodes_repeatDownKnowledgeStateFunction_uniform
+  exact Choreo.locallyBounded_repeatDownKnowledgeStateFunction_uniform
     (T := fun k => F × Stmt k) (B := fun _ => In) (W := fun _ => W)
     (p := fun _ => C.roundProtocolSpec) (Wit := fun _ => W) n
     (fun k => Φ.round C k) (Φ.rounds C 0) (fun k c w => (c, w) ∈ Φ.rel k) _
@@ -681,10 +681,10 @@ family to be consistent and sound and the prover state to be a subsingleton. The
 the one in `roundsKnowledgeStateFunction_locallyBounded`. -/
 theorem rounds_rbrKnowledgeSoundness [Fintype F] (n : ℕ) (H : Φ.Consistent n)
     (S : Φ.Sound n) :
-    (Choreo.oracleVerifier (Φ.rounds C n)).rbrKnowledgeSoundnessOfNodes
+    (Choreo.oracleVerifier (Φ.rounds C n)).rbrKnowledgeSoundnessUsing
       (fun c (w : W) => (c, w) ∈ Φ.rel n) (fun _ _ o (w : W) => (o, w) ∈ Φ.rel 0)
       ⟨Choreo.uniformDraw (C.sumcheckProtocolSpec n)⟩ (C.sumcheckRbrError n) :=
-  (OracleVerifier.rbrKnowledgeSoundnessOfNodes_iff_exists_locallyBounded ..).mpr
+  (OracleVerifier.rbrKnowledgeSoundnessUsing_iff_exists_locallyBounded ..).mpr
     ⟨Φ.roundsKnowledgeStateFunction C n, Φ.roundsKnowledgeStateFunction_locallyBounded C n H S⟩
 
 end Soundness
@@ -836,9 +836,9 @@ with the codec `C`. The error does not change, since the codec changes only the 
 theorem roundTransportKnowledgeStateFunction_locallyBounded {e : ℝ≥0∞}
     (G : (Choreo.oracleVerifier (Φ.round Codec.coeffs k)).KnowledgeStateFunction
       (W := fun _ _ => WitOut) relIn (fun _ _ => relOut))
-    (hG : G.LocallyBoundedOfNodes
+    (hG : G.LocallyBounded
       ⟨Choreo.uniformDraw (Codec.coeffs : Codec F d).roundProtocolSpec⟩ (fun _ => e)) :
-    (Φ.roundTransportKnowledgeStateFunction C k G).LocallyBoundedOfNodes
+    (Φ.roundTransportKnowledgeStateFunction C k G).LocallyBounded
       ⟨Choreo.uniformDraw C.roundProtocolSpec⟩ (fun _ => e) := by
   intro stmt
   refine KnowledgeStateFunction.BoundedAt.decodeFirst (F := G)
@@ -852,13 +852,13 @@ round with every codec `C` is knowledge sound between the same relations at the 
 the extractor of `roundTransportKnowledgeStateFunction`. It needs no hypothesis on the codec, on
 the family or on the prover state. -/
 theorem round_rbrKnowledgeSoundness_transport {e : ℝ≥0∞}
-    (h : (Choreo.oracleVerifier (Φ.round Codec.coeffs k)).rbrKnowledgeSoundnessOfNodes
+    (h : (Choreo.oracleVerifier (Φ.round Codec.coeffs k)).rbrKnowledgeSoundnessUsing
       relIn (fun _ _ => relOut)
       ⟨Choreo.uniformDraw (Codec.coeffs : Codec F d).roundProtocolSpec⟩ (fun _ => e)) :
-    (Choreo.oracleVerifier (Φ.round C k)).rbrKnowledgeSoundnessOfNodes
+    (Choreo.oracleVerifier (Φ.round C k)).rbrKnowledgeSoundnessUsing
       relIn (fun _ _ => relOut) ⟨Choreo.uniformDraw C.roundProtocolSpec⟩ (fun _ => e) := by
-  obtain ⟨G, hG⟩ := (OracleVerifier.rbrKnowledgeSoundnessOfNodes_iff_exists_locallyBounded ..).mp h
-  exact (OracleVerifier.rbrKnowledgeSoundnessOfNodes_iff_exists_locallyBounded ..).mpr
+  obtain ⟨G, hG⟩ := (OracleVerifier.rbrKnowledgeSoundnessUsing_iff_exists_locallyBounded ..).mp h
+  exact (OracleVerifier.rbrKnowledgeSoundnessUsing_iff_exists_locallyBounded ..).mpr
     ⟨Φ.roundTransportKnowledgeStateFunction C k G,
       Φ.roundTransportKnowledgeStateFunction_locallyBounded C k G hG⟩
 

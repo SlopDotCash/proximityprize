@@ -26,15 +26,15 @@ attribute [local instance] sampleableGhash
 /-- With fresh challenges, the native product-sum opening admits a classical straight-line
 extractor for the proximity input relation. The bound is the sum of errors along a worst-case
 protocol path. -/
-theorem classicalKnowledgeSoundness (config : Fri.Config) [NeZero config.logInvRate]
+theorem nonAdaptiveKnowledgeSoundness (config : Fri.Config) [NeZero config.logInvRate]
     (hValid : config.isValid = true) (hDomain : config.logLength < 128)
     {ProverOut : OracleTranscript (protocol Ghash config) → Type} :
-    (verifier config gaoMateerTwiddle).classicalKnowledgeSoundness
+    (verifier config gaoMateerTwiddle).nonAdaptiveKnowledgeSoundness
       (.ofStateless (uniformDraw Ghash config)) {z | productClaimProximity config z.1 z.2}
       Set.univ (OracleVerifier.acceptanceDecoder (ProverOut := ProverOut))
       (⨆ path : Path (protocol Ghash config), ∑ node ∈
         challengeNodesOn oracleRoles (protocol Ghash config) path, openingRbrError config node) :=
-  OracleVerifier.classicalKnowledgeSoundness_of_rbrKnowledgeSoundnessOfNodes
+  OracleVerifier.nonAdaptiveKnowledgeSoundness_of_rbrKnowledgeSoundnessUsing
     (rbrKnowledgeSoundness config hValid hDomain)
 
 end Binius.Binius64.Interaction

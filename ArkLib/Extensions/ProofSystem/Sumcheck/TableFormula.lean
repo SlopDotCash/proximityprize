@@ -715,7 +715,7 @@ variable [Fintype F] [Subsingleton W]
 `C.sumcheckRbrError n`, which is at most `d / |F|` at every challenge. -/
 theorem roundsKnowledgeStateFunction_locallyBounded
     (hV : ∀ x o w, IndividualDegreeLE (T.summand x o w) d) (hν : Function.Injective ν) :
-    (T.roundsKnowledgeStateFunction ord wt ν side C).LocallyBoundedOfNodes
+    (T.roundsKnowledgeStateFunction ord wt ν side C).LocallyBounded
       ⟨Choreo.uniformDraw (C.sumcheckProtocolSpec n)⟩ (C.sumcheckRbrError n) := by
   exact (T.family ord wt ν side).roundsKnowledgeStateFunction_locallyBounded C n
     (T.family_honest ord wt ν side hV hν).toConsistent (T.family_sound ord wt ν side)
@@ -726,11 +726,11 @@ It is the existential form of `roundsKnowledgeStateFunction_locallyBounded`. The
 subsingleton, as in the source. -/
 theorem rounds_rbrKnowledgeSoundness (hV : ∀ x o w, IndividualDegreeLE (T.summand x o w) d)
     (hν : Function.Injective ν) :
-    (Choreo.oracleVerifier (T.rounds ord wt ν side C)).rbrKnowledgeSoundnessOfNodes
+    (Choreo.oracleVerifier (T.rounds ord wt ν side C)).rbrKnowledgeSoundnessUsing
       (fun c (w : W) => (c, w) ∈ (T.family ord wt ν side).rel n)
       (fun _ _ o (w : W) => (o, w) ∈ (T.family ord wt ν side).rel 0)
       ⟨Choreo.uniformDraw (C.sumcheckProtocolSpec n)⟩ (C.sumcheckRbrError n) := by
-  exact (OracleVerifier.rbrKnowledgeSoundnessOfNodes_iff_exists_locallyBounded ..).mpr
+  exact (OracleVerifier.rbrKnowledgeSoundnessUsing_iff_exists_locallyBounded ..).mpr
     ⟨T.roundsKnowledgeStateFunction ord wt ν side C,
       T.roundsKnowledgeStateFunction_locallyBounded ord wt ν side C hV hν⟩
 
@@ -774,7 +774,7 @@ up to `d` values at most. -/
 theorem roundsInvKnowledgeStateFunction_locallyBounded
     (hV : ∀ x o w, IndividualDegreeLE (T.summand x o w) d) (hν : Function.Injective ν)
     (hsound : (T.familyInv ord wt ν inv).Sound n) :
-    (T.roundsInvKnowledgeStateFunction ord wt ν inv C).LocallyBoundedOfNodes
+    (T.roundsInvKnowledgeStateFunction ord wt ν inv C).LocallyBounded
       ⟨Choreo.uniformDraw (C.sumcheckProtocolSpec n)⟩ (C.sumcheckRbrError n) :=
   (T.familyInv ord wt ν inv).roundsKnowledgeStateFunction_locallyBounded C n
     (T.familyInv_consistent ord wt ν hV hν inv) hsound
@@ -784,11 +784,11 @@ theorem roundsInvKnowledgeStateFunction_locallyBounded
 `roundsInvKnowledgeStateFunction_locallyBounded`. -/
 theorem roundsInv_rbrKnowledgeSoundness (hV : ∀ x o w, IndividualDegreeLE (T.summand x o w) d)
     (hν : Function.Injective ν) (hsound : (T.familyInv ord wt ν inv).Sound n) :
-    (Choreo.oracleVerifier (T.roundsInv ord wt ν inv C)).rbrKnowledgeSoundnessOfNodes
+    (Choreo.oracleVerifier (T.roundsInv ord wt ν inv C)).rbrKnowledgeSoundnessUsing
       (fun c (w : W) => (c, w) ∈ (T.familyInv ord wt ν inv).rel n)
       (fun _ _ o (w : W) => (o, w) ∈ (T.familyInv ord wt ν inv).rel 0)
       ⟨Choreo.uniformDraw (C.sumcheckProtocolSpec n)⟩ (C.sumcheckRbrError n) :=
-  (OracleVerifier.rbrKnowledgeSoundnessOfNodes_iff_exists_locallyBounded ..).mpr
+  (OracleVerifier.rbrKnowledgeSoundnessUsing_iff_exists_locallyBounded ..).mpr
     ⟨T.roundsInvKnowledgeStateFunction ord wt ν inv C,
       T.roundsInvKnowledgeStateFunction_locallyBounded ord wt ν inv C hV hν hsound⟩
 

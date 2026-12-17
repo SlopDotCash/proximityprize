@@ -121,10 +121,10 @@ private noncomputable def headCert (config : Fri.Config) {s : ℕ} (claim : Sour
 /-- The head reduces a source evaluation claim to a product-sum claim with the same witness
 and input oracle, with error `7 / 2^128` at the row challenge and zero elsewhere. -/
 theorem head_rbrKnowledgeSoundness (config : Fri.Config) (s : ℕ) :
-    (headVerifier config s).rbrKnowledgeSoundnessOfNodes
+    (headVerifier config s).rbrKnowledgeSoundnessUsing
       (fun claim w => (claim, w) ∈ proximityRelation config s)
       (fun _ _ => productClaimProximity config) headUniformDraw headError :=
-  RBRKnowledgeCert.oracleVerifier_rbrKnowledgeSoundnessOfNodes _ _ _ _ _ (headCert config)
+  RBRKnowledgeCert.oracleVerifier_rbrKnowledgeSoundnessUsing _ _ _ _ _ (headCert config)
 
 private def headAccepts (config : Fri.Config) (s : ℕ) : (headVerifier config s).Accepts where
   out stmt v _ := stmt.productClaim (RingSwitch.batchColumns v.1 v.2.1) v.2.1
@@ -150,15 +150,15 @@ noncomputable def rbrError (config : Fri.Config)
 composed verifier, with the two components' challenge draws and local errors unchanged. -/
 theorem rbrKnowledgeSoundness_of_opening (config : Fri.Config) (s : ℕ)
     (openingError : ChallengeNode oracleRoles (Interaction.protocol Ghash config) → ℝ≥0∞)
-    (hOpening : (Interaction.verifier config gaoMateerTwiddle).rbrKnowledgeSoundnessOfNodes
+    (hOpening : (Interaction.verifier config gaoMateerTwiddle).rbrKnowledgeSoundnessUsing
       (productClaimProximity config) (W := fun _ _ => Unit)
       (fun _ _ _ _ => True) (Interaction.uniformDraw Ghash config) openingError) :
-    (oracleProof config s).verifier.rbrKnowledgeSoundnessOfNodes
+    (oracleProof config s).verifier.rbrKnowledgeSoundnessUsing
       (fun claim w => (claim, w) ∈ proximityRelation config s) (W := fun _ _ => Unit)
       (fun _ _ _ _ => True) (uniformDraw config) (rbrError config openingError) := by
   obtain ⟨compatible, hverifier⟩ := oracleProof_verifier_eq_append config s
   rw [hverifier, uniformDraw_eq]
-  exact OracleVerifier.rbrKnowledgeSoundnessOfNodes_append
+  exact OracleVerifier.rbrKnowledgeSoundnessUsing_append
     (W := fun _ _ => Unit) (relOut := fun _ _ _ _ => True) _ _ compatible (headAccepts config s)
     (fun _ _ => id) (fun _ _ _ _ => ()) (head_rbrKnowledgeSoundness config s)
     (fun _ => by rw [Interaction.oracleProof_verifier]; exact hOpening)
@@ -168,7 +168,7 @@ theorem rbrKnowledgeSoundness_of_opening (config : Fri.Config) (s : ℕ)
 evaluation with an input oracle within the witness encoding's unique-decoding radius. -/
 theorem oracleProof_rbrKnowledgeSoundness (config : Fri.Config) (s : ℕ)
     [NeZero config.logInvRate] (hValid : config.isValid = true) (hDomain : config.logLength < 128) :
-    (oracleProof config s).verifier.rbrKnowledgeSoundnessOfNodes
+    (oracleProof config s).verifier.rbrKnowledgeSoundnessUsing
       (fun claim w => (claim, w) ∈ proximityRelation config s) (W := fun _ _ => Unit)
       (fun _ _ _ _ => True) (uniformDraw config)
       (rbrError config (Interaction.openingRbrError config)) :=
@@ -179,12 +179,12 @@ theorem oracleProof_rbrKnowledgeSoundness (config : Fri.Config) (s : ℕ)
 at most the supremum of the summed local errors along a protocol path. -/
 theorem oracleProof_soundness (config : Fri.Config) (s : ℕ)
     [NeZero config.logInvRate] (hValid : config.isValid = true) (hDomain : config.logLength < 128) :
-    (oracleProof config s).verifier.soundness (.ofStateless (uniformDraw config))
+    (oracleProof config s).verifier.nonAdaptiveSoundness (.ofStateless (uniformDraw config))
       { claim | ∃ w, (claim, w) ∈ proximityRelation config s } Set.univ
       (⨆ path : Path (protocol config),
         ∑ node ∈ challengeNodesOn oracleRoles (protocol config) path,
           rbrError config (Interaction.openingRbrError config) node) :=
-  OracleVerifier.soundness_of_rbrKnowledgeSoundnessOfNodes_trueUnit
+  OracleVerifier.nonAdaptiveSoundness_of_rbrKnowledgeSoundnessUsing_trueUnit
     (oracleProof_rbrKnowledgeSoundness config s hValid hDomain)
 
 end Binius.Binius64.RingSwitchInteraction
