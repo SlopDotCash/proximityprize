@@ -65,6 +65,7 @@ import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.Johnson.CurveProbability
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.Johnson.CurveSlots
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.Johnson.Probability
+import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.PowerBatchedHighCuts
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.PaperGuide
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.PowerAgreementBoundary
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.ScalarDescent
@@ -83,6 +84,7 @@ import ArkLib.Extensions.Data.Fin.Sigma
 import ArkLib.Extensions.Data.Fin.Tuple.Lemmas
 import ArkLib.Extensions.Data.Fin.Tuple.Notation
 import ArkLib.Extensions.Data.FiniteField.Candidates
+import ArkLib.Extensions.Data.Finset.ImageMultiplicity
 import ArkLib.Extensions.Data.Finset.SumFiber
 import ArkLib.Extensions.Data.Fraction
 import ArkLib.Extensions.Data.GroupTheory.PrimeOrder
@@ -588,3 +590,5 @@ import ArkLib.Extensions.ToCompPoly.Univariate.Raw.Horner
 import ArkLib.Extensions.ToMathlib.KernelEval
 import ArkLib.Extensions.ToMathlib.List.Count
 import ArkLib.Extensions.ToMathlib.List.SplitLengths
+import ArkLib.Extensions.ToMathlib.RingTheory.MvPolynomial.AffineHilbertComponents
+import ArkLib.Extensions.ToMathlib.RingTheory.MvPolynomial.MonomialMapIncidence
