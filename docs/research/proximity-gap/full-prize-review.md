@@ -278,7 +278,7 @@ The [resultant list proof](resultant-list-floors.md), its
 [repeated elimination](recursive-resultants.md#production-certificates),
 [unrestricted source counts](unrestricted-resultant-floors.md),
 [pinned Taylor cuts](pinned-list-floors.md) and the
-[cubic MCA proof](cubic-parent-mca.md), together with the
+[shaped cubic MCA proof](shaped-cubic-mca.md), together with the
 failure witnesses below, bound both operational answers on **each**
 smooth domain of length $2^{30}$,
 at every positive width and tolerance $2^{-128}$ for primes
@@ -289,9 +289,9 @@ unresolved tests are $a$ through $b-1$.
 | Rate | MCA lower bound | MCA upper bound | List lower bound | List upper bound |
 |---|---:|---:|---:|---:|
 | 1/2 | 334,673,872 | 520,093,680 | 347,262,784 | 524,287,996 |
-| 1/4 | 576,695,678 | 792,723,457 | 594,075,857 | 794,820,609 |
-| 1/8 | 739,421,221 | 926,941,185 | 756,446,319 | 931,135,489 |
-| 1/16 | 848,161,506 | 1,000,341,505 | 862,745,374 | 1,002,438,657 |
+| 1/4 | 576,696,136 | 792,723,457 | 594,075,857 | 794,820,609 |
+| 1/8 | 739,430,046 | 926,941,185 | 756,446,319 | 931,135,489 |
+| 1/16 | 848,177,291 | 1,000,341,505 | 862,745,374 | 1,002,438,657 |
 
 The list lower bounds exceed the earlier [adaptive half-rate](staircase-half-adaptive.md)
 and [coupled lower-rate](lower-rate-exchange.md) estimates even in the
@@ -310,6 +310,8 @@ to [the production matrices](taylor-parent-mca.md) improves the first three
 rates. A [cubic identity](cubic-parent-mca.md) also improves the sixteenth
 rate. The two steps together add **226,215**, **264,736**, **100,914** and
 **194,135** safe errors to the positive-jet bounds in rate order.
+[Changing the supports](shaped-cubic-mca.md) adds another **458**,
+**8,825** and **15,785** at quarter, eighth and sixteenth rate.
 The [padded transfer](padded-deep-mca.md) supplies the MCA failures, with
 [weighted masks at half rate](../../../ArkLib/Research/ProximityGap/Frontier/McaPoleProduction.lean).
 The list proof combines [a decreasing degree cap](staircase-lists.md),

@@ -1,5 +1,12 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Revised cubic supports add up to 15,785 safe errors in Lean.**
+The [MCA certificates](shaped-cubic-mca.md) add **458**, **8,825** and
+**15,785** errors at quarter, eighth and sixteenth rate. Half rate is
+unchanged. The kernel checks the new support counts and scalar charges.
+The lower bounds apply to all injective grids above the BLS field floor,
+including the floor, at every positive interleaving width.
+
 **2026-12-17 · Second-prime quarter-rate MCA safety through 531,621,873 errors.**
 A [cofactor witness](received-line-cofactor-quarter.md) adds **404,586** safe
 errors in Lean. A resultant supplies the missing section after all copies

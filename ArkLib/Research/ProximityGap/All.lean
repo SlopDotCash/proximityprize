@@ -390,6 +390,7 @@ import ArkLib.Research.ProximityGap.Frontier.CubicSectionDiscriminant
 import ArkLib.Research.ProximityGap.Frontier.CubicSelection
 import ArkLib.Research.ProximityGap.Frontier.CubicSheetExcess
 import ArkLib.Research.ProximityGap.Frontier.CubicSpikeBudgetBoundary
+import ArkLib.Research.ProximityGap.Frontier.CubicSupportBudget
 import ArkLib.Research.ProximityGap.Frontier.CubicSynthesis
 import ArkLib.Research.ProximityGap.Frontier.CubicTaylorParent
 import ArkLib.Research.ProximityGap.Frontier.CubicTreeCount
@@ -1920,6 +1921,7 @@ import ArkLib.Research.ProximityGap.Frontier.SepticHalfWitness
 import ArkLib.Research.ProximityGap.Frontier.SepticPrizeFailure
 import ArkLib.Research.ProximityGap.Frontier.SevenSiteTransfer
 import ArkLib.Research.ProximityGap.Frontier.ShallowDiagonalRouteNonReach
+import ArkLib.Research.ProximityGap.Frontier.ShapedCubicMca
 import ArkLib.Research.ProximityGap.Frontier.SharedCircuitPrice
 import ArkLib.Research.ProximityGap.Frontier.SharedCircuitPrimes
 import ArkLib.Research.ProximityGap.Frontier.SharedCircuitThreshold
