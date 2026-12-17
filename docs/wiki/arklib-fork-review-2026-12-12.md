@@ -129,6 +129,59 @@ Its bound is `(4ℓ_m + 2ℓ_n + 1) / |R|`. Both are available so callers
 can choose between fewer queries and a smaller bound. The ledger lists
 all new tips and the exact references of the additional fork.
 
+## 17 December 2026
+
+At 16:35 UTC all **146 public forks** responded. GitHub listed 123 direct
+forks and 23 children. The 7,325 heads and 684 tags pointed to 1,613
+distinct commits after peeling. The same inclusive 12 September cutoff
+gave 49 active repositories with 3,709 heads and 317 tags. Across the
+whole network **533 tips** met the commit date cutoff. Of the 494 in the
+previous review, 490 remain advertised. All 43 newly represented commits
+are in the window.
+
+The [ledger](../../scripts/integration/forks-2026-12-12.json) records the
+changes under `december_17_refresh`. Git added 243 branch names and 19
+tags, including the new [nicarq](https://github.com/nicarq/ArkLib) and
+[mal1keth](https://github.com/mal1keth/ArkLib) forks. Five branch pointers
+changed. None disappeared. The 13 new peeled-tag rows bring the total
+to 8,365 rows. To reproduce the digest from the previous snapshot, add
+`added_rows_by_repository`, replace each `updated_heads` row after checking
+its previous value, and sort as above. The relative stems in
+`extension_client_pairs` name matching files under `ArkLib/Extensions/`
+and `ArkLib/Tests/`, with suffix `.lean`.
+
+### Results from the new tips
+
+- Fifteen tips match PR heads. The six [WHIR](https://github.com/nicarq/ArkLib/branches)
+  stage, invariant, stage proof, protocol, ACFY24 and binary-affine
+  snapshots are ancestors of #1824, #1826, #1828, #1831, #1832 and #1833
+  respectively. The [PR review](../../scripts/integration/arklib-pr-review-2026-12-12.json)
+  follows the newer versions.
+- [Nico Arqueros’s Akita work](https://github.com/nicarq/ArkLib/tree/c58c040c3d40a1dc3fd637c6a05e60adef321906)
+  and [pdezk’s shared pool](https://github.com/pdezk/ArkLib/tree/27a5c62c89506a74ade404941e9dc960f885f3e8)
+  contribute 31 extension modules and 30 acceptance clients, including
+  #1839–41, #1844–45 and #1847. The [paper page](../kb/papers/DBKVBGLZT26.md)
+  maps the assumptions and results. Two weighted Sum-check lemmas live in
+  [DeterminingCodec](../../ArkLib/Extensions/ProofSystem/Sumcheck/DeterminingCodec.lean).
+  The signed-shell rebase (#1707) retains the same library and test files.
+- [Devon Tuma’s verifier proof](https://github.com/dtumad/ArkLib/commit/beff69c064f5b65463e22fd970d483296587572e)
+  gives [acceptance before simulation](../../ArkLib/Extensions/ProofSystem/ToyProblem/Spec/Support.lean).
+  A successful output on a fixed transcript forces both checks to pass.
+  The [client](../../ArkLib/Tests/ProofSystem/ToyProblem/Spec/Support.lean)
+  tests the contrapositive and checks kernel dependencies. The other
+  verifier rewrites rely on a different VCVio revision. The six event
+  equation proofs at `5364527816` target Lean 4.37.
+- [Ferinko’s WHIR rebase](https://github.com/NethermindEth/ArkLibFri/commit/6ced436d760b3145f2a9ee78ac890e01848c4ecb)
+  imports the VCVio Foxglove bridge in its shared proofs and changes the
+  CompPoly pin. Its legacy completeness and soundness modules contain
+  four and three admissions respectively. The separate Zook prototype
+  defines a message space and encoder type. A query-hiding proof is absent.
+- The two identical generated trees at `c467779835` and `c67cbbe353`
+  cover seven references with existing local pages. The other two
+  generated heads match their previous trees. Canonical FRI-Binius
+  already separates the additive and packing bases and retains the
+  geometric block coefficient.
+
 ## Findings
 
 - **Already accounted for.** 27 tips were upstream ancestors, 101 matched merged PR heads,

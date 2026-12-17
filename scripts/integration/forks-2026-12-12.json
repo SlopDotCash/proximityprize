@@ -1460,5 +1460,848 @@
       }
     ],
     "frame_review": "The stack culminating in c0fbaf2075e includes summand and final-evaluation frames that carry arbitrary public data and an additional unchanged oracle. Port the direct residual check and client to Spartan/ResidualEval alongside the canonical second Sum-check. For fixed indexed matrices and a witness fixed before the first challenge the direct check bounds error by 4ℓ_m/|R| with 3·2^ℓ_n + 2^ℓ_w queries. The canonical bound is (4ℓ_m+2ℓ_n+1)/|R| with four queries."
+  },
+  "december_17_refresh": {
+    "started_at": "2026-12-17T16:35:28Z",
+    "completed_at": "2026-12-17T16:35:42Z",
+    "upstream": "08dd9464aa25b80202f3877103676d59f24aa013",
+    "downstream_before_refresh": "5f6ee39893a9fa1f136015ac99a500e226276619",
+    "cutoff_inclusive_utc": "2026-09-12",
+    "repositories": 146,
+    "heads": 7325,
+    "tags": 684,
+    "rows_including_peeled_tags": 8365,
+    "rows_sha256": "39e60a8a5090a134dd9b9cb5d7e75e0ce5449356790e2c9612f20185d26dae8b",
+    "distinct_tip_commits": 1613,
+    "recent_tip_commits": 533,
+    "recent_repositories": 49,
+    "recent_heads": 3709,
+    "recent_tags": 317,
+    "previous_rows_sha256": "3fe6f36454d3aa579b2ee54352116dd3d5df8f5c5d0d480a3933487f7239e92f",
+    "prior_recent_tips_retained": 490,
+    "prior_recent_tips_no_longer_advertised": [
+      "1779bc0b1d2933bb62e933a0d33b2418906d2d29",
+      "2d3ec19741a5cd2b0c4d60bc2ddb3dd103d4ab3a",
+      "34613d617af325fd0c4f525533a123195868129e",
+      "944d126b1b54adb0dc178579238b99c7209097b4"
+    ],
+    "repositories_added": [
+      [
+        "mal1keth/ArkLib",
+        "2026-12-16T13:17:38Z",
+        "2026-12-16T13:17:39Z",
+        "2026-12-17T07:22:01Z",
+        "main",
+        "0",
+        "33250"
+      ],
+      [
+        "nicarq/ArkLib",
+        "2026-12-15T01:55:06Z",
+        "2026-12-15T01:55:06Z",
+        "2026-12-16T08:32:55Z",
+        "main",
+        "0",
+        "98874"
+      ]
+    ],
+    "repositories_updated": [
+      [
+        "NethermindEth/ArkLibFri",
+        "2025-04-15T16:05:24Z",
+        "2026-09-23T17:50:31Z",
+        "2026-12-17T12:50:49Z",
+        "main",
+        "2",
+        "35628"
+      ],
+      [
+        "XC0R/ArkLib",
+        "2026-11-08T05:01:58Z",
+        "2026-11-08T05:01:58Z",
+        "2026-12-16T21:31:36Z",
+        "main",
+        "0",
+        "33410"
+      ],
+      [
+        "andrewsoloh/ArkLib",
+        "2026-10-02T21:12:35Z",
+        "2026-11-06T17:16:27Z",
+        "2026-12-17T15:05:02Z",
+        "main",
+        "0",
+        "33857"
+      ],
+      [
+        "chung-thai-nguyen/ArkLib",
+        "2026-11-15T09:28:06Z",
+        "2026-11-25T17:22:56Z",
+        "2026-12-17T08:25:17Z",
+        "main",
+        "0",
+        "32176"
+      ],
+      [
+        "dtumad/ArkLib",
+        "2026-10-30T20:19:13Z",
+        "2026-10-30T20:19:13Z",
+        "2026-12-17T14:15:47Z",
+        "main",
+        "0",
+        "36257"
+      ],
+      [
+        "meerlinconrad-ops/ArkLib",
+        "2026-12-14T01:14:33Z",
+        "2026-12-14T01:14:33Z",
+        "2026-12-14T17:23:08Z",
+        "main",
+        "0",
+        "100054"
+      ],
+      [
+        "nambeethoven/ArkLib",
+        "2026-11-01T03:58:44Z",
+        "2026-11-01T03:58:44Z",
+        "2026-12-15T02:39:43Z",
+        "main",
+        "0",
+        "33361"
+      ],
+      [
+        "pdezk/ArkLib",
+        "2026-12-06T09:46:43Z",
+        "2026-12-06T09:46:44Z",
+        "2026-12-16T16:36:17Z",
+        "main",
+        "0",
+        "33240"
+      ],
+      [
+        "quangvdao/ArkLib",
+        "2026-09-04T17:54:20Z",
+        "2026-11-11T00:33:51Z",
+        "2026-12-17T15:05:34Z",
+        "main",
+        "0",
+        "89403"
+      ]
+    ],
+    "added_rows_by_repository": {
+      "NethermindEth/ArkLibFri": {
+        "refs/heads/Ferinko/newWhir": "48c4fcb027e693ffc3f2d87f2cf844824c0d0b16",
+        "refs/heads/Ferinko/reviewWHIR2-rebase": "6ced436d760b3145f2a9ee78ac890e01848c4ecb"
+      },
+      "XC0R/ArkLib": {
+        "refs/heads/cost-model-change": "ddd63ce13b355f7f35d6e14571f5cd21d542cb02",
+        "refs/heads/narg-counted-queries": "d952e186d7335eec105c8e614a580ea930bf656f"
+      },
+      "andrewsoloh/ArkLib": {
+        "refs/heads/automation/kb-generated": "c67cbbe353cfa356cc09f63c3639736d1e31b3f0",
+        "refs/tags/v4.36.0": "9cbdedaad864cbd1b1ddf8aafbbd4555bb1c4f0a",
+        "refs/tags/v4.36.0^{}": "deda46959a269473aa40b40a587028b86041a274"
+      },
+      "dtumad/ArkLib": {
+        "refs/heads/dtumad/golf-verifiers": "beff69c064f5b65463e22fd970d483296587572e",
+        "refs/heads/dtumad/proof-golf": "07cbb8aa32ad467a5dbef5b4ffaf9e0c8df7d624",
+        "refs/heads/dtumad/v4.37": "323d1d0e319cc6c43cbceb8ed784dfa7c1c3456f",
+        "refs/heads/dtumad/wp-evaluation": "536452781687e00164f7f5914f8e80e4df74cc57"
+      },
+      "mal1keth/ArkLib": {
+        "refs/heads/feat/zk-whir-d24": "f06a02a82973858efb87a076c0bdf04a0710a1b4",
+        "refs/heads/main": "deda46959a269473aa40b40a587028b86041a274"
+      },
+      "meerlinconrad-ops/ArkLib": {
+        "refs/heads/feat/multiset-prod-injective": "feaab460c014d040f3297adf14b6adb6409577d9",
+        "refs/heads/feat/multiset-prod-lemmas": "b19da51110318a1894133637e34718c21fdee160"
+      },
+      "nambeethoven/ArkLib": {
+        "refs/heads/jo26-curve-no-field-size": "c08ef702f94b883bbf7dadce3909a07280b08290"
+      },
+      "nicarq/ArkLib": {
+        "refs/heads/428_compatibility": "2dbbe3a60b32573f158dcd9315516bb7e6cf2d9d",
+        "refs/heads/4_24": "de66bf2c6441d211f4e83111aac68fcca193016f",
+        "refs/heads/BoltonBailey/implement_deterministic": "fb6f26ad298c20130d6af4bf6e67eaa24d6b7af5",
+        "refs/heads/CompBinius": "4a01706aaca06b37126732d17797d09dc9c8423b",
+        "refs/heads/ElijahVlasov/positive-delta-in-proximity-gap": "7db488e47f0adf11484b14fed3cbe2ae01c77d75",
+        "refs/heads/Ferinko/reviewWHIR2": "76df632cc57ba0b2f964d8375f110d4c783c2c73",
+        "refs/heads/Katy/MCA_MDS": "2a0db31111281310d52e4291152790f7304a2400",
+        "refs/heads/Katy/ProximityRefactor": "4e7d5926f4245fb04bc1976962b0faf91cb3fde6",
+        "refs/heads/Katy/ProximityWIP": "1fd6d9fb391455037138291f3e91112edf17f10c",
+        "refs/heads/Katy/RScodeMCA": "a1ef6e596e778ec21ce09fd13a9aa47540ddfd01",
+        "refs/heads/Katy/TensorLemma": "300730d3bfb9ea19f62be130e4261092cbf2d595",
+        "refs/heads/Katy/challenge": "59db9439689ae6208824442dcd8c0d54bdd7cabe",
+        "refs/heads/Katy/mathlibDefs": "3cf0cdcd48b9c9293f661df2c28bfcccb6fb9598",
+        "refs/heads/ai-optimization-planning": "da8a62ad239ee94ee30677ed5ec28ac026ab9267",
+        "refs/heads/ai-prover-20260307_182851": "3a7c975852e9612225a88b1dee2641c6a6b7892f",
+        "refs/heads/ai-prover-20260307_221946": "cc415739137d9fef9e176980c710a3ef34a23da3",
+        "refs/heads/ai-prover-20260308_095021": "f0791db3174daab85c96028f61f3dda092a9d392",
+        "refs/heads/ai-prover-20260308_163921": "5ca36da54499953807ef77c5ceef98f245a22d4e",
+        "refs/heads/ai-prover-20260308_165947": "7a89c8472d2c974047c10c15512a720c957fa894",
+        "refs/heads/ai-prover-20260308_170432": "3506270ba60c0d6b3550ad29ff91436ce850c15e",
+        "refs/heads/ai-prover-20260308_170830": "77042706a23ae04893a2e937eeeec3df4d8adba1",
+        "refs/heads/ai-prover-20260308_173053": "2cf46996e98d6efe225efc59b549ffa94885170d",
+        "refs/heads/ai-prover-20260308_181029": "54cb656dd2f9054227e6352006fdbed3e7f55386",
+        "refs/heads/ai-prover-20260308_182620": "31e62b2cd31ed2310084e544a5d8399413dbb045",
+        "refs/heads/ai-prover-20260308_184819": "ebf4568f8019bd77b7d5b935da8a7fb4daaec7e2",
+        "refs/heads/ai-prover-20260308_195733": "7363e873568a1b46c169b44c68fd579cb079b986",
+        "refs/heads/ai-prover-20260308_200201": "64be2fd890b3f3bcefe3ad2ec7b8d71de0af646a",
+        "refs/heads/ai-prover-20260308_200320": "f2f8efac20131a7543d24be477ed8426426b9ef3",
+        "refs/heads/ai-prover-20260308_213411": "33ebe2af96a6e2b3021ad8e1043a47dc4d115da9",
+        "refs/heads/ai-prover-20260308_223447": "377380b279bd8883d87f7839921dd7f6be04c964",
+        "refs/heads/ai-prover-20260309_041810": "81dc36ec7cfe73d81ef710b4b801a8fe50347740",
+        "refs/heads/ai-prover-20260309_071239": "2091abe9e925229aed76253a0c91d3a28be29ef7",
+        "refs/heads/ai-prover-20260309_175016": "991cbde7bcd60140b085a302e402209c9fa191f7",
+        "refs/heads/ai-prover-20260309_180125": "b47717f3babbb0ab9954c946c6be0ec15d2e8726",
+        "refs/heads/ai-prover-20260310_063234": "84acdbbd9c092e62640694f614c980e431dfcdf3",
+        "refs/heads/ai-prover-20260310_063640": "6f751d773443f94e95b3fb8a9f5624bee41b3722",
+        "refs/heads/ai-prover-20260310_065811": "a1cc5121880d75f6ed0b1b28689ee15102c69998",
+        "refs/heads/ai-prover-20260607_010849": "730afd70d1ffd91eb9a185813b0bbf4bf2cc2809",
+        "refs/heads/ai-prover-20260813_030405": "edf49510d7d0d1c89d35a641cff7968634888f0b",
+        "refs/heads/ai-prover-20260813_031414": "46589bccd8f1e4fbcc8e85c8ca23a56ba20633e4",
+        "refs/heads/ai-prover-20260813_032146": "3d70861b666b9b750f5f4318be0bb27833cc422f",
+        "refs/heads/ai-prover-20260813_040048": "d61479a9ecb4f791d97ded10a9b6f6d540cfc06b",
+        "refs/heads/ai-prover-20260813_060111": "847744c969312ada673129eb1e9fab3d4cc682bf",
+        "refs/heads/ai-prover-20260813_150337": "56d2717b782d185d713398c9a4bb34d3ec11059e",
+        "refs/heads/ai-prover-20260813_152010": "bb2e878951e3d8b111ddaddb04cadc00aaf33eb7",
+        "refs/heads/ai-prover-20260813_152509": "fbbd78d195d293dd36fddc392521aec02a9b0c16",
+        "refs/heads/ai-prover-20260813_153932": "3a4f16f8742ab85c90da9d1c1fc389191f84ed16",
+        "refs/heads/ai-prover-20260816_050911": "18888caa4949383cbe870cd56ac5782d0cdbd882",
+        "refs/heads/ai-prover-20260816_051228": "20ba121492212be644fea4f5261049560fd5e213",
+        "refs/heads/ai-prover-20260816_051402": "7d413c779241f20e644b69b08cd38a91c94cedd4",
+        "refs/heads/akita-binding-base": "019a7ee8ba06539fb3a6a548082bc3960294c62c",
+        "refs/heads/akita-d-binding": "be032f7c220f59bf2f39cca2a7b83b71dac1b531",
+        "refs/heads/akita-source-binding": "56263df3d2468e385df6b066cdc00aa9903b4e05",
+        "refs/heads/akita-trace-evaluation": "c58c040c3d40a1dc3fd637c6a05e60adef321906",
+        "refs/heads/akita-weak-binding": "979c0d2718b9333ff9da1f414a241060df7b7f6e",
+        "refs/heads/alh/bciks20-separable-repairs": "54e2e918740738125de3c062a5bae5f1f8187981",
+        "refs/heads/alh/claim422-followup": "c20442a02cc5631a4a810ab840dfc2625e618865",
+        "refs/heads/alh/wronskian-tomathlib": "af196340d11299d8fab40ef0a41fe5235a568d33",
+        "refs/heads/archive/oracle-reduction-v2-pre-split": "96d8132ffc5f3adf14962b6c8f82d02d67ffd893",
+        "refs/heads/automation/kb-generated": "c4677798358405fbf46d5d1578c33f5f555c6ee2",
+        "refs/heads/binarybasefold": "54844f25a58484bb8f087d6c507ad25fa51d0f05",
+        "refs/heads/binarybasefold-proofs": "4accb34034cd44a1f7a7b6e2895aff548dcac200",
+        "refs/heads/chore-fix-warnings": "7d671ecd121051ae2271650cb69c8f6b827af203",
+        "refs/heads/chore/bump-vcvio-c4fca810": "95c9cb35efb4e367072a4555e5b8a6a534b278ca",
+        "refs/heads/chore/comppoly-v4.34.0-patch1": "d391cb0f59e596998943c17edd4bddd9a108d32c",
+        "refs/heads/chore/lean-4.35-minimal": "0d1fd87cbbe6165ecabbae423c4ce74466f764ff",
+        "refs/heads/ci/track-utils-main": "2b457a4232a56d05b9334c288300dfb1b820872a",
+        "refs/heads/codingtheory-refactor": "0693880d24ea8abf0519be6eeceda8c5f971d3ea",
+        "refs/heads/conditional-sampling": "07b3d6675bd6e169f4265c808257a93bbfb675c7",
+        "refs/heads/cyclotomic-setup-views": "fcf22fa0ab95446526eff793bf31270a15160f7d",
+        "refs/heads/design/oracle-reduction-v2": "5cac96dea47ae53c335459aceb958bd75deb7edc",
+        "refs/heads/dhsorens/comppoly-integration": "57e246efec0b06d25ebae0f65dbcf289af190cf8",
+        "refs/heads/dhsorens/unipoly-quotient-operations": "b93ae5083d7cb77576d85c2efa0cc15090199b91",
+        "refs/heads/digit-range-frontier": "bef974e0aa6a683dd35ad07795db9d5462d7dde3",
+        "refs/heads/digit-range-sumcheck": "5de9826a4411360317d47de0bf9a67515c68bb9e",
+        "refs/heads/digit-range-tree": "df2462a8ed1888ea2925691256257c73eef7caa3",
+        "refs/heads/doc/dsfs-port-design": "ca7691c401c304af8093cd4ffe4a1ab290702277",
+        "refs/heads/docs-output": "af6dd710c15f84d3e13618be83b414245d9b3723",
+        "refs/heads/docs/witness-context": "93a8ac8a5d136e309ff03bb806b71b655ceba3e8",
+        "refs/heads/dsfs-prelims": "814883611d7b198b3a271c1eff9ac52c1bdd77be",
+        "refs/heads/dsfs-section5-fix-claim5_19": "db2cb5093896ae2017863d3fcb830bb1216caa5c",
+        "refs/heads/dsfs-section5-lemma5_1": "d590aefac3de6dbae8bed01a4740e4bafd642e9e",
+        "refs/heads/dsfs-section5-review-fixes": "3afdf4c304c68699c8425066e124f9da2536ae6d",
+        "refs/heads/dsfs-section6": "1c5c5bd7ed9d4a6407974a12ff95893fbdbc02bb",
+        "refs/heads/dtumad/4-27-update": "10aea7650284c2d63ca5f5049e0e0eb78147a4eb",
+        "refs/heads/dtumad/bump-vcvio-fd348a78": "77ba7c8aec35d79a2a0a3e411b96fa9114024349",
+        "refs/heads/dtumad/finalize-4-26": "10e8c542e401263212e01bcf3da4ac4055b24e85",
+        "refs/heads/dtumad/kernel-replay": "90b8b89201b26236d0c90dbd7c42ff8f258d2264",
+        "refs/heads/dtumad/pvcgen-demo": "760dfae56c817f0eec1ea5498816969171e91e4e",
+        "refs/heads/euclidean-norm-check": "669c9cf2f13a0436aeffabf0307396a8f309bb3a",
+        "refs/heads/experiment-new-pspec": "2f249ec4574e23484f7a504696c702533f410d53",
+        "refs/heads/feat/abf26-plan": "c9755de18a826685dd7b953839dd7055813616a7",
+        "refs/heads/feat/adaptive-terminal-merkle": "e9ee95267a01849cd1972d4e82b03b81175e2ea2",
+        "refs/heads/feat/append-challenge-subspec": "ebbfcee73254d37a6ecb4b97b403373b8d288037",
+        "refs/heads/feat/axiomsweep-must-depend-on": "d3cae1c72d450a11dd72ed00454c7784598511a3",
+        "refs/heads/feat/batched-fri": "b91088489b8ccf70c66de6ee2171a9a8e319f855",
+        "refs/heads/feat/bbf-core-interaction": "e768d8abea36410c882fc0dcb3e583862f4ec336",
+        "refs/heads/feat/bbf-fold-soundness": "402d89923e7736f9112a32740639d3ed90514b72",
+        "refs/heads/feat/bbf-foundations": "135ad909d3e0b7c3391880005168ac0a9b14f36e",
+        "refs/heads/feat/bbf-retire": "7d2032fc8dfdaa79c07aef17190c8287e8f6bd5b",
+        "refs/heads/feat/bbf-steps": "69c8e50b8b7938fd24a1fe582cfbd2bb0b7ab131",
+        "refs/heads/feat/binius-computable": "6443858b8c167bee9d5e9b3ea56ae5ca6b6ace6b",
+        "refs/heads/feat/binius-generic-ambient-oracles": "b779e1dbba5367f33c543b6dc70dcc3e3e2e4ded",
+        "refs/heads/feat/binius-relation-conformance": "f003ec9802a722d47ba330f11fc1d7d892c4494f",
+        "refs/heads/feat/canonical-single-salt-knowledge": "4dbf666fe5062193a8b26ec51288b1ca6b295567",
+        "refs/heads/feat/computable-combiner-errors": "a97aa3bf58894455d81fc8fa29f1ac4a719a13b2",
+        "refs/heads/feat/encoded-random-oracle-reduction": "89433a8547d1a30ca8c31cb70fc1dc04f84a4b63",
+        "refs/heads/feat/encoded-restoration-security": "2c7809a971c187a957269a39c6b2ae27c4f1a732",
+        "refs/heads/feat/fs-legacy-correspondence": "a366effd123fdf503d8f5e74e5ba977d6be1c6f2",
+        "refs/heads/feat/fs-native-certificate-security": "64e25a60a5fccfe6b7016e5a09871dc955e68e6f",
+        "refs/heads/feat/fs-transcript-reconstruction": "a92709002f063e6d099d25e117f7bed0a2fb1237",
+        "refs/heads/feat/generic-ring-switch": "ca7a2577071a937a6ae1c1f96f606d0cbcb35395",
+        "refs/heads/feat/honest-single-salt-completeness": "3444c2f72497a39ee52746eae473dd5c5b97d2f6",
+        "refs/heads/feat/interaction-certified-chains": "e7819fb3ce41a4e85d8413ad67911e9dff0bee5b",
+        "refs/heads/feat/interaction-lift-upstream-limits": "acbe077ad6cd9319f6fd810bc494057fec4f56a6",
+        "refs/heads/feat/interactive-rbr-knowledge-tree": "1457469376c9633021a5f267a0c784612e20d5c6",
+        "refs/heads/feat/logup-native": "6d6bf30e8e85aabb380c41680d97e7d22b734f0a",
+        "refs/heads/feat/native-legacy-accepted-events": "7f754bf4abdbc2ed063f4e61b79de4cac5c367b5",
+        "refs/heads/feat/native-single-salt-security": "3371c7a5f8f59802e80cf08752ab71a99e66e15f",
+        "refs/heads/feat/native-sumcheck-restoration": "3b236909fdc8c3b0a9cab75f765c2bf6c09074ca",
+        "refs/heads/feat/randomized-restoration-games": "b09606dde082ad590e132857593d184c12b0c5b2",
+        "refs/heads/feat/randomized-restoration-knowledge": "e0ffef644f61be71513ad277ab563e56b96ee22d",
+        "refs/heads/feat/randomized-state-restoration": "578a55f098c7075d446f77d476e788370a84ee2e",
+        "refs/heads/feat/ring-switch-sound-phases": "fbf132b2d3730f9b467b0fbf8e38a25229369003",
+        "refs/heads/feat/spartan-first-sumcheck": "69e9dc7c65dd4464a6a796e0bbd88cccb8666af1",
+        "refs/heads/feat/spartan-second-sumcheck": "24bfbf4c625e79cfc40dd2e5e51939978c995327",
+        "refs/heads/feat/stateless-rbr-implications": "4c66dceb3898bcafcc8e3bea660b6cc2148de4e3",
+        "refs/heads/feat/stopped-restoration-security": "fc626459b06d33765c8172d964b747380b871c70",
+        "refs/heads/feat/sumcheck-final-eval": "c0fbaf2075e1f4190eca3c214e3536fa8098fdad",
+        "refs/heads/feat/sumcheck-handoff-lemmas": "d4272135b555f45885ede7981bc7b2daabe7afa8",
+        "refs/heads/feat/sumcheck-state-restoration": "de806e13c41b26800194b7fd2e3a9ac86ee4b386",
+        "refs/heads/feat/summand-combinators": "3d49d763f6bda86fa37e3b51d9b1174a07065f33",
+        "refs/heads/feat/summand-frame": "4b271ada0a227edbed441b3b908eb08ad1623d89",
+        "refs/heads/feat/terminal-batch-merkle-transfer": "f6d8d94cf5431ae07f4febd10b6fcfde24262dd5",
+        "refs/heads/feat/threshold-wrappers": "133f72bfb1b4f1e828cfcf253f9d947f18498252",
+        "refs/heads/feat/zero-check": "007947812dd39f4cfc8dcd8039065c49f154a77b",
+        "refs/heads/feature/delta-sorry-tracker": "2e6d1d4718d86e1c17750e12afeca033452cbc5f",
+        "refs/heads/filter-acceptance": "7e83bf8da0bafca1c870d11c4a80c3d463337ddb",
+        "refs/heads/fix/lint-ci": "1e8dd1986ffca7b8620757d9158456cd8c938cf5",
+        "refs/heads/fix/oracle-reduction-knowledge-contracts": "9cb4bea13ef343d611d6107ad19e1e90b0d5e725",
+        "refs/heads/gh-readonly-queue/main/pr-828-112798ea47a74bd1ae8c3396cfd7837a28fcd164": "bcaecdd71a6e9a962c6cbd1a3a1c0906401a6936",
+        "refs/heads/harvest-main": "c87fa429398779a24fb2229f388fa70d668230f5",
+        "refs/heads/integration/downstream-pin": "9863da872b31eb41affe0d0c65287e9b34d12b42",
+        "refs/heads/integration/fs-bridge-pr-base-20261004": "a6d8dfda108516919585fcef32ef5cfbb435a244",
+        "refs/heads/integration/interaction-night-20261003": "b2ec8214150121c00f2d4ec468f72f1be34d8f22",
+        "refs/heads/integration/interaction-second-night-20261003": "d6bce2fc03e1332d11e85ce9451443eff9b113f4",
+        "refs/heads/integration/ring-switch-reviewed-20261020": "774025359786b14b4f85b54e1118856d292ef2e0",
+        "refs/heads/integration/shared-ring-switching-20261020": "883accab22fd99250d19935d8b4a29c970dc70d7",
+        "refs/heads/ior-model-refactor": "39edd14caf52ca520f126f9ca6a3dc762d93b04d",
+        "refs/heads/julek/comp-sumcheck": "1a7229e40238c1be0935fc885010233109cee412",
+        "refs/heads/julek/katy/MCAcounter": "c6008ae6fa10e1274f1cdb1e8a13d36897162b2e",
+        "refs/heads/killian": "0b3fa946b2ea0404d845be197813ec703ada2f1f",
+        "refs/heads/leanvm/a10-sumcheck-invariants": "ba319344ff1c1c2ae96aa1387e774d13c216f578",
+        "refs/heads/leanvm/a11-table-sumcheck": "0a9ead42a137d973037892f96481ef504fbbde35",
+        "refs/heads/lift-compose": "641a891442fb196e20c7d8a93cc0b3de1393b85d",
+        "refs/heads/list-based-pspec": "4589ff3e6c4f7aeae66269f7e4bcad49f56f8825",
+        "refs/heads/list-decoding": "476b9868d4b252e80dfb25fb543009c5bacdec06",
+        "refs/heads/main": "deda46959a269473aa40b40a587028b86041a274",
+        "refs/heads/merkle-tree-soundness": "1d5cd13dcff4cb919d67f437acd94812972c0fbf",
+        "refs/heads/minimal-example": "87f998a0a893ddee1bf9c7182100eb4bd695acf8",
+        "refs/heads/mixed-degree-lift": "8d6d2e15f6b305cf5dcb2383cae724631695968b",
+        "refs/heads/mu/construction": "00b750580fb929ba9bdeb8597bd0c042a8515795",
+        "refs/heads/mu/definitions": "41776d172d75e2d25b75e8fd0cd7de70a07cd900",
+        "refs/heads/mu/dsfs/03-compiler": "4fefee8ed10ca78c9f94d59b37d6655a0204a66d",
+        "refs/heads/mu/dsfs/04-zk-simulator": "6835816af5e1f58a50647ca3c73d54bee4c3f317",
+        "refs/heads/mu/dsfs/05-zero-knowledge": "aee8d42a50cee6da676c3c989914b81fe792b964",
+        "refs/heads/mu/dsfs/06-soundness-games": "08353c5de94c29d3018ed453537f70c038ec9fd7",
+        "refs/heads/mu/dsfs/07-soundness": "f5712f05b651bc7722845e17508085efba96a2df",
+        "refs/heads/mu/dsfs/08-knowledge-soundness": "e2e5f070c8d1b91d8c2c0521a22b3799dc527228",
+        "refs/heads/multiparty": "0107ad9ff1c06dd5864f929ad0c61cfcdb1294d6",
+        "refs/heads/native-measures": "8073ae1596e740b3f32ae74ecd71a31862580a80",
+        "refs/heads/new-interaction-types": "a1eb82b3ce069fbd440d822c7b1637bd2e3062fc",
+        "refs/heads/new-rbr-ks": "2f9ecad1a206ed737ce233d758035390ba7ef332",
+        "refs/heads/operator-norm-filter": "851245c6dfdeb4f8983103f7cb1393b75b82e0f5",
+        "refs/heads/perf/import-module-round-1": "1ed22d5938a9e1f01040480aa6412cf4a3c01b80",
+        "refs/heads/perf/proof-checking-round-3": "b33069fbd670733b49a1af0f99567e7d8570baa9",
+        "refs/heads/perf/proof-efficiency-round-1": "91fc682c9967483e7d9402f6c006deef29dc2936",
+        "refs/heads/perf/proof-efficiency-round4-coding": "cb7f40ea1aa23b450067cf10beaf352c668a492b",
+        "refs/heads/perf/proof-efficiency-round4-proximity": "e9ed0416e7ab003ac8fedaf456c5b81d2262089f",
+        "refs/heads/pr491-rebased": "cbbc02af2e884a737878ad3b04df705bee6947e5",
+        "refs/heads/proofs-bivariate": "3d06b70bfb7031b3160257bcf28c351962d9f059",
+        "refs/heads/proto/protocol-specs": "d84ee4764ba373d9b78b25dd945944980778df51",
+        "refs/heads/proto/specs-site": "f1b48b5115779f46b1583cdb70ec60b4d19bcb7d",
+        "refs/heads/quang/all-rate-rs-r2-sprint": "567871b7547b4f6d989b32e5e0af2bb265338fef",
+        "refs/heads/quang/all-rate-rs-v0-cover": "fb55137f4bb9e3d0360e0915482e6638bcb56767",
+        "refs/heads/quang/all-rate-rs-v2-thresholds": "bddd5c299c1206185f88cecc998f9bb0da965b6f",
+        "refs/heads/quang/bump-v4.29.0": "2bafc5faf442b58f5b25abf311fcacdad2b585a9",
+        "refs/heads/quang/core-rebuild": "ac67d9841f7494fa541292da3cb5e4423b102417",
+        "refs/heads/quang/core-rebuild-snapshot-2026-05-07": "ee7f7584998d94b7f091bde1670dbfc177bcaba8",
+        "refs/heads/quang/decoder-regular-obstruction": "bce6be3114ae72da04539e11536fdbe66a07855f",
+        "refs/heads/quang/dsfs-full-walk": "bee765278c867f995dfae173636ed04443732b7e",
+        "refs/heads/quang/hidden-derivative-variables-substitution": "067acdffeff95a956d94a58c274df44a08555447",
+        "refs/heads/quang/interaction-ar10b-base": "0f2672bf32c3b86f545269253cce69c3dfc3af16",
+        "refs/heads/quang/interaction-ar3a-access": "6781ff233f845af7032ee221891c0fef79c1cac9",
+        "refs/heads/quang/interaction-ar6b-base": "c3b4ceba13eeb4e344a6f7edc99b0384fed4fd22",
+        "refs/heads/quang/iop-refactor": "a0106a20a7faa7d28f53c2edea6c8c13f4705cf6",
+        "refs/heads/quang/low-rate-rs-statement": "c7e9e01edf95b99adc30b76cb6bfcd2b59367c30",
+        "refs/heads/quang/rs-hasse-taylor-api-polish": "539b1437ea732c3cf7798614975dda2f1e499e23",
+        "refs/heads/quang/rs-hasse-taylor-core": "c4d6e1a5dd862d8efa82c7266a8c7c4bda477864",
+        "refs/heads/quang/rs-hasse-taylor-proofs": "d7cda03592cbf81f18fb1d3def2542ed744daba0",
+        "refs/heads/quang/update-deps-backup-120326": "dfe91436f7d556493ed29450b54cd5b5a5353893",
+        "refs/heads/quangvdao/Julek/ElijahVlasov/fri-implementation-rebase": "5830fd7ad7b131fa901d04acbcbfb288133e11f0",
+        "refs/heads/quotient-free-check": "3f50ff3b07dc1ef4998e77e5cb42e0ec17de5014",
+        "refs/heads/refactor/pr469-semantic": "036d6f561f6e33cc02d0712095c09ebfc3f1ffb1",
+        "refs/heads/refactor/pr848-on-semantic-469": "1c5c5bd7ed9d4a6407974a12ff95893fbdbc02bb",
+        "refs/heads/refactor/public-messages": "0833d7b2b1dbbafa91b44bc145379c34cc333619",
+        "refs/heads/research/cy-interaction-theory": "b2bb93745c6eed37c2e21ab7a3fa2e2887894647",
+        "refs/heads/soundness-binarybasefold": "7a855778bd85969355e4d50a9a43da68361fb198",
+        "refs/heads/soundness-binarybasefold-backup": "7fd655b85ad461eae734088407c6f7195cdf8077",
+        "refs/heads/soundness-binarybasefold-thaichung-backup": "53d09ea505b052f440445fe5a269741291d21df2",
+        "refs/heads/sparse-response-tails": "2aaefea460bb28c211da2976c1739ae6a6e44cad",
+        "refs/heads/subring-packing": "f57a70caabdce892a2cfde24e63b6472ee5e40ec",
+        "refs/heads/tensor-algebra": "69ca13de1132120b8df77eab5c5056268a954c19",
+        "refs/heads/test": "53083f82b3f17d2358e1ae2e8012a88102883f9e",
+        "refs/heads/tobias/commitments": "0d28539f8b3879ac24513c7e2e6a6c7c41607fb8",
+        "refs/heads/tr/moreringstuff": "6933d30b96bca2cbf72635db511284395583596c",
+        "refs/heads/update-rational-functions": "ef21ebd43d34228d58f6b6fd4270270192e47e0a",
+        "refs/heads/vcvio-812": "a13d7acd8a4092fa99f45d4efe46adc98a15d644",
+        "refs/heads/vcvio-api": "fbb55761273abcb27db786395412b74935f95af5",
+        "refs/heads/vcvio-families": "4a0f34e051c5594b8d7d1ea9504b74c2b6b5f4cc",
+        "refs/heads/vcvio-measure-probability": "e9a12b0b69f302e521733a88d9e656a2e1a152d7",
+        "refs/heads/vcvio-removal": "e9c3c9c27507dbe3c41c8c7e8ff9111df5663915",
+        "refs/heads/whir/w3-stages": "748dcddf877a4fe2b99959813750cd65772cd924",
+        "refs/heads/whir/w5a-invariant": "e73ca26aa9925857f510adc4666175c048ca88d9",
+        "refs/heads/whir/w5b-stage-lemmas": "8cf7880a4d7bb7462d974fdfc5f575e615aaebe1",
+        "refs/heads/whir/w6a-protocol": "1d587f6419c5c88591cc3c83d764da9a61835672",
+        "refs/heads/whir/w6b-acfy24": "ef139c75b362cf858dfe6ecf5ba94fd806bfc810",
+        "refs/heads/whir/w6c-binary-affine": "3a848237f9a0297b2271039e249922000de48e7d",
+        "refs/tags/archive/pr615-ca7a2577": "aa6a8316f2ebbfa06fe9b2d09929b2d889d132aa",
+        "refs/tags/archive/pr615-ca7a2577^{}": "ca7a2577071a937a6ae1c1f96f606d0cbcb35395",
+        "refs/tags/v4.18.0": "d3ad275922393ae291d5f5474f17eddb4b5f10ce",
+        "refs/tags/v4.18.0-update-09-05-25": "443c9b26eb63e4248023bd2ba1c70eb1dde19dbf",
+        "refs/tags/v4.19.0": "9d662561bb9d399be7d834dd8eda52165ab3e99b",
+        "refs/tags/v4.20.0": "08a5737fc69e9a1bc99bebf9ebd6b8e525296544",
+        "refs/tags/v4.21.0-rc3": "7a9093d552a113ab6703c923a97bb8fdbc1989cf",
+        "refs/tags/v4.22.0": "04211f91606ee3d91dd45f449bb86140c70d6fdc",
+        "refs/tags/v4.22.0-rc2": "a514db3dc6a4762cf40407cf0c9347b1d9dd88b3",
+        "refs/tags/v4.22.0^{}": "d3fece4cacffab93cb3965ee9e46cac9a6a07df4",
+        "refs/tags/v4.26.0": "f5725998fa43e55ad7b79a276f6e42bacf6c67df",
+        "refs/tags/v4.26.0^{}": "263def1fb7a73b9d2c65e0d38b3a744fa5396ae6",
+        "refs/tags/v4.28.0": "c5f6be7cec1d045761b358d526d1b815dba24097",
+        "refs/tags/v4.28.0^{}": "806a23ad45c3ff33fb5f90e454f0a58e94a31f6b",
+        "refs/tags/v4.29.0": "e14070750356fc2a2b1f35ca5f434304b8cc3e05",
+        "refs/tags/v4.29.0^{}": "de71a9dfd2f5a343e8895517b7efe857d9f1ce5c",
+        "refs/tags/v4.30.0": "0b0e2981dfa6802d03e7b1075d9e4f0001a023f3",
+        "refs/tags/v4.30.0^{}": "e6d77b18ca1334a91faf4d1ccf9f96d854d58ba4",
+        "refs/tags/v4.31.0": "d0865062dd8b200c1ba26cd5badf7133765b41bd",
+        "refs/tags/v4.31.0^{}": "80b4f6865ba12789aaf4816c4cdff2a5eb727aca",
+        "refs/tags/v4.32.2": "bf45f48591dfffdc03cde4e99c707521c9b0f384",
+        "refs/tags/v4.32.2^{}": "e65197892890b8fd9b0dc05b8980273cf1d595cc",
+        "refs/tags/v4.33.1": "d6e99883a8957543756962b0ab7032bf6d29386c",
+        "refs/tags/v4.33.1^{}": "3f3f045dd295834c262bd6f0d9dfdfee07cc8e76",
+        "refs/tags/v4.34.0": "98a1eb812bbf4538709994be7ffc89f270c05787",
+        "refs/tags/v4.34.0^{}": "fa14552d40e793f2ea26e65c440306aae0c08a26",
+        "refs/tags/v4.35.0": "0e19d05e5a208301918339346af9406b3e2213d6",
+        "refs/tags/v4.35.0^{}": "d023c5d31d7611ad772588b2da3286a7f3f0628b",
+        "refs/tags/v4.36.0": "48327b4673ab58bad8b262cde3819d70da5b4f23",
+        "refs/tags/v4.36.0^{}": "608f550b89b881cc1c9c6c32825fcc61b53c96ab"
+      },
+      "pdezk/ArkLib": {
+        "refs/heads/feat/akita-shared-pool": "27a5c62c89506a74ade404941e9dc960f885f3e8"
+      }
+    },
+    "updated_heads": [
+      {
+        "repo": "NethermindEth/ArkLibFri",
+        "ref": "refs/heads/Ferinko/reviewWHIR2",
+        "previous": "76df632cc57ba0b2f964d8375f110d4c783c2c73",
+        "head": "b3511947445b3393d887344bb610ad42ff5f7cca"
+      },
+      {
+        "repo": "andrewsoloh/ArkLib",
+        "ref": "refs/heads/main",
+        "previous": "34613d617af325fd0c4f525533a123195868129e",
+        "head": "deda46959a269473aa40b40a587028b86041a274"
+      },
+      {
+        "repo": "chung-thai-nguyen/ArkLib",
+        "ref": "refs/heads/automation/kb-generated",
+        "previous": "2d3ec19741a5cd2b0c4d60bc2ddb3dd103d4ab3a",
+        "head": "5654f26d67abf8e858b23f186ae1272950339766"
+      },
+      {
+        "repo": "pdezk/ArkLib",
+        "ref": "refs/heads/feat/akita-signed-integer-shell",
+        "previous": "944d126b1b54adb0dc178579238b99c7209097b4",
+        "head": "116cd9be0543575d364f6eef4da7f2eb62a1839e"
+      },
+      {
+        "repo": "quangvdao/ArkLib",
+        "ref": "refs/heads/automation/kb-generated",
+        "previous": "1779bc0b1d2933bb62e933a0d33b2418906d2d29",
+        "head": "817f9a0a8f75d896f22fff895c61122202d92acf"
+      }
+    ],
+    "new_tip_columns": [
+      "sha",
+      "committed",
+      "subject",
+      "disposition",
+      "assessment"
+    ],
+    "new_tips": [
+      [
+        "019a7ee8ba06539fb3a6a548082bc3960294c62c",
+        "2026-12-15T16:32:39-06:00",
+        "chore(akita): include the reviewed mixed-degree lift in the binding base",
+        "covered",
+        "Shared base for both binding branches. The setup, digit and lift files match #1839, #1840 and #1841."
+      ],
+      [
+        "07b3d6675bd6e169f4265c808257a93bbfb675c7",
+        "2026-12-14T23:15:13-06:00",
+        "feat(probability): derive full-tape programming and retry laws from uniform draws",
+        "ported",
+        "Bounded rejection sampling, conditional tape replacement, tuple laws and retry costs in Data/Probability/RejectionSampling."
+      ],
+      [
+        "07cbb8aa32ad467a5dbef5b4ffaf9e0c8df7d624",
+        "2026-12-14T20:21:45-06:00",
+        "refactor(ProofSystem): recover verifier outputs before reasoning about the protocol",
+        "earlier-history",
+        "Verifier proof rewrites retained by beff69c064. The component changes use a different VCVio revision."
+      ],
+      [
+        "116cd9be0543575d364f6eef4da7f2eb62a1839e",
+        "2026-12-17T01:25:18+09:00",
+        "Merge branch 'main' into feat/akita-signed-integer-shell",
+        "covered",
+        "The library and test files match 944d126b1b. Keep the downstream SignedShell client with its kernel check."
+      ],
+      [
+        "1d587f6419c5c88591cc3c83d764da9a61835672",
+        "2026-12-14T15:11:44-07:00",
+        "Measure WHIR weights and reads and prune trials (polytime extractor)",
+        "earlier-history",
+        "Ancestor of ArkLib #1831 at 5a251bfcd05c708b9f46d423b8d368c1ab1fbac7."
+      ],
+      [
+        "27a5c62c89506a74ade404941e9dc960f885f3e8",
+        "2026-12-17T01:32:21+09:00",
+        "feat(probability): formalize rejection sampling from a shared pool",
+        "ported",
+        "ArkLib #1847. Extension modules and clients listed below."
+      ],
+      [
+        "2aaefea460bb28c211da2976c1739ae6a6e44cad",
+        "2026-12-15T16:33:14-06:00",
+        "feat(lattices): bound joint admission failure on a shared draw",
+        "ported",
+        "Signed-response tails, filtered draws, modular coefficients and joint failure bounds in Data/Lattices/ResponseTail."
+      ],
+      [
+        "323d1d0e319cc6c43cbceb8ed784dfa7c1c3456f",
+        "2026-12-16T22:02:24-06:00",
+        "refactor: name the subtype projections merged from main",
+        "separate-pr",
+        "Exact head of ArkLib #1850."
+      ],
+      [
+        "3a848237f9a0297b2271039e249922000de48e7d",
+        "2026-12-14T15:25:29-07:00",
+        "feat(Whir): update BinaryAffine instance for polynomial-time extractor (polytime extractor)",
+        "earlier-history",
+        "Ancestor of ArkLib #1833 at daef9d66978c17d424f67e128862e50b4f122d60."
+      ],
+      [
+        "3f50ff3b07dc1ef4998e77e5cb42e0ec17de5014",
+        "2026-12-15T22:46:06-06:00",
+        "refactor(ring-switching): weaken residue kernel and counting assumptions",
+        "ported",
+        "ArkLib #1844. Extension modules and clients listed below."
+      ],
+      [
+        "48c4fcb027e693ffc3f2d87f2cf844824c0d0b16",
+        "2026-12-15T18:41:54+01:00",
+        "WIP",
+        "prototype",
+        "Extends #1669 with Zook message and randomness data, their product equivalence and an encoder type. No query-hiding proof."
+      ],
+      [
+        "536452781687e00164f7f5914f8e80e4df74cc57",
+        "2026-12-17T07:48:53-06:00",
+        "refactor: use event equations in six oracle proofs",
+        "alternate-contract",
+        "The six oracle evaluation rewrites use Lean 4.37 and dtumad/VCVio at 1311851187. Preserve the pinned implementations."
+      ],
+      [
+        "56263df3d2468e385df6b066cdc00aa9903b4e05",
+        "2026-12-15T23:54:08-06:00",
+        "feat(akita): prove source binding for sliced commitments",
+        "ported",
+        "Slicing and source binding retained in c58c040c3d."
+      ],
+      [
+        "5654f26d67abf8e858b23f186ae1272950339766",
+        "2026-12-17T08:25:15Z",
+        "chore(kb): refresh generated files",
+        "covered",
+        "The additive-domain basis is independent of the packing basis in canonical FRIBinius. Its concreteError already includes foldingBlockFactor. No changed Lean files since 2d3ec19741."
+      ],
+      [
+        "5de9826a4411360317d47de0bf9a67515c68bb9e",
+        "2026-12-16T01:46:55-06:00",
+        "feat(vanishing-check): prove an equality-factored digit range stage",
+        "ported",
+        "DigitRangeStage and the weighted codec lemmas are unchanged at bef974e0aa."
+      ],
+      [
+        "669c9cf2f13a0436aeffabf0307396a8f309bb3a",
+        "2026-12-15T23:12:51-06:00",
+        "docs(akita): group the response norm modules on the paper page",
+        "ported",
+        "ArkLib #1845. Extension modules and clients listed below."
+      ],
+      [
+        "6ced436d760b3145f2a9ee78ac890e01848c4ecb",
+        "2026-12-17T13:50:39+01:00",
+        "WIP - the first bit with Claude",
+        "unfinished-proof",
+        "Seven legacy admissions, four in Completeness and three in Soundness. The revised interaction proof uses a VCVioFoxglove dependency and a different CompPoly revision."
+      ],
+      [
+        "748dcddf877a4fe2b99959813750cd65772cd924",
+        "2026-12-13T18:52:25-07:00",
+        "chore(Whir): regenerate ArkLib.lean without duplicate merge-stage imports",
+        "earlier-history",
+        "Ancestor of ArkLib #1824 at ae05ef379c103134d7cc2c4529fa738f70bce0ea."
+      ],
+      [
+        "7e83bf8da0bafca1c870d11c4a80c3d463337ddb",
+        "2026-12-14T23:43:06-06:00",
+        "feat(lattices): certify spectral support and Bernstein interval bounds for filter acceptance",
+        "ported",
+        "Use FilterAcceptance and the common NegacyclicSpectrum with the larger operator table API from 851245c6df."
+      ],
+      [
+        "817f9a0a8f75d896f22fff895c61122202d92acf",
+        "2026-12-17T15:05:31Z",
+        "chore(kb): refresh generated files",
+        "no-new-lean",
+        "No tree changes from 1779bc0b1d. Keep the local Hab25 bibliography and BKS18 page."
+      ],
+      [
+        "851245c6dfdeb4f8983103f7cb1393b75b82e0f5",
+        "2026-12-14T23:23:37-06:00",
+        "feat(lattices): certify rounded filters and bound centered products in Rq",
+        "ported",
+        "Integer enclosures, rounding, coefficient counts and accepted product bounds in OperatorFilter and OperatorFilterRq."
+      ],
+      [
+        "8cf7880a4d7bb7462d974fdfc5f575e615aaebe1",
+        "2026-12-14T14:44:32-07:00",
+        "Merge branch 'whir/w5a-invariant' into whir/w5b-stage-lemmas",
+        "earlier-history",
+        "Ancestor of ArkLib #1828 at ae1537945f4ee4241ebb3e64997d8bb634ec07e3."
+      ],
+      [
+        "8d6d2e15f6b305cf5dcb2383cae724631695968b",
+        "2026-12-14T22:45:20-06:00",
+        "feat(ring-switching): connect fixed openings to the uniform bound and prove the power ladder",
+        "ported",
+        "ArkLib #1841. Extension modules and clients listed below."
+      ],
+      [
+        "979c0d2718b9333ff9da1f414a241060df7b7f6e",
+        "2026-12-16T00:08:34-06:00",
+        "feat(akita): prove weak binding for one uncompressed fold",
+        "ported",
+        "Weak binding for an uncompressed fold is unchanged at c58c040c3d."
+      ],
+      [
+        "b19da51110318a1894133637e34718c21fdee160",
+        "2026-12-14T17:28:33+01:00",
+        "feat(Polynomial): add univariate multiset product polynomial",
+        "separate-pr",
+        "Exact head of ArkLib #1836."
+      ],
+      [
+        "b3511947445b3393d887344bb610ad42ff5f7cca",
+        "2026-12-15T12:24:37Z",
+        "Added soundness relations",
+        "separate-pr",
+        "Exact head of ArkLib #1669."
+      ],
+      [
+        "be032f7c220f59bf2f39cca2a7b83b71dac1b531",
+        "2026-12-15T16:45:50-06:00",
+        "feat(akita): reduce uncompressed partial commitment collisions to Module-SIS",
+        "ported",
+        "PartialBinding reduces two fixed openings of an uncompressed partial commitment to a tagged success condition."
+      ],
+      [
+        "bef974e0aa6a683dd35ad07795db9d5462d7dde3",
+        "2026-12-16T02:32:53-06:00",
+        "feat(vanishing-check): batch child claims between digit range stages",
+        "ported",
+        "Keep DigitRangeStage and DigitRangeFrontier. Put the two WeightedLoop lemmas in Sumcheck/DeterminingCodec."
+      ],
+      [
+        "beff69c064f5b65463e22fd970d483296587572e",
+        "2026-12-15T00:34:50-06:00",
+        "refactor(ProofSystem): prove acceptance on the support before simulation",
+        "partial-port",
+        "ToyProblem/Spec/Support exposes acceptance on the routed verifier before simulation. Keep existing proof bodies elsewhere."
+      ],
+      [
+        "c08ef702f94b883bbf7dadce3909a07280b08290",
+        "2026-12-14T20:42:09-05:00",
+        "feat(ProximityGap): drop the field-size hypothesis from the refined curve MCA bound",
+        "separate-pr",
+        "Exact head of ArkLib #1838."
+      ],
+      [
+        "c4677798358405fbf46d5d1578c33f5f555c6ee2",
+        "2026-12-14T17:45:16Z",
+        "chore(kb): refresh generated files",
+        "no-new-lean",
+        "Same tree as c67cbbe353. All seven generated bibliography keys have local pages and metadata."
+      ],
+      [
+        "c58c040c3d40a1dc3fd637c6a05e60adef321906",
+        "2026-12-16T01:10:47-06:00",
+        "feat(akita): derive the evaluation trace from a packed opening point",
+        "ported",
+        "Source and weak binding plus the packed evaluation trace in Commitments/Functional/Akita. Includes the test over five elements."
+      ],
+      [
+        "c67cbbe353cfa356cc09f63c3639736d1e31b3f0",
+        "2026-12-17T15:04:59Z",
+        "chore(kb): refresh generated files",
+        "no-new-lean",
+        "Same tree as c467779835. Keep local bibliography paths and regenerate the indexes downstream."
+      ],
+      [
+        "d952e186d7335eec105c8e614a580ea930bf656f",
+        "2026-12-16T20:51:39Z",
+        "feat(Interactive): bound the counted queries of the NARG prover and the measured extractor's cost",
+        "separate-pr",
+        "Exact head of ArkLib #1848."
+      ],
+      [
+        "ddd63ce13b355f7f35d6e14571f5cd21d542cb02",
+        "2026-12-16T21:23:03Z",
+        "feat(Interactive): map the measured knowledge notions along a change of cost model",
+        "separate-pr",
+        "Exact head of ArkLib #1849."
+      ],
+      [
+        "deda46959a269473aa40b40a587028b86041a274",
+        "2026-12-14T10:44:50-07:00",
+        "refactor(security)!: make adaptive soundness the default and name the fixed-statement notions non-adaptive (#1835)",
+        "duplicate",
+        "Canonical #1835 is an ancestor of the pinned upstream revision."
+      ],
+      [
+        "df2462a8ed1888ea2925691256257c73eef7caa3",
+        "2026-12-14T22:53:11-06:00",
+        "feat(vanishing-check): relate digit claims to sum-check and centered bounds",
+        "ported",
+        "ArkLib #1840. Extension modules and clients listed below."
+      ],
+      [
+        "e73ca26aa9925857f510adc4666175c048ca88d9",
+        "2026-12-14T14:43:36-07:00",
+        "feat(Whir): decode fold witnesses by shared Gaussian elimination (polytime extractor)",
+        "earlier-history",
+        "Ancestor of ArkLib #1826 at 9fc659988f1eafa30a38ecb39f9b5add810396ed."
+      ],
+      [
+        "ef139c75b362cf858dfe6ecf5ba94fd806bfc810",
+        "2026-12-14T15:22:01-07:00",
+        "feat(Whir): update ACFY24 instance for polynomial-time extractor (polytime extractor)",
+        "earlier-history",
+        "Ancestor of ArkLib #1832 at 5a8126f0384380c9ca4cafd86b8ef34e729c055d."
+      ],
+      [
+        "f06a02a82973858efb87a076c0bdf04a0710a1b4",
+        "2026-12-17T12:51:49+05:30",
+        "doc(Whir): design record D24 for zero-knowledge WHIR",
+        "separate-pr",
+        "Exact head of ArkLib #1852."
+      ],
+      [
+        "f57a70caabdce892a2cfde24e63b6472ee5e40ec",
+        "2026-12-14T23:29:33-06:00",
+        "feat(lattices): transfer centered product bounds through the stride embedding",
+        "ported",
+        "Subfield/Stride and DirectPacking transport norm estimates and contraction through a stride embedding."
+      ],
+      [
+        "fcf22fa0ab95446526eff793bf31270a15160f7d",
+        "2026-12-14T22:59:55-06:00",
+        "feat(lattices): bound the shared setup loss from a reported time cutoff",
+        "ported",
+        "ArkLib #1839. Extension modules and clients listed below."
+      ],
+      [
+        "feaab460c014d040f3297adf14b6adb6409577d9",
+        "2026-12-14T18:22:59+01:00",
+        "feat(Polynomial): add collision bound for multiset polynomial evaluations",
+        "separate-pr",
+        "Exact head of ArkLib #1837."
+      ]
+    ],
+    "new_tip_counts": {
+      "alternate-contract": 1,
+      "covered": 3,
+      "duplicate": 1,
+      "earlier-history": 7,
+      "no-new-lean": 3,
+      "partial-port": 1,
+      "ported": 17,
+      "prototype": 1,
+      "separate-pr": 8,
+      "unfinished-proof": 1
+    },
+    "extension_client_pairs": {
+      "07b3d6675bd6e169f4265c808257a93bbfb675c7": [
+        "Data/Probability/RejectionSampling"
+      ],
+      "27a5c62c89506a74ade404941e9dc960f885f3e8": [
+        "Data/Probability/SharedPool"
+      ],
+      "2aaefea460bb28c211da2976c1739ae6a6e44cad": [
+        "Data/Lattices/ResponseTail",
+        "Data/Lattices/ResponseTail/Admission",
+        "Data/Lattices/ResponseTail/Filtered",
+        "Data/Lattices/ResponseTail/Ring"
+      ],
+      "3f50ff3b07dc1ef4998e77e5cb42e0ec17de5014": [
+        "ProofSystem/RingSwitching/Residue/Kernel",
+        "ProofSystem/RingSwitching/Residue/Recurrence",
+        "ProofSystem/RingSwitching/Residue/Soundness"
+      ],
+      "669c9cf2f13a0436aeffabf0307396a8f309bb3a": [
+        "Data/Lattices/CyclotomicRing/ResponseNorm/Direct",
+        "Data/Lattices/CyclotomicRing/ResponseNorm/Expanded",
+        "Data/Lattices/CyclotomicRing/ResponseNorm/Verification"
+      ],
+      "7e83bf8da0bafca1c870d11c4a80c3d463337ddb": [
+        "Data/Lattices/CyclotomicRing/NormBounds/FilterAcceptance"
+      ],
+      "851245c6dfdeb4f8983103f7cb1393b75b82e0f5": [
+        "Data/Lattices/CyclotomicRing/NormBounds/NegacyclicSpectrum",
+        "Data/Lattices/CyclotomicRing/NormBounds/OperatorFilter",
+        "Data/Lattices/CyclotomicRing/NormBounds/OperatorFilterRq"
+      ],
+      "8d6d2e15f6b305cf5dcb2383cae724631695968b": [
+        "ProofSystem/RingSwitching/Lift/MixedDegree",
+        "ProofSystem/RingSwitching/Lift/PowerLadder"
+      ],
+      "be032f7c220f59bf2f39cca2a7b83b71dac1b531": [
+        "Commitments/Functional/Akita/PartialBinding"
+      ],
+      "bef974e0aa6a683dd35ad07795db9d5462d7dde3": [
+        "ProofSystem/VanishingCheck/DigitRangeFrontier",
+        "ProofSystem/VanishingCheck/DigitRangeStage"
+      ],
+      "c58c040c3d40a1dc3fd637c6a05e60adef321906": [
+        "Commitments/Functional/Akita/Slicing",
+        "Commitments/Functional/Akita/SourceBinding",
+        "Commitments/Functional/Akita/TraceEvaluation",
+        "Commitments/Functional/Akita/WeakBinding"
+      ],
+      "df2462a8ed1888ea2925691256257c73eef7caa3": [
+        "ProofSystem/VanishingCheck/DigitRange"
+      ],
+      "f57a70caabdce892a2cfde24e63b6472ee5e40ec": [
+        "Data/Lattices/CyclotomicRing/Subfield/DirectPacking",
+        "Data/Lattices/CyclotomicRing/Subfield/Stride"
+      ],
+      "fcf22fa0ab95446526eff793bf31270a15160f7d": [
+        "Data/Lattices/CyclotomicRing/SetupView",
+        "Data/Lattices/CyclotomicRing/SharedSetup"
+      ],
+      "beff69c064f5b65463e22fd970d483296587572e": [
+        "ProofSystem/ToyProblem/Spec/Support"
+      ]
+    },
+    "additional_extension": {
+      "ProofSystem/Sumcheck/DeterminingCodec": "bef974e0aa6a683dd35ad07795db9d5462d7dde3"
+    }
   }
 }

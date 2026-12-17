@@ -2,10 +2,14 @@
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
+
+Adapted from Verified-zkEVM/ArkLib
+  #1849 at ddd63ce13b355f7f35d6e14571f5cd21d542cb02
 -/
 
 import ArkLib.Interactive.Security.Implications.RoundByRound
 import ArkLib.Interactive.Security.StateRestoration.MeasuredOfRoundByRound
+import ArkLib.Extensions.Interactive.Security.StateRestoration.Measured
 import ArkLib.Interactive.Security.StateRestoration.OfRoundByRound
 import VCVio.OracleComp.QueryTracking.MeasuredProgram
 import ArkLib.Tests.Interactive.Security
@@ -378,7 +382,8 @@ example (init : ProbComp Nat) (Q : ℕ) :
 The state function of `challengeVerdict_rbrKnowledgeSoundness` with uncharged stages, and a
 decoder that charges one instruction, instantiate
 `Verifier.srKnowledgeSoundnessWithResources_of_rbrKnowledgeSoundness_uniform`: one extractor has
-error `0` at every query budget, and every path of its program costs one instruction.
+error `0` at every query budget, and every path of its program costs one instruction. Evaluating
+the per-kind counts at the one kind maps the form to `ℕ`.
 -/
 
 /-- The state function of `challengeVerdict_rbrKnowledgeSoundness`, with uncharged stages. -/
@@ -432,7 +437,7 @@ private def tickDecodeBudgeted : BudgetedProgram (fun w : Unit => some w) (Unit 
 /-- The extractor of `challengeVerdictState` is measured SR knowledge sound for
 `challengeVerdict` with error `0` at every query budget, and every completed path of its program
 costs at most one instruction: the decoder's. -/
-example (init : ProbComp Nat) :
+private theorem challengeVerdict_srKnowledgeSoundnessWithResources (init : ProbComp Nat) :
     challengeVerdict.srKnowledgeSoundnessWithResources (StatefulOracle.mk _ init tick)
       coinCounts unitRelation challengeOutput (Out := fun _ _ => Unit) SROutcome.verdict
       (fun _ _ _ _ _ => some ()) (fun _ _ _ _ => ())
@@ -456,6 +461,24 @@ example (init : ProbComp Nat) :
         rw [support_pure, Set.mem_singleton_iff] at hrun
         exact ⟨(), rfl, Option.some.inj (congrArg Prod.fst hrun)⟩) (fun _ => trivial)
       (fun _ => le_rfl) coin_card
+
+/-- The evaluation of the per-kind counts at the one kind maps the measured form to `ℕ`, the
+total number of instructions. With the same extractor, every completed path of the mapped program
+costs at most one instruction. -/
+example (init : ProbComp Nat) :
+    challengeVerdict.srKnowledgeSoundnessWithResources (StatefulOracle.mk _ init tick)
+      coinCounts unitRelation challengeOutput (Out := fun _ _ => Unit) SROutcome.verdict
+      (fun _ _ _ _ _ => some ()) (fun _ _ _ _ => ())
+      (challengeVerdictState.srExtractor fun _ _ w => some w) (fun _ => 0)
+      (fun stmt path view => (challengeVerdictState.srProgram (fun _ _ => tickDecodeBudgeted)
+        stmt path view).mapCost (Pi.evalAddMonoidHom (fun _ : Unit => ℕ) ()))
+      (fun _ _ => 1) :=
+  (challengeVerdict_srKnowledgeSoundnessWithResources init).mapCost _ fun _ _ h => h ()
+
+/-- info: 'Interactive.Verifier.srKnowledgeSoundnessWithResources.mapCost' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms Verifier.srKnowledgeSoundnessWithResources.mapCost
 
 /-! ### A two-challenge protocol
 
