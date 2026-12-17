@@ -222,6 +222,7 @@ classes are found by sorting integer vectors (`B` over affine representatives, `
 |---|---|---|
 | (32, 5) | 6, **257** | 273, **449** |
 | (32, 6) | **none exist** (only the 8 characteristic-0 pencil lines) | 111, **2657** |
+| (32, 7) | **none exist** | **none exist** |
 
 **Bound on coincidences [P, from the in-tree three-centre lemma].** If `Z_C/Z_B` takes one value
 at three sites of one parity class, then `B` and `C` are invariant under `i -> i + n/2` on the
@@ -240,6 +241,65 @@ of independent conditions.
 `np_check.py` confirms the lemma on every class found (no violations), and shows more: at `(32, 5)`
 every value class of size 3 or 4, and at `(32, 6)` every class of size 4 except 16 of 377 (split
 2 + 2), has `B, C` antipodally invariant on some parity class.
+
+## 3b. Every rank deficiency observed has one of three causes
+
+For an accident and its fibre of least relation rank `r`, let `m` be the number of distinct
+characteristic-0 values of `R` on that fibre; always `r <= m - 1 <= d - 1`. `rank_mech.py`
+sorts all accidental classes of the `(32, 5)` census (all primes `p = 1 mod 32` below `10^5`):
+
+| cause | classes | largest accident prime |
+|---|---:|---:|
+| none (`r = d - 1`; includes Case II) | 14,446 | 4801 |
+| value coincidences only (`r = m - 1 < d - 1`, near-pencil type), no symmetry | 847 | 2593 |
+| a reflection symmetry (`R(sigma x) = kappa / R(x)`) | 383 | 9697 |
+| a multiplicative dependency among distinct values, no symmetry | 221 | 641 |
+
+The last kind is a *product coincidence*: in every example inspected (`multdep_show.py`) the
+dependency is `R(a) R(b) = R(c) R(e)` up to a root of unity for four points of the fibre, with no
+dihedral or affine symmetry of the triple. The three-centre lemma controls single coincidences
+`R(a) = R(b)`; nothing in the tree controls product coincidences. A characteristic-0 bound on
+the additive relations `sum c_x E(x) = 0` among the exponent vectors of one fibre would bound the
+rank deficiency, and hence the condition count, of every non-symmetric triple.
+
+## 3c. All relations on one parity class point along one real line [P + C]
+
+**Lemma.** Let `B, C` be disjoint, `w = 1_C - 1_B`, `R = Z_C/Z_B`, and `X` a set of sites of one
+parity class outside `B u C`. Put `v(j) = w(j) - w(j + n/2)` for `j` of the other parity, and
+`F(k) = sum_j v(j) zeta^{-kj}`. If `prod_{x in X} R(zeta^x)^{c_x}` is a root of unity
+(`c in Z^X`), then `Re(beta_k(c) F(k)) = 0` for every odd `k`, where
+`beta_k(c) = sum_x c_x zeta^{kx}`.
+
+*Proof.* Rotate so that `X` is even. The automorphism `tau: zeta -> -zeta` fixes `zeta^x` for even
+`x` and maps `zeta^j` to `zeta^{j + n/2}` for odd `j`, so up to a root of unity
+`R(x)/tau(R(x)) = prod_{j odd} (1 - zeta^{j - x})^{v(j)}`. Apply `tau` to the relation and divide:
+`prod_x prod_{j odd} (1 - zeta^{j-x})^{c_x v(j)}` is a root of unity. The units `1 - zeta^t`,
+`t` odd, are independent modulo roots of unity up to `t -> -t`, so
+`sum_x c_x (v(x + t) + v(x - t)) = 0` for every `t` (for even `t` both terms vanish). The Fourier
+coefficient at `k` of the left side is `beta_k(c) F(k) + beta_{-k}(c) F(-k)`, and
+`beta_{-k} = conj(beta_k)`, `F(-k) = conj(F(k))` since `c, v` are real. `F(k) = 0` for even `k`
+by antiperiodicity. QED.
+
+Since `F(uk) = sigma_u(F(k))`, either `v = 0` (`B` and `C` are antipodally invariant on the
+other class) or `F(k) != 0` for every odd `k`. In the second case, in each complex embedding all
+`beta(c)` of all relations lie on one real line through 0 (the line `i R / F(k)`). Two
+consequences:
+
+1. *Three-centre lemma* (in tree): `R(a) = R(b) = R(e)` gives `zeta^a - zeta^b` and
+   `zeta^b - zeta^e` parallel, impossible for three points on a circle.
+2. *New:* two coincidences `R(a) = R(b)` and `R(a') = R(b')` inside one parity class give
+   parallel chords in every embedding, that is `a + b = a' + b' (mod n)`. So unless `B, C` are
+   antipodal on the other class, all value coincidences inside one parity class are pairs of one
+   reflection `x -> s - x`, with the same `s`.
+
+`line_lemma_check.py` checks the lemma numerically on every relation of every accident in the
+census files at `(32, 5, p)` for `p = 193, 641` and at `(32, 6, 9697)` (188, 16 and 4 relations
+with `beta != 0`, residual at most `1e-13`). `chord_check.py` tests consequence 2 on the census
+files `(32, 5, 97)` and `(32, 6, 97)`: 16 and 254 parity classes carry two or more coincidence
+pairs without antipodal invariance, and in every one all pairs have the same sum. The lemma does
+not bound the rank of the relation
+lattice by itself: the relations modulo antipodal-pair relations map into a space of dimension
+`n/8` over `Q`, which is about the size of one parity class of a production fibre.
 
 ## 4. Direction (c) is closed for unramified pencils [P]
 

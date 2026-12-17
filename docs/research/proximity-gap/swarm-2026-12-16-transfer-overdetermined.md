@@ -21,6 +21,9 @@ Probes: `scripts/probes/transfer_overdetermined/`. Result note:
 | Census strata at `(32, 5)`, complete below `10^5` | largest accident prime: generic (4 conditions) 1697, equal products (3) 4801, reflection (2) 9697 | [C] `strata_max.py` |
 | One-condition strata | `(32, 4)` reflection fixing all fibres: accidents up to 2,289,697, set by norm size | [C] |
 | Characteristic-0 near-pencils (R exactly constant on `d - k` points) | `(32, 6)`: none of defect 1; defect 2 complete over all primes, largest 2657. `(32, 5)`: defect 1 largest 257, defect 2 largest 449 | [C] `nearpencil.c`, `np_primes.py` |
+| `(32, 7)` near-pencils | none of defect 1 or 2 exist in characteristic 0 | [C] |
+| "One real line" lemma: for non-antipodal `(B, C)`, every multiplicative relation among the values of `R` on one parity class has `beta(c)` on one real line in each embedding; hence all coincidence pairs in a parity class share one sum `a + b mod n` | proved; checked numerically (208 relations) and the corollary on 270 classes | [P] + [C] `line_lemma_check.py`, `chord_check.py` |
+| Causes of rank deficiency among accidents | reflection, value coincidence, or product coincidence `R(a)R(b) = R(c)R(e)`; at `(32, 6)` (census to 15,000) non-symmetric accidents end at 449 | [C] `rank_mech.py` |
 | Coincidences absorb at most 3/4 of the conditions unless `B, C` are antipodal on a parity class | corollary of the in-tree three-centre lemma; no violations in any class found | [P] + [C] `np_check.py` |
 | `(32, 5)` reflection stratum, all primes | largest 9697 (previous `(32, 5)` record 4801, generic) | [C] |
 | Tail of accidents | comes from the strata with fewest conditions (reflections: about `(d-1)/2`) | [C] + [H] |
@@ -47,11 +50,13 @@ reflection strata at `(32, 7..9)` and `(32, 4)` (`~/l3/symjob.log`).
 
 ## Live / next (updated)
 
-- The open stratum at production is: triples whose relation lattice has small rank *without*
-  value coincidences or a Moebius symmetry. Every low-rank accident found at `n = 32` is a
-  reflection or a near-pencil; whether other low-rank mechanisms exist is the next
-  characteristic-0 question (compute the rank of `Lambda_A` over all `(B, C)` and all `A` at
-  `(32, 6)` with small rank, in C).
+- The open stratum at production: triples whose relation lattice has small rank without a
+  Moebius symmetry. At `n = 32` the only such mechanisms seen are value coincidences and product
+  coincidences `R(a)R(b) = R(c)R(e)`. The line lemma (note section 3c) forces all relations on a
+  parity class to have `beta(c)` on one real line, but the target space has dimension `n/8`, so
+  it does not bound the rank alone. Next: combine the line lemma over both parity classes and
+  over the three fibres (the line is fixed by `F`, i.e. by `B, C`), or prove that a relation
+  lattice of rank deficiency `> c n` forces `F` to be real up to a unit (the reflection case).
 
 ## Live / next (first pass)
 
