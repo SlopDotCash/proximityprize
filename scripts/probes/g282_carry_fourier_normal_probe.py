@@ -16,6 +16,8 @@ if __name__ == "__main__":
     import sys as _sys
     if len(_sys.argv) > 1:
         _sys.exit("usage: g282_carry_fourier_normal_probe.py")
+    if not __debug__:
+        _sys.exit("Run with assertions enabled")
 
 import importlib.util
 from pathlib import Path
