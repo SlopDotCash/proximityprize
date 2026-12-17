@@ -890,11 +890,217 @@ def _strip_case_prefix(text: str) -> tuple[str, bool]:
         return text, False
     at = _top_level_arrow(text[head.end():])
     if at >= 0:
-        return text[head.end() + at + 2:].strip(), True
+        pos = head.end() + at
+        # A binder carrying its own depth-0 arrow (`case h : fun x
+        # => x =>`) keeps the header open past that arrow: advance
+        # while the binder so far names a `fun`/`match` term and the
+        # text before the next depth-0 arrow stays header-like. A
+        # `let` body (`case h => let f := fun x =>`) never advances:
+        # its binder names no such term and `:=` bars the text.
+        while re.search(r":\s*\(?\s*(?:fun|match)\b", text[head.end():pos]):
+            nxt = _top_level_arrow(text[pos + 2:])
+            if nxt < 0 or not _header_like(text[pos + 2:pos + 2 + nxt]):
+                break
+            pos = pos + 2 + nxt
+        return text[pos + 2:].strip(), True
     at = text.find("=>", head.end())
     if at < 0:
         return text, False
     return text[at + 2:].strip(), True
+
+
+def _header_like(text: str) -> bool:
+    """Whether text can sit inside a `case` header before its arrow.
+
+    Header text carries binders and binder terms only: no sequence
+    separator, alternative bar, definition, or term head at bracket
+    depth 0 or below (a continuation line may close brackets its
+    header line opened, so depth may go negative).
+    """
+    if not text.strip():
+        return False
+    if ":=" in text or re.search(r"\b(?:exact|refine|let)\b", text):
+        return False
+    depth = 0
+    i = 0
+    while i < len(text):
+        ch = text[i]
+        if ch in _OPEN_BRACKETS:
+            depth += 1
+        elif ch in _CLOSE_BRACKETS:
+            depth -= 1
+        elif depth <= 0 and (ch in ";|" or text.startswith("<;>", i)):
+            return False
+        i += 1
+    return True
+
+
+def _header_continuation(prefix: str) -> bool:
+    """Whether a line prefix completes a split `case` header.
+
+    Some `=>` in the prefix has only header-like text before it:
+    `x =>`, `=> x) = id =>`, `x => match g with | _ =>`.
+    """
+    start = 0
+    while True:
+        at = prefix.find("=>", start)
+        if at < 0:
+            return False
+        if _header_like(prefix[:at]):
+            return True
+        start = at + 2
+
+
+def _case_header_pending(text: str) -> bool:
+    """Whether text ends at an incomplete `case`/`next` header.
+
+    Complete headers strip away first (`case h => case k`); what
+    remains starts with `case`/`next` but carries no usable header
+    arrow yet (`case h`, `case h : (fun x`).
+    """
+    rest = _alt_seg_strip_leads(text.strip())
+    body, is_case = _strip_case_chain(rest)
+    candidate = _alt_seg_strip_leads(body) if is_case else rest
+    if not re.match(r"(?:case'?|next)\b", candidate):
+        return False
+    _body, complete = _strip_case_prefix(candidate)
+    return not complete
+
+
+def _header_pending_core(core: str) -> bool:
+    """Whether a plain line ends at an incomplete `case` header.
+
+    The header may stand alone, close a tactic sequence (`simp;
+    case h`), close an alternative chain (`first | case h`), or
+    sit in a branch body (`match g with | _ => case h`).
+    """
+    if _case_header_pending(core):
+        return True
+    parts = _split_top_level_seq(core)
+    if parts and len(parts) >= 2 and _case_header_pending(parts[-1]) and all(
+            _plain_tactic_segment(part) or _plain_alt_onward(part)
+            for part in parts[:-1]):
+        return True
+    bars = _split_top_level_bars(core)
+    if bars and len(bars) >= 2 and _case_header_pending(bars[-1]):
+        first = _alt_seg_strip_leads(bars[0].strip())
+        first_body, first_case = _strip_case_chain(first)
+        if first_case:
+            first = _alt_seg_strip_leads(first_body)
+        if _TACTIC_ALT_RE.match(first):
+            return True
+    arrow = _top_level_arrow(core)
+    if arrow >= 0 and _case_header_pending(core[arrow + 2:]):
+        return True
+    return False
+
+
+def _case_body_ok(body: str, apply_alone: bool) -> bool:
+    """Whether a joined case body leaves `apply?` in tactic position."""
+    body = _alt_seg_strip_leads(body.strip())
+    if re.match(r"(?:exact|refine)\b", body) or re.search(r"\blet\b", body):
+        return False
+    if not body:
+        return True
+    if _level_kind(body) in ("alt-opener", "match-opener",
+                              "alt-branch", "match-branch"):
+        return True
+    if _TACTIC_ALT_RE.fullmatch(body) or _plain_alt_walk(body) == (True, ""):
+        return True
+    core = body.rstrip()
+    pending = core.endswith((";", "<;>"))
+    if pending:
+        core = core[:-3].rstrip() if core.endswith("<;>") else core[:-1].rstrip()
+    parts = _split_top_level_seq(core)
+    if parts is not None and all(
+            not part.strip() or _plain_tactic_segment(part)
+            or _plain_alt_onward(part) for part in parts):
+        return pending or apply_alone
+    return False
+
+
+def _joined_term_body(joined: str) -> bool:
+    """Whether a rejoined header ends in a term body.
+
+    The innermost body (`exact`/`refine`/`let` behind the header, a
+    branch arrow, or an alternative bar) keeps `apply?` in term
+    position however the header was split.
+    """
+    text = _alt_seg_strip_leads(joined.strip())
+    parts = _split_top_level_seq(text)
+    if parts:
+        text = parts[-1].strip() or (
+            parts[-2].strip() if len(parts) >= 2 else text)
+    bars = _split_top_level_bars(text)
+    if bars and len(bars) >= 2:
+        text = bars[-1].strip()
+    arrow = _top_level_arrow(text)
+    if arrow >= 0:
+        after = _alt_seg_strip_leads(text[arrow + 2:].strip())
+        body, is_case = _strip_case_chain(after)
+        cand = _alt_seg_strip_leads(body) if is_case else after
+        if re.match(r"(?:exact|refine)\b", cand) or re.search(
+                r"\blet\b", cand):
+            return True
+    body, is_case = _strip_case_chain(_alt_seg_strip_leads(text))
+    if is_case:
+        inner = _alt_seg_strip_leads(body)
+        if re.match(r"(?:exact|refine)\b", inner) or re.search(
+                r"\blet\b", inner):
+            return True
+        if _top_level_arrow(inner) >= 0:
+            return _joined_term_body(inner)
+    return False
+
+
+def _case_joined_ok(joined: str, apply_alone: bool) -> bool:
+    """Whether a rejoined split header puts `apply?` in tactic position.
+
+    The joined text is the header line plus its continuation prefix;
+    it must pass the same checks the one-line form passes.
+    """
+    if _joined_term_body(joined):
+        return False
+    if _tactic_prefix(joined) or _alt_head_line(joined):
+        return True
+    if _alt_branch_prefix_kind(joined) is not None:
+        return True
+    parts = _split_top_level_seq(joined.strip())
+    if parts and len(parts) >= 2 and all(
+            _plain_tactic_segment(part) or _plain_alt_onward(part)
+            for part in parts[:-1]):
+        last = parts[-1].strip()
+        if _tactic_prefix(last) or _alt_branch_prefix_kind(last) is not None:
+            return True
+        body, is_case = _strip_case_chain(_alt_seg_strip_leads(last))
+        if is_case and _case_body_ok(body, apply_alone):
+            return True
+    body, is_case = _strip_case_chain(_alt_seg_strip_leads(joined.strip()))
+    if is_case:
+        return _case_body_ok(body, apply_alone)
+    arrow = _top_level_arrow(joined)
+    if arrow >= 0:
+        body, is_case = _strip_case_chain(
+            _alt_seg_strip_leads(joined[arrow + 2:].strip()))
+        if is_case:
+            return _case_body_ok(body, apply_alone)
+    return False
+
+
+def _segment_case_joined_ok(seg: str, apply_alone: bool) -> bool:
+    """Whether a rejoined split segment header admits `apply?`."""
+    body, is_case = _strip_case_chain(_alt_seg_strip_leads(seg.strip()))
+    if is_case:
+        return _case_body_ok(body, apply_alone)
+    arrow = _top_level_arrow(seg)
+    if arrow >= 0:
+        body, is_case = _strip_case_chain(
+            _alt_seg_strip_leads(seg[arrow + 2:].strip()))
+        if is_case:
+            return _case_body_ok(body, apply_alone)
+    if _level_kind(seg.strip()) in ("alt-branch", "match-branch"):
+        return True
+    return _alt_branch_prefix_kind(seg) is not None
 
 
 def _strip_case_chain(text: str) -> tuple[str, bool]:
@@ -1325,6 +1531,13 @@ def _parent_line_info(body: str) -> tuple[str | None, str | None, dict]:
                     any(part.strip() for part in body_parts)
                     or wrapper_last):
                 return "segment-pending", "plain-pending", {}
+        if _case_header_pending(seg) or (
+                _top_level_arrow(seg) >= 0 and _case_header_pending(
+                    seg[_top_level_arrow(seg) + 2:])):
+            # A segment whose `case` header is split across lines
+            # (`| case h`, `| match g with | _ => case h`) is
+            # completed by the continuation line below it.
+            return "segment-case-header-pending", None, {"seg_core": seg.strip()}
         case_body, is_case = _strip_case_chain(_alt_seg_strip_leads(seg.strip()))
         if is_case:
             case_body = _alt_seg_strip_leads(case_body)
@@ -1423,6 +1636,26 @@ def _parent_line_info(body: str) -> tuple[str | None, str | None, dict]:
         if bullet or wrapper or core.strip():
             return "wrapper-case", None, info
         return None, None, info
+    if _header_pending_core(rest):
+        # A `case` header split across lines (`case h`, `first |
+        # case h`, `match g with | _ => case h`) is completed by
+        # the continuation line below it.
+        return "case-header-pending", None, {**info, "header_core": rest}
+    for start in _TACTIC_START_RE.finditer(text):
+        opened = _alt_seg_strip_leads(text[start.end():].strip())
+        if _header_pending_core(opened):
+            # A quotation opening onto a split header (`(tactic|
+            # case h`) completes the same way.
+            return "case-header-pending", None, {**info, "header_core": opened}
+    if not re.match(r"(?:case'?|next)\b", rest) and _header_continuation(text) \
+            and not _TACTIC_START_RE.search(text) and not re.match(
+                r"(?:macro|theorem|lemma|def|instance|abbrev|structure|"
+                r"class|inductive|syntax|elab)\b", rest):
+        # A line completing a split header (`x =>`, `x => simp;`,
+        # `=> x) =`) joins the header line above it. A declaration
+        # line carrying its own arrow (`macro ... => `(tactic|`)
+        # completes no header.
+        return "case-header-completion", None, {"continuation": text}
     pending = _pending_kind(core)
     if pending:
         return "seq-pending", pending, info
@@ -1469,7 +1702,7 @@ def _tactic_prefix(prefix: str) -> bool:
         if not scope:
             break
         tail = tail[scope.end():]
-    if not tail or _TACTIC_CASE_RE.fullmatch(tail):
+    if not tail:
         return True
     case_body, is_case = _strip_case_chain(tail)
     if is_case and not _alt_seg_strip_leads(case_body):
@@ -1493,6 +1726,20 @@ def _tactic_prefix(prefix: str) -> bool:
         # wrapper head (`omega; first | rfl |`) fills its last
         # alternative with the `apply?` itself.
         return True
+    if parts and len(parts) >= 2 and all(
+            _plain_tactic_segment(part) or _plain_alt_onward(part)
+            for part in parts[:-1]):
+        last_body, last_case = _strip_case_chain(
+            _alt_seg_strip_leads(parts[-1].strip()))
+        if last_case and not _alt_seg_strip_leads(last_body):
+            # A sequenced `case` header (`simp; case h =>`) leaves
+            # its tactic to the `apply?` itself, as a bare header
+            # does.
+            return True
+    if re.search(r"\blet\b", tail) and not tail.startswith("let "):
+        # A `let` behind a header or branch arrow (`case h => let f
+        # := fun x =>`) is a term body, not a branch pattern.
+        return False
     # A sequenced alt-carried match whose branch body sequences into
     # another alt-carried match (`simp; first | match g with | _ =>
     # simp; first | match h with | _ =>`) puts a bare `apply?` in that
@@ -1626,6 +1873,8 @@ def _apply_tactic_position(code: str, start: int) -> bool:
         if match_branch:
             prefix = prefix.rsplit("=>", 1)[1]
     new_gate_kind = None
+    owed_case_header = False
+    case_continuation = ""
     if not _tactic_prefix(prefix):
         # A prefix ending at an alt-carried or sequenced match branch
         # (`first | match h with | _ =>`, `simp; first | match h
@@ -1633,6 +1882,14 @@ def _apply_tactic_position(code: str, start: int) -> bool:
         # crosses a parent the older walks refuse, so the walk below
         # discharges it only after crossing such a parent.
         new_gate_kind = _alt_branch_prefix_kind(prefix)
+        if new_gate_kind is None and _header_continuation(prefix):
+            # A prefix completing a `case` header split across
+            # lines (`x => apply?` under `case h`) is in tactic
+            # position only once the walk rejoins it to its header
+            # line above.
+            new_gate_kind = "case-header-pending"
+            owed_case_header = True
+            case_continuation = prefix.strip()
         if new_gate_kind is None:
             return False
     # A plain alt-carried branch prefix on the `apply?` line itself
@@ -1664,6 +1921,22 @@ def _apply_tactic_position(code: str, start: int) -> bool:
             continue
         parent_indent = len(line) - len(line.lstrip())
         if parent_indent > indent:
+            if _header_continuation(body) and not re.match(
+                    r"(?:case'?|next)\b", _alt_seg_strip_leads(body)) \
+                    and not _TACTIC_START_RE.search(body) and not re.match(
+                        r"(?:macro|theorem|lemma|def|instance|abbrev|"
+                        r"structure|class|inductive|syntax|elab)\b",
+                        _alt_seg_strip_leads(body)):
+                # A completion line deeper than the `apply?` (its
+                # sequenced body dedents back) still joins the split
+                # header above it.
+                if owed_case_header:
+                    case_continuation = body + " " + case_continuation
+                else:
+                    owed_case_header = True
+                    case_continuation = body
+                    if new_gate_kind is None:
+                        new_gate_kind = "case-header-pending"
             continue
         opener = _TACTIC_MATCH_RE if match_branch else _TACTIC_ALT_RE
         if opener.match(_alt_seg_strip_leads(body)):
@@ -1691,6 +1964,17 @@ def _apply_tactic_position(code: str, start: int) -> bool:
             owed_alt_head = True
         if not alternative and not match_branch and chain_kind == "branch":
             crossed_chain_branch = True
+        if alternative and not match_branch and not owed_alt_head \
+                and _alt_head_line(body):
+            _head_body, _head_case = _strip_case_chain(
+                _alt_seg_strip_leads(body))
+            if _head_case:
+                # A case-led alternative head (`case h => first`)
+                # above a segment `apply?` discharges it as a plain
+                # head does; the case header makes the parent new.
+                alternative = False
+                crossed_chain_opener = True
+                crossed_new = True
         if owed_alt_head and _alt_head_line(body):
             owed_alt_head = False
             crossed_chain_opener = True
@@ -1822,6 +2106,39 @@ def _apply_tactic_position(code: str, start: int) -> bool:
                 crossed_new = True
         elif pcat in ("seq-pending", "wrapper-pending", "wrapper-case"):
             crossed_new = True
+        elif pcat == "case-header-completion":
+            # A continuation line (`x =>`, `x => simp;`) owes the
+            # split header above it; discharge waits for that header.
+            if owed_case_header:
+                case_continuation = pinfo["continuation"] + " " + case_continuation
+            else:
+                owed_case_header = True
+                case_continuation = pinfo["continuation"]
+                if new_gate_kind is None:
+                    new_gate_kind = "case-header-pending"
+        elif pcat == "case-header-pending":
+            if not owed_case_header:
+                # An incomplete header with no completion below it
+                # leaves what follows outside tactic position.
+                return False
+            joined = pinfo["header_core"] + " " + case_continuation
+            if not _case_joined_ok(joined, apply_alone):
+                return False
+            owed_case_header = False
+            crossed_new = True
+            if _alt_head_line(joined):
+                owed_alt_head = False
+                crossed_chain_opener = True
+                alternative = False
+        elif pcat == "segment-case-header-pending":
+            if not owed_case_header:
+                return False
+            joined_seg = pinfo["seg_core"] + " " + case_continuation
+            if not _segment_case_joined_ok(joined_seg, apply_alone):
+                return False
+            owed_case_header = False
+            crossed_new = True
+            owed_alt_head = True
         elif pcat == "branch-carrying-opener":
             # A branch line carrying an alt-carried opener (`| _ =>
             # simp; first | match h with`) owes its outer opener;
@@ -1848,7 +2165,7 @@ def _apply_tactic_position(code: str, start: int) -> bool:
                 crossed_plain_opener = True
             if pinfo.get("plain_alt_part"):
                 crossed_new = True
-        if alternative:
+        if alternative and not owed_case_header:
             for match in _TACTIC_START_RE.finditer(line):
                 rest = line[match.end():].strip()
                 while True:
@@ -1888,33 +2205,33 @@ def _apply_tactic_position(code: str, start: int) -> bool:
                 "seq-alt-branch", "seq-match-branch", "branchseq-match-branch")
             old_discharge_ok = (new_gate_kind is None or crossed_new
                                 or seq_gate or plain_alt_branch) \
-                and not owed_outer_opener and (
+                and not owed_case_header and not owed_outer_opener and (
                 crossed_new or not crossed_provisional) and (
                 crossed_new or not plain_pending_segment)
             if not alternative and old_discharge_ok and (
                     not rest.strip() or first_tactic <= indent
                     or _TACTIC_BODY_RE.fullmatch(rest.strip())):
                 return True
-            if not alternative and (
+            if not alternative and not owed_case_header and (
                     _branch_seq_alt_carried_kind(rest.strip()) == "branch"):
                 return True
-            if not alternative and crossed_chain_opener and (
+            if not alternative and not owed_case_header and crossed_chain_opener and (
                     _TACTIC_ALT_RE.fullmatch(rest.strip())
                     or _branch_seq_alt_carried_kind(rest.strip()) == "opener"):
                 return True
-            if not alternative and crossed_new and not owed_outer_opener \
+            if not alternative and not owed_case_header and crossed_new and not owed_outer_opener \
                     and not owed_alt_head and not rest.strip():
                 return True
-            if not alternative and crossed_new and not owed_outer_opener \
+            if not alternative and not owed_case_header and crossed_new and not owed_outer_opener \
                     and _TACTIC_ALT_RE.fullmatch(rest.strip()):
                 return True
-            if not alternative and new_gate_kind is not None \
+            if not alternative and not owed_case_header and new_gate_kind is not None \
                     and "tactic" in match.group(0) and _level_kind(
                     rest.strip()) == "alt-branch":
                 # A tactic quotation opening a plain alt-carried
                 # branch parent discharges a sequenced inner prefix.
                 return True
-            if not alternative and new_gate_kind is not None \
+            if not alternative and not owed_case_header and new_gate_kind is not None \
                     and "tactic" in match.group(0) and _pending_kind(
                     rest.strip()):
                 # A tactic quotation leaving a branch separator
@@ -1935,7 +2252,12 @@ def _apply_tactic_position(code: str, start: int) -> bool:
                     "segment-branch", "segment-pending", "seq-pending",
                     "wrapper-pending", "branch-carrying-opener",
                     "outer-opener", "wrapper-case", "plain-match-branch",
-                    "seq-branch-parent"):
+                    "seq-branch-parent", "case-header-pending",
+                    "segment-case-header-pending"):
+                pass
+            elif pcat == "case-header-completion" and owed_case_header:
+                # A continuation line passes provisionally; discharge
+                # still requires its header line above.
                 pass
             elif pcat in ("plain-alt-branch", "seq-branch-parent",
                           "plain-match-branch"):
