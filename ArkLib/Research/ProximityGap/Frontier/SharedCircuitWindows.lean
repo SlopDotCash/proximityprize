@@ -213,7 +213,7 @@ theorem both_prizes [SampleableType F] (m : ℕ) (hm : 0 < m) :
   classical
   have adm := PrizeDomainAdmissible.of_smooth D (by rw [hn]; decide)
   constructor
-  · refine ⟨adm, ?_⟩
+  · refine ⟨⟨inferInstance⟩, adm, ?_⟩
     intro j
     fin_cases j
     · left
@@ -235,7 +235,7 @@ theorem both_prizes [SampleableType F] (m : ℕ) (hm : 0 < m) :
       rw [← epsMCA_eq_mcaError]
       apply lower_mca D hn hw
       norm_num [prizeDimension, prizeDenominator, hn]
-  · refine ⟨hm, adm, ?_⟩
+  · refine ⟨hm, ⟨inferInstance⟩, adm, ?_⟩
     intro j
     left
     refine ⟨listStep late j - 1, ?_, ?_, ?_⟩
