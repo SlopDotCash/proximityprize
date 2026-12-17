@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Lean verifies the tapered list profile at rate 1/2.**
+[Decreasing the derivative ceiling on late layers](graded-list-layers.md)
+adds **20,918** safe errors over the constant-cap argument. Lean checks
+the interpolation surplus and the singular and regular list counts.
+The first failure is at least **347,782,882** on every smooth domain in the
+BLS-to-256-bit band at every positive width. The written bound and upper
+witness are unchanged.
+
 **2026-12-17 · Eighth-rate MCA safety reaches 751,833,618 errors.**
 [Off-core interpolation and full contact costs](off-core-eighth.md)
 raise the first-failure lower bound by **33,794** to **751,833,619** at

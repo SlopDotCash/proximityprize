@@ -1,5 +1,8 @@
 # Weighted Taylor certificates for list decoding
 
+For further gains from varying the derivative ceiling with degree, see
+[the tapered profiles](graded-list-layers.md).
+
 An affine weight on the derivative variables makes it possible to use
 more interpolation columns while staying within the allowed list size.
 At $n=2^{30}$ and tolerance $2^{-128}$, the table compares the
