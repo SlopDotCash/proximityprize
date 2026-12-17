@@ -38,8 +38,8 @@ private def view : ∀ i, Setup ≃ Challenge i × Challenge (!i)
   | true => Equiv.prodComm _ _
 
 private def unitVector : ∀ i, PolyVec (Entry i) (width i)
-  | false => ![1]
-  | true => ![0, 1]
+  | false => fun _ ↦ 1
+  | true => fun i ↦ if i.val = 0 then 0 else 1
 
 private def short (i : Bool) (x : PolyVec (Entry i) (width i)) := decide (x = unitVector i)
 
@@ -81,8 +81,8 @@ private def view (i : Bool) : Setup ≃ PolyMatrix Cell (one i) (cols i) × Tail
   SetupView.split (one i) (one i) (cols i) (by cases i <;> decide)
 
 private def unitVector : (i : Bool) → PolyVec Cell (cols i)
-  | false => ![1]
-  | true => ![0, 1]
+  | false => fun _ ↦ 1
+  | true => fun i ↦ if i.val = 0 then 0 else 1
 
 private def short (i : Bool) (v : PolyVec Cell (cols i)) : Bool := decide (v = unitVector i)
 
