@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · The smooth 32-site plane bound reaches 1,370.**
+[Counting Pasch incidences](plane-pasch-flags.md) gives first failures
+at 29 errors for MCA and 31 for lists, dimension two, all positive
+widths and budgets 1,370 through 4,959. An exact replay reduces 218,604
+local profiles to four global alternatives and excludes 1,015 flag
+allocations in the last case. Lean checks the new charge and incidence
+arithmetic. The geometric argument is written.
+
 **2026-12-17 · Two improved Lean bounds on the second prime.**
 [Reallocating companion degree and counting how many cores meet at each
 site](received-line-integer-occupancy-reserve.md) proves safety through
