@@ -1,0 +1,79 @@
+STATUS: IN PROGRESS
+
+# Lane 27 — formalise one written prime-field floor (written-floor-formalisation)
+
+Evidence labels: **[L]** axiom-clean Lean theorem in this branch or on `main`; **[P]** probe
+(script + recorded output); **[W]** written argument only. Nothing here closes a cell; every cell
+stays a bracket.
+
+## Task 0 — choice of cell (2026-12-17, base `57e804487a`)
+
+**Cell: MCA, rate 1/16** (the same engine also serves 1/8, 1/4, 1/2; see below).
+Current state on `main` (`full-prize-review.md`, `bounds-2026-12-17.md`):
+
+| Cell | Lean floor (first failure ≥) | Lean theorem | Written floor | Gap |
+|---|---:|---|---:|---:|
+| MCA 1/16 | 848,161,506 | `CubicParentMca.production` | 860,141,825 | 11,980,319 |
+| MCA 1/8 | 739,421,221 | `CubicParentMca.production` | 751,767,825 | 12,346,604 |
+
+Why this cell and this step:
+
+- Every written MCA floor at every rate sits on the same chain, whose **first** link above the
+  Lean V4 bracket is `sponsor-mca-interpolation-progress.md` ("shortened cuts"): after
+  interpolation, on a component whose witnesses share `h` sites, the next agreement cut only
+  needs the `k-h` Taylor coefficients of the quotient by the locator of those sites, so each
+  cut costs `(k-h)(n-h)/(A-h) ≤ kn/A` instead of the dimension-sensitive product
+  `∏ (n-k+j+1)/(A-k+j+1)` used by the Lean engine
+  (`PowerBatchedSharpRegularAgreement`, `dimensionSensitiveIncidenceProduct`).
+  Every later written note (prolonged jets, fixed-scalar tangents, Hilbert cuts, … ,
+  `sixteenth-scaled-windows.md`) modifies this base. No written floor can be formalised end to
+  end without this step, so it is the step "closest to Lean" for all rates.
+- `main` already formalised the shortened cut **for list decoding only**
+  (`0705d7783f`, `a3d094fac6`, `9f707c1feb`: `LocalIncidence`, `PinnedTaylor`,
+  `PinnedJetCuts`, `PinnedLocalTests`, `PinnedJetCount`, `PinnedBls*`). The note
+  `local-pinned-jet-cuts.md` states these steps "do not give a numerical list or MCA
+  threshold"; no MCA version exists on `main` (checked `git log origin/main` through
+  `392b971b5f`; the parallel session's MCA work since then is on the interpolation-rank side:
+  `CubicParentMca`, `ThirdTaylorParent*`).
+- The parallel session is actively *raising written* 1/16 floors (`c816410154`, `5219aa2eb6`),
+  not formalising them. Rate 1/16 is preferred by the brief; 1/8 is the second target.
+
+## Task 1 — the written argument for MCA 1/16 and its Lean status
+
+Chain (from `full-prize-review.md`, "MCA progress at length 2^30"), base first:
+
+| # | Step (note) | 1/16 floor after step | Status |
+|---|---|---:|---|
+| 0 | V4 bracket (`SponsorRegimeBracketV4`) | 843,055,105 | [L] |
+| 1a | tilted interpolation count with block covers (`sponsor-mca-interpolation-progress.md` §1, §6) | — | [L]-analogue: Lean uses its own, stronger certificates (`PositiveJetCover*`, `CubicParent*`) |
+| 1b | monomial-region embedding of degree `D_*=3Hq²(2v-q)` (§2) | — | [W]; library has bidegree (`affineDegree_comap_bidegreeMap_span_singleton_le`) and capped-bidegree mixed volumes, not the index-capped region |
+| 1c | shortened Taylor cut, price `(k-h)(n-h)/(A-h) ≤ kn/A` (§3) | — | [W] for MCA; [L] for list (`PinnedLocalTests.local_tests`, `LocalIncidence.card_le`) |
+| 1d | singular stages on a lower-dimensional cut (§4) | — | [L]-analogue: `SeparantChain`, `ClassCapMixedChain` |
+| 1e | several profiles, gcd and residual intersection (§6) | 852,680,511 | [W] |
+| 2 | prolonged jets: graph of `P'''`, Segre product (`mca-prolonged-jets.md`) | 853,145,779 | [W] |
+| 3 | fixed-scalar tangents (`mca-fixed-scalar-tangents.md`) | 854,083,335 | [W]; `McaJetTangent` proves the polynomial linearisation lemmas only |
+| 4–22 | component descent, quotient, third quotient/flags, two-stage, multiplicity transfer, higher variation, adaptive contact, Hilbert cuts, separant, capped rank, mixed orders, graph components, small surfaces, signed minor, sixteenth minor, sixteenth interval | 859,957,825 | [W]; attached Lean files check arithmetic only (lane 19 audit) |
+| 23–27 | `pp26-sixteenth`, `pp26-clips`, `quadratic-contact-rebates`, `sixteenth-contact-windows`, `joint-linear-terminal`, `sixteenth-scaled-windows` | 860,141,825 | [W] + Lean arithmetic |
+
+Steps 2 onward use Bézout on Segre products and graphs, projective Hilbert-function degree
+bounds of non-rectangular regions and linearisation arguments for which the library has no
+counterpart; lane 13 rates them "months". Step 1c is the one step with a ready library
+counterpart (the list version) and it applies on top of the Lean interpolation profiles.
+
+## Task 2 — plan and progress
+
+Target: an axiom-clean MCA analogue of the pinned list count, then a production theorem of the
+shape of `CubicParentMca.production` with the pinned stage price.
+
+Probe (analysis only, arithmetic): `scripts/probes/s16_l27_pinned_mca_scan.py` keeps the exact
+`CubicParentMca` support profiles (same rank tables) and replaces the engine's stage price by
+`R^(r+1)(H b^(r+1) + (r+1) t a b^r)`, `a=2H`, `b=max(1,2(t-1))`, `R=kn/A`:
+
+| Rate | Lean `A` now | pinned price / budget at that `A` | least `A` with pinned price | safe errors | gain |
+|---|---:|---:|---:|---:|---:|
+| 1/2 | 739,067,953 | 0.156 | 737,967,347 | 335,774,477 | 1,100,606 |
+| 1/4 | 497,046,147 | 0.216 | 495,960,132 | 577,781,692 | 1,086,015 |
+| 1/8 | 334,320,604 | 0.297 | 333,420,103 | 740,321,721 | 900,501 |
+| 1/16 | 225,580,319 | 0.386 | 224,858,781 | 848,883,043 | 721,538 |
+
+These are targets, not results, until the Lean count exists.
