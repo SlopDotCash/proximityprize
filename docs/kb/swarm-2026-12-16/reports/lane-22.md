@@ -1,9 +1,9 @@
-STATUS: IN PROGRESS (necessity audit answered: at every bracket radius the coding targets force no Gauss-period or additive-energy bound on mu_n through any family on record; Lean separations proved over extension fields and up to Moebius class over prime fields; nothing here closes or moves a target)
+STATUS: EXHAUSTED (necessity audit answered: at every bracket radius the coding targets force no Gauss-period or additive-energy bound on mu_n through any family on record; Lean separations proved over extension fields and up to Moebius class over prime fields; nothing here closes or moves a target)
 
 # Lane 22: necessity audit (do the coding targets imply the character-sum wall?)
 
 Branch `claude/pp1216-l22-necessity-audit`. Lean file:
-`ArkLib/Research/ProximityGap/Frontier/_S16L22NecessityAudit.lean` (namespace `S16L22`, 14 audited
+`ArkLib/Research/ProximityGap/Frontier/_S16L22NecessityAudit.lean` (namespace `S16L22`, 15 audited
 theorems, every one `[propext, Classical.choice, Quot.sound]`, no `sorry`, no `native_decide`).
 Probes: `scripts/probes/s16_l22_*` with outputs `_out_s16_l22_*`.
 
@@ -33,7 +33,9 @@ a statement about the truth of (A), (B) or (C) at production.
    `forall_listBoundAt_moebius_iff`]; the arithmetic side is not [P, `s16_l22_moebius_orbit.py`:
    at `p = 1153` the class of `μ_16` has `E_2` from 496 to 792]. Any argument from list bounds to
    arithmetic must therefore bound the whole class at once. And a domain with **no cancellation**
-   can have a **better** list profile than `μ_16` [P, `s16_l22_domain_compare.cpp`, section 4].
+   (the progression `{1..16}`, `max|η| = 0.99999 n`) has the list values of `μ_16` at `n = 16`
+   for all `p ≥ 193`, and a smaller list at `p = 337` (3 against 4) [P,
+   `s16_l22_domain_compare.cpp`, section 4].
 5. **Small cases** [P]: over 1,242 primes at `n = 16`, list-size exceptions occur at 3 primes
    (17, 97, 337) and not at the other 54 primes with an `E_3` accident; for fixed `n` the largest
    Gauss period rises toward `n` as `p` grows while the list size falls to its characteristic-0
@@ -67,7 +69,7 @@ the statement of Part 1 below, here kernel-checked.
 ## 2. Lean results (task 4)
 
 All in `ArkLib/Research/ProximityGap/Frontier/_S16L22NecessityAudit.lean`. Commits: `2b91f7aa96`
-(Parts 1–2, previous worker), `80a215ad25` (Parts 3–4, this session). `#print axioms` for all 14:
+(Parts 1–2, previous worker), `80a215ad25` (Parts 3–4), `98988e9f53` (roots-of-unity instance). `#print axioms` for all 15:
 `[propext, Classical.choice, Quot.sound]`.
 
 **Part 1. Lists are fibres of the top coefficients** (any field, any domain).
@@ -91,6 +93,9 @@ All in `ArkLib/Research/ProximityGap/Frontier/_S16L22NecessityAudit.lean`. Commi
   `m ≥ 1`. A list bound `B` at the code's own dimension `k = m·d` and agreement `(m+1)c` for
   `(X^{m+1} - sX^m) ∘ Q` gives `#{T ⊆ Y : |T| = m+1, ∑T = s} ≤ B`. For `D = μ_n`, `Q = X^d`,
   `Y = μ_{n/d}`, `c = d`: errors `e = n - k - d`.
+- `card_sumFibre_rootsOfUnity_le` (with `le_card_pow_fibre`): the same with explicit parameters:
+  `ζ` a primitive `d·n'`-th root of unity in any field, `D = {ζ^i}`, `Y = {ζ^{d i}}`, `k = m·d`,
+  agreement `(m+1)·d`; the fibre hypothesis is proved.
 - `card_equalSumPairs_le`, `card_equalSumPairs_le_of_listBound`: hence
   `#{(T, T') : ∑T = ∑T'} ≤ B · C(|Y|, m+1)`, a restricted additive energy of the **small** group
   `μ_{n/d}` at depth `m + 1`.
@@ -185,13 +190,30 @@ to `E_5`, and `max_b |η_b|`. Analysis in `_out_s16_l22_analyse_small_cases.txt`
 `max|η|/√n ∈ [2.08, 2.55]`; `p = 1153`: `E_2 ∈ [496, 792]` (18 values, from the Sidon value
 `2n² - n` up). `μ_16` is never the energy minimiser of its class.
 
-**Domain comparison** [P, `s16_l22_domain_compare.cpp`]: sweep over AP, three random domains and `μ_16` at 10 primes running; first rows: at `p = 337`, `(k,e) = (8,5)`, the AP `{1..16}` has `L = 3` against `L = 4` for `μ_16`, with `max|η|/√n = 3.985` (no cancellation) and `E_2 = 2736` against 912.
+**Domain comparison** [P, `s16_l22_domain_compare.cpp`]: exact largest list `L` at `n = 16`, `(k,e) ∈ {(8,5), (10,4)}`, ten primes from 97 to
+974,198,593, five domains: `μ_16`, the progression `{1,...,16}`, three random 16-sets
+(`_out_s16_l22_domain_compare_n16.txt`, runner `s16_l22_domain_compare_run.sh`). Values of `L` at
+`p ≥ 12289` (characteristic-0 regime):
+
+| domain | `L(8,5)` | `L(10,4)` | `max|η|/√n` at `p = 12289` | `E_2` |
+|---|---:|---:|---:|---:|
+| `μ_16` | 3 | 5 | 3.03 | 720 |
+| progression `{1..16}` | 3 | 5 | 3.99999 (no cancellation) | 2736 |
+| random (3 seeds) | 2 | 2 (at `p = 974,198,593`) | 2.72–2.87 | 496–504 |
+
+The progression has the same `L` as `μ_16` at every prime `≥ 193` for `(8,5)` except `p = 337`,
+where its list is smaller (3 against 4), and at every prime `≥ 113` for `(10,4)`, with Gauss period `0.99999·n` and the largest energy of the five. Random sets
+have smaller lists and the smallest energy. So among these domains the list excess over random is
+shared by the two orbits of one-parameter subgroups of `PGL_2` (dilations: `μ_16`; translations:
+the progression), whose periods and energies are at opposite extremes; it does not track
+cancellation. Consistency check: `DOMAIN=moeb5` reproduces the `μ_16` values at 97 and 337.
+Small `n`, small field sizes: evidence about which statistics matter, not about production.
 
 ## 5. Forward constructions (task 2) [A + P]
 
 - **Large Gauss period ⇒ coding object?** Over `F_{p^2}` with `μ_n ⊆ F_p` the period is `n` at
-  `p - 1` frequencies and the lists are the base-field lists (Part 2). Over `F_p` the AP domain
-  has essentially no cancellation and a list profile no worse than `μ_16` (section 4). A large
+  `p - 1` frequencies and the lists are the base-field lists (Part 2). Over `F_p` the progression
+  `{1..16}` has essentially no cancellation and the same list profile as `μ_16` (section 4). A large
   period does not by itself produce a large list.
 - **Excess additive relations ⇒ coding object?** One-condition relations give lists only at
   agreement `k + 1`, or through a quotient at `e = n - k - d` (Part 3); at `n = 2^30` these sit at
@@ -226,8 +248,8 @@ to `E_5`, and `max_b |η_b|`. Analysis in `_out_s16_l22_analyse_small_cases.txt`
 
 - "List bound ⇒ Gauss-period bound in the code's field": false over every proper extension with
   `μ_n` in the base field, for every `B` with `B(B+1) < p` [L].
-- "Domain-uniform list bound ⇒ domain energy bound": refuted at `n = 16` by the Moebius class and
-  by the AP domain [L for the invariance, P for the arithmetic spread].
+- "Domain-uniform list bound ⇒ domain energy or period bound": refuted at `n = 16` by the Moebius
+  class and by the progression `{1..16}` [L for the invariance, P for the arithmetic].
 - "Additive (one-condition) consequences of a list bound bite inside a bracket at `n = 2^30`": no,
   0 of 66 inside/below rows are nontrivial [P + L].
 - "Accident primes for energy are accident primes for lists": no correlation at `n = 16`; 3 of 57
@@ -241,7 +263,9 @@ to `E_5`, and `max_b |η_b|`. Analysis in `_out_s16_l22_analyse_small_cases.txt`
 2. **Accident-free range for the deeper quotient windows** (`j ≥ 2` conditions on
    `(m+j)`-subsets of `μ_{n/d}`): a norm bound in the style of section 3 for power-sum windows
    would show which ceiling-band radii are characteristic-0 statements. Overlaps lane 02.
-3. Lean instance of `card_sumFibre_pullback_le` for `D = μ_n`, `Q = X^d` (the fibre hypothesis is
-   standard: each fibre of `x ↦ x^d` on `μ_n` is a coset of `μ_d`). Cosmetic.
+3. Why do the two one-parameter-subgroup orbits (`μ_n`, progressions) share list excess over
+   random domains at `n = 16`? A structural explanation (configurations invariant under the
+   subgroup) would say which part of the `μ_n` list profile is "orbit" and which is arithmetic.
+   Probe-level only so far.
 4. Formal MCA analogue of Part 4 (general Moebius maps, not only the dihedral ones in tree). Low
    value: it would not change the verdict.

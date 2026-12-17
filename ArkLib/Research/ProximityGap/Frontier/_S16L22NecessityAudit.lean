@@ -75,6 +75,8 @@ evidence is the exact small-case sweep `scripts/probes/s16_l22_small_cases.cpp`.
   a list bound `B` at the code's own dimension `k = m·d` and agreement `(m+1)·c` bounds every
   subset-sum fibre of the `(m+1)`-subsets of `Y`. For `D = μ_n`, `Q = X^d`, `Y = μ_{n/d}`: a list
   bound for `RS[μ_n, k]` at `e = n - k - d` errors bounds the subset sums of `μ_{n/d}`.
+* `card_sumFibre_rootsOfUnity_le`: the same, stated for a primitive `d·n'`-th root of unity `ζ`,
+  `D = {ζ^i}`, `Y = {ζ^{d i}}` (the fibre hypothesis is proved, `le_card_pow_fibre`).
 * `card_equalSumPairs_le`, `card_equalSumPairs_le_of_listBound`: hence the number of ordered pairs
   of `(m+1)`-subsets of `Y` with equal sums is at most `B·C(|Y|, m+1)`.
 This is a restricted additive energy of the **small** group `μ_{n/d}` at depth `m + 1`. It is
