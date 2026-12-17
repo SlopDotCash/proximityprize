@@ -71,7 +71,7 @@ variable {F : Type*} [Field F] [Fintype F] [DecidableEq F]
 theorem rootsFinset_eq_nthRootsFinset {g : F} {n : ℕ} (hn0 : n ≠ 0)
     (hprim : IsPrimitiveRoot g n) :
     rootsFinset g n = nthRootsFinset n (1 : F) := by
-  haveI : NeZero n := ⟨hn0⟩
+  have : NeZero n := ⟨hn0⟩
   apply Finset.eq_of_subset_of_card_le
   · intro x hx
     obtain ⟨k, _, rfl⟩ := mem_rootsFinset_iff.mp hx
