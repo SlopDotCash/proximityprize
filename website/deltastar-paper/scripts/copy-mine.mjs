@@ -20,6 +20,14 @@ import {
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
+// No arguments are defined; refuse them instead of silently dropping a
+// mistyped flag (including --dry-run/--help) and publishing anyway:
+// `copy-mine.mjs --dry-run` used to overwrite public/ exactly like a
+// plain run. Refuse before any filesystem side effect.
+if (process.argv.length > 2) {
+  throw new Error("Usage: node copy-mine.mjs -- expected no arguments.");
+}
+
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "../../.."); // website/deltastar-paper/scripts -> repo root
 const pub = resolve(here, "..", "public");
