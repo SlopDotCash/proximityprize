@@ -28,6 +28,21 @@ all 16 uniform sources and 801,151 singleton shapes. The proof pays
 for a vanishing leading coefficient separately. Lean checks the budget
 algebra. The geometric argument is written.
 
+**2026-12-17 · Below the norm band, list rigidity for structured centres is governed by the first-moment bound, not AM-GM.**
+[The rigidity threshold below the norm band is the first-moment (counting) bound](norm-band-first-moment.md).
+For the Step-B ideal `a_r = prod_{odd j<=r}(p, zeta - g^j)` of `Z[zeta_n]`, the least `r` with no
+nonzero `{-W,..,W}` element is certified (exact lattice enumeration, cross-checked by brute force)
+to sit at the first-moment line `z* = round(m log2(2W+1)/log2 p)`, not at the AM-GM norm band
+`z_amgm = m log2(W^2 m)/(2 log2 p)`. In `T = (z*/m) log2 p`: mean `T* = 1.62` for `W=1`
+(target `log2 3`), `2.39` for `W=2` (target `log2 5`), flat in `m` across `m in {8,16,32}` while
+`T_AMGM = (log2 m)/2 + log2 W` grows; `|z* - z_fm| <= 1` in all 384 cases. The negacyclic BCH
+weight floor (min distance `z+1`) is proved and verified but does not beat AM-GM for existence.
+So the current proved band `r/n > log2(2n)/(2 log2 p)` is loose by ~(log2 m)/2 in the exponent;
+the conjectured true threshold `r/n > log2(2W+1)/log2 p` is tight (vectors exist below it) and the
+sponsor attack threshold `r/n = 2/256` lies essentially at it. Not a proof at production length.
+Probes: `scripts/probes/probe_norm_band_svp.py`, `probe_norm_band_bruteforce.py`, data `norm_band_sweep.tsv`.
+
+
 **2026-12-17 · Linear-size-field RS list bounds do not reach the prize subgroup.**
 [Arc folding, subspace designs and Yuan-Zhu over mu_n](arc-folding-subgroup.md).
 The near-capacity `O(1/eps)` list results (Yuan-Zhu 2612.20746, AGG26b,
