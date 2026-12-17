@@ -79,6 +79,7 @@ import ArkLib.Research.ProximityGap.Frontier.AffineListIncidences
 import ArkLib.Research.ProximityGap.Frontier.AffineLocalPriceCertificates
 import ArkLib.Research.ProximityGap.Frontier.AffineLowerEndpointFields
 import ArkLib.Research.ProximityGap.Frontier.AffineMultiplierOverlap
+import ArkLib.Research.ProximityGap.Frontier.AffineNonternaryMcaBound
 import ArkLib.Research.ProximityGap.Frontier.AffinePairDeletion
 import ArkLib.Research.ProximityGap.Frontier.AffinePlaneCoreExclusion
 import ArkLib.Research.ProximityGap.Frontier.AffinePlaneDefect
@@ -88,6 +89,7 @@ import ArkLib.Research.ProximityGap.Frontier.AffinePrimitiveDirection
 import ArkLib.Research.ProximityGap.Frontier.AffineRankMoment
 import ArkLib.Research.ProximityGap.Frontier.AffineRankMomentEndpoints
 import ArkLib.Research.ProximityGap.Frontier.AffineSiteChoices
+import ArkLib.Research.ProximityGap.Frontier.AffineSmallGrids
 import ArkLib.Research.ProximityGap.Frontier.AgreementGram
 import ArkLib.Research.ProximityGap.Frontier.AgreementQuadratic
 import ArkLib.Research.ProximityGap.Frontier.AgreementSetMaximal
@@ -1549,6 +1551,7 @@ import ArkLib.Research.ProximityGap.Frontier.ProjectiveDomainMass
 import ArkLib.Research.ProximityGap.Frontier.ProjectiveListTransfer
 import ArkLib.Research.ProximityGap.Frontier.ProjectivePairCompletions
 import ArkLib.Research.ProximityGap.Frontier.ProjectivePairPadding
+import ArkLib.Research.ProximityGap.Frontier.ProjectiveSmallLines
 import ArkLib.Research.ProximityGap.Frontier.ProperAgreementCuts
 import ArkLib.Research.ProximityGap.Frontier.PseudocyclicDefectSum
 import ArkLib.Research.ProximityGap.Frontier.Puncture
@@ -1995,6 +1998,8 @@ import ArkLib.Research.ProximityGap.Frontier.SixthMomentSparseCounterexample
 import ArkLib.Research.ProximityGap.Frontier.SixthMomentSparseCounterexampleWiring
 import ArkLib.Research.ProximityGap.Frontier.SixthMomentTripleCarry
 import ArkLib.Research.ProximityGap.Frontier.SliceRankDiagonalVacuous
+import ArkLib.Research.ProximityGap.Frontier.SmallFourLineIncidence
+import ArkLib.Research.ProximityGap.Frontier.SmallGraphLines
 import ArkLib.Research.ProximityGap.Frontier.Smooth128Involutions
 import ArkLib.Research.ProximityGap.Frontier.Smooth128PrimeBand
 import ArkLib.Research.ProximityGap.Frontier.SmoothCosetCubicSeed

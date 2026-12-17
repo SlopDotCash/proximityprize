@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Lean reaches budget 704 on smooth 32-site grids.**
+[Small-plane exclusions](affine-small-grid-exclusions.md) extend the
+end-to-end operational interval to **704–1127**. At dimension two and
+every positive width the first failures are **28 errors for MCA** and
+**31 for lists**. Lean also checks a 138-bit endpoint prime, its order-32
+generator and both cutoffs on its subgroup. The new geometry includes
+twelve-, thirteen- and sixteen-site exclusions and a projective chart.
+The stronger written interval still starts at budget 631.
+
 **2026-12-17 · At least 159 active half-rate quotient sites in dimension 134.**
 [Counting powers of the shifted locators](shift-growth-budget.md)
 raises the minimum from 156. Only six message dimensions remain at 159.
