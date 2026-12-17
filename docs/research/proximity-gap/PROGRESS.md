@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Two improved Lean bounds on the second prime.**
+[Reallocating companion degree and counting how many cores meet at each
+site](received-line-integer-occupancy-reserve.md) proves safety through
+**311,950,000** half-rate MCA errors (+1,660,099) and **531,935,000**
+quarter-rate errors (+69,750) at every positive width. The scalar budgets
+have 19,150,299 and 440,864 to spare. On a smooth domain the quarter-rate
+first failure lies in **[531,935,001, 553,648,129]**.
+
 **2026-12-17 · Nested discriminants with roots at infinity.**
 [The grid theorem](../../../ArkLib/Research/ProximityGap/Frontier/McaGridDiscriminant.lean)
 now derives the total credit from coefficient weights, local splittings

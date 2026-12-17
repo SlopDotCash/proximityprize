@@ -1869,6 +1869,7 @@ import ArkLib.Research.ProximityGap.Frontier.ReceivedLineCompatibilityReserve
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLineComponentLoss
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLineDiscriminantDiscount
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLineFactorHeight
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineHeadDeflation
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLineHeightDiscount
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLineInterpolation
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLineJointBudget
@@ -1880,6 +1881,14 @@ import ArkLib.Research.ProximityGap.Frontier.ReceivedLineNewtonLoss
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLineNineHeadQuarterAnswer
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLineNineHeadQuarterCertificate
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLineNineHeadQuarterSafety
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineOccupancyGeometry
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineOccupancyHalfCertificate
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineOccupancyHalfSafety
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineOccupancyPopulation
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineOccupancyQuarterAnswer
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineOccupancyQuarterCertificate
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineOccupancyQuarterSafety
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineOccupancyReserve
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLinePolarChart
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLinePopulation
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLineQuarterAnswer
