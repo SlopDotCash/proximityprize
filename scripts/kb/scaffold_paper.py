@@ -68,7 +68,12 @@ def load_entries(references_json: Path, bib_path: Path) -> dict[str, dict[str, o
                 references_json.read_text(encoding="utf-8"),
                 object_pairs_hook=_no_duplicate_keys,
             )
-        except ValueError as error:
+        except (ValueError, RecursionError) as error:
+            # RecursionError too: a deeply nested export makes the JSON
+            # decoder raise it instead of JSONDecodeError, and it must
+            # take the same regenerate-hint path as the other malformed
+            # exports instead of crashing with a traceback (the sibling
+            # kb loaders already refuse it this way).
             raise ValueError(
                 f"{references_json} is not a valid references export ({error}); "
                 "regenerate it with sync_from_bib.py") from error
