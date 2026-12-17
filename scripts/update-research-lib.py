@@ -157,6 +157,16 @@ def update(root: Path = ROOT) -> int:
             print(f'  git add {shlex.quote(path)}', file=sys.stderr)
         return 1
     text = render_umbrella(root)
+    if not text:
+        # Zero tracked non-excluded modules means the research tree is
+        # not where this generator expects it (renamed, or run against
+        # the wrong tree); writing the empty umbrella would silently
+        # drop every research import from All.lean and still exit 0.
+        print('ERROR: No tracked Lean modules under '
+              'ArkLib/Research/ProximityGap/ were found, so All.lean '
+              'would be generated empty. Refusing to overwrite it.',
+              file=sys.stderr)
+        return 1
     target = root / TARGET
     # A symlinked or hard-linked All.lean would be written through to its
     # target (which may be a canonical module); a directory or a missing
