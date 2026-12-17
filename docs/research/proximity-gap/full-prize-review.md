@@ -48,7 +48,8 @@ three-family construction attains it on the subgroup.
 At 24 errors the [maximum is 107](affine-core-prices.md). This
 uses a written counting proof and a finite integer verifier.
 For budgets 631 through 1,127, [four directions at infinity](affine-direction-prices.md)
-give first MCA failure at 28 errors. For budgets 1,370 through 4,959,
+give first MCA failure at 28 errors. For budgets 1,369 through 4,959,
+[overlaps](plane-overlap-exclusion.md), [external triangles](plane-external-components.md),
 [Pasch incidences](plane-pasch-flags.md), [site charges](plane-site-debits.md), [odd-plane pairing](odd-plane-pencils.md) and
 [charges along three-site lines](affine-line-pencils.md) with an
 [exact field-size sieve](hesse-budget-sieve.md) and
@@ -60,7 +61,7 @@ on smooth cosets](affine-mixed-envelope-07i.md), [1,413 through 4,959 on
 injective grids in odd characteristic](affine-odd-kernel.md), and
 [1,419 through 4,959 on arbitrary injective grids](affine-full-plane-kernel.md).
 A smooth 32-site coset automatically has odd characteristic. Budgets
-631 through 634 and 1,370 through 1,412 still use the written geometry.
+631 through 634 and 1,369 through 1,412 still use the written geometry.
 The [sixteen-site dimension-two theorem](sixteen-affine-kernel.md) gives
 first failures 12 for MCA and 14 for lists at budgets 74 through 115
 on smooth cosets. These proofs include every positive width.
@@ -88,9 +89,15 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
 | 1/2 | 345,851,825 | 520,093,677 | 520,093,638 |
-| 1/4 | 588,198,623 | 792,723,457 | 792,723,456 |
+| 1/4 | 588,205,630 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,864,644 | 926,941,185 | 926,941,185 |
-| 1/16 | 860,153,505 | 1,000,341,505 | 1,000,341,505 |
+| 1/16 | 860,170,825 | 1,000,341,505 | 1,000,341,505 |
+
+At rate one sixteenth, [contact on products and a split by actual degree](sixteenth-product-bridge-03g.md)
+add **17,320 safe errors**. The calculation covers 801,151 shapes on
+every injective grid. Five Lean files verify supporting algebra including
+the determinant, section prices and integer budget. The global bound uses
+written geometry and exact arithmetic.
 
 At half rate [polar intersections](mca-polar-orders.md) control the
 orders of every fixed divisor of an auxiliary space, including
@@ -217,7 +224,7 @@ and budget subtraction. The geometry remains written and the finite
 case split uses an exact integer and rational replay.
 
 At quarter rate, [a mixed resultant](quarter-sylvester.md) adds
-**30,000** safe errors on every injective grid. A local cancellation
+**37,007** safe errors on every injective grid. A local cancellation
 between the fourth power and the mixed second derivative forces the
 resultant to vanish. Clearing the leading coefficient then gives a
 linear relation at enough marked sites. Lean checks the

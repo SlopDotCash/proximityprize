@@ -157,19 +157,21 @@ since the start of the comparison, using its own pinned revision.
    The [high-contact argument](docs/research/proximity-gap/contact-high-sites.md)
    raises the written bound to **351,462,667** safe errors, **3,679,786**
    beyond the [tapered Lean bound](docs/research/proximity-gap/graded-list-layers.md).
-   Derive the chart ranks from an over-budget list, then handle singular intersections and count the candidates on
+   The [grade-93 argument](docs/research/proximity-gap/content-reserve-half.md)
+   independently adds 358 safe errors over the switching result.
+   Derive the chart ranks from an over-budget list, then handle singular
+   intersections and count the candidates on
    each surviving component. The [one-fraction estimate](docs/research/proximity-gap/section-interpolation.md)
    handles proper intersections given smooth local coordinates.
 3. **List sizes within classes.** For a fixed grouping of sites and
    exponent, the [scalar class bound](docs/research/proximity-gap/fibre-class-separation.md)
    allows at most 15 classes of size ten or more at 722,350,000 hits.
    At 722,283,000 hits, Lean permits 17, and at most one class can
-   contain 16 or more candidates. This count requires 1,052 more hits
-   than the latest written list bound. The [unique difference theorem](ArkLib/Research/ProximityGap/Frontier/ListSidon.lean)
-   applies across the whole list, including interleavings. At 722,283,000
-   hits a [fixed set of three eighths of the grid](docs/research/proximity-gap/list-support-caps.md)
-   contains all the common roots of at most ten pairs. Find a small family
-   of such sets covering many pairs and control differences with more roots.
+   contain 16 or more candidates. A [separate Lean argument](docs/research/proximity-gap/list-pair-projection.md)
+   shows that any fixed three eighths of the grid contain all the
+   common hits of at most **one pair** once each word has 721,420,288
+   hits. Bound the number of [widely separated root sets](docs/research/proximity-gap/list-root-cover.md)
+   a large list can realize on one received word.
 4. **Earlier failures.** At half rate, extending the
    [two-anchor MCA construction](docs/research/proximity-gap/mca-dual-prime.md)
    to its exceptional primes at 3,777 shifts would lower the uniform
@@ -196,7 +198,9 @@ This is a written argument with finite checks. To address arbitrary
 columns, exploit [identities shared by the signs](docs/research/proximity-gap/paley-shared-signs.md)
 in each row. The
 [short-stride example](docs/research/proximity-gap/paley-stride-obstruction.md)
-shows why the moment bounds alone leave room for large bias.
+shows why the moment bounds alone leave room for large bias. The
+[probability formulation](docs/research/proximity-gap/paley-rare-tail.md)
+specifies how much rarer exceptional rectangles must be to prove the conjecture.
 
 ## Library foundation and build
 

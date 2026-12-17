@@ -204,6 +204,12 @@ finite sum. The geometry and full replay remain separate inputs.
 the low-weight and weight-twelve comparisons add **1,108** safe errors.
 The new crossing is 722,279,157 joint agreements.
 
+Independently, [counting the sites with content order zero](content-reserve-half.md)
+adds **358** safe errors over the switching bound to reach **351,460,234**. The
+[Lean summation](../../../ArkLib/Research/ProximityGap/Frontier/ListContentReserve.lean)
+retains the positive margins in the two exceptional comparisons given
+the local and global budgets. The geometric reduction remains written.
+
 An independent [common contact histogram](contact-histogram.md)
 verifies 351,447,602 safe errors across the same 268 cases, giving a
 separate comparison on the limiting grade. These schedules are

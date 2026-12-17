@@ -1,5 +1,98 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Sixteenth-rate MCA safety reaches 860,170,824 errors.**
+[Regular product contact](sixteenth-product-bridge-03g.md) and
+[actual-degree sections](degree-ladder-sections-03g.md) give a first
+failure of at least **860,170,825**. This adds 17,320 on any injective
+length-$2^{30}$ grid at every positive width over primes at least the
+BLS scalar prime and tolerance $2^{-128}$. The written proof uses exact
+checks on 801,151 shapes with 604 independent population and moment
+checks and 183,717 independent strip and graph counts. Lean checks
+supporting algebra. The exact cutoff remains open.
+
+**2026-12-17 · A single local order for two parts of the half-rate proof.**
+Lean now constructs the valuations in the
+[discriminant bound and Newton cuts](mca-nested-discriminants.md#6-exact-replay-and-formal-coverage).
+The same scores give whole packets and nonzero coefficients even at
+poles. The [quartic grid bound](mca-two-mark-bounds.md#3-the-quartic-comparison)
+and [polar rank maximum](mca-polar-orders.md#4-rank-remaining-after-the-fixed-orders)
+also passed. The written first-failure floor remains **345,851,825**.
+The geometric and signed determinant steps still need formal proofs.
+
+**2026-12-17 · Two weights isolate a squared quartic.**
+[Grouping by exact multiplicity](quarter-multiplicity-groups.md)
+forces a linear factor with many incidences in the degree-eight test.
+At degree nine the only exception has a line times a squared quartic.
+A first horizontal derivative excludes it. Lean checks all 67 and 97
+shapes and reduces the aggregate problem to this exception from the
+stated price bounds. The geometric estimates are written.
+
+**2026-12-17 · A common receiver rules out large abstract support families.**
+At all four rates [more than $2^{128}$ candidate supports](sunflower-determinant-barrier.md)
+pass shifted determinant tests through order $k-2048$. Yet
+[2,048 selected supports](core-restriction-contraction.md) force every
+compatible receiver to be a single codeword. The calculation uses
+uniform support sampling. [Actual message families](family-multiplier-floor.md)
+at lower agreement counts can preserve as many as **4,194,304** extra
+dimensions. The unrestricted list thresholds remain open.
+
+**2026-12-17 · What a common receiver forces on blocks of agreements.**
+[Three-message constraints](geometric-block-compatibility.md) and
+[geometric rank counts](geometric-block-list-cap.md) give a sharp cap
+of **42** consecutive-run messages at the tested BLS half-rate point.
+[Sparse runs and interlaced fibres](multi-run-fibre-safety.md) cost
+less than **81.12%** of the BLS budget, leaving scattered supports open.
+[Four explicit supports](rotated-agreement-multiplicity.md) pass every
+triple test but cannot occur together at one receiver.
+
+**2026-12-17 · Half-rate list safety through 351,460,234 errors.**
+The [grade-93 calculation](content-reserve-half.md) adds 358 safe
+errors for every injective grid and positive width in the stated
+prime range. It uses the earlier geometric arguments and a new replay
+of all 268 cases. Lean verifies the signed summation under its explicit
+hypotheses. The [cross-pair bound](list-pair-projection.md) reduces
+ten to **one** pair for each support of three eighths of the grid.
+The [half-grid bound](list-root-cover.md) handles larger supports.
+
+For MCA, [the calibrated construction](mca-calibrated.md) limits the
+use of additional parameters. For Paley, [short samples](paley-seed-catalogue.md)
+bound the number of exceptional rectangles and give a
+[probability formulation](paley-rare-tail.md) of the remaining conjecture.
+Neither establishes the unrestricted conclusion.
+
+**2026-12-17 · The exact number of consecutive rotations for separation.**
+At the tested half-rate agreement counts,
+[14 rotations on either named prime and 44 on BLS](common-rotation-masks.md)
+distinguish any two qualifying scalar messages using the zero sets of
+the rotated products. One fewer allows two distinct messages with the
+same full products. [A single rotation](twisted-norm-fibre-descent.md)
+can leave three at half rate. The number of possible states remains open.
+
+**2026-12-17 · Two degree-eight intervals add 7,007 safe errors.**
+[Splitting the index-five test at weighted degree nine times the
+message degree](quarter-sylvester.md#6-remaining-cases-and-total-cost)
+and moving the Middle cut gives **588,205,629** safe quarter-rate
+errors. The two replays agree on all 987 signed orders and the 64,360
+terminal triples. The updated aggregate inequalities passed Lean.
+The global argument is written. At the next error count one of these
+rank tests fails at height 214, which leaves the actual cutoff open.
+
+**2026-12-17 · The smooth 32-site plane bound reaches 1,369.**
+[Overlaps](plane-overlap-exclusion.md) and the
+[graph of directions through an isolated plane](plane-external-components.md)
+exclude deficit six. This adds budget 1,369 to the dimension-two interval
+with first MCA failure at 29 errors and first list failure at 31, at every
+positive width. The geometry is written. Exact arithmetic covers 218,604
+local profiles, 3,113 single-site overlap cases and 2,237 disjoint tuples.
+
+**2026-12-17 · A sharp two-message bound for a fixed folded state.**
+[Pairing opposite points](dyadic-norm-envelope-barrier.md) leaves at most
+two messages per state at quarter rate and below. At half rate, keeping
+[additional coefficients at the double hits](dyadic-norm-carry-fibres.md)
+also gives a sharp cap of **two** at the tested predecessors. The bound
+uses orders 0–20 for BLS and 0–5 on the named primes. A total list bound
+needs control of the number of populated states.
+
 **2026-12-17 · Half-rate MCA safety reaches 345,851,824 errors.**
 [Polar intersections](mca-polar-orders.md) bound the mean order of
 each fixed factor. A [quartic mean and two marked sums](mca-two-mark-bounds.md)
