@@ -89,7 +89,7 @@ theorem physical_residual (h L cost r : ℕ) (pos : 0 < h)
 
 /-- A strict bound of 0.997 times the list size leaves at least
 12584 exceptional physical positions at the production fibre size. -/
-theorem residual_sites (L cost r : ℕ) (hL : 0 < L)
+theorem residual_sites (L cost r : ℕ)
     (count : 4194304 * L + L ≤ 4194304 * cost + r * L)
     (upper : 1000 * cost < 997 * L) : 12584 ≤ r := by
   by_contra! h
