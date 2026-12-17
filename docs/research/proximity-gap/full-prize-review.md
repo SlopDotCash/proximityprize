@@ -88,7 +88,7 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
 | 1/2 | 345,621,825 | 520,093,677 | 520,093,638 |
-| 1/4 | 588,168,623 | 792,723,457 | 792,723,456 |
+| 1/4 | 588,198,623 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,851,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 860,153,505 | 1,000,341,505 | 1,000,341,505 |
 
@@ -188,6 +188,16 @@ safe errors to the [two-contact bound](quadratic-contact-rebates.md).
 This holds on all injective grids. Lean checks the terminal comparisons
 and budget subtraction. The geometry remains written and the finite
 case split uses an exact integer and rational replay.
+
+At quarter rate, [a mixed resultant](quarter-sylvester.md) adds
+**30,000** safe errors on every injective grid. A local cancellation
+between the fourth power and the mixed second derivative forces the
+resultant to vanish. Clearing the leading coefficient then gives a
+linear relation at enough marked sites. Lean checks the
+[local cancellations and determinant orders](../../../ArkLib/Research/ProximityGap/Frontier/QuarterSylvesterOrders.lean)
+and [aggregate inequalities](../../../ArkLib/Research/ProximityGap/Frontier/QuarterCoupledContact.lean).
+The [arithmetic replay](../../../scripts/probes/probe_quarter_sylvester.py)
+covers 64,360 triples. The geometric argument and assembly remain written.
 
 At quarter rate, [retaining high-order contacts](quarter-high-tail.md)
 adds **20,000** safe errors. The discriminant estimate uses every site

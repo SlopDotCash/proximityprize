@@ -92,15 +92,20 @@ def configured():
         yield
 
 
-def profile(h, data, independent):
+def rank_profile(h, data, independent, agreements):
     """At fixed contact order, all numerators are affine in the height."""
     W, L, V, U, K, M, i, degree = data
     m, H = contact.M, contact.H
     assert (m, H) == (1000000, 125000000000)
     assert W <= r.W and L <= r.L and V <= r.V and H == r.H
     assert H - 214 > max(V, m + 6 * i + W)
-    assert 0 < (m + 6 * i - 10000) * A - i * (13 * D + A) < (m + 6 * i) * A < q.P
-    assert 11 * D > D + 3 * A
+    assert (
+        0
+        < (m + 6 * i - 10000) * agreements - i * (13 * D + agreements)
+        < (m + 6 * i) * agreements
+        < q.P
+    )
+    assert 11 * D > D + 3 * agreements
     caps = W, L, V, H, U, K, M
     sub = W - 4, L - 1, V - 11, H - h, U - 2, K - degree, M - (2 + degree)
     N, J = old.sizes(*caps)
@@ -130,6 +135,12 @@ def profile(h, data, independent):
 
     values = [value(g) for g in range(7 + ceil(F(m, i)))]
     assert m + (7 - len(values)) * i <= 0
+    return values, beta, value
+
+
+def profile(h, data, independent):
+    values, beta, value = rank_profile(h, data, independent, A)
+    i = data[6]
     if data == BASE:
         assert min(values) > 0 and beta >= F(1, 500)
         assert min(values[:6] + values[8:]) > 1700000
@@ -186,7 +197,7 @@ def geometry():
     )
 
 
-def signed(independent):
+def signed(independent, agreements=A, expected=565):
     pop, rank = q.popz, q.rankj
 
     def check_pop(W, L, V, H, U):
@@ -205,11 +216,11 @@ def signed(independent):
         rankj=check_rank if independent else rank,
     ):
         count = sum(
-            q.check_row(j, *row, A=A, joint=r.JOINT)
+            q.check_row(j, *row, A=agreements, joint=r.JOINT)
             for j, row in enumerate(r.ROWS)
             if j not in (2, 5, 6, 7)
         )
-    assert count == 565
+    assert count == expected
     print("noncritical signed orders", count, flush=True)
 
 

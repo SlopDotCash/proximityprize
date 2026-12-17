@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Quarter-rate MCA safety reaches 588,198,622 errors.**
+[A mixed resultant](quarter-sylvester.md) adds **30,000** safe errors
+for all injective grids and all positive widths at the production
+length over primes at least the BLS scalar prime. Two coefficient
+polynomials share a factor. A second discriminant argument bounds
+the sites where their quotient fails to recover the received line.
+Lean verifies local identities, determinant orders and numerical
+implications. The [replay](../../../scripts/probes/probe_quarter_sylvester.py)
+checks the ranks and case partition. The global proof remains written.
+
 **2026-12-17 · The smooth 32-site plane bound reaches 1,370.**
 [Counting Pasch incidences](plane-pasch-flags.md) gives first failures
 at 29 errors for MCA and 31 for lists, dimension two, all positive
