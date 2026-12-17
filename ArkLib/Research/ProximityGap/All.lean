@@ -2151,6 +2151,8 @@ import ArkLib.Research.ProximityGap.Frontier.TaylorParentStrictBlock
 import ArkLib.Research.ProximityGap.Frontier.TaylorParentSupport
 import ArkLib.Research.ProximityGap.Frontier.TaylorRankAssembly
 import ArkLib.Research.ProximityGap.Frontier.TaylorRowSpan
+import ArkLib.Research.ProximityGap.Frontier.TaylorStripFiltration
+import ArkLib.Research.ProximityGap.Frontier.TaylorStripKernel
 import ArkLib.Research.ProximityGap.Frontier.TaylorTopCoefficient
 import ArkLib.Research.ProximityGap.Frontier.TelescopingQuotient
 import ArkLib.Research.ProximityGap.Frontier.TenSmoothLines

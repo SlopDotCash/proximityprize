@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Taylor pivots in a strip have a sharp contact bound.**
+For a homogeneous order-two source with derivative weights between
+$L$ and $W$ and highest jet exponent at most $e$, the transformed order
+of a nonzero polynomial is at most $e+2(W-L)$.
+[Lean proof and exact checks](taylor-strip-filtration.md) cover all
+field characteristics. The replay identifies forced independent columns
+in 26,351 blocks of the cubic certificates. The result constrains future
+support choices and leaves the production bounds unchanged.
+
 **2026-12-17 · Fourteen more exact smooth budgets on 32 sites.**
 For dimension two at every positive width and budget 1399 through 4959,
 first MCA failure is **29 errors** and first list failure **31**.
