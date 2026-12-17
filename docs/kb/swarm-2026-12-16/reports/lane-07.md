@@ -121,13 +121,76 @@ exact integer assertions. Deficits against `ALLOWED`:
 - **Rudnev point–plane (unconditional).** It cannot be balanced to give the `|Γ|^{-1/2}`
   bilinear gain here: `|P| = n|R|² > |Π|`.
 
-## 5. Open leads, ranked
+## 5. Follow-up on lead 1 (bilinear ST + pair energy), 2026-12-17
 
-1. **Bilinear ST for Γ-invariant weights with a small constant, plus `E2(μ_n) ≤ n^{2.48}`
-   (`≤ 2^{74}/C`).** This is the only route found whose exponent clears depth five. Both
-   inputs are open. The E2 exponent gap to the best known (32/13) is small, but at n = 2^30 it
-   needs essentially constant-free bounds. A Stepanov proof of the bilinear statement for
-   unions of cosets (Shkredov–Vyugin style) would remove the dependence on Lewko.
+**Lewko (2609.27023), what I verified.**
+- I read and checked the core of the proof:
+  - Lemma 2: the multiplicity bound Σ(μ−1)_+ ≤ d(d−1) on parallel lines, for squarefree F with
+    d < p. I checked coprimality of G and G_X, the Lagrange independence argument, and the
+    dimension identity, which gives d0·d1.
+  - The slope-variable construction, including the bound deg c_{q,j} ≤ e + j.
+  - The passage to k(z).
+  - The count of identically-zero restrictions.
+- This gives, for every 1 ≤ d < p, `I ≤ m(e+1) + d(d−1) + n` with `e ≤ 2n/(d+2)`. Hence
+  `I ≤ 3(mn)^{2/3} + m + n` when mn ≤ p³. At prize shape every configuration we use has
+  mn ≤ n^11 ≤ p³, so the characteristic term vanishes.
+- I did not check Appendix A (degree optimisation, constant 3) line by line.
+
+**What it gives for Γ-invariant weights.**
+- The theorem is unweighted. A dyadic decomposition of point weights α(c)β(y) and line weights
+  (α∗β)(x) gives the main term `12·(a·b)^{1/3}·‖w_P‖_{3/2}‖w_L‖_{3/2}`, where a and b are the
+  numbers of weight levels.
+- So `BilinearSzT Γ C` holds only in a **logged** form, with C ≈ 1728·a·b. At production,
+  for (r2, r3), a ≈ 84 and b ≈ 114, giving C ≈ 2^24.
+- The log-free form (C = K³ = 27) does **not** follow from anything proved.
+
+**Restating the consumer for the version that is available.** The ceiling file below records
+the outcome.
+
+`_S16L07BilinearConstantCeiling.lean` (commit `319378cc9d`; axioms
+`[propext, Classical.choice, Quot.sound]`):
+- `T2_ge_card_sq`: T2 ≥ |Γ|² for every finite Γ.
+- `bilinear_chain_constant_ceiling`: for every Γ with |Γ| = 2^30 and every C ≥ 2^15, the
+  chain's main-branch output exceeds the depth-5 budget. The exact ceiling is C < 2^14.43;
+  with the true T2 ≈ 3n², it is C < 2^12.84.
+- `lewko_constant_energy_threshold`: with C ≥ 27 (Lewko's constant, log-free), every
+  T2 ≥ 2^70 fails. The requirement is T2 < 2^69.67 = n^2.32.
+- The logged Lewko transfer (C ≈ 2^24) is therefore above the absolute ceiling by 2^9.55,
+  whatever the energy input. **The route is dead at n = 2^30 with every available incidence
+  input.**
+
+**Pair-energy side.**
+- Probe `s16_l07_e2_sweep.py`, n = 2^6..2^12, sweeping p up to 2^62:
+  - E2(μ_n) = 3n² − 3n exactly (the characteristic-0 value) once p ≳ n³–n⁴.
+  - Max r(c≠0) = 2 there. At p ≈ n², E2/n² ≈ 4.
+  - The constant to aim for is 3. The 2-power tower adds no exceptional structure: the excess
+    vanishes exactly as for a random p.
+- Shkredov 1212.6414:
+  - The 32/13 bound is for convex sets / small multiplicative doubling and carries
+    log^{71/65}.
+  - For subgroups the paper only remarks that the analogous choice gives exponent 22/9.
+  - At n = 2^30 the windows are C < 2^0.58 (32/13) and C < 2^1.10 (22/9), with no log
+    factors at all. log^{71/65} n alone costs 2^4.8.
+  - No explicit-constant version can fit.
+
+**Direct attack on BilinearSzT for (r2, r3) without Lewko: nothing found.**
+- Stepanov / Shkredov–Vyugin for unions of cosets handles |Γ ∩ (C+x)|, where one factor is Γ
+  itself. It does not handle |B ∩ (C+x)| for two level sets, which is what the T5 step needs.
+- The special weights do not collapse the level count. r2 takes few values only if
+  max r(c≠0) = 2 is proved, which is itself the statement "no exceptional 4-term relations",
+  a T2 statement. r3 and r5 have many levels regardless.
+- −1 ∈ Γ and the tower only symmetrise the problem; neither reduces a or b.
+
+**Single improvement that would flip the route.** A **log-free weighted** incidence inequality
+for Γ-slope lines with constant C ≤ 2^12.8 (K ≤ 19), together with E2(μ_{2^30}) ≤ 2^74.43/C
+(for example E2 ≤ 2^69.7 at K = 3). Equivalently, at K = 3 the energy exponent must drop from
+the known 22/9 to 2.32. Either half alone is insufficient.
+
+## 6. Open leads, ranked
+
+1. **Bilinear ST route.** It needs a log-free weighted incidence theorem with C ≤ 2^12.8 and
+   E2 ≤ 2^74.43/C. Both are beyond the state of the art (§5). This is now a low-probability
+   lead, kept only because its exponent clears depth five.
 2. **G103's centered triple concentration `≤ 2^24`.** Unchanged; pair-Stepanov reaches only
    n^{5/3}.
 3. Everything pair-level is closed by §3a.
