@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · At most twelve four-site full cores on any fourteen sites.**
+[A formal indeterminate separates the two received rows](affine-four-directions.md#a-kernel-proof-directly-for-arbitrary-received-pairs).
+Lean proves the whole bound for the actual dimension-two full agreement
+sets, including the change of coordinates and the count of parallel
+triples. This works for arbitrary injective grids in characteristic
+different from two and three, without a common plane assumption. It
+discharges one step in the 631-budget argument.
+
 **2026-12-17 · At most 71 bad labels at eight errors on sixteen sites.**
 At quarter rate, the [coupled Gram argument](sixteen-cubic-coupled-gram.md)
 reduces the unrestricted upper bound from **117 to 71** on every

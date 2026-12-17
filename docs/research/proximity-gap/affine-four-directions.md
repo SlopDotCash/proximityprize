@@ -2,8 +2,8 @@
 
 This gives the geometric and incidence lemmas for the
 [fourteen-site case](affine-direction-prices.md). The affine obstruction
-and the count of high sites are kernel-checked. The projective change of
-coordinates below is a written linear-algebra argument.
+and the count of high sites are kernel-checked. The graph and Reed–Solomon
+applications below are also proved in Lean, including the coordinate change.
 
 ## Statement and full written proof
 
@@ -92,9 +92,41 @@ has a block whose four sites all have block-degree four. The degree cap
 and flag double-counting are proved rather than assumed.
 
 Both files print axiom checks. Their target theorems use only
-`propext`, `Classical.choice`, and `Quot.sound`. The coordinate-normalization
-paragraph above and its connection to the two Lean input models remain
-written, so this is not represented as an end-to-end projective Lean proof.
+`propext`, `Classical.choice`, and `Quot.sound`. The unrestricted projective-plane statement uses the
+written choice of a basis. The code application has its own complete
+coordinate proof as follows.
+
+## A kernel proof directly for arbitrary received pairs
+
+[FourteenGraphLines.lean](../../../ArkLib/Research/ProximityGap/Frontier/FourteenGraphLines.lean)
+proves `ProximityGap.FourteenCoreBound.at_most_twelve_cores`. Take any
+injective evaluation map $D$ and arbitrary received rows $u,v$. On any
+fourteen sites, at most twelve distinct four-site full simultaneous
+agreement sets of pairs of affine codewords are supported. The sets are
+the repository's `AffineCoreExclusion.IsCore` sets. No coplanarity
+hypothesis or field size beyond the characteristic exclusions is needed.
+
+Over the rational function field $F(T)$ replace the two values at each
+site by $Y_i=u_i+T v_i$. For two affine messages $a,b$, the equality
+$Y_i=a(D_i)+T b(D_i)$ is equivalent to both original equalities, by
+comparing the coefficients of $1,T$. Every selected core is therefore
+a full line of the scalar graph, also when restricted to the fourteen
+sites. The extension preserves distinct abscissas and the nonvanishing
+of two and three.
+
+For the high line $K$ write $H_i=Y_i-(A D_i+B)$. Choose two sites $p,q$
+of $K$. Off $K$ the map
+
+    i ↦ ((D_i-D_p)/H_i, (D_i-D_q)/H_i)
+
+is injective. Subtracting its two coordinates recovers a fixed nonzero
+multiple of $1/H_i$. The other two sites $r$ of $K$ give distinct
+nonzero slopes $m_r=(D_r-D_p)/(D_r-D_q)$. The projection $x-m_r y$ equals
+$(1-m_r)(D_i-D_r)/H_i$. Each other selected line through $r$ is given by
+$H_i=c(D_i-D_r)$ for a nonzero $c$. Thus it cuts out a whole fiber
+off $K$. The same argument with scale one works at $p$ and $q$. The Lean
+proof counts the three different fibers in each direction and applies
+`no_four_triple_classes` directly.
 
 ## Independent exact checks and necessary characteristic assumptions
 
@@ -143,7 +175,7 @@ the prize fields or a sharp projective fourteen-site construction.
 Run these commands from the repository root.
 
 ```
-scripts/lake-locked.sh build ArkLib.Research.ProximityGap.Frontier.AffineFourDirections
+scripts/lake-locked.sh build ArkLib.Research.ProximityGap.Frontier.FourteenGraphLines
 scripts/pg-iterate.sh ArkLib/Research/ProximityGap/Frontier/FourPointDifferences.lean
 scripts/pg-iterate.sh ArkLib/Research/ProximityGap/Frontier/FourLineHighSites.lean
 python3 scripts/probes/probe_affine_four_directions.py
