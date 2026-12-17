@@ -4,6 +4,9 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote
 
+_URL_PADDING = "".join(map(chr, range(0x21)))
+_URL_BREAKS = str.maketrans("", "", "\t\n\r")
+
 
 def _attributes(attrs):
     """Attribute dict with HTML's duplicate rule: the first occurrence wins.
@@ -73,9 +76,10 @@ class _NavSpans(HTMLParser):
             return
         attributes = _attributes(attrs)
         if tag == "link" and self._nav_start is None:
-            href = unquote(
-                (attributes.get("href") or "").split("?", 1)[0].split("#", 1)[0]
-            ).replace("\\", "/")
+            # Strip URL padding before splitting off a query or decoding
+            # escapes. An encoded space is part of the filename.
+            raw_href = (attributes.get("href") or "").translate(_URL_BREAKS).strip(_URL_PADDING)
+            href = unquote(raw_href.split("?", 1)[0].split("#", 1)[0]).replace("\\", "/")
             # The injected link's file name is exactly global_nav.css; a
             # suffix match also deletes a page's own stylesheet whose name
             # merely ends with it (foo-global_nav.css).

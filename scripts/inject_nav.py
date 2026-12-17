@@ -4,6 +4,9 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote
 
+_URL_PADDING = "".join(map(chr, range(0x21)))
+_URL_BREAKS = str.maketrans("", "", "\t\n\r")
+
 def get_relative_path(current_file, target_path):
     return os.path.relpath(target_path, os.path.dirname(current_file))
 
@@ -134,15 +137,16 @@ class _InsertionPoints(HTMLParser):
         attributes = _attributes(attrs)
         if attributes.get("id") == "arklib-global-nav":
             self.has_nav = True
-        href = unquote(
-            (attributes.get("href") or "").split("?", 1)[0].split("#", 1)[0]
-        ).replace("\\", "/")
-        while href.startswith("./"):
-            href = href[2:]
-        if (tag == "link"
-                and href == self._css_href.replace("\\", "/")
-                and _stylesheet_applies_on_screen(attributes)):
-            self.has_css = True
+        if tag == "link":
+            # Strip URL padding before splitting off a query or decoding
+            # escapes. An encoded space is part of the filename.
+            raw_href = (attributes.get("href") or "").translate(_URL_BREAKS).strip(_URL_PADDING)
+            href = unquote(raw_href.split("?", 1)[0].split("#", 1)[0]).replace("\\", "/")
+            while href.startswith("./"):
+                href = href[2:]
+            if (href == self._css_href.replace("\\", "/")
+                    and _stylesheet_applies_on_screen(attributes)):
+                self.has_css = True
         if tag == "body" and self.body_open_end is None:
             self.body_open_end = self._offset() + len(self.get_starttag_text())
 
