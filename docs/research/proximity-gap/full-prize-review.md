@@ -218,10 +218,16 @@ degree. For the remaining equation a discriminant estimate controls
 the variance of the root counts. The production implication uses
 written geometry and exact rank calculations.
 
-[Unequal sibling targets](quarter-paired-targets.md) extend the quarter-rate
-ceiling of **792,723,456** beyond the [four-leaf construction](quarter-block-anchor.md)
-to field orders below
-$68770345248463737470024803523479887446975366909187226323555075791077513363456$. At half rate,
+[Bounding the opposite signatures](bounded-opposite-palette.md) extends
+the [paired-target](quarter-paired-targets.md) quarter-rate ceiling of
+**792,723,456** to field orders from $2^{254}$ up to but excluding
+$68780724271634431287498827087055125251718281701899335370446535927681171587072$.
+[Allocating multiple hits](quarter-multihit-staircase.md) gives
+**792,723,455** from $2^{254}$ up to but excluding
+$34139637968562887330542428132017158847831967947978157083548567206281900720128$.
+The first interval includes the BLS scalar field. Both results use
+the supplied smooth domain and every positive interleaving width.
+At half rate,
 [159 field intervals](mca-pole-intervals.md) refine the two uniform
 ceilings for intermediate field orders. An alternative proof using
 [balanced discriminant weights](mca-balanced-discriminant.md)

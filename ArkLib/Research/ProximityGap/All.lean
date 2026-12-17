@@ -199,6 +199,7 @@ import ArkLib.Research.ProximityGap.Frontier.BoundaryListMcaSeparation
 import ArkLib.Research.ProximityGap.Frontier.BoundaryLowerRates
 import ArkLib.Research.ProximityGap.Frontier.BoundaryPairSeparation
 import ArkLib.Research.ProximityGap.Frontier.BoundarySecurityBudget
+import ArkLib.Research.ProximityGap.Frontier.BoundedOppositePalette
 import ArkLib.Research.ProximityGap.Frontier.BoundedRationalEliminant
 import ArkLib.Research.ProximityGap.Frontier.BranchHessianIdeal
 import ArkLib.Research.ProximityGap.Frontier.BudgetOneProduction
@@ -1621,6 +1622,7 @@ import ArkLib.Research.ProximityGap.Frontier.QuarterJointTwoExtension
 import ArkLib.Research.ProximityGap.Frontier.QuarterLabelInterval
 import ArkLib.Research.ProximityGap.Frontier.QuarterMu64DihedralExclusion
 import ArkLib.Research.ProximityGap.Frontier.QuarterMu64Mu128CyclicExclusion
+import ArkLib.Research.ProximityGap.Frontier.QuarterMultiHitStaircase
 import ArkLib.Research.ProximityGap.Frontier.QuarterNinthBand
 import ArkLib.Research.ProximityGap.Frontier.QuarterNonToricConjugatePhase
 import ArkLib.Research.ProximityGap.Frontier.QuarterOppositeEdgeCharacters

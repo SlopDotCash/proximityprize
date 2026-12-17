@@ -1,5 +1,16 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Quarter-rate failure witnesses in two field intervals.**
+[Allocating several sites to each locator value](quarter-multihit-staircase.md)
+gives a first MCA failure of at most **792,723,455 errors** on smooth
+length-$2^{30}$ grids for $2^{254}\le q<3.4139\cdot10^{76}$, with
+the exact larger cutoff and ten field ranges in the note.
+[Bounding opposite signatures](bounded-opposite-palette.md) extends the
+**792,723,456** ceiling past $6.8780\cdot10^{76}$. Both hold at every
+positive width. The BLS ceiling stays unchanged. Lean checks the field
+examples, arithmetic, collision implications and degree obstruction.
+The support counts use exact finite replays and the assembly is written.
+
 **2026-12-17 · Quarter-rate MCA safety reaches 588,148,622 errors in the written proof.**
 [A separate interpolation space for joint degree two](quarter-joint-two-extension.md)
 adds **11,800** safe errors at every positive width on injective grids
