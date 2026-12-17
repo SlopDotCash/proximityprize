@@ -893,6 +893,7 @@ import ArkLib.Research.ProximityGap.Frontier.JohnsonJetDimension
 import ArkLib.Research.ProximityGap.Frontier.JohnsonJetRoom
 import ArkLib.Research.ProximityGap.Frontier.JohnsonQuarticDomain
 import ArkLib.Research.ProximityGap.Frontier.JohnsonQuarticMca
+import ArkLib.Research.ProximityGap.Frontier.JointBoundaryList
 import ArkLib.Research.ProximityGap.Frontier.JointCapsHalf
 import ArkLib.Research.ProximityGap.Frontier.JointContactBudget
 import ArkLib.Research.ProximityGap.Frontier.JointHeightBudget
