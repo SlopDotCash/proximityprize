@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Accidental split pencils at the production shape reach p = 9697 on 32 sites.**
+[A characteristic-0 norm test lists every accident prime at once](split-pencil-accident-census.md).
+On $\mu_{16}$ the largest primes with an accidental three-full-fibre pencil are 449, 337 and 17
+for degrees 3, 4, 5, over all primes. On $\mu_{32}$ at degree $6=n/4-2$, a reflection exchanging
+two fibres gives an accident at $p=9697$, against the previous 1153, so "$p>n^C$ implies the
+characteristic-zero classification" fails at the production shape for every $C\le2.65$. The tail
+comes from strata with about half the conditions. Exact computations and a short written lemma;
+no transfer statement and no endpoint moves.
+
 **2026-12-17 · The binary Paley test for four-head lists is a random filter.**
 The quadratic-character test for punctured four-head lists is a
 2-descent with the Paley matrix as its Rédei matrix. [Solving the marked

@@ -1,0 +1,195 @@
+# Accidental split pencils on mu_16 and mu_32: complete prime lists and where the tail comes from
+
+Lane 03 of the 2026-12-16 swarm ([log](swarm-2026-12-16-transfer-overdetermined.md)). Setting of
+[the separating-inputs survey](surveys/2026-11-29-transfer-separating-inputs.md): `n = 2^nu`,
+`p = 1 mod n`, `g` a primitive `n`-th root of unity in `F_p`, a *pencil of degree `d`* is a
+triple `T = (A, B, C)` of disjoint `d`-subsets of `Z/n` whose monic locators
+`Z_S(X) = prod_{s in S} (X - g^s)` are linearly dependent. An *accident* is an `F_p` pencil that
+is not the reduction of a characteristic-0 pencil.
+
+Nothing here proves a transfer theorem or moves a benchmark endpoint. The results are exact
+computations at `n = 16, 32` and one short written argument.
+
+## Summary
+
+1. **All primes at once [P + C].** For a fixed triple the primes at which it is an accident are
+   the prime factors of an explicit integer computed in characteristic 0. Running over all
+   triples gives the complete list of accident primes, with no bound on `p`. At `n = 16` the
+   largest accident primes are **449, 337, 17** for `d = 3, 4, 5`. The per-prime census over all
+   primes `p = 1 mod 16` below 70,000 returns the same prime sets.
+2. **Production shape `d = n/4 - 2` at `n = 32` [C].** Among triples with a reflection symmetry
+   (all four reflection strata, all primes), the largest accident prime is **9697**, attained by
+   one Galois class with a reflection exchanging two fibres. The previous largest accident at this
+   shape was 1153 ([survey, section 6.1](surveys/2026-11-29-transfer-separating-inputs.md)).
+   So "`p > n^C` implies the characteristic-0 classification" is false at the production shape
+   for every `C <= log 9697 / log 32 = 2.65` (previously 2.03).
+3. **The tail is the reflection strata [C + H].** Inside each stratum the accident counts fall
+   like `p^{-r}` with `r` the stratum's number of conditions (`d - 1` generic, about `(d - 1)/2`
+   or `(d - 2)/2` with a reflection). The largest accident primes at `n = 32` all come from the
+   strata with fewest conditions. The largest generic (trivial-stabiliser) accident found at
+   `(32, 5)` is 4801 (Case II, equal fibre products); the reflection stratum reaches 9697.
+4. **Obstruction group [P + C].** Every triple has a finitely generated abelian group `Q(T)`,
+   computed from `T` alone in characteristic 0, such that `T` is a pencil modulo `P` iff the
+   reduction map of the cyclotomic units at `P` factors through `Q(T)`. For generic accidents
+   `Q(T) = Z/n + Z/(p - 1)` exactly. No accidental class in the complete `(32, 5)` census with
+   finite `Q(T)` in the `(32, 5)` census is a pencil at two different rational primes (15,450
+   classes).
+5. **Direction (c) of the lane brief is closed [P]** (last section).
+
+## 1. All primes at once
+
+For disjoint `A, B` and `x, y` outside `A u B` put, in `Z[zeta]` with `zeta = zeta_n`,
+```
+delta(x, y) = Z_B(zeta^x) Z_A(zeta^y) - Z_B(zeta^y) Z_A(zeta^x).
+```
+**Lemma.** Let `P | p` be a prime of `Z[zeta]` with `p` odd, and let `g` be the image of `zeta`.
+Then `T = (A, B, C)` is a pencil modulo `P` iff `P` divides `delta(c_1, c)` for every `c in C`.
+Consequently `p` divides `G(T) = gcd_{c in C} N(delta(c_1, c))`, and `G(T) = 0` iff `T` is a
+characteristic-0 pencil.
+
+*Proof.* `Z_A(zeta^c)` for `c` outside `A` is a product of differences of distinct `n`-th roots of
+unity, which divide `n`, so it is a unit modulo `P`. Hence `P | delta(c_1, c)` says
+`Z_B/Z_A` takes the same value at `g^{c_1}` and `g^c`. If `Z_B/Z_A = -alpha/beta` on all of `C`,
+then `alpha Z_A + beta Z_B` (of degree at most `d`, leading coefficient `alpha + beta`) vanishes
+on `C`. It is not identically zero because `Z_A, Z_B` are coprime and `alpha, beta` are not both
+zero, and `alpha + beta != 0` since otherwise a nonzero polynomial of degree below `d` would have
+`d` roots. So it equals `(alpha + beta) Z_C`, a pencil. The converse is immediate. The same
+argument in `Q(zeta)` gives the characteristic-0 statement. `N(delta)` is an integer multiple of
+`N(P) = p` when `P | delta`. QED.
+
+**Completeness.** The affine maps `x -> u x + t` (`u` odd) act on triples. The rotation
+`x -> x + t` multiplies all points by `g^t` and maps pencils modulo `P` to pencils modulo `P`;
+`x -> u x` corresponds to the Galois automorphism `zeta -> zeta^u`, which maps pencils modulo `P`
+to pencils modulo another prime above the same `p`. So the set of rational
+primes at which some triple of an orbit is an accident depends only on the orbit, and it is
+enough to let `A` run over orbit representatives and `B, C` over everything else. For each
+candidate `p = 1 mod n` dividing `G(T)` the script tests all `n/2` primitive roots `g` directly.
+
+Implementation: `allprimes.py` (all triples), `sym_allprimes.py` (reflection strata),
+`scripts/probes/transfer_overdetermined/`. Norms are resultants with `x^{n/2} + 1` in python-flint.
+Factors `q < 10^4` with `q != 1 mod n` are stripped before factoring.
+
+### Results at n = 16 (all triples, all primes)
+
+| `d` | primes with an accident | largest |
+|---:|---|---:|
+| 3 | 17, 97, 113, 193, 337, 353, 449 | 449 |
+| 4 | 17, 97, 113, 337 | 337 |
+| 5 | 17 | 17 |
+
+Cross-check: `penum` over every prime `p = 1 mod 16` below 70,000 (`outputs/x16_<d>.txt`) finds accidents
+at exactly these primes. The survey's census reached 4,993 and 65,537 and agrees.
+
+### Reflection strata at n = 32 (all primes)
+
+Every reflection of `Z/n` is conjugate by a rotation to `sigma_0(x) = -x` (fixed points `0`,
+`n/2`) or `sigma_1(x) = 1 - x` (none). Strata: `swap_s` (`sigma_s` fixes `A` and exchanges `B`,
+`C`) and `fix_s` (`sigma_s` fixes all three fibres). Number of accident classes under the affine
+group, by prime:
+
+| `(n, d)` | stratum | primes (affine classes) | largest |
+|---|---|---|---:|
+| (32, 5) | swap0 | 97 (245), 193 (53), 257 (35), 353 (22), 449 (6), 577 (5), 641 (5), 673, 769 (2), 929 (2), 1153 (2), 1249, 1601 (2), 2081, 9697 | **9697** |
+| (32, 6) | swap0 | 97 (351), 193 (85), 257 (38), 353 (17), 449 (20), 577 (3), 641 (6), 673 (9), 929 (3), 1153 (2), 1217, 1249, 1889, 2017, 4673, 5569, 7681, 9697 | **9697** |
+| (32, 6) | swap1 | 97 (20), 193 (4), 449 | 449 |
+| (32, 6) | fix0 | 97 (84), 193 (26), 257 (11), 353 (7), 449 (6), 577, 641 (3), 673, 1153, 1889, 2657 | 2657 |
+| (32, 6) | fix1 | 97 (156), 193 (45), 257 (17), 353 (16), 449 (8), 577 (5), 641, 673 (2), 769 (2), 929 (2), 1153, 1217, 1409 (3), 1889 (2), 2017, 2113, 5953 | 5953 |
+
+(Unmarked counts are 1.) `verify_certs.py` checks the large-prime certificates with the standard
+library only: the `F_p` dependence at the stated `g` and the failure of dependence over
+`Z[zeta_32]`. The `(32, 6, 9697)` certificate is
+`A = {0, 2, 6, 16, 26, 30}`, `B = {1, 3, 7, 15, 22, 28}`, `C = {4, 10, 17, 25, 29, 31}`,
+`g = 2741`; it is unramified at `0` and `infinity` and `sigma_0` fixes `A` and exchanges `B, C`.
+The four triples with this `A` listed in the output are two pairs of Galois conjugates of one
+affine class.
+
+## 2. Condition counts and the tail
+
+For a reflection `sigma(x) = s - x` exchanging `B` and `C`, a direct computation gives
+`R(sigma x) = kappa / R(x)` for `R = Z_C/Z_B` and `kappa = g^{sum C - sum B}`. So on a
+`sigma`-stable `A` the condition "`R` constant on `A`" reduces to one condition per `sigma`-orbit
+in `A` other than a chosen base point, plus at most one sign condition: `(d - 1)/2` conditions
+for odd `d`, `(d - 2)/2` plus a sign for even `d` with both fixed points in `A`, `d/2` for
+fixed-point-free `A`. This is the count the identities survey used for its inversion family.
+
+Observed decay (affine classes per prime): the generic `(32, 5)` census class counts at
+`p = 97, 193, 353` are 14373, 1003, 95, ratios `2^{3.84}` per doubling of `p` (expected
+`2^4`). The `(32, 5)` swap0 counts 245, 53, 22 fall by about `2^{2.2}` per doubling (expected
+`2^2`). With `N_s` triples in a stratum carrying `r_s` conditions the expected number of
+accidents above `X` is about `N_s X^{1 - r_s} / ((r_s - 1) log X)` per residue class; strata with
+`r_s = 2` therefore reach much further than the generic stratum at `n = 32`. This is
+consistent with every largest prime above: 9697 at `(32, 5)` and `(32, 6)` both come from
+`r = 2` strata.
+
+[H] At production the same bookkeeping gives every reflection stratum about `n/8` conditions and
+about `exp(n H / 2)` triples, so the reflection strata have the same critical prime
+`exp(H(theta)/theta)` (about 256 at `theta = 1/4`) as the generic stratum, with a tail that is
+negligible because `r` is huge. The heavy tails at `n = 32` are a small-`n` effect of `r <= 3`.
+This is a heuristic; nothing here bounds the number of accidents at a given prime.
+
+The multiplicative rank of the relation lattice (Section 3) does not see every reduction of the
+condition count: the generic `(32, 5, 4801)` accident has full rank 4 but equal fibre products
+(Case II), which removes one additive condition, as the identities survey observed.
+
+## 3. The obstruction group Q(T)
+
+Write `eps_r = 1 - zeta^r` (`r` odd, `1 <= r < n/2`); these are multiplicatively independent
+modulo roots of unity and every difference `zeta^x - zeta^y` is `zeta^t prod eps_r^{e_r}` with
+explicit integers (from `1 - Y^{2^a} = prod_{w^{2^a} = 1} (1 - wY)`). Let `Cyc~ = Z^{n/4} + Z/n`
+be the abstract group on these symbols, and `Lambda~(T)` the subgroup generated by the exponent
+vectors of `R(x)/R(y)` for `x, y` in one fibre (all three fibres, with the matching ratio). Then
+`T` is a pencil modulo `P` iff the reduction homomorphism `Cyc~ -> F_p^*` kills `Lambda~(T)`
+(this is the definition of a pencil rewritten; `pog.py --selftest` checks it against the direct
+test on random triples and the eight certificates). Put `Q(T) = Cyc~ / Lambda~(T)`; `Lambda~(T) = 0` iff `T` is a characteristic-0 pencil. If `Lambda~(T)` has full
+rank, `Q(T)` is finite and every accident prime satisfies `M_P | exp Q(T)`, where `M_P` is the
+order of the image of the cyclotomic units (`M_P = p - 1` at every census prime).
+
+Computed for all 15,897 accidental classes of the `(32, 5)` census over the primes
+`p = 1 mod 32` below 78,017 (`qtype.py`, `outputs/qtype_32_5.txt`): 12,437 (78%) have
+`Q(T) = Z/32 + Z/(p - 1)` exactly, i.e. the relation vectors of the triple generate the whole
+kernel of reduction at `P`; 3,013 have another finite `Q`; 447 (mostly reflection-symmetric) have
+`Q` of positive free rank. For the 15,450 classes with finite `Q`, every prime
+`q = 1 mod 32` with `(q - 1) | exp Q(T)` was tested directly (`multi.py`): no class is a pencil at
+two rational primes. Together with the Teichmueller-depth result of the wild-padic lane, accidents
+behave like transversal, isolated solutions.
+
+## 4. Direction (c) is closed for unramified pencils [P]
+
+Section 7(D) of the theory note suggests moving an unramified pencil to one with large `e_inf`
+so that the Lagrange-weight identity gives more vanishing power sums. Let `phi = Z_A/Z_B`;
+`e_0, e_inf` are its ramification indices at the source points `0, infinity`.
+
+1. A Moebius change of the target does not change source ramification. Choosing another pair of
+   fibres as numerator and denominator is such a change.
+2. For a Moebius map `N` of the source mapping `mu_n` onto itself, `phi o N` is again a pencil
+   with fibres in `mu_n`, and its index at `0` is that of `phi` at `N(0)`. Points of `mu_n` are
+   unramified (the fibres are simple), so a gain needs a ramification point outside `mu_n`.
+   Accidents are simply branched over `2d - 2` points (wild-padic lane, seed (c), [C]), so every
+   index is at most 2 and the identity reaches at most `j < 4`. Over `C` the maps preserving
+   `mu_n` (`n >= 3`) are dihedral and fix or swap `0, infinity`. A source map not preserving
+   `mu_n` loses the hypothesis that the fibres lie in `mu_n`.
+3. Composing with `x -> x^k` multiplies `e_0, e_inf` by `k`, but the fibres become `x^k`-preimages:
+   their `j`-th power sums vanish unless `k | j`, and equal `k` times the `(j/k)`-th power sums of
+   the original fibres otherwise. The new identities for `j < 2k` reduce to the old `j = 1`.
+
+So for unramified pencils (every accident in the tree and here) the identity gives only `j = 1`.
+
+## Reproduce
+
+```
+cd scripts/probes/transfer_overdetermined
+python3 allprimes.py 16 3 16          # likewise d = 4, 5; about a minute each
+python3 sym_allprimes.py 32 6 swap0 16   # strata swap0 swap1 fix0 fix1; minutes
+python3 verify_certs.py
+python3 pog.py --selftest
+python3 qtype.py RAWDIR 32 5; python3 multi.py RAWDIR 32 5   # RAWDIR: penum census files
+bash census_job.sh                     # per-prime penum census (hours, 16 threads)
+```
+Saved outputs are in `outputs/`.
+
+## What is not proved
+
+No transfer statement at any production shape. The complete lists cover `n = 16` and the
+reflection strata at `n = 32`. For trivial-stabiliser triples at `n = 32` the evidence is the
+per-prime census, which is complete only up to its stated bound. The condition-count model is a
+heuristic.

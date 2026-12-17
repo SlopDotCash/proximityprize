@@ -1,0 +1,2 @@
+p=17 classes=1 accidents=1  (2, (2, 4, 4), 4, 2):1
+TOTAL (r_min, stab): [((2, 2), 1)]
