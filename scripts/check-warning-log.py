@@ -132,7 +132,10 @@ def _load_source_inventory(path: Path) -> set[str] | None:
             _read_regular_text(path),
             object_pairs_hook=_object_without_duplicate_keys,
         )
-    except (OSError, UnicodeDecodeError, ValueError) as error:
+    except (OSError, UnicodeDecodeError, ValueError, RecursionError) as error:
+        # RecursionError too: a deeply nested inventory raises it from the
+        # JSON decoder, not JSONDecodeError, and it must take the same
+        # clean gate-error path instead of a traceback.
         # UnicodeDecodeError too: a stray non-UTF-8 byte raised it before
         # JSON parsing, crashing the gate with a traceback instead of
         # this clean error. ValueError covers JSONDecodeError and the
