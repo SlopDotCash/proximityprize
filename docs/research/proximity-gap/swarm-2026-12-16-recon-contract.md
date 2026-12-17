@@ -160,3 +160,17 @@ Resolved the open "flagged for a body read" item. The ePrint PDF is Cloudflare-w
 - **Characteristic threshold** `p₀(ρ) = max{d(ρ), k}`, `d = deg_{Y,Z}(Q)` a constant in `ρ` only. Sub-`2^256` in the sponsor regime (dominated by `k`), so NOT binding.
 - **List constant** `C = 2ρ d (d + (1−ρ)/(α−ρ))`, bound `C·n`.
 - **Comparison vs blsListFloor** (radii 0.3207 / 0.5500 / 0.7016 / 0.8009): Gabizon best radii `1−α*` = 0.3101 / 0.5312 / 0.6809 / 0.7816 — **below every floor at all four rates**. Moves no list lower end. So NO conditional Lean theorem imported (the brief's condition "if it beats them" is not met). This matches the campaign note that the in-tree lower ends are limited by (a stronger, site-adapted, multi-derivative) hidden-derivative interpolation; this single-first-derivative note is strictly inside them.
+
+
+## Round 2 (2026-12-17): six HDX/expander/rigidity ids read (deliverable (1) closed)
+
+Digest: [hdx-six-triage-2026-12-17.md](../../kb/hdx-six-triage-2026-12-17.md) [abstract]. All six are on arXiv (not Cloudflare-walled); fetched from the box. **None touches RS list-decoding or MCA on a smooth multiplicative coset `μ_n`; none moves a window endpoint.** As the brief predicted. Summary:
+
+- 2603.24788 Algebraic Expander Codes — RS-local Tanner codes on an `AGL(1,F)` orbit (affine, not multiplicative); construction, no list/MCA bound.
+- 2612.16305 Multiplicative LTCs on coset complexes — HDX/Kaufman-Oppenheim LTCs with the Schur-product property; most adjacent (protocol primitive), but a tensor/polynomial code on an HDX, not RS on `μ_n`; no beyond-Johnson list size.
+- 2606.22472 Quantum CCZ codes — quantum CSS; irrelevant.
+- 2612.18599 CharRigid — **matrix rigidity** (circuit-complexity homonym, NOT Step-B rigidity); its **Paley** matrix is a rigidity construction, NOT the lane-12 Paley structure. Flag homonyms for lanes 02 and 12.
+- 2612.22155 k-Clique inapproximability — uses a Frobenius-twisted RS variant for coordinate isolation; different objective, no list bound.
+- 2612.00841 Fifth-power lower bounds for products of bounded-degree polynomials over F_p — Boolean-predicate lower bound; same lower-bound *genre* as the cubic/quartic benefit bound (lanes 07/08) but different objects; nothing transfers directly.
+
+Deliverable (1) is now complete: the six were the only unread items.
