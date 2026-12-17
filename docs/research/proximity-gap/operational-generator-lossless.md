@@ -101,16 +101,18 @@ inherits the existing legacy bridge's finite-alphabet assumptions.
 [OperationalGeneratorProduction](../../../ArkLib/Research/ProximityGap/Frontier/OperationalGeneratorProduction.lean)
 applies the result to the four certificates in
 [McaProjectionProduction](../../../ArkLib/Research/ProximityGap/Frontier/McaProjectionProduction.lean).
-For every injective grid of length $2^{30}$ over a prime at least the
-BLS scalar prime, interleaving preserves the exact error of each generator
+The [absolute count](field-size-projection.md) extends the conclusion to
+every finite field of characteristic at least the dimension and order
+above $\lfloor P_{\rm BLS}/2^{128}\rfloor$. On every injective grid of
+length $2^{30}$, interleaving preserves the exact error of each generator
 through the following error counts.
 
 | Rate | Errors through which equality holds |
 |---|---:|
-| 1/2 | 332,964,310 |
-| 1/4 | 575,795,696 |
-| 1/8 | 738,374,265 |
-| 1/16 | 846,719,714 |
+| 1/2 | 334,447,656 |
+| 1/4 | 576,430,941 |
+| 1/8 | 739,320,306 |
+| 1/16 | 847,967,370 |
 
 These are sufficient radii inherited from scalar line estimates.
 The error of another generator at those radii could be larger than

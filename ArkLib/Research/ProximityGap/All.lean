@@ -567,6 +567,7 @@ import ArkLib.Research.ProximityGap.Frontier.FejerPeriodAlignment
 import ArkLib.Research.ProximityGap.Frontier.FermatPowerMoment
 import ArkLib.Research.ProximityGap.Frontier.FiberReverseRatio
 import ArkLib.Research.ProximityGap.Frontier.FieldListAtMinimumDistance
+import ArkLib.Research.ProximityGap.Frontier.FieldSizeProjection
 import ArkLib.Research.ProximityGap.Frontier.FieldUniformMcaCeilings
 import ArkLib.Research.ProximityGap.Frontier.FieldUniformMcaIntervals
 import ArkLib.Research.ProximityGap.Frontier.FifteenCrossings

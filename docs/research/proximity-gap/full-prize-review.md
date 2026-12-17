@@ -264,7 +264,9 @@ and the earlier lower-rate witnesses.
 At each of the four rates, [full maximum list sizes](../../../ArkLib/Research/ProximityGap/Frontier/McaProjectionProduction.lean)
 agree at all positive widths through **435,659,284**, **690,868,655**,
 **839,422,201** and **927,300,165** errors respectively. This holds for
-every injective grid of length $2^{30}$ over every prime $p\ge P_{\rm BLS}$.
+every injective grid of length $2^{30}$ over [any finite field](field-size-projection.md)
+of characteristic at least the dimension and order above
+$\lfloor P_{\rm BLS}/2^{128}\rfloor$, including both named primes.
 These radii concern equality across widths. The value of the common maximum
 can still exceed the list budget.
 

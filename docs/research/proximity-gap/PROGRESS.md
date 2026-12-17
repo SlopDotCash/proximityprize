@@ -17,6 +17,15 @@ holds at every positive width. The 183,828-shape replay includes the
 exceptional and survivor charges. Lean checks the chamber and selected
 arithmetic steps. The geometric proof remains written.
 
+**2026-12-17 · Both named primes inherit the full list comparisons.**
+A [direct exceptional-set count](field-size-projection.md) extends the
+four scalar versus interleaved list equalities to any finite field of
+characteristic at least the code dimension and order above the BLS
+128-bit budget. On the second prime at quarter rate the comparison
+reaches **690,868,655** errors. Lean also proves exact preservation
+of each generator’s own error through the corresponding line radius.
+The count alone gives 31 and 32 bits on the two named primes.
+
 **2026-12-17 · Stronger list floors at the two lower rates.**
 At length $2^{30}$ the [constant jet-factor caps](flag-lower-rates.md)
 give first failure at least **753,993,936** and **860,761,853** errors
