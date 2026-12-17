@@ -163,3 +163,23 @@ inequality. [FocusedMass](../../../ArkLib/Research/ProximityGap/Frontier/Focused
 sums the pointwise quotient bounds over complete blocks of deficits.
 The pointwise estimates themselves remain to be connected to the
 evaluation spaces in Lean.
+
+## Formal reduction for regular marked families
+
+The [quotient dimension calculation](../../../ArkLib/Research/ProximityGap/Frontier/FocusedQuotient.lean),
+[cofactor division](../../../ArkLib/Research/ProximityGap/Frontier/FocusedEscape.lean)
+and [layer estimate](../../../ArkLib/Research/ProximityGap/Frontier/FocusedLayer.lean)
+give the [ten cofactor comparisons](../../../ArkLib/Research/ProximityGap/Frontier/FocusedCofactors.lean)
+from filtration, lattice and geometric estimates. An alternative
+[contact matrix argument](../../../ArkLib/Research/ProximityGap/Frontier/FocusedDirect.lean)
+bypasses the filtration assumption. It gives the
+[regular-family cap](../../../ArkLib/Research/ProximityGap/Frontier/FocusedReduction.lean)
+from two numerical inequalities and a proper-section estimate per test.
+
+For a prime factor of positive last degree, [properness survives
+localization](../../../ArkLib/Research/ProximityGap/Frontier/FocusedProper.lean).
+The [jet substitution](../../../ArkLib/Research/ProximityGap/Frontier/FocusedSection.lean)
+then transfers the two degree bounds and vanishing to the rational
+function field. The [two-equation dimension bound](../../../ArkLib/Research/ProximityGap/Frontier/SectionHilbert.lean)
+gives a finite step toward the geometric estimate. The incidence
+argument, counts and terminal population estimates remain inputs.

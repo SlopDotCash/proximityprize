@@ -88,7 +88,7 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
 | 1/2 | 344,856,825 | 520,093,677 | 520,093,638 |
-| 1/4 | 588,148,623 | 792,723,457 | 792,723,456 |
+| 1/4 | 588,168,623 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,799,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 860,151,825 | 1,000,341,505 | 1,000,341,505 |
 
@@ -141,6 +141,13 @@ safe errors to the [two-contact bound](quadratic-contact-rebates.md).
 This holds on all injective grids. Lean checks the terminal comparisons
 and budget subtraction. The geometry remains written and the finite
 case split uses an exact integer and rational replay.
+
+At quarter rate, [retaining high-order contacts](quarter-high-tail.md)
+adds **20,000** safe errors. The discriminant estimate uses every site
+of order at least six. A separate charge pays for restricting the
+local order reduction to orders six and seven. The independent replay
+checks all 64,360 terminal triples. Lean checks the forcing inequalities,
+the graph charge and the budget.
 
 The [enlarged joint-degree-two comparison](quarter-joint-two-extension.md)
 adds another **11,800** safe errors at quarter rate. The full written
@@ -353,7 +360,7 @@ unresolved tests are $a$ through $b-1$.
 
 | Rate | MCA lower bound | MCA upper bound | List lower bound | List upper bound |
 |---|---:|---:|---:|---:|
-| 1/2 | 334,677,596 | 520,093,680 | 347,761,964 | 524,287,996 |
+| 1/2 | 334,677,596 | 520,093,677 | 347,761,964 | 524,287,996 |
 | 1/4 | 576,699,986 | 792,723,457 | 594,658,991 | 794,820,609 |
 | 1/8 | 739,433,444 | 926,941,185 | 756,446,319 | 931,135,489 |
 | 1/16 | 848,180,423 | 1,000,341,505 | 862,745,374 | 1,002,438,657 |
@@ -364,8 +371,8 @@ upper part of the field band. The pinned agreement argument shortens the
 Taylor prefix of each cut by the number of shared sites. At all four rates,
 elimination continues on singular solutions to an ordinary root count.
 For $p<2^{255}$ the half-rate list ceiling becomes **524,287,975** and
-the MCA ceiling becomes **520,093,656**. At the BLS scalar prime the
-half-rate ceilings drop further to **520,093,649** for MCA and
+the MCA ceiling becomes **520,093,643**. At the BLS scalar prime the
+half-rate ceilings drop further to **520,093,634** for MCA and
 **524,287,964** for list decoding.
 
 The [positive-jet cover](positive-jet-covers.md) counts rows and columns
@@ -381,7 +388,8 @@ rate. The two steps together add **226,215**, **264,736**, **100,914** and
 per top-jet derivative adds **3,724**, **3,850**, **3,398** and **3,132**
 safe errors across the four rates.
 The [padded transfer](padded-deep-mca.md) supplies the MCA failures, with
-[weighted masks at half rate](../../../ArkLib/Research/ProximityGap/Frontier/McaPoleProduction.lean).
+[parent-dependent prices](mca-pole-adjacency.md) in the
+[half-rate proof](../../../ArkLib/Research/ProximityGap/Frontier/McaPoleProduction.lean).
 The list proof combines [a decreasing degree cap](staircase-lists.md),
 [triangular contact in order-three interpolation](triangular-three.md)
 with [both orientations and optimized scores](oriented-stronger.md), the [cubic construction](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)

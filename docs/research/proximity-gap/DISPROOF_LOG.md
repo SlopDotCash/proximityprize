@@ -152,6 +152,26 @@ A separate failure in the first iterated overlap calculation came
 from evaluating slopes per grid tick at unscaled coordinates.
 The [corrected check](iterated-sublists.md) verifies the interpolants
 at their defining vertices. Only the corrected thresholds are used.
+
+## 2026-12-17 · Counting signs and correlated strides
+
+The [quarter-target count](mca-quarter-slots.md) requires 207,737
+distinct sign slots in its counting model. The 21st extra agreement
+would permit only 199,728. At [one prime](mca-pole-obstruction.md), arbitrary observations on both pole fibres still cannot supply that agreement for the external evaluation construction.
+For Paley, the [short-stride model](paley-stride-obstruction.md)
+matches the moment bounds while allowing large row correlations
+on each individual arc. It lacks the shared-row sign identities of
+an actual Paley matrix.
+
+## 2026-12-14 · Two limits on counting arguments
+
+The [constant-seven mask count](mca-pole-limit.md) falls short of
+gain 21 even with the best 99,864 patterns under its uniform
+two-value charge. Other target choices and a count of actual values
+remain possible. For Paley, a [rational construction](paley-corner-obstruction.md)
+retains density $1/8$ under the corner restrictions. Iterating those
+restrictions alone misses the prime-field input needed for a power saving.
+
 ## 2026-12-14 · Two limits of the derivative product estimate
 
 In the [projected volume formula](mca-derivative-products.md) §3
