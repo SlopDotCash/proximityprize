@@ -105,7 +105,7 @@ gives
 $$
 \begin{aligned}
  M\binom{b+3}3\le{}&
-  [z^m](1-z)^{-b-1}\prod_{e\in p_U}(1-z^{1+e})^{-1}\\
+  [z^m]\,(1-z)^{-b-1}\prod_{e\in p_U}(1-z^{1+e})^{-1}\\
   &-\binom{b+m}b+\binom{b+s+3+g(p_V)}b .                    \tag{4}
 \end{aligned}
 $$

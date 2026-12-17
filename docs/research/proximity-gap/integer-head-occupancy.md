@@ -229,7 +229,7 @@ $K=70020$ and second slope plane 76 fails its full-core nine-head row,
 with bill 2151226467. This only limits those choices.
 
 This work makes no low-degree exterior-kernel or low-zero multiplier
-assumption. The earlier [exterior correspondence](exterior-direction-correspondence.md)
+assumption. The earlier exterior correspondence
 still needs a theorem extracting a controlled direction from arbitrary
 witnesses. That predecessor problem is not closed here. The new integer
 inequality improves a different unrestricted surface calculation.
