@@ -94,7 +94,10 @@ Both coefficients are nonnegative. It suffices at every site to have
 
 Averaging and summing the marked term now exceeds the degree of
 the minor. [Lean checks this implication](../../../ArkLib/Research/ProximityGap/Frontier/McaTwoMarkBounds.lean)
-using finite mark sets. The scale, grouping, weights and intercept
+using finite mark sets. A [degree cutoff proof](mca-signed-dimension.md)
+now takes the same inequalities directly to a section outside the
+multiples, given the evaluation and shifted chart conditions. The
+scale, grouping, weights and intercept
 are fixed before considering individual sites. Hold all local data
 fixed when comparing $h=d$ and $h=1640$. Both scalar caps reach the
 jet caps. Thus $M$, $K-\theta M$ and the left side of (H) are affine

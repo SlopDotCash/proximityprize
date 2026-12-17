@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · A finite-dimensional proof of the signed comparison.**
+[Counting polynomial coefficients](mca-signed-dimension.md) gives the
+summed degree inequality by projecting onto marked Taylor coefficients.
+The common cutoff cancels exactly. Lean checks interpolation, the
+subtraction of the shifted rank and existence of a section outside
+the multiples under the two marked budgets and local tests. Applying
+this to the production factors still needs the concrete evaluation
+and chart calculations. This changes the proof, with no new threshold.
+
 **2026-12-17 · Twelve sites support at most nineteen triples.**
 Over any field, with no four collinear, the corresponding thirteen-site
 cap is 24. The [proof](plane-twelve-exclusion.md) reduces 440 rooted

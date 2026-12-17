@@ -396,5 +396,7 @@ bound the sum of ordinary orders at marks and transfer the absence
 of the pure term. Finally [contact at each cut](../../../ArkLib/Research/ProximityGap/Frontier/McaContactCut.lean)
 combines this with the actual vertices under the stated divisibilities
 and coefficient recovery inequality. Extraction of the groups from
-the jet coefficient, the recovery matrices, the signed comparison
-and the geometric counts still use written arguments.
+the jet coefficient, the recovery matrices and the geometric counts
+still use written arguments. An independent
+[finite-dimensional proof](mca-signed-dimension.md) gives the summed
+signed comparison in Lean under the kernel and local rank hypotheses.

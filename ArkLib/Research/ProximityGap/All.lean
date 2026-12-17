@@ -1120,6 +1120,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaFullVariationBudget
 import ArkLib.Research.ProximityGap.Frontier.McaGridDiscriminant
 import ArkLib.Research.ProximityGap.Frontier.McaHalfLayers
 import ArkLib.Research.ProximityGap.Frontier.McaHeightTransfer
+import ArkLib.Research.ProximityGap.Frontier.McaHermiteRows
 import ArkLib.Research.ProximityGap.Frontier.McaHigherVariation
 import ArkLib.Research.ProximityGap.Frontier.McaHilbertCuts
 import ArkLib.Research.ProximityGap.Frontier.McaInfinityDeterminant
@@ -1172,6 +1173,8 @@ import ArkLib.Research.ProximityGap.Frontier.McaSeparantDiscriminant
 import ArkLib.Research.ProximityGap.Frontier.McaSeventeenIncidence
 import ArkLib.Research.ProximityGap.Frontier.McaSharedClip
 import ArkLib.Research.ProximityGap.Frontier.McaSharedPrice
+import ArkLib.Research.ProximityGap.Frontier.McaShiftedRank
+import ArkLib.Research.ProximityGap.Frontier.McaSignedDimension
 import ArkLib.Research.ProximityGap.Frontier.McaSignedHits
 import ArkLib.Research.ProximityGap.Frontier.McaSite
 import ArkLib.Research.ProximityGap.Frontier.McaSiteCredit
