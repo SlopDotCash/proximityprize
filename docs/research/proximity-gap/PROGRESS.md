@@ -1,5 +1,12 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Twelve sites support at most nineteen triples.**
+Over any field, with no four collinear, the corresponding thirteen-site
+cap is 24. The [proof](plane-twelve-exclusion.md) reduces 440 rooted
+completions to three coordinate charts. Lean verifies the polynomial
+contradictions in all characteristics. The incidence classification
+is an exact finite replay and the passage to coordinates is written.
+
 **2026-12-17 · Contact after removing repeated factors.**
 [An ordinary initial term](mca-nested-discriminants.md#4-contact-using-whole-newton-edges)
 gives the full contact estimate at each cut. If it disappears in
