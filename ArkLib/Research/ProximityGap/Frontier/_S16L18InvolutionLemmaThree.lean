@@ -1124,6 +1124,72 @@ theorem card_chords_le_three_charZero (k : ℕ) {p q : F} (h0 : ¬(p = 0 ∧ q =
 
 end Count
 
+/-! ## 11. What IL₃ says about lists at agreement `k + 1`
+
+The survey `surveys/2026-11-29-list-inverse-theorem.md` (Section 0 and Lemma 3.1) writes a
+received word for `RS[μ_n, k]` as a linear functional `Φ` on polynomials (its syndrome), and a
+set `T` of `e = n - k - 1` positions as a *raw member* of the list at agreement `k + 1` iff
+`Φ(Z_T) = 0`, `Z_T` the locator of `T`.  For an `(e - 2)`-set `R` the raw members containing `R`
+are `R ∪ {x, y}` with `Φ(Z_R (X - x)(X - y)) = 0`, i.e. `A xy - B (x + y) + C = 0` with
+`(A, B, C) = (Φ Z_R, Φ (X Z_R), Φ (X² Z_R))`.  The type "other" of Lemma 3.1 is `B ≠ 0`,
+`(A, C) ≠ (0, 0)`, `B² ≠ A C`.  The theorem below is the local step of Theorem R1 with `c = 3`:
+such an `R` lies in **at most three** raw members.  It is proved for an arbitrary linear
+functional on `F[X]` (no degree restriction is needed) and any field of characteristic `0`.
+Theorem R1 itself (the global double count) and Corollary R1 are **not** formalised. -/
+
+section RawMembers
+
+open Polynomial
+
+variable {F : Type*} [Field F] [DecidableEq F]
+
+omit [DecidableEq F] in
+/-- Expansion of `Φ(Z (X - x)(X - y))` for a linear functional `Φ`. -/
+theorem functional_quadratic (Φ : F[X] →ₗ[F] F) (Z : F[X]) (x y : F) :
+    Φ (Z * ((X - Polynomial.C x) * (X - Polynomial.C y)))
+      = Φ (X ^ 2 * Z) - (x + y) * Φ (X * Z) + x * y * Φ Z := by
+  have h : Z * ((X - Polynomial.C x) * (X - Polynomial.C y))
+      = X ^ 2 * Z - (x + y) • (X * Z) + (x * y) • Z := by
+    simp only [smul_eq_C_mul, map_add, map_mul]
+    ring
+  rw [h, map_add, map_sub, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
+
+/-- **Local list bound at agreement `k + 1` (IL₃ form), characteristic `0`.**  Let `Φ` be a
+linear functional on `F[X]` and `Z` a polynomial (the locator of an `(e - 2)`-set `R`), and put
+`A = Φ Z`, `B = Φ (X Z)`, `C = Φ (X² Z)`.  If `(A, B, C)` is of type *other* (`B ≠ 0`,
+`(A, C) ≠ (0, 0)`, `B² ≠ A C`), then at most three two-element sets `{x, y}` of `2^k`-th roots of
+unity satisfy `Φ(Z (X - x)(X - y)) = 0`.  In the survey's language: a non-dihedral `R` lies in
+at most three raw members of the list at agreement `k + 1`.  (No hypothesis that `x, y ∉ R` is
+needed.) -/
+theorem card_rawMembers_le_three [CharZero F] (k : ℕ) (Φ : F[X] →ₗ[F] F) (Z : F[X])
+    (hB : Φ (X * Z) ≠ 0) (hAC : ¬(Φ Z = 0 ∧ Φ (X ^ 2 * Z) = 0))
+    (hdeg : Φ (X * Z) ^ 2 ≠ Φ Z * Φ (X ^ 2 * Z)) (S : Finset (Finset F))
+    (hS : ∀ s ∈ S, ∃ x y, x ≠ y ∧ s = {x, y} ∧ x ^ 2 ^ k = 1 ∧ y ^ 2 ^ k = 1 ∧
+      Φ (Z * ((X - Polynomial.C x) * (X - Polynomial.C y))) = 0) :
+    S.card ≤ 3 := by
+  set A := Φ Z
+  set B := Φ (X * Z)
+  set C' := Φ (X ^ 2 * Z)
+  refine card_chords_le_three_charZero (p := C' / B) (q := A / B) k ?_ ?_ S ?_
+  · rintro ⟨hp, hq⟩
+    rcases div_eq_zero_iff.mp hp with hp | hp
+    · rcases div_eq_zero_iff.mp hq with hq | hq
+      · exact hAC ⟨hq, hp⟩
+      · exact hB hq
+    · exact hB hp
+  · intro h1
+    apply hdeg
+    field_simp at h1
+    linear_combination -h1
+  · intro s hs
+    obtain ⟨x, y, hxy, rfl, hx, hy, h0⟩ := hS s hs
+    refine ⟨x, y, hxy, rfl, hx, hy, ?_⟩
+    rw [functional_quadratic] at h0
+    field_simp
+    linear_combination -h0
+
+end RawMembers
+
 #print axioms prove_sound
 #print axioms stageA_check
 #print axioms stageB_check
@@ -1134,5 +1200,7 @@ end Count
 #print axioms card_chords_le_three_of_classifies
 #print axioms card_chords_le_three
 #print axioms card_chords_le_three_charZero
+#print axioms functional_quadratic
+#print axioms card_rawMembers_le_three
 
 end ArkLib.ProximityGap.Frontier.S16L18IL3

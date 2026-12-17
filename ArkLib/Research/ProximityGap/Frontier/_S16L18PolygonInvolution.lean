@@ -24,11 +24,17 @@ Lemma 2.5).  For a dimension-three Reed–Solomon code this is exactly an MDS(3)
   `involutionDet_mirror` (**M**: a diameter and two chords exchanged by the reflection in it),
   `involutionDet_doubling` (**T**: `{c, cSU}, {cS, cU²}, {cS², -cU}`; on the unit circle, the
   chords joining the points at angles `0, 2α+β`, `α, 2α+2β`, `2α, 2α+2β+γ` with `α+β+γ = π`).
-  None of these families is new: for concurrency points inside the circle they are the "trivial
-  solutions" (arcs a permutation of `U,V,W,U,V,W` with `U+V+W = 1/2`) of Poonen–Rubinstein,
-  *The number of intersection points made by the diagonals of a regular polygon*, SIAM J.
-  Discrete Math. 11 (1998), arXiv:math/9508209, Theorem 4(1); **T** is the arc pattern
-  `U,U,V,V,W,W`, drawn for the 16-gon in their Figure 3.
+  Prior art: the members of **D**, **M**, **T** whose concurrency point lies *inside* the circle
+  are exactly the "trivial solutions" (arcs `U,X,V,Y,W,Z` in cyclic order, `U+V+W = 1/2`,
+  `(X,Y,Z)` a permutation of `(U,V,W)`) of B. Poonen and M. Rubinstein, *The number of
+  intersection points made by the diagonals of a regular polygon*, SIAM J. Discrete Math. 11
+  (1998) 135–156, arXiv:math/9508209, Theorem 4(1): **D** is the arc pattern `U,W,V,U,W,V`,
+  **M** is `U,U,V,W,W,V`, **T** is `U,U,V,V,W,W` (their Figure 3, "a surprising trivial solution
+  for the 16-gon", is a member of **T**).  For `n = 2^ν` their nontrivial families and sporadic
+  solutions need `6 ∣ n` and do not occur.  **P** (parallel classes) is classical.  Their paper
+  treats interior points only: the members of **M** and **T** meeting *outside* the circle (e.g.
+  the 16-gon chords `{1, ζ}, {ζ², ζ¹³}, {ζ³, ζ⁷}`) and the completeness statement below for
+  exterior points and parallel triples are not covered there.
   For the group of `2^ν`-th roots of unity in characteristic `0` these four families are **all**
   the triples of pairwise disjoint pairs in involution (including concurrency outside the circle
   and parallel triples): exact probe `scripts/probes/s16_l18_polygon_concurrency.py`, and

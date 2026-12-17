@@ -44,6 +44,8 @@ otherwise. None of it is a constant-rate capacity statement.
 | `prove_sound` | soundness of the prover (elimination with odd pivots, halving `2y = 0` into `y = 0 or y = n/2`, pairing of a balanced list) in an abstract exponent group | unconditional |
 | `stageA_check`, `stageB_check` | the two kernel computations (`decide +kernel`; 4801 nodes; 256 coset pairs) | unconditional |
 | `bal_of_sum_eq_zero` | from in-tree `LamLeungTwoPow.vanishing_iff_antipodal_coeffs`: a list of `2^(m+1)`-th roots of unity with zero sum is invariant under `x -> -x` as a multiset | unconditional (char 0) |
+| `card_rawMembers_le_three` (round 3) | `F` of characteristic 0, `Phi : F[X] ->_l[F] F` any linear functional, `Z` any polynomial, `(A, B, C) = (Phi Z, Phi (X Z), Phi (X^2 Z))` of type *other* (`B != 0`, `(A, C) != (0, 0)`, `B^2 != A C`): at most three two-element sets `{x, y}` of `2^k`-th roots of unity have `Phi(Z (X - x)(X - y)) = 0` | unconditional (char 0) |
+| `functional_quadratic` | `Phi(Z (X-x)(X-y)) = Phi(X^2 Z) - (x+y) Phi(X Z) + xy Phi(Z)` | unconditional |
 
 `(p, q) != (0, 0)`, `p q != 1` says the Moebius involution `x -> (p - x)/(1 - q x)` is neither
 `x -> -x`, nor degenerate; `x -> c/x` is not of this shape at all. So this is IL_3 of
@@ -51,7 +53,7 @@ otherwise. None of it is a constant-rate capacity statement.
 a point other than the centre and off the circle lies on at most three chords of the regular
 `2^k`-gon.
 
-What it says about lists, so that it is not read as more. The survey's Theorem R1 bounds lists of
+What it says about lists, so that it is not read as more. `card_rawMembers_le_three` is the exact local step of the survey's Theorem R1 with `c = 3`, stated in the survey's own language: with the received word written as its syndrome functional `Phi` and `Z = Z_R` the locator of an `(e-2)`-set `R` (`e = n - k - 1`), the sets `R u {x, y}` with `Phi(Z_R (X-x)(X-y)) = 0` are the raw members of the list at agreement `k + 1` that contain `R` (survey Section 0 and Lemma 3.1), and the theorem says that an `R` of type other lies in at most three of them. That is the only place IL_c enters Theorem R1 ("each other-type `R` lies in at most `c` raw members, so `sum_T nu(T) <= c C`"). The survey's Theorem R1 bounds lists of
 `RS[mu_n, k]` at agreement **exactly `k + 1`** in terms of a constant `c` valid in the involution
 lemma; its Corollary R1 had a `c = 3` column marked "proved for `n <= 256`, conditional on IL_3
 beyond" (rate 1/2 from `n >= 64`, 1/4 from `n >= 512`, 1/8 from `n >= 4096`, 1/16 from
@@ -110,7 +112,7 @@ How the lane's statements relate:
 | statement | status |
 |---|---|
 | Theorem A for concurrency points **inside** the circle (`n = 2^nu`: only D, M, T) | **known**: Poonen-Rubinstein Theorem 4(1) specialised to `n = 2^nu`. D is the arc pattern `(U,W,V,U,W,V)` (opposite arcs equal), M is `(U,U,V,W,W,V)` (a transposition), T is `(U,U,V,V,W,W)` (the identity permutation) |
-| family T | **known**: it is the trivial solution `(U,U,V,V,W,W)`. With points at angles `0, alpha, 2 alpha, 2 alpha + beta, 2 alpha + 2 beta, 2 alpha + 2 beta + gamma`, `alpha + beta + gamma = pi`, the three long diagonals are `{c, cSU}, {cS, cU^2}, {cS^2, -cU}` with `S = e^{i alpha}`, `U = e^{i(alpha + beta)}`. Their Figure 3 ("a surprising trivial solution for the 16-gon", a concurrency point on no line of symmetry) is a member of T |
+| family T | **interior members known, exterior members not**: the members of T whose three chords meet *inside* the circle are the trivial solution `(U,U,V,V,W,W)`. With points at angles `0, alpha, 2 alpha, 2 alpha + beta, 2 alpha + 2 beta, 2 alpha + 2 beta + gamma`, `alpha + beta + gamma = pi`, the three long diagonals are `{c, cSU}, {cS, cU^2}, {cS^2, -cU}` with `S = e^{i alpha}`, `U = e^{i(alpha + beta)}`. Their Figure 3 ("a surprising trivial solution for the 16-gon", a concurrency point on no line of symmetry) is a member of T. T as an algebraic family also has members meeting **outside** the circle (16-gon: `{0,1}, {2,13}, {3,7}`, point of modulus 1.342), and so does M (16-gon: `{0,8}, {14,15}, {2,1}`, modulus 1.180); the paper does not treat these (its equation (1) is derived for crossing chords) |
 | Theorem B (at most 3 chords) for points **inside** the circle | **known**: Poonen-Rubinstein for `n` even, `6` not dividing `n` |
 | Theorem A for points **outside** the circle and for parallel triples (family P); i.e. the complete zero set of the determinant on `mu_{2^nu}^6` | not found in the literature searched (the paper, its references as listed there, OEIS A146212, two web searches). The method is the classical one, so this is at most a routine extension |
 | Theorem B for points outside the circle; the algebraic form over any field of characteristic 0 | same remark. The survey note already called IL_3 "the exterior-point analogue of Poonen-Rubinstein's interior concurrency bound" and left it conjectured |
