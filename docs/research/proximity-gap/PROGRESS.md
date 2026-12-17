@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · What a common receiver forces on blocks of agreements.**
+[Three-message constraints](geometric-block-compatibility.md) and
+[geometric rank counts](geometric-block-list-cap.md) give a sharp cap
+of **42** consecutive-run messages at the tested BLS half-rate point.
+[Sparse runs and interlaced fibres](multi-run-fibre-safety.md) cost
+less than **81.12%** of the BLS budget, leaving scattered supports open.
+[Four explicit supports](rotated-agreement-multiplicity.md) pass every
+triple test but cannot occur together at one receiver.
+
 **2026-12-17 · The exact number of consecutive rotations for separation.**
 At the tested half-rate agreement counts,
 [14 rotations on either named prime and 44 on BLS](common-rotation-masks.md)

@@ -670,6 +670,7 @@ import ArkLib.Research.ProximityGap.Frontier.FibreEdgeSum
 import ArkLib.Research.ProximityGap.Frontier.FibrePacking
 import ArkLib.Research.ProximityGap.Frontier.FibrePackingIntegral
 import ArkLib.Research.ProximityGap.Frontier.FibrePolynomial
+import ArkLib.Research.ProximityGap.Frontier.FibreRunDescent
 import ArkLib.Research.ProximityGap.Frontier.FibreShift
 import ArkLib.Research.ProximityGap.Frontier.FieldListAtMinimumDistance
 import ArkLib.Research.ProximityGap.Frontier.FieldSizeProjection
@@ -799,6 +800,8 @@ import ArkLib.Research.ProximityGap.Frontier.GenericCountTransversal
 import ArkLib.Research.ProximityGap.Frontier.GenericDifferentialFunctionField
 import ArkLib.Research.ProximityGap.Frontier.GenericProjectivePolarGcd
 import ArkLib.Research.ProximityGap.Frontier.GenericSuperDiagonalLower
+import ArkLib.Research.ProximityGap.Frontier.GeometricBlockCompatibility
+import ArkLib.Research.ProximityGap.Frontier.GeometricBlockVandermonde
 import ArkLib.Research.ProximityGap.Frontier.GeometricIncompleteSumNoGo
 import ArkLib.Research.ProximityGap.Frontier.GeometricIrreducibilitySmoothPoint
 import ArkLib.Research.ProximityGap.Frontier.GeometricWordLocator
@@ -1972,6 +1975,7 @@ import ArkLib.Research.ProximityGap.Frontier.ReverseHessianAffineSection
 import ArkLib.Research.ProximityGap.Frontier.RiccatiCrossRatioListCap
 import ArkLib.Research.ProximityGap.Frontier.RobustSplitListCliques
 import ArkLib.Research.ProximityGap.Frontier.RootsOfUnityApproximateSubgroup
+import ArkLib.Research.ProximityGap.Frontier.RotatedAgreementMultiplicity
 import ArkLib.Research.ProximityGap.Frontier.SalemZygmundChaining
 import ArkLib.Research.ProximityGap.Frontier.SalemZygmundMomentAssemblyA3
 import ArkLib.Research.ProximityGap.Frontier.SameDomainListMca
@@ -2261,6 +2265,7 @@ import ArkLib.Research.ProximityGap.Frontier.SmoothWidthAllRates
 import ArkLib.Research.ProximityGap.Frontier.SmoothWidthBlocks
 import ArkLib.Research.ProximityGap.Frontier.SmoothWidthBudget
 import ArkLib.Research.ProximityGap.Frontier.SpanCriterionGeneral
+import ArkLib.Research.ProximityGap.Frontier.SparseRunPacking
 import ArkLib.Research.ProximityGap.Frontier.SparseSupportIdealSVPLowerBound
 import ArkLib.Research.ProximityGap.Frontier.SparseSupportRankBarrier
 import ArkLib.Research.ProximityGap.Frontier.SpectrumGFAlternatingSum
