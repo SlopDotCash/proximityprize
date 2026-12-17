@@ -544,7 +544,9 @@ import ArkLib.Research.ProximityGap.Frontier.EpsMCAPackingFloor
 import ArkLib.Research.ProximityGap.Frontier.EquivariancePin
 import ArkLib.Research.ProximityGap.Frontier.EquivariancePinN12
 import ArkLib.Research.ProximityGap.Frontier.EulerSparsePower
+import ArkLib.Research.ProximityGap.Frontier.EvenDirectionCollapseUniqueBand
 import ArkLib.Research.ProximityGap.Frontier.EvenDirectionDescent
+import ArkLib.Research.ProximityGap.Frontier.EvenLineConjugateCollinear
 import ArkLib.Research.ProximityGap.Frontier.EvenWitnessReverseCollapse
 import ArkLib.Research.ProximityGap.Frontier.EveryRateJohnsonGain
 import ArkLib.Research.ProximityGap.Frontier.ExactHalfSlots

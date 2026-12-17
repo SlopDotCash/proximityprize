@@ -75,6 +75,15 @@ every smooth 32-site coset and every positive width, MCA first fails
 at 28 errors and lists at 31. The proof uses a written configuration
 argument, an 82,347-profile replay and Lean for the final integer steps.
 
+**2026-12-17 · One fold of the 2-power tower for pulled-back lines.**
+[The fold note](tower-one-fold-conjugate-collinearity.md) writes the exact
+one-fold recursion through the norm form and shows that any invariant built
+from constant folds is blind to the list on the cover. Lean proves the reverse
+even-direction collapse in the unique band and the algebraic core of a wider
+band: three excess scalars of a pulled-back line have explaining polynomials
+collinear up to conjugation when $8\kappa + 3j \le h + 6$. The band is wider than
+unique decoding only below rate 1/8 and stays above Johnson. No prize cell changes.
+
 **2026-12-17 · The cascade summation is sharp for integral counts.**
 The [source review and sharpness proof](surveys/2026-12-17-source-transfers.md)
 tracks twenty repositories and three papers. Lean proves the exact
