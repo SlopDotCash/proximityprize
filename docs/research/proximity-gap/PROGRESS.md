@@ -18,7 +18,7 @@ split. The geometric inputs are written. Exclusion of this dimension
 layer and the unrestricted threshold remain open.
 
 **2026-12-17 · Base points reduce the regular MCA direct charge.**
-[Common Taylor vanishing](mca-taylor-base-loci.md) pays for persistent
+[Common Taylor vanishing](mca-taylor-base-charge.md) pays for persistent
 curves while retaining the last jet. In the earlier eighth-rate
 comparison the limiting direct height advances from 273 to **342**.
 At sixteenth rate the former quadratic maximum falls by about 21
@@ -38,7 +38,7 @@ the thirteen septics and a counterexample to imposing shortened tails.
 The interior splits and unrestricted first failure remain open.
 
 **2026-12-17 · A squarefree annihilator counts nonjoint MCA labels.**
-[The written proof](locator-annihilator.md) identifies the check annihilator,
+[The written proof](locator-label-degree.md) identifies the check annihilator,
 including extra hits and persistent joint components. It gives an exact
 message-degree cutoff and a finite certificate bound. Lean verifies the
 diagonal criterion and the equivalence of the degree test with the

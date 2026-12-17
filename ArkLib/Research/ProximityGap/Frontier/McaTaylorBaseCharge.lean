@@ -11,7 +11,7 @@ import Mathlib.Tactic.NormNum
 The linear case uses generators S, R, A, B. The quadratic case uses
 S, F₀, T₀, Q₀ after adjoining u. This proves the filtration shift and
 the resulting numerator estimate for either system. The geometric
-degree argument is in `docs/research/proximity-gap/mca-taylor-base-loci.md`.
+degree argument is in `docs/research/proximity-gap/mca-taylor-base-charge.md`.
 -/
 
 set_option autoImplicit false

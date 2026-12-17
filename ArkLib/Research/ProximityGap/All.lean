@@ -994,7 +994,6 @@ import ArkLib.Research.ProximityGap.Frontier.ListTransferBudget
 import ArkLib.Research.ProximityGap.Frontier.LiuZhouSplitRecursion
 import ArkLib.Research.ProximityGap.Frontier.LocalIncidence
 import ArkLib.Research.ProximityGap.Frontier.LocatorAgreementIncidence
-import ArkLib.Research.ProximityGap.Frontier.LocatorAnnihilator
 import ArkLib.Research.ProximityGap.Frontier.LocatorBinaryCubic
 import ArkLib.Research.ProximityGap.Frontier.LocatorConjugateCentres
 import ArkLib.Research.ProximityGap.Frontier.LocatorJetBlocks
@@ -1005,6 +1004,7 @@ import ArkLib.Research.ProximityGap.Frontier.LocatorJetMany
 import ArkLib.Research.ProximityGap.Frontier.LocatorJetOrder
 import ArkLib.Research.ProximityGap.Frontier.LocatorJetRank
 import ArkLib.Research.ProximityGap.Frontier.LocatorJetSites
+import ArkLib.Research.ProximityGap.Frontier.LocatorLabelDegree
 import ArkLib.Research.ProximityGap.Frontier.LocatorPadding
 import ArkLib.Research.ProximityGap.Frontier.LocatorProductRamification
 import ArkLib.Research.ProximityGap.Frontier.LocatorShortening

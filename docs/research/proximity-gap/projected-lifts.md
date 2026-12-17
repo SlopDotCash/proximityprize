@@ -96,7 +96,7 @@ Zero $W_m$ does not force a lifted $T_m$ to vanish.
 
 For a second explanation use coordinates $t$ on $U$, and form the module
 over $F[t]$ with generators $V^*$ and relations
-$(f_t(x)-y(x))\lambda_x$ as in [the locator presentation](locator-annihilator.md).
+$(f_t(x)-y(x))\lambda_x$ as in [the locator presentation](locator-label-degree.md).
 Its vector-space dual consists exactly of the infinite sequences, by
 pairing each monomial with the corresponding orbit coordinate. The same
 leading reduction $W_m=0$ proves finite dimension. Localize at a maximal
@@ -121,7 +121,7 @@ module is the direct sum of these local parts by the Chinese remainder
 theorem applied to its Artinian coefficient ring modulo the annihilator.
 For $h=A$ with the complementary locator present the length is one.
 For full message and locator spaces it is $\binom{k+h-A}k$ by the
-[diagonal factor count](locator-annihilator.md#exact-finite-presentation-and-a-stopping-rule).
+[diagonal factor count](locator-label-degree.md#exact-finite-presentation-and-a-stopping-rule).
 For a smaller locator span even an excess hit need not increase the length.
 If every solution has exactly $A$ hits and its locator is present,
 stabilization therefore counts all solutions in $U$, including any beyond

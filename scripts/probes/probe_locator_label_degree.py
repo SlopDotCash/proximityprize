@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Exact F_p[z] elimination on interpolation charts versus direct A-site interpolation.
 
-See docs/research/proximity-gap/locator-annihilator.md for why the chart quotient
+See docs/research/proximity-gap/locator-label-degree.md for why the chart quotient
 annihilators suffice even when several decoding points coincide. No external packages.
 """
 from collections import Counter, defaultdict

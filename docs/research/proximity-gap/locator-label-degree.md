@@ -9,10 +9,10 @@ proved message-degree cutoff and explicit certificate bounds. Both incur exponen
 cost at the production parameters.
 
 The polynomial-ring result and the truncation proof below are **written**.
-[Lean](../../../ArkLib/Research/ProximityGap/Frontier/LocatorAnnihilator.lean)
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/LocatorLabelDegree.lean)
 proves the diagonal annihilator criterion and the equivalences with the simultaneous
 rank test and the first-failure search. The
-[exact probe](../../../scripts/probes/probe_locator_annihilator.py) checks finite examples.
+[exact probe](../../../scripts/probes/probe_locator_label_degree.py) checks finite examples.
 No unrestricted MCA endpoint changes.
 
 ## The module and its distinguished checks
@@ -250,8 +250,8 @@ at positive width. List safety alone gives no such implication.
 Run the following at the repository root.
 
 ~~~sh
-python3 -B scripts/probes/probe_locator_annihilator.py
-scripts/pg-iterate.sh ArkLib/Research/ProximityGap/Frontier/LocatorAnnihilator.lean
+python3 -B scripts/probes/probe_locator_label_degree.py
+scripts/pg-iterate.sh ArkLib/Research/ProximityGap/Frontier/LocatorLabelDegree.lean
 ~~~
 
 The direct calculation solves the $A-k$ dual interpolation equations on
