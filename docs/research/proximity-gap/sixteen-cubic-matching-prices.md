@@ -1,5 +1,10 @@
 # A bound of 68 for cubic MCA on sixteen roots
 
+The [minor ideals and ratio census](sixteen-cubic-rank-ideals.md)
+extend the local seven-cubic bound to every characteristic except
+three and the global 68 bound to every characteristic except
+3, 7, 17 and 31. No extension-degree assumption is needed.
+
 On every smooth sixteen-site coset in characteristic zero or characteristic
 **p > 2^80**, at every positive interleaving width, at most **68 projective
 MCA-bad labels** have a nonjoint decoder of degree below four at eight
