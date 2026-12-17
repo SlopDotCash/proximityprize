@@ -147,6 +147,26 @@ The per-prime `penum` census at `(32, 5)`, complete over all primes `p = 1 mod 3
 
 The largest prime grows exactly as the number of conditions falls.
 
+At the production shape `(32, 6)` the census is complete over all primes `p = 1 mod 32` below
+20,000 (`outputs/strata_32_6.txt`, `outputs/rank_mech_32_6.txt`):
+
+| stratum at `(32, 6)` | largest accident prime | classes at 97, 193, 353 |
+|---|---:|---|
+| generic (trivial stabiliser, distinct fibre products) | **449** | 2742, 81, 5 |
+| Case II (equal fibre products) | 353 | 212, 10, 2 |
+| any Moebius symmetry (complete over all primes, Section 1) | 9697 | 608, 159, 40 |
+
+By cause of rank deficiency (Section 3b): full rank, no symmetry, 2871 classes, largest 449;
+value coincidences only, 126, largest 353; product coincidences without symmetry, 81, largest
+257; all symmetric classes are deficient (966 classes, largest 9697). So at the production
+shape on 32 sites, every accident above 449 below 20,000 has a reflection symmetry.
+
+### Generic triples at (32, 3), all primes
+
+`allprimes.py 32 3` (all triples, all primes; about two hours on 16 cores) finds accidents at
+161 primes; the largest is **753,793** (`outputs/ap_32_3.txt`). With only `d - 1 = 2` conditions the counting cutoff is
+far out, as expected.
+
 Since the strata lists are complete over all primes, the tail can be tested without a cutoff.
 `fit_strata.py` fits `h(p) = c p^{-r}` to the number of affine classes over `17 < p < 1200` and
 sums the fit over all primes `p = 1 mod 32` above the largest observed accident prime:
@@ -300,6 +320,22 @@ pairs without antipodal invariance, and in every one all pairs have the same sum
 not bound the rank of the relation
 lattice by itself: the relations modulo antipodal-pair relations map into a space of dimension
 `n/8` over `Q`, which is about the size of one parity class of a production fibre.
+
+*Reduction to a support problem [P].* The relations `c` with `beta(c) = 0` are exactly those with
+`c_x = c_{x + n/2}` on antipodal pairs inside `X` (relations between norms to `mu_{n/2}`). The
+set `L = {beta in Q(zeta^2) : G beta in i R}`, `G = F(1)`, is closed under multiplication by
+`K = Q(zeta^2)^+` and is not all of `Q(zeta^2)` when `G != 0` (test `beta = 1` and
+`beta = zeta^2`), so `L = K beta_0` for one `beta_0`. If `X` contains no antipodal pair, the
+`zeta^x` (`x in X`) are, up to sign, distinct power-basis vectors of `Q(zeta^2)`, and therefore
+```
+rank deficiency of the relations on X  <=  dim_Q { kappa in K : kappa beta_0 is supported on X }.
+```
+When `beta_0` is a monomial (`G` real or imaginary up to a power of `zeta`, which happens when
+`v` is symmetric or antisymmetric under a reflection) the right side counts reflection pairs
+inside `X`: the reflection stratum. A bound of the form `o(|X|)` for every other `beta_0` is an
+uncertainty principle for multiplication by real elements of `Z[zeta_{n/2}]`; it would bound the
+rank deficiency of every non-symmetric, non-antipodal fibre. This is the most concrete open step
+this lane leaves.
 
 ## 4. Direction (c) is closed for unramified pencils [P]
 

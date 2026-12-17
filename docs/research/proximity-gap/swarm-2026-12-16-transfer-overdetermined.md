@@ -21,6 +21,8 @@ Probes: `scripts/probes/transfer_overdetermined/`. Result note:
 | Census strata at `(32, 5)`, complete below `10^5` | largest accident prime: generic (4 conditions) 1697, equal products (3) 4801, reflection (2) 9697 | [C] `strata_max.py` |
 | One-condition strata | `(32, 4)` reflection fixing all fibres: accidents up to 2,289,697, set by norm size | [C] |
 | Characteristic-0 near-pencils (R exactly constant on `d - k` points) | `(32, 6)`: none of defect 1; defect 2 complete over all primes, largest 2657. `(32, 5)`: defect 1 largest 257, defect 2 largest 449 | [C] `nearpencil.c`, `np_primes.py` |
+| `(32, 6)` census complete below 20,000 | generic accidents end at 449, Case II at 353; every accident above 449 has a reflection symmetry (largest 9697) | [C] |
+| `(32, 3)`, all triples, all primes | largest accident prime 753,793 (2 conditions) | [C] `allprimes.py` |
 | `(32, 7)` near-pencils | none of defect 1 or 2 exist in characteristic 0 | [C] |
 | "One real line" lemma: for non-antipodal `(B, C)`, every multiplicative relation among the values of `R` on one parity class has `beta(c)` on one real line in each embedding; hence all coincidence pairs in a parity class share one sum `a + b mod n` | proved; checked numerically (208 relations) and the corollary on 270 classes | [P] + [C] `line_lemma_check.py`, `chord_check.py` |
 | Causes of rank deficiency among accidents | reflection, value coincidence, or product coincidence `R(a)R(b) = R(c)R(e)`; at `(32, 6)` (census to 15,000) non-symmetric accidents end at 449 | [C] `rank_mech.py` |
@@ -30,10 +32,12 @@ Probes: `scripts/probes/transfer_overdetermined/`. Result note:
 | Obstruction group `Q(T)` | 78% of `(32, 5)` accident classes have `Q = Z/32 + Z/(p-1)` exactly; no finite-`Q` class is a pencil at two rational primes | [C] `qtype.py`, `multi.py` |
 | Direction (c): move an unramified pencil to large `e_inf` | closed, short proof | [P] note section 4 |
 
-Running on the box (bx_9d85bjh5, `~/l3`): per-prime `penum` census at `n = 32`
-(`d = 5` to `10^5`, `d = 6` to `2 * 10^4`, `d = 7` to 5000, `d = 8` to 2500, `d = 4` to
-`2 * 10^5`; log `~/l3/census_job.log`); all-primes run at `(32, 3)` (`~/l3/ap_32_3.out`);
-reflection strata at `(32, 7..9)` and `(32, 4)` (`~/l3/symjob.log`).
+Finished: `(32, 5)` census below `10^5`, `(32, 6)` below 20,000, all symmetric strata at
+`(32, 4..9)`, all-primes at `(16, 3..5)` and `(32, 3)`, near-pencils at `(32, 5..7)`.
+Still running when this lane stopped (bx_9d85bjh5, `~/l3`, deleted with the box): `penum` census
+at `(32, 7)` to 5000, `(32, 8)` to 2500, `(32, 4)` to `2 * 10^5` (`census_job.log`, raw files
+`raw/`); defect-1 near-pencils at `(32, 8)` (`npjob.log`). Rerun with `census_job.sh` and
+`nearpencil.c` if needed.
 
 ## What died and why (do not repeat)
 

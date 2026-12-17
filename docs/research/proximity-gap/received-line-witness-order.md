@@ -44,26 +44,20 @@ it does not construct a factorization or a section outside `H`.
 
 ## Remaining integration and exact scope
 
-This result does **not** change the production P2 bracket. The formal bracket
-from `ReceivedLineQuarterAnswer.quarter_answer` remains
-**[531217288, 553648129]** for the first failing MCA error count.
-The stronger written lower bound **536020001** in [the variance proof](mca-quarter-variance.md)
-uses additional quotient, intersection and moving-center estimates.
-Neither that written bound nor full equality is proved here.
+The contact theorem alone leaves the first-failure bracket at
+**[531217288, 553648129]**. The subsequent
+[cofactor selection and population proof](received-line-cofactor-quarter.md)
+removes all repeated copies of a selected factor and uses a nonzero resultant
+to find a section outside the cofactor. It raises the Lean first-failure floor
+to **531621874**. The [written variance proof](mca-quarter-variance.md)
+reaches **536020001** using additional quotient, intersection and moving-center
+estimates.
 
-The next step is to remove all copies of a selected irreducible factor from
-the primary polynomial and choose an assigned section outside the remaining
-cofactor. A proper resultant should supply that choice when the factor carries
-more than the existing exceptional cutoff. This selection, its repeated-factor
-extraction, and the new population consumer remain unformalized.
-
-If those steps are completed, combining the displayed bound with the existing
-factor weight cap `W_F <= W_Q-d(l-b)` replaces the old mass input
-`R_Q-n(l-b)` by `R_Q-(e+d)(l-b)`. At the [binding row](received-line-quarter-safety.md)
-`e=531217287,l=41,b=28,m=1200`, these two proposed mass inputs are
-8556014372 and 12119172438. Substitution into the already proved logarithmic
-height formula changes its arithmetic value from 21304531936487424 to
-12948940046760672. The substitution is conditional on the selection step above.
+The original motivation was to replace the old mass input
+`R_Q-n(l-b)` by `R_Q-(e+d)(l-b)` using the cap `W_F <= W_Q-d(l-b)`.
+That substitution needs a sign check on the parent defect. The population
+proof truncates the defect at zero before subtracting it, which also covers
+the 2,081 rows where the raw defect would be negative.
 
 ## Validation
 

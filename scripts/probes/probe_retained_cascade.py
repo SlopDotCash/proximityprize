@@ -2,7 +2,8 @@
 """Retained cascade: exact eighth-rate MCA certificate.
 
 Standard library only. No input data, network, assertions, floating point or
-imports from other probes. Lattice engine adapted from in-tree brion_bands.py
+imports from other probes in the original three profiles. The joint
+profile also checks the exact rational tables in eighth_contact_sections. Lattice engine adapted from in-tree brion_bands.py
 and probe_mca_capped_rank.py; combined-cap ranks from
 probe_mca_quarter_mixed.py. New pricing and full accounting below.
 Default certificate is specified in main below.
@@ -1274,7 +1275,12 @@ def symbolic_ehrhart_controls():
 
 
 PROFILE = "projected"
-MARKINGS = {"retained": 321975000, "clipped": 321974982, "projected": 321974000}
+MARKINGS = {
+    "retained": 321975000,
+    "clipped": 321974982,
+    "projected": 321974000,
+    "joint": 321942000,
+}
 B = BUDGET
 ENTRIES = ((3500, 160, 64), (1170, 57, 16), (560, 32, 10))
 AUX = ((5150, 290, 119), (42750, 2878, 1200), (330000, 5277, 2112))
@@ -1355,7 +1361,7 @@ def prefix(s):
         )
         v = tuple(F(4 * k**3 * mixed5((h, d, w), e, u), 4320) for e in UNITS)
         require(min(v) > 0, "negative partial summation price")
-        if PROFILE == "projected" and entry == ENTRIES[0]:
+        if PROFILE in ("projected", "joint") and entry == ENTRIES[0]:
             contracted = (g[0] + s[0] % 20, g[1], g[2])
             cheaper = first_round_projected(contracted, u)
             require(
@@ -1421,10 +1427,19 @@ def eliminated_population(a, b, weight, m):
 
 
 def uniform_profiles():
+    joint = PROFILE == "joint"
     return [
         ("Primary", 67, 64, 3500, 16, 32, []),
         ("EarlyH", 121, 119, 4900, 29, 60, [(1171, 1, 3, 4)]),
-        ("EarlyDI", 121, 119, 5150, 29, 61, [(58, 58, 3, 58), (6, 6, 17, 6)]),
+        (
+            "EarlyDI",
+            121,
+            119,
+            5200 if joint else 5150,
+            29,
+            61,
+            [(58, 58, 3, 58), (6, 6, 17, 6)],
+        ),
         (
             "Middle",
             1200,
@@ -1434,18 +1449,26 @@ def uniform_profiles():
             630,
             [(561, 1, 3, 4), (33, 33, 3, 33), (4, 4, 11, 4)],
         ),
-        ("Peel", 2200, 2112, 330000, 528, 1122, [(3, 3, 8, 4)]),
+        ("Peel", 2200, 2112, 341000 if joint else 330000, 528, 1122, [(3, 3, 8, 4)]),
         (
             "TallLinear",
             12000,
             11490,
-            40000000,
+            50000000 if joint else 40000000,
             2959,
             6000,
-            [(3, 3, 7, F(15, 2)), (2, 2, 6, F(139, 10))],
+            [(3, 3, 7, F(15, 2)), (2, 2, 6, F(15) if joint else F(139, 10))],
         ),
         ("TallQuadratic", 12000, 11490, 20000000, 2959, 6213, [(2, 2, 6, 13, 2)]),
-        ("TallFive", 12000, 11490, 100000000, 2959, 5900, [(2, 2, 5, 18)]),
+        (
+            "TallFive",
+            12000,
+            11490,
+            100000000,
+            2959,
+            5900,
+            [(2, 2, 5, 19 if joint else 18)],
+        ),
         (
             "Short",
             6000,
@@ -1506,7 +1529,17 @@ def check_uniform():
 def signed_profiles():
     rows = {name: r[:15] for name, r in BASE_ROWS.items()}
     r = rows["E3"]
-    rows["E3x"] = (*r[:4], 13, 13, 13 * D, TALL_START, *r[8:12], 90000000000, 39000, 5)
+    rows["E3x"] = (
+        *r[:4],
+        13,
+        14 if PROFILE == "joint" else 13,
+        13 * D,
+        TALL_START,
+        *r[8:12],
+        90000000000,
+        39000,
+        5,
+    )
     selected = {
         name: 3 for name in ("E1", "E2b", "E2c", "E2d", "E3", "E3x", "E6", "E4a", "E4b")
     }
@@ -1514,7 +1547,7 @@ def signed_profiles():
     caps = {}
     if PROFILE != "retained":
         selected["E5"] = 3
-    if PROFILE == "projected":
+    if PROFILE in ("projected", "joint"):
         for name in ("E2b", "E2c"):
             row = rows[name]
             rows[name] = (*row[:7], 1448000000, *row[8:])
@@ -1528,7 +1561,7 @@ def signed_profiles():
         "E6": (400000, 341669, 88270, 963350, 40000000000, 170110, 16440),
         "E5": (400000, 437908, 111653, 953295, 40000000000, 218954, 17469),
     }
-    if PROFILE != "projected":
+    if PROFILE not in ("projected", "joint"):
         optimized["E3"] = (
             1000000,
             912499,
@@ -1584,6 +1617,9 @@ def signed_profiles():
         1776,
         4,
     )
+    if PROFILE == "joint":
+        e5 = rows["E5"]
+        rows["E5"] = (*e5[:5], 18, e5[6], 19 * D, *e5[8:])
     result = []
     for name, row in rows.items():
         if name == "E6":
@@ -1659,11 +1695,12 @@ def check_adaptive(name, row, z, U):
     return count, fee
 
 
-def check_signed(name, row, z, U):
+def check_signed(name, row, z, U, certificates=None):
     if name == "E6eight":
         return check_adaptive(name, row, z, U)
     w, a, x, y, dl, dh, lo, hi, m, W, L, V, H, i, b = row
     zz = z or 0
+    replaced = set()
     require(
         H - y >= max(V, m + i * b + W) and i > 0 and (b != 4 or i % 3 == 0),
         "exact certificate invariant",
@@ -1713,7 +1750,19 @@ def check_signed(name, row, z, U):
                 require(M > 0 and dim > 0, "exact certificate invariant")
                 for g, (r0, r1) in enumerate(losses):
                     val = dim * M + P * delta - D * (J - K) - n * (r0 + h * r1)
-                    require(val > 0, (name, z, h, d, delta, g, val, F(val, m * dim)))
+                    if val <= 0:
+                        # These are genuine failures of the old pointwise test.
+                        # Require a verified alternate section for this entire row.
+                        cert = (
+                            None
+                            if certificates is None
+                            else certificates.get((name, d))
+                        )
+                        require(
+                            cert is not None and cert[0][0] <= h <= cert[0][1],
+                            (name, z, h, d, delta, g, val, F(val, m * dim)),
+                        )
+                        replaced.add(d)
                     item = (F(val, m * dim), h, d, delta, g)
                     worst = item if worst is None else min(worst, item)
                     count += 1
@@ -1722,6 +1771,15 @@ def check_signed(name, row, z, U):
     fee = mixed(gg, uu, a == 1, L if a == 1 else None)
     if (w, a) == (6, 1) and z is not None:
         fee = min(fee, combined_mixed(gg, uu, U, z))
+    if replaced:
+        for dd in replaced:
+            require(certificates[name, dd][1] == fee, ("coefficient tariff", name, dd))
+        print(
+            "pointwise test failed, aggregate/section certificate used",
+            name,
+            sorted(replaced),
+            flush=True,
+        )
     require(prefix((0, 0, 0)) + fee <= B, (name, "price", fee))
     print(
         "signed", name, z, "comparisons", count, "worst", worst, "fee", fee, flush=True
@@ -1923,15 +1981,45 @@ def sharpness_controls():
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--only", choices=["uniform", "signed", "controls", "sharpness"])
+    mode.add_argument(
+        "--only", choices=["uniform", "signed", "controls", "sharpness", "coefficients"]
+    )
     mode.add_argument("--row", choices=[name for name, *_ in signed_profiles()])
     parser.add_argument("--agreements", type=int)
     parser.add_argument("--profile", choices=tuple(MARKINGS), default="projected")
     args = parser.parse_args()
-    global A, PROFILE
+    global A, PROFILE, AUX, AUXILIARIES, TALL_START
     PROFILE = args.profile
     A = MARKINGS[PROFILE] if args.agreements is None else args.agreements
     require(k < A <= n, "agreement range")
+    certificates = None
+    if PROFILE == "joint":
+        if __package__:
+            from . import eighth_contact_sections as sections
+        else:
+            import eighth_contact_sections as sections
+        require((n, D) == (sections.n, sections.D), "coefficient parameters")
+        AUX = AUXILIARIES = (
+            (5200, 290, 119),
+            (42750, 2878, 1200),
+            (341000, 5277, 2112),
+        )
+        TALL_START = 15 * D
+        certificates = sections.verify(
+            A,
+            signed_profiles(),
+            population,
+            plainrank,
+            compact_rank,
+            mixed,
+            combined_mixed,
+            direct_limit,
+        )
+    if args.only == "coefficients":
+        require(
+            certificates is not None, "select --profile joint for coefficient checks"
+        )
+        return
     require(BUDGET == 154095187621958656428822154526901524485, "BLS budget")
     if args.only == "sharpness":
         sharpness_controls()
@@ -1950,22 +2038,29 @@ def main():
     if args.row:
         for name, row, z, U in rows:
             if name == args.row:
-                check_signed(name, row, z, U)
+                check_signed(name, row, z, U, certificates)
         return
     if args.only == "signed":
         for name, row, z, U in rows:
-            check_signed(name, row, z, U)
+            check_signed(name, row, z, U, certificates)
         return
     caps, uc = check_uniform()
     fees = []
     count = 0
     for name, row, z, U in rows:
-        c, f = check_signed(name, row, z, U)
+        c, f = check_signed(name, row, z, U, certificates)
         count += c
         fees.append(f)
     counts, peak = check_coverage(caps, rows, fees)
     require(sum(counts) == 183828, "shape census")
-    if A == MARKINGS[PROFILE]:
+    if A == MARKINGS["joint"] and PROFILE == "joint":
+        require((uc, count) == (16, 11120), "joint comparison census")
+        require(counts == [98918, 84910], "joint shape census")
+        require(
+            peak == (154094767852861737136561806773097593691, "direct 65 19 6 2 4"),
+            "joint maximum bill",
+        )
+    elif A == MARKINGS[PROFILE]:
         require((uc, count) == (16, 10864), "comparison census")
         if PROFILE == "projected":
             require(
@@ -1991,7 +2086,7 @@ def main():
         n - A + 1,
         "uniform cuts",
         uc,
-        "signed comparisons",
+        "signed or coefficient cases" if PROFILE == "joint" else "signed comparisons",
         count,
         flush=True,
     )
