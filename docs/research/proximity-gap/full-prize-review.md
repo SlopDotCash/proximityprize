@@ -47,6 +47,10 @@ maximum at 20 errors is 53 when the field size exceeds 4,950. A
 three-family construction attains it on the subgroup.
 At 24 errors the [maximum is 107](affine-core-prices.md). This
 uses a written counting proof and a finite integer verifier.
+For budgets 1,413 through 4,959, [intersecting three-site lines](affine-plane-defect.md)
+give first MCA failure at 29 errors and first list failure at 31 errors
+on all smooth 32-site cosets. Lean verifies the counting step from the
+local geometric bounds.
 
 On sixteen sites in characteristic zero or above $2^{80}$, the
 [six-hit census](six-hit-census.md) gives exactly 21 cubics at ten

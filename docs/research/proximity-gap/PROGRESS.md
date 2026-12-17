@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Another 221 exact length-32 budgets.**
+At dimension two on a smooth 32-site coset, budgets 1,413 through
+4,959 first fail at 29 MCA errors and 31 list errors at every positive
+width. [Intersecting three-site lines](affine-plane-defect.md) reduce
+the number of exceptional planes and force other planes to consume
+extra noncollinear triples. Lean proves the combined count from the
+geometric prices. A written construction gives 4,960 failures at three
+agreements. The exact maximum at four agreements remains open.
+
 **2026-12-17 · When arbitrary generators preserve the MCA error.**
 If affine-line error is below one, [every generator](operational-generator-lossless.md)
 has exactly the same operational error after any nonempty interleaving,
