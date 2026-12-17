@@ -20,6 +20,15 @@ class QuotedFirstWordTests(unittest.TestCase):
         self.assertEqual(
             len(check_pr_title.warnings('fix(scripts): "Added" handling')), 2)
 
+    def test_punctuated_past_tense_word_warns(self):
+        # "Added," / '"Added",' / "Fixed:" start with the same verb as
+        # "Added"; the trailing punctuation must not hide it from the
+        # imperative advice.
+        for title in ("fix(scripts): Added, removed and renamed the gate",
+                      'fix(scripts): "Added", removed and renamed the gate',
+                      "fix(scripts): Fixed: the gate"):
+            self.assertEqual(len(check_pr_title.warnings(title)), 2, title)
+
     def test_quoted_names_and_lowercase_stay_quiet(self):
         for title in ('fix(scripts): "Poseidon2" handling',
                       "fix(scripts): `FRI` handling",

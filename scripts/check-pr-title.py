@@ -68,7 +68,11 @@ def warnings(title: str) -> list[str]:
     if match is None:
         return []
     first = match.group(2).split()[0]
-    core = first.strip("`'\"([{")
+    # Trailing punctuation is not part of the word either: "Added," and
+    # '"Added",' start with the same past-tense verb as "Added", and left
+    # attached it missed the imperative advice (only the capital warning
+    # fired). Strip the same closers `is_name` strips.
+    core = first.strip("`'\"([{").rstrip("`'\",.:;()]}")
     advice = []
     if core.casefold() in {"added", "adds", "fixed", "fixes", "removed", "removes"}:
         advice.append(f"The subject starts with `{first}`. Use an imperative phrase "
