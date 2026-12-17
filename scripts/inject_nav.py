@@ -134,8 +134,16 @@ class _InsertionPoints(HTMLParser):
         attributes = _attributes(attrs)
         if attributes.get("id") == "arklib-global-nav":
             self.has_nav = True
+        # Browsers strip tab/CR/LF anywhere in a URL and trim leading and
+        # trailing C0 controls and spaces, so " ../global_nav.css " loads
+        # the injected stylesheet; comparing the raw attribute missed it
+        # and injected a duplicate link.
+        raw_href = (attributes.get("href") or "").replace("\t", "").replace(
+            "\r", "").replace("\n", "").strip(" \x00\x01\x02\x03\x04\x05"
+            "\x06\x07\x08\x0b\x0c\x0e\x0f\x10\x11\x12\x13\x14\x15"
+            "\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f")
         href = unquote(
-            (attributes.get("href") or "").split("?", 1)[0].split("#", 1)[0]
+            raw_href.split("?", 1)[0].split("#", 1)[0]
         ).replace("\\", "/")
         while href.startswith("./"):
             href = href[2:]
