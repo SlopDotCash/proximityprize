@@ -1325,9 +1325,11 @@ import ArkLib.Research.ProximityGap.Frontier.PrizeFieldCeiling
 import ArkLib.Research.ProximityGap.Frontier.PrizeFloorFromCrossStep
 import ArkLib.Research.ProximityGap.Frontier.PrizeInstancePaleySpectrum
 import ArkLib.Research.ProximityGap.Frontier.PrizeRegimeDCEnergyBridge
+import ArkLib.Research.ProximityGap.Frontier.PrizeSandwich
 import ArkLib.Research.ProximityGap.Frontier.PrizeSecants
 import ArkLib.Research.ProximityGap.Frontier.PrizeSixteenth
 import ArkLib.Research.ProximityGap.Frontier.PrizeSmallNext
+import ArkLib.Research.ProximityGap.Frontier.PrizeSquares
 import ArkLib.Research.ProximityGap.Frontier.ProductCaps
 import ArkLib.Research.ProximityGap.Frontier.ProductionBeyondJohnsonListMca
 import ArkLib.Research.ProximityGap.Frontier.ProductionHalfSubsetRelations

@@ -44,6 +44,16 @@ also proves equality of maximum list sizes across all positive widths
 on arbitrary length-$2^{30}$ grids through the four radii recorded in the
 [review](full-prize-review.md#specific-domain-bounds).
 
+**2026-12-16 · Two more dimension splits excluded at half rate.**
+At the BLS half-rate predecessor of 549,453,955 hits, any list
+over budget with message and complementary locator dimensions
+$r+s=133$ must have $61\le r\le72$. The [degreewise contraction](pp26-sandwich.md)
+excludes the splits $(60,73)$ and $(73,60)$. The
+[Schur-square constraints](pp26-squares.md) also apply without an MDS
+hypothesis. Both arguments cover every marking and positive width.
+Lean checks the graded recurrence and selected inequalities. The
+polynomial geometry remains written.
+
 **2026-12-16 · A stretched exponential list bound at two extra hits.**
 For $J=\min(n,\log_2 p)$ and $P=\binom n{k+1}/n$, the
 [gradient argument](dyadic-gradient.md) proves
