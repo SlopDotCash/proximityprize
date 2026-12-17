@@ -60,7 +60,13 @@ def _read_regular_text(path: Path, errors: str | None = None) -> str:
     except BaseException:
         os.close(fd)
         raise
-    with os.fdopen(fd, encoding="utf-8", errors=errors) as handle:
+    # utf-8-sig, not utf-8: a log captured through a Windows/PowerShell
+    # redirect starts with a BOM, and decoded as utf-8 the first line is
+    # "\ufeffwarning: ..." -- it fails the "warning: " prefix check below
+    # and that warning escapes the budget while the gate passes. The same
+    # BOM made a source inventory unparseable. utf-8-sig strips a leading
+    # BOM when present and decodes plain UTF-8 unchanged.
+    with os.fdopen(fd, encoding="utf-8-sig", errors=errors) as handle:
         return handle.read()
 
 
