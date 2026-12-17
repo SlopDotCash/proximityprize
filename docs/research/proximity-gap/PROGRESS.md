@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-16 · Two unequal pairs extend the quarter-rate field range.**
+The [paired-target construction](quarter-paired-targets.md) improves the
+MCA upper endpoint by one error to **792,723,456** on an additional field
+interval, raising its strict cutoff from about $1.16801$ to $1.18782$
+times $2^{255}$. Of 1,572,864 signatures per anchor, 151,232 have two
+unequal sibling pairs. Shared roots reduce the required surplus to
+14 labels. Lean checks the new collision estimate and a 256-bit prime
+in the interval. The mask count and the physical construction use
+the written proof and an exact integer verifier.
+
 **2026-12-17 · At most three exceptional decoders per line.**
 At the half-rate predecessor on the named length-$2^{30}$ subgroups,
 a putative $e+2$ bad labels require [at least 89,478,486

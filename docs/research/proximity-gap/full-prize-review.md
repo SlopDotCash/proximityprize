@@ -108,10 +108,10 @@ degree. For the remaining equation a discriminant estimate controls
 the variance of the root counts. The production implication uses
 written geometry and exact rank calculations.
 
-The [four-leaf construction](quarter-block-anchor.md) extends the
-quarter-rate ceiling of **792,723,456** beyond the [split construction](quarter-split-anchor.md)
-to primes below
-$67623097840142525592671222114236359089843952345637056157344942301963968577536$. At half rate,
+[Unequal sibling targets](quarter-paired-targets.md) extend the quarter-rate
+ceiling of **792,723,456** beyond the [four-leaf construction](quarter-block-anchor.md)
+to field orders below
+$68770345248463737470024803523479887446975366909187226323555075791077513363456$. At half rate,
 [159 field intervals](mca-pole-intervals.md) refine the two uniform
 ceilings for intermediate field orders. An alternative proof using
 [balanced discriminant weights](mca-balanced-discriminant.md)

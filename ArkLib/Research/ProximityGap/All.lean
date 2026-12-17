@@ -1411,6 +1411,7 @@ import ArkLib.Research.ProximityGap.Frontier.QuarterMu64Mu128CyclicExclusion
 import ArkLib.Research.ProximityGap.Frontier.QuarterNonToricConjugatePhase
 import ArkLib.Research.ProximityGap.Frontier.QuarterOppositeEdgeCharacters
 import ArkLib.Research.ProximityGap.Frontier.QuarterPairTripleSignatures
+import ArkLib.Research.ProximityGap.Frontier.QuarterPairedTargets
 import ArkLib.Research.ProximityGap.Frontier.QuarterPartialConcentration
 import ArkLib.Research.ProximityGap.Frontier.QuarterPartialMonodromy
 import ArkLib.Research.ProximityGap.Frontier.QuarterPivotDomainIndependentBarrier
