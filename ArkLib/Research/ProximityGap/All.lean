@@ -1089,6 +1089,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaFourCapsPrice
 import ArkLib.Research.ProximityGap.Frontier.McaFreeChart
 import ArkLib.Research.ProximityGap.Frontier.McaFreshHits
 import ArkLib.Research.ProximityGap.Frontier.McaFullVariationBudget
+import ArkLib.Research.ProximityGap.Frontier.McaGridDiscriminant
 import ArkLib.Research.ProximityGap.Frontier.McaHalfLayers
 import ArkLib.Research.ProximityGap.Frontier.McaHeightTransfer
 import ArkLib.Research.ProximityGap.Frontier.McaHigherVariation
@@ -1096,6 +1097,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaHilbertCuts
 import ArkLib.Research.ProximityGap.Frontier.McaInfinityDeterminant
 import ArkLib.Research.ProximityGap.Frontier.McaJetContact
 import ArkLib.Research.ProximityGap.Frontier.McaJetTangent
+import ArkLib.Research.ProximityGap.Frontier.McaLayerDiscriminant
 import ArkLib.Research.ProximityGap.Frontier.McaListProjection
 import ArkLib.Research.ProximityGap.Frontier.McaLocalCharts
 import ArkLib.Research.ProximityGap.Frontier.McaMixedGraph
@@ -1112,11 +1114,13 @@ import ArkLib.Research.ProximityGap.Frontier.McaPoleAdjacencyPatterns
 import ArkLib.Research.ProximityGap.Frontier.McaPoleExchange
 import ArkLib.Research.ProximityGap.Frontier.McaPoleFailure
 import ArkLib.Research.ProximityGap.Frontier.McaPoleMass
+import ArkLib.Research.ProximityGap.Frontier.McaPoleOrders
 import ArkLib.Research.ProximityGap.Frontier.McaPolePatterns
 import ArkLib.Research.ProximityGap.Frontier.McaPoleProduction
 import ArkLib.Research.ProximityGap.Frontier.McaPooledDegrees
 import ArkLib.Research.ProximityGap.Frontier.McaPrimitiveLayer
 import ArkLib.Research.ProximityGap.Frontier.McaProjectionProduction
+import ArkLib.Research.ProximityGap.Frontier.McaProjectiveShear
 import ArkLib.Research.ProximityGap.Frontier.McaQuarticFibers
 import ArkLib.Research.ProximityGap.Frontier.McaQuotient
 import ArkLib.Research.ProximityGap.Frontier.McaQuotientBudget
@@ -1137,6 +1141,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaSignedHits
 import ArkLib.Research.ProximityGap.Frontier.McaSparseJetLift
 import ArkLib.Research.ProximityGap.Frontier.McaSparseLift
 import ArkLib.Research.ProximityGap.Frontier.McaSparseLowLift
+import ArkLib.Research.ProximityGap.Frontier.McaSplitChart
 import ArkLib.Research.ProximityGap.Frontier.McaSupportMax
 import ArkLib.Research.ProximityGap.Frontier.McaSupportRigidity
 import ArkLib.Research.ProximityGap.Frontier.McaSurfaceRows

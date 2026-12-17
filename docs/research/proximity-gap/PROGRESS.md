@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Nested discriminants with roots at infinity.**
+[The grid theorem](../../../ArkLib/Research/ProximityGap/Frontier/McaGridDiscriminant.lean)
+now derives the total credit from coefficient weights, local splittings
+and normalized valuations. [The leading coefficient](mca-nested-discriminants.md)
+compensates for every pole in the pair count. The six-module audit
+checked 80 declarations with only standard axioms. The half-rate
+first-failure floor of **345,621,825** remains a written result.
+
 **2026-12-17 · Eighth-rate MCA safety reaches 751,851,824 errors.**
 [Combining two marked root budgets](two-root-budget.md) handles the
 last ordinary coefficient. [Counting missing vertical orders](dual-contact-eighth.md)

@@ -36,7 +36,7 @@ theorem independent_polynomial {τ : Type*} [Finite τ] (w : ι → ℕ) (n : �
     (hli : LinearIndependent F (fun i => layer w n (p i))) :
     LinearIndependent F[X] p := by
   classical
-  letI := Fintype.ofFinite τ
+  let _ := Fintype.ofFinite τ
   by_contra h
   obtain ⟨g, hg, i, hi⟩ := Fintype.not_linearIndependent_iff.mp h
   obtain ⟨k, hk, hmax⟩ := Finset.exists_max_image
