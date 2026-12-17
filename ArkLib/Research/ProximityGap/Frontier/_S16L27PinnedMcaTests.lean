@@ -7,6 +7,7 @@ import ArkLib.Research.ProximityGap.Frontier.PinnedLocalTests
 import ArkLib.Data.Polynomial.Differential.TaylorChartAlgebra
 import ArkLib.Data.Polynomial.Differential.RationalTaylorBidegree
 import ArkLib.Data.Polynomial.Differential.BaseChange
+import ArkLib.Research.ProximityGap.Frontier._S16L27PinnedMcaIncidence
 
 /-! # Pinned agreement cuts in joint challenge and jet coordinates
 
