@@ -318,7 +318,8 @@ The [resultant list proof](resultant-list-floors.md), its
 [stabilized quarter-rate extension](mixed-resultant-quarter.md),
 [repeated elimination](recursive-resultants.md#production-certificates),
 [unrestricted source counts](unrestricted-resultant-floors.md),
-[pinned Taylor cuts](pinned-list-floors.md) and the
+[pinned Taylor cuts](pinned-list-floors.md),
+[weighted list certificates](weighted-list-profiles.md) and the
 [shifted cubic MCA proof](shifted-cubic-mca.md), together with the
 failure witnesses below, bound both operational answers on **each**
 smooth domain of length $2^{30}$,
@@ -329,7 +330,7 @@ unresolved tests are $a$ through $b-1$.
 
 | Rate | MCA lower bound | MCA upper bound | List lower bound | List upper bound |
 |---|---:|---:|---:|---:|
-| 1/2 | 334,677,596 | 520,093,680 | 347,262,784 | 524,287,996 |
+| 1/2 | 334,677,596 | 520,093,680 | 347,761,964 | 524,287,996 |
 | 1/4 | 576,699,986 | 792,723,457 | 594,075,857 | 794,820,609 |
 | 1/8 | 739,433,444 | 926,941,185 | 756,446,319 | 931,135,489 |
 | 1/16 | 848,180,423 | 1,000,341,505 | 862,745,374 | 1,002,438,657 |
