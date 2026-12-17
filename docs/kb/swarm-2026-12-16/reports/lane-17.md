@@ -27,7 +27,7 @@ in tree (file cited; not re-derived here unless said).
    odd power sums `p_1, p_3, ..., p_{2z-1}`, are equal, in any field where the odd integers
    below `2z` are nonzero. This is the minimum-distance statement of the folded model. It
    fixes where coincidences special to `F_p` can start; it bounds no list.
-4. **New [C]:** two probes (commits `1d4c55e618` and the census commit named in Section 8).
+4. **New [C]:** two probes (commits `1d4c55e618` and `9bb53e0d63`).
    - Over `C` the fibre size is exactly `C(P, F)` in all 283,372 fibres checked on `mu_16`
      and all fibres with `w <= 5` on `mu_32`.
    - One congruence: the last accident prime sits at 70% to 92% of the Parseval/AM-GM
@@ -101,7 +101,7 @@ The specific files the brief names:
 | 32, 16, 9 / 10 | list 3 / at least 4 | `mu32-list-threshold-large-characteristic.md` |
 | any `2^nu`, agreement `k+1` | product class is the unique maximum for `n >= 64` at rate 1/2 | Theorem R1 of the list inverse survey |
 | three full fibres of degree `d` on `mu_N` | exist iff `3d <= N` and odd part of `d` is 1 or 3 | `dyadic-full-fiber-degree-spectrum.md` |
-| cubic benefit bound | holds on quotients up to 32 (rate 1/4), 64 (rate 1/8); open profile `(14,13,13)` on `mu_64` | `surveys/2026-11-29-cubic-benefit-char0.md` |
+| cubic benefit bound | open only at profiles with at most one full fibre; first open profile `(14,13,13)` on `mu_64` | `surveys/2026-11-29-cubic-benefit-char0.md` |
 
 I did not recompute these. The brief's request for `n = 64` beyond Johnson at rate 1/2 is
 not met by anything in tree or by this lane: exhaustive arrangement search is out of reach
@@ -156,7 +156,7 @@ No, outside the power-sum chart. From in-tree data, read through the torsion dic
   not pullbacks. At `k = 2` the best known lists (10 on `mu_16`, 22 on `mu_32` at agreement
   `k+2`) have no coset structure.
 - Configurations with a partial fibre carry non-torsion parameters (extra roots off the
-  grid that are unimodular but not roots of unity; cubic-benefit survey item 7). The bad
+  grid that are unimodular but not roots of unity; cubic-benefit survey, computed). The bad
   variety is then a projection, and Laurent's theorem applies only after an elimination
   that destroys the low degree.
 
@@ -333,7 +333,7 @@ item and were not re-derived. Targets: A = MCA, B = lists, C = Paley/BGK core.
 | 16 | Tate–Voloch `p`-adic distance | A, B | 0 / 0 | every point of `V(F_p-bar)` is the reduction of a prime-to-`p` torsion point, so no separation uniform in the order exists; the content is the bound on the order, which is the wall [P] | dead |
 | 17 | Pila–Zannier / o-minimal counting | A, B | 26 / 3 | needs Galois orbits; modulo `p` the orbit is `{+-1}` | dead |
 | 18 | Mahler measure / equidistribution of torsion | C | 20 / 14 | `_wfS3_badprime_density_finite.lean`, `_wfTT10_mahler_lehmer_house_kb.lean` | in tree |
-| 19 | S-unit equations / subspace theorem | A | 16 / 4 | `_wfHJ1_SubspaceSUnitCountVacuous.lean`; cubic-benefit item 7 (S-unit rigidity false) | dead |
+| 19 | S-unit equations / subspace theorem | A | 16 / 4 | `_wfHJ1_SubspaceSUnitCountVacuous.lean`; cubic-benefit survey (S-unit rigidity false) | dead |
 | 20 | Uncertainty principle on `Z/2^s` (Meshulam) | B | 24 / 31 | `UncertaintyTwoPowerBounds.lean` | in tree |
 | 21 | Chebotarev minors of the Fourier matrix | B | 35 / 40 | `_ChebotarevValuationModP.lean`, `UncertaintyCapacitySidePrime.lean` | in tree |
 | 22 | Stickelberger / Gross–Koblitz | C | 80 / 58 | `_GrossKoblitzPhaseNoGo.lean`; wild-padic log | dead |
@@ -431,8 +431,8 @@ Recorded outputs: `scripts/probes/_out_s16_l17_psum_fibre_accidents.txt`,
 `scripts/probes/_out_s16_l17_odd_window_census.txt`.
 
 Commits on `claude/pp1216-l17-torsion-unlikely-intersections`: `4ed4bef394` (Lean,
-characteristic zero), `1d4c55e618` (first probe), `92bc680def` (Lean, odd Newton), and the
-census and report commits that follow.
+characteristic zero), `1d4c55e618` (first probe), `92bc680def` (Lean, odd Newton),
+`9bb53e0d63` (census probe), then the report commits.
 
 `./scripts/lake-locked.sh build` of both new modules completed (6385 jobs). No existing file
 was modified.
