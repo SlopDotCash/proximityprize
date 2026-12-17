@@ -1,5 +1,15 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-17 · A normalized pair count need not count distinct neighbors
+
+On $x=z^2+1$, $y=1+z(z^2-1)$ over $\mathbb F_{17}$, the two parameters
+$z=1,-1$ give distinct branches above the same point of $\mu_8^2$.
+Both coordinate maps are unramified there. An orbit estimate using
+one neighbor per normalized point would need an extra injectivity
+hypothesis. The [weighted estimate](apolar-orbit-weights.md) instead
+charges repeated pairs to the arithmetic genus defect. The example
+refutes the general counting step alone and has no asserted MCA family.
+
 ## 2026-12-17 · Four residual roots need not give five conditions per step
 
 The [denominator multiplicity bound](pp26-bundles.md) gives

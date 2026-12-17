@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Power-image degree at least 11,453,246,720.**
+For any non-toric coordinate collision curve in the half-rate
+predecessor on the designated subgroups, [cyclic shifts of the active
+sites](apolar-orbit-weights.md) bound the scaling group by 4,194,304,
+or 65,536 in saturation. The count weights coordinate pairs by their
+number of branches and uses both orientations of the incidence matrix.
+Lean checks the finite prices and numerical implications. The geometry
+is written. Trivial scaling groups remain possible.
+
 **2026-12-17 · A stronger operational MCA lower bound for P2.**
 At quarter rate the [fixed Hasse proof](fixed-hasse-quarter-safety.md)
 certifies safety through **530,004,682 errors** on every injective grid

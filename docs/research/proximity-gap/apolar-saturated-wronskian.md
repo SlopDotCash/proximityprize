@@ -283,8 +283,9 @@ component `Y` in the `(x,y)` product, and let `j=deg(Y -> E)`.
 Its two coordinate degrees are equal, say `b`, and `jb=am`.
 The marked points of `Y` have at least `3M am/j=3M b` distinct images
 on `E`; a degree-`j` finite map has at most `j` preimages of a point.
-All are common-one points of `x^n,y^n`. Equivalently, each active
-coordinate has a complete etale fiber of `b` active coordinates.
+All are common-one points of `x^n,y^n`. In particular each active
+coordinate has a complete étale fiber of `b` points of `E` over active
+coordinates. Several branches may have the same second coordinate.
 The mixed active/inactive prohibition and Section 3 apply on `E`
 itself. Its boundary has at most `4b` points, so (5) gives
 
@@ -337,6 +338,10 @@ linearly independent in `x^n,y^n`, before imposing local vanishing
 conditions, subject to its separate characteristic degree budget.
 This makes larger auxiliary spaces available. No stronger production
 exclusion from those spaces is claimed here.
+
+A [weighted count of cyclic rotations](apolar-orbit-weights.md)
+strengthens (13) to $c\le65536$ and (14) to $H_0\ge733007806464$.
+The count retains all branches of the normalized coordinate image.
 
 ## Reproduction and limits
 

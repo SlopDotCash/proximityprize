@@ -282,6 +282,11 @@ cube-root bound on the same normalized curves gives
 than one. At `p>=2^145` it already implies `u>=699052` and at most
 127 components. The verifier retains this separate calculation.
 
+The [weighted orbit argument](apolar-orbit-weights.md) also bounds the
+symmetries of each non-toric coordinate image, with an additional
+characteristic hypothesis valid in the named fields. This is a separate
+group from the symmetries fixing the parameter in (1).
+
 ## 6. Verification and remaining work
 
 Run

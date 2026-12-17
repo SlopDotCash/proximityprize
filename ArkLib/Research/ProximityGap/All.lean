@@ -113,6 +113,7 @@ import ArkLib.Research.ProximityGap.Frontier.ApolarMcaSyndrome
 import ArkLib.Research.ProximityGap.Frontier.ApolarMinimalDegree
 import ArkLib.Research.ProximityGap.Frontier.ApolarMomentCoordinates
 import ArkLib.Research.ProximityGap.Frontier.ApolarMovingCount
+import ArkLib.Research.ProximityGap.Frontier.ApolarOrbitWeights
 import ArkLib.Research.ProximityGap.Frontier.ApolarParameterTransition
 import ArkLib.Research.ProximityGap.Frontier.ApolarPencilExtraction
 import ArkLib.Research.ProximityGap.Frontier.ApolarPencilNullity
