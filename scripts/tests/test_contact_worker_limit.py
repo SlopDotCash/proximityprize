@@ -36,7 +36,10 @@ class ContactLimitTests(unittest.TestCase):
     def test_quarter_worker_entry_points(self):
         # Each real resource limit stays local to its subprocess.
         root = Path(__file__).resolve().parents[2]
-        for name in ("probe_quarter_mca_reserved", "probe_quarter_eighth_contact"):
+        for name in (
+            "probe_quarter_mca_reserved", "probe_quarter_eighth_contact",
+            "probe_quarter_joint_two_extension", "probe_quarter_high_tail",
+        ):
             for invocation in ([f"scripts/probes/{name}.py"], ["-m", f"scripts.probes.{name}"]):
                 with self.subTest(invocation=invocation):
                     result = subprocess.run(
@@ -48,3 +51,28 @@ class ContactLimitTests(unittest.TestCase):
                     resource = worker_limit.resource
                     if resource.RLIMIT_AS == getattr(resource, "RLIMIT_RSS", None):
                         self.assertIn("RLIMIT_AS aliases RLIMIT_RSS", result.stderr)
+
+    def test_joint_boundary_uses_the_worker_cap(self):
+        from scripts.probes import probe_joint_boundary_list as joint
+
+        with patch.object(joint, "cap_address_space") as cap:
+            if __debug__:
+                joint.memory_limit()
+            else:
+                with self.assertRaisesRegex(ArithmeticError, "enabled assertions"):
+                    joint.memory_limit()
+            cap.assert_called_once_with(4)
+
+    def test_joint_boundary_entry_points(self):
+        root = Path(__file__).resolve().parents[2]
+        for invocation in (
+            ["scripts/probes/probe_joint_boundary_list.py"],
+            ["-m", "scripts.probes.probe_joint_boundary_list"],
+        ):
+            with self.subTest(invocation=invocation):
+                result = subprocess.run(
+                    [sys.executable, "-B", *invocation, "--help"],
+                    cwd=root, capture_output=True, text=True, timeout=60,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("--component", result.stdout)

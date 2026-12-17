@@ -12,7 +12,10 @@ from fractions import Fraction as F
 from math import ceil
 from unittest.mock import patch
 
-import probe_quarter_eighth_contact as prior
+if __package__:
+    from . import probe_quarter_eighth_contact as prior
+else:
+    import probe_quarter_eighth_contact as prior
 
 if not __debug__:
     raise SystemExit("Run without -O or -OO")

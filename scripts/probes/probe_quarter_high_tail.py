@@ -7,7 +7,10 @@ from fractions import Fraction as F
 from math import ceil
 from unittest.mock import patch
 
-import probe_quarter_joint_two_extension as previous
+if __package__:
+    from . import probe_quarter_joint_two_extension as previous
+else:
+    import probe_quarter_joint_two_extension as previous
 
 if not __debug__:
     raise SystemExit("Run with assertions enabled")
