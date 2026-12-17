@@ -1,5 +1,12 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Half-rate written list floor rises to 351,445,312.**
+[Marking one trajectory](marked-contact-half.md) saves **1,470** errors
+over the previous comparison on every injective grid for primes at least
+the BLS scalar prime. The exact replay checks all 268 possible residual
+cases and charges up to 32 moment sections. Lean checks the local cost and
+endpoint arithmetic. The operational Lean floor remains **347,262,784**.
+
 **2026-12-17 · Two near-equality cases in the 32-site plane count are impossible.**
 [Ten sites with thirteen triples](tight-plane-exclusion.md) and no four
 collinear have no injective projection onto an order-32 coset. Both runs
