@@ -70,7 +70,7 @@ def histograms():
         for doubles in combinations_with_replacement((1, 2, 3), d):
             for singles in combinations_with_replacement(range(4), 13-2*d):
                 excess = 2*sum(doubles)+sum(singles)-35
-                if not 0 <= excess <= 2 or sum(doubles) > 14+excess:
+                if not 0 <= excess <= 4 or sum(doubles) > 14+excess:
                     continue
                 if sum(comb(r, 2) for r in doubles+singles) > 21:
                     continue
@@ -108,7 +108,7 @@ def stars():
     # weights distinguish the one-site and two-site classes.
     seen = set()
     hist = list(histograms())
-    assert len(hist) == 15
+    assert len(hist) == 16
     for doubles, singles in hist:
         for star in place(doubles, singles):
             if star in seen:
@@ -150,24 +150,30 @@ def balanced(rows):
 
 
 def no_four():
-    counts = Counter()
+    stars_by_excess = Counter()
+    completions = Counter()
     for fixed, doubles in stars():
         excess = sum(r.bit_count()-6 for r in fixed)
-        counts[excess] += 1
-        # All further rows avoid the center. Allow the entire remaining
-        # excess for each one independently.
-        choices = [2*m for k in range(6, 9-excess) for m in masks(13, k)
+        stars_by_excess[excess] += 1
+        # The other rows avoid the center and use at most one per double.
+        choices = [2*m for k in range(6, 14-len(doubles)) for m in masks(13, k)
                    if all((2*m & pair) != pair for pair in doubles)]
-        assert next(extend(fixed, choices, 9), None) is None
-        if not excess:
-            for rows in extend(fixed, (r for r in choices if r.bit_count() == 6), 8):
-                lines = {a & b for a, b in combinations(rows, 2) if (a & b).bit_count() == 3}
-                assert len(lines) == 16
-                assert all(sum((a & line) == line for a in rows) == 3 for line in lines)
+        if excess <= 2:
+            # Even allowing each row the entire remaining excess fails.
+            candidates = (r for r in choices if r.bit_count() <= 8-excess)
+            assert next(extend(fixed, candidates, 9), None) is None
+        for rows in extend(fixed, choices, 8):
+            assert max(r.bit_count() for r in rows) <= 7
+            long = sum(r.bit_count() == 7 for r in rows)
+            lines = {a & b for a, b in combinations(rows, 2) if (a & b).bit_count() == 3}
+            assert all(sum((a & line) == line for a in rows) == 3 for line in lines)
+            if not long:
                 assert not balanced(rows)
-                counts['short'] += 1
-    print('No four-line, seven-use stars by excess and 15-row completions', counts)
-    assert counts == {0: 5, 1: 2, 2: 2, 'short': 264}
+            completions[long, len(lines)] += 1
+    print('No four-line, seven-use stars by excess', stars_by_excess)
+    print('15-row completions by long rows and three-site lines', completions)
+    assert stars_by_excess == {0: 5, 1: 2, 2: 2, 4: 1}
+    assert completions == {(0, 16): 264, (4, 22): 24, (8, 28): 16}
 
 
 def one_four():
@@ -205,6 +211,17 @@ def global_counts():
                 possible.append((d, shared))
     assert possible == [(3, 9), (3, 10)]
 
+    # At 63 labels with no six-core, long supports cost at least eight
+    # units from the pair deficit. Four long supports must have size nine.
+    deficit = 120*15-63*28
+    assert deficit == 36 and 5*8 > deficit and 3*8+comb(10, 2)-28 > deficit
+    assert comb(9, 2) > deficit-8
+    assert comb(9, 2)-comb(5, 2) > deficit-4*8
+    # Each full pair improves the linear charge bound by eight.
+    assert 3*16-(12*15-140) == 8
+    assert 12*63*28-120*140+8*(120-deficit) == 63*80
+    assert (12*14-140) % 3 != 0
+
     # Marked pair inside a rich head, by first and second four-lines.
     assert 3*comb(9, 2)//comb(5, 2) == 10
     for marks, price in [(0, 5), (1, 3)]:
@@ -237,7 +254,7 @@ def global_counts():
             assert sum(sizes) >= 7-2*z
             assert sum(comb(v, 2) for v in sizes) >= 5-3*z
     assert max(s+(9*10-2*s)//5 for s in range(9*14//5+1)) == 33
-    print('Weak and rich upper bounds 63, 62')
+    print('Weak, no-six-core and rich upper bounds 63, 62, 62')
 
 
 if __name__ == '__main__':

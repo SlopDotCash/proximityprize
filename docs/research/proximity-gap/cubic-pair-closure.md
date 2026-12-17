@@ -3,7 +3,8 @@
 **At most 63 projective bad labels** occur at eight errors on any
 injective grid of sixteen sites, in every field and at every positive
 finite width, for degree below four. If a head has at least seven joint
-hits, the bound drops to **62**. This improves the uniform 66 and
+hits, or no selected full support contains a head of size six or
+larger, the bound drops to **62**. This improves the uniform 66 and
 guarded 65 in [cubic anchor shortening](cubic-anchor-shortening.md).
 The [29-label lower bound](sixteen-cubic-double-extra.md) still applies
 under its stated hypotheses. This is a written proof with a finite
@@ -38,8 +39,10 @@ a support would lose this implication.
 We prove three local facts.
 
 1. $x_C\le15$.
-2. With fifteen short rows and no four-line, exactly sixteen three-site
-   lines occur as intersections, each used by three rows.
+2. With fifteen rows and no four-line there are either zero, four or
+   eight long rows, all of size seven. In the all-short case exactly
+   sixteen three-site lines occur as intersections, each used by three
+   rows.
 3. With fifteen short rows and exactly one four-line $B$, the five
    sections through $B$ leave ten rows making exactly eight hits in $B$
    in total.
@@ -85,10 +88,9 @@ at fifteen, both must be saturated by the exclusion just proved.
 
 Each pair belongs to at most three rows by disjoint fresh hits. Each
 site belongs to at most $\lfloor13\cdot3/5\rfloor=7$ rows. Hence there
-are at most sixteen rows. At sixteen rows, or at fifteen short rows,
-some site $z$ has seven users. The total excess over six sites per row
-is at most $14\cdot7-16\cdot6=2$ in the former case and zero in the
-latter.
+are at most sixteen rows. At sixteen or fifteen rows, some site $z$
+has seven users. At sixteen the sum of excess lengths over six is at
+most $14\cdot7-16\cdot6=2$.
 
 Shorten once more at $z$. Group the other thirteen sites by equality
 of their shortened row pairs. A used class has weight one or two, is
@@ -102,32 +104,45 @@ for the lists of multiplicities of the double and single classes. Take
 nondecreasing lists with entries in $1,2,3$ and $0,1,2,3$ respectively
 and $2|D|+|S|=13$. Require
 $$
- 0\le e=2\sum D+\sum S-35\le2,\qquad
+ 0\le e=2\sum D+\sum S-35\le4,\qquad
  \sum D\le14+e,\qquad
  \sum_{r\in D\cup S}\binom r2\le21
 $$
-where the union counts repetitions. A row with $5+a$ hits after this
+where the union counts repetitions. The seven rows have at most
+$13\cdot3=39$ hits off $z$. A row with $5+a$ hits after this
 last shortening contains at most $2+a$ doubles. This explains the
 middle test.
 
-For each of the fifteen surviving histograms assign the classes to
+For each of the sixteen surviving histograms assign the classes to
 subsets of the seven rows of their indicated sizes. Reject a repeated
 row pair between classes and require each row to receive weight at
 least five. Fix the first class by permuting rows. Within each type
 use nondecreasing subset indices, allowing repeated singleton users.
 Quotient by all permutations of the seven rows, comparing the actual
-multisets of weighted user subsets. There are five, two and two
-possibilities for $e=0,1,2$ respectively.
+multisets of weighted user subsets. There are five, two, two, zero
+and one possibilities for $e=0,1,2,3,4$ respectively.
 
-Restore $z$ and expand each double into two sites. Try to add nine
+Restore $z$ and expand each double into two sites. For $e\le2$ try to
+add nine
 rows avoiding $z$, each of size from six through $8-e$, taking at most
 one site of any double since two would force $z$. Require pairwise
 intersections of size at most three and the three-row closure test
-above. No completion exists. With $e=0$ try instead to add eight
-size-six rows. There are 264 completions across the five representatives.
-In each, the set of intersections of size three has sixteen elements
-and each lies in exactly three rows. This proves the first two local
-facts.
+above. No completion exists.
+
+For all ten representatives try instead to add eight rows of any size
+from six through $13-|D|$ under the same intersection and double-class
+rules. This covers every possible length, since each double forbids
+one site. Every surviving row has size six or seven. The table counts
+the completions. Each intersection of size three lies in exactly three
+rows.
+
+| Size-seven rows | Distinct three-site intersections | Completions |
+| ---: | ---: | ---: |
+| 0 | 16 | 264 |
+| 4 | 22 | 24 |
+| 8 | 28 | 16 |
+
+This proves the first two local facts.
 
 ### A single four-line at fifteen short rows
 
@@ -201,6 +216,51 @@ most eight five-cores, since their complementary triples share no
 pair and each site belongs to at most three of the triples. This gives
 $112\cdot16\cdot3\le64\cdot8\cdot10$, which is false. This proves
 the weak bound of **63**.
+
+## Weak families without a six-core
+
+Suppose 63 supports are selected, none containing a full joint head
+with at least six hits. A full pair again means one of multiplicity
+fifteen. The number of deficient pairs plus the sum of
+$\binom{|E|}2-28$ over supports $E$ is at most $120\cdot15-63\cdot28=36$.
+
+There are at most four long supports. With one to three, every pair on
+a long support must be deficient, since a full pair touching any long
+support requires at least four long supports by the no-four-line
+enumeration. This is impossible since at least 36 pairs would be
+deficient after at least eight units have already been spent on
+length. With four long supports each has size nine and there are at
+most four deficient pairs. Every full pair on the first long support
+then lies on the second as well. But the supports meet in at most
+five sites by independence of their labels, leaving at least
+$36-\binom52=26$ deficient pairs. Thus all supports are short.
+
+For each anchor pair $C$, sum $\binom r2$ over the five-cores
+containing $C$, with $r$ the number of selected supports containing
+the core. Denote the result by $P_C$. Apply
+[the triple inequality](cubic-anchor-shortening.md#a-price-at-one-triple)
+to each triple extending $C$. There are no triple classes after this
+shortening, and each five-core through $C$ is counted three times
+as a double class. Since every support through $C$ has six further
+sites, we obtain
+$$
+ 3P_C\ge6(6x_C-5\cdot14),\qquad P_C\ge12x_C-140.
+$$
+For every full pair the sixteen three-user lines give $P_C\ge48$,
+eight stronger. There are at least 84 full pairs. Summing gives
+$$
+ \sum_C P_C\ge12\cdot63\cdot28-120\cdot140+8\cdot84
+ =5040=63\cdot80.
+$$
+This is also an upper bound. Each five-core contributes
+$10\binom r2\le10r$ because $r\le3$, and each support contains at
+most eight such cores.
+
+Equality forces precisely 84 full pairs and 36 pairs of multiplicity
+fourteen. Every used five-core has three users, so every $P_C$ is
+divisible by three. Yet the bound must be tight on each deficient
+pair, giving $P_C=12\cdot14-140=28$. This contradiction proves the
+**uniform bound of 62** for this sector.
 
 On smooth sixteen-site cosets, in characteristic zero or under the
 norm guard of [seven-cubic rigidity](sixteen-cubic-seven-rigidity.md),
@@ -351,4 +411,4 @@ scripts/pg-iterate.sh ArkLib/Research/ProximityGap/Frontier/CubicPairClosure.lea
 It checks both searches, the final weak-family arithmetic and the new
 marked and rich counts, including literal eight-subsets for the two-head
 prices and last three-head pattern. The previously published deletion
-table, twelve-core exclusion, stencil and Gram bounds are used as stated.
+table, triple inequality, twelve-core exclusion, stencil and Gram bounds are used as stated.

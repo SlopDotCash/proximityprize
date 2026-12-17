@@ -552,7 +552,9 @@ gave 68 and 67 respectively. [Shortening at pairs and triples](cubic-anchor-shor
 then gave 66 uniformly and 65 under the matching guard.
 [Closing common pairs](cubic-pair-closure.md) gives **63** on every
 injective sixteen-site grid, with **62** when a head has seven or
-more joint hits. This leaves **29 ≤ M₈ ≤ 63** on smooth grids in
+more joint hits or when no selected support has a six-site or larger
+core. Under the smooth-grid guard, [the seven-cubic classification](sixteen-cubic-seven-rigidity.md)
+gives 58 in the latter case. This leaves **29 ≤ M₈ ≤ 63** on smooth grids in
 characteristic zero or above 113. The local bound of 15 through one
 pair is [attained](saturated-cubic-pair.md). At budgets **63–279**
 the first failure is nine or ten. For **266–279** it is exactly ten when
