@@ -160,6 +160,10 @@ keeping the exact inner rank and all other parameters fixed.
 Lean checks the
 [cleared polynomial and global credit](../../../ArkLib/Research/ProximityGap/Frontier/McaQuarticMean.lean)
 and [both local orders on a split chart](../../../ArkLib/Research/ProximityGap/Frontier/McaMeanOrder.lean).
+The [quartic grid theorem](../../../ArkLib/Research/ProximityGap/Frontier/McaSiteCredit.lean)
+combines these bounds on a squarefree quartic without a rational
+root over the function field. It constructs the charts and uses
+one valuation at each site for both scores.
 
 ## 4. A smaller regular graph for last exponent one or two
 

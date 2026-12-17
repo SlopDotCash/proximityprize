@@ -1108,11 +1108,13 @@ import ArkLib.Research.ProximityGap.Frontier.McaMixedGraph
 import ArkLib.Research.ProximityGap.Frontier.McaMonicLayer
 import ArkLib.Research.ProximityGap.Frontier.McaMovingPrimary
 import ArkLib.Research.ProximityGap.Frontier.McaNestedDiscriminants
+import ArkLib.Research.ProximityGap.Frontier.McaNewtonCuts
 import ArkLib.Research.ProximityGap.Frontier.McaPacketProjection
 import ArkLib.Research.ProximityGap.Frontier.McaPairedRemoval
 import ArkLib.Research.ProximityGap.Frontier.McaPairedRemovalPrice
 import ArkLib.Research.ProximityGap.Frontier.McaPartialBudget
 import ArkLib.Research.ProximityGap.Frontier.McaPartialRestoration
+import ArkLib.Research.ProximityGap.Frontier.McaPolarMaximum
 import ArkLib.Research.ProximityGap.Frontier.McaPolarMoments
 import ArkLib.Research.ProximityGap.Frontier.McaPoleAdjacency
 import ArkLib.Research.ProximityGap.Frontier.McaPoleAdjacencyPatterns
@@ -1144,6 +1146,9 @@ import ArkLib.Research.ProximityGap.Frontier.McaSeventeenIncidence
 import ArkLib.Research.ProximityGap.Frontier.McaSharedClip
 import ArkLib.Research.ProximityGap.Frontier.McaSharedPrice
 import ArkLib.Research.ProximityGap.Frontier.McaSignedHits
+import ArkLib.Research.ProximityGap.Frontier.McaSite
+import ArkLib.Research.ProximityGap.Frontier.McaSiteCredit
+import ArkLib.Research.ProximityGap.Frontier.McaSitePackets
 import ArkLib.Research.ProximityGap.Frontier.McaSparseJetLift
 import ArkLib.Research.ProximityGap.Frontier.McaSparseLift
 import ArkLib.Research.ProximityGap.Frontier.McaSparseLowLift

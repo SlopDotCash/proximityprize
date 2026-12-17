@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · A single local order for two parts of the half-rate proof.**
+Lean now constructs the valuations in the
+[discriminant bound and Newton cuts](mca-nested-discriminants.md#6-exact-replay-and-formal-coverage).
+The same scores give whole packets and nonzero coefficients even at
+poles. The [quartic grid bound](mca-two-mark-bounds.md#3-the-quartic-comparison)
+and [polar rank maximum](mca-polar-orders.md#4-rank-remaining-after-the-fixed-orders)
+also passed. The written first-failure floor remains **345,851,825**.
+The geometric and signed determinant steps still need formal proofs.
+
 **2026-12-17 · The exact number of consecutive rotations for separation.**
 At the tested half-rate agreement counts,
 [14 rotations on either named prime and 44 on BLS](common-rotation-masks.md)

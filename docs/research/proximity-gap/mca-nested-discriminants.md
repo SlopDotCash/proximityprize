@@ -128,8 +128,34 @@ $U=Y_0-L_y$, write $P=a\prod_i(U-r_i)$ and clip $\nu(r_i)$ to
 $x_i\in[0,1]$, assigning one to a zero root and zero to a pole.
 A reduced slope $u/(u+v')$
 strictly between zero and one occurs in packets of $u+v'$ equal
-valuations. This follows from the integral horizontal and vertical
-displacements of the Newton edge. Let $L_y(P)$ be the sum over
+valuations. Here is an elementary proof which also identifies a nonzero
+coefficient at every cut. Temporarily use
+$w_i=\min(\nu(r_i),1)$, retaining negative values. For $0\le t\le1$
+select the constant term from exactly those factors with $w_i<t$.
+At this fixed cardinality the selection uniquely minimizes the sum
+of the orders, because any different selection replaces a strictly
+smaller value by one at least t. All selected roots are nonzero
+and their orders are exact. Hence the term survives in Vieta's
+formula, and the resulting coefficient has order
+
+    ν(a) + Σ_{w_i<t} w_i.
+
+Its ordinate is the number of remaining factors. For every
+selection the order plus t times the ordinate is at least
+$\nu(a)+\sum_i\min(w_i,t)$, with equality at our selection.
+In particular the cut at zero gives the minimum coefficient order.
+It is zero for primitive P since the centered substitution is
+invertible modulo $X-y$. Subtracting that order shows that at a
+positive cut the horizontal coordinate is $\sum_{x_i<t} x_i$.
+Both coordinates are integers. Between t and the next distinct
+score above it (or one), the horizontal difference is t times
+the number of occurrences of t. Thus the reduced denominator of
+each proper fractional score divides that count. Multiplying the
+exposed coefficients adds the two coordinates, since at the
+largest ordinate of a minimizing face only the largest ordinates
+can contribute.
+
+Let $L_y(P)$ be the sum over
 ordered pairs of distinct root indices of the smaller clipped
 valuation.
 
@@ -336,6 +362,17 @@ from the distinct roots. An independent [projective chart lemma](../../../ArkLib
 provides a simultaneous shear for primitive groups, preserving
 ordinary orders. The grid theorem does not need the shear.
 
-Construction of the valued splitting fields, the actual Newton
-edges, signed determinants and geometric counts still require the
-written arguments.
+[Site valuations](../../../ArkLib/Research/ProximityGap/Frontier/McaSite.lean)
+extend the order at $X-y$ to a fixed algebraic closure of $F(X)$
+and construct the centered chart for every separable polynomial.
+[Site credit](../../../ArkLib/Research/ProximityGap/Frontier/McaSiteCredit.lean)
+therefore proves the grid inequality directly from the squarefree
+coprime groups, weights, degree and characteristic conditions,
+and total budget. [Newton cuts](../../../ArkLib/Research/ProximityGap/Frontier/McaNewtonCuts.lean)
+prove the Vieta argument above. [Site packets](../../../ArkLib/Research/ProximityGap/Frontier/McaSitePackets.lean)
+identify the clipped scores on the same chart and prove the
+exposed coefficient statement for arbitrary powers of primitive
+separable groups times nonzero content. These results still leave
+the extraction of the groups from the jet coefficient, the handling
+of Q in the contact estimate, the signed determinant argument and
+the geometric counts to the written proof.

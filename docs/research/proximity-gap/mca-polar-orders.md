@@ -288,11 +288,23 @@ For $q=\max(0,\lambda-(\lambda z-L)/x)$ we obtain
 
     q ≤ sqrt(β),       r_L ≤ min(N,V x⁵(1−q²/β)⁴/120).
 
-On the branch $q=0$ the bound increases with x. On the positive
-branch the derivative of the uncapped expression has sign
-$3q^2-8\lambda q+5\beta$, negative at $\sqrt\beta$. Let $q_0$ be
-its smaller root. Use $q=\min(L/z,q_0)$ and
-$x=\min(z,(\lambda z-L)/(\lambda-q_0))$ at the maximum.
+One algebraic inequality handles both branches. Put
+$P(v)=3v^2-8\lambda v+5\beta$, let c be its smaller root, and put
+
+    C = λz−L,    X = min(z,C/(λ−c)),    p = min(L/z,c).
+
+Since $0<c<\lambda$ and $5(\beta-c^2)=8c(\lambda-c)$,
+we have $p^2<\beta$. Also $Xp=\lambda X-C$, and either
+$X=z$ with $P(p)\ge0$ or $P(p)=0$. Set
+$a=x(\beta-p^2)$, $b=x(\beta-q^2)$ and $d=X(\beta-p^2)$.
+These are nonnegative, and $xq\ge\lambda x-C$ implies
+
+    a + 4b − 5d = (x−X)P(p) − 4x(q−p)² − 8p(xq−λx+C) ≤ 0.
+
+Weighted AM–GM gives $ab^4\le d^5$. Cancel $\beta-p^2$ and
+multiply by $V/(120\beta^4)$ to get the claimed uniform bound
+by substituting $(X,p)$ for $(x,q)$. Equality in the maximization
+holds at $x=X$, including when $L=0$.
 The [rank replay](../../../scripts/probes/probe_mca_polar_orders.py)
 encloses the root with rational bounds, rounding x up and q down.
 
@@ -374,5 +386,8 @@ moments, four rank sums and all 23 common-power exclusions.
 [Lean](../../../ArkLib/Research/ProximityGap/Frontier/McaPolarMoments.lean)
 proves the weighted first moment and rank implication from the
 order estimates, the fixed and moving degree budgets and the
-threshold inequalities. The intersection bounds, the graph argument
+threshold inequalities. The [maximum and rank sum](../../../ArkLib/Research/ProximityGap/Frontier/McaPolarMaximum.lean)
+include the algebraic inequality above, the integer square-root
+enclosure and passage to integer rank caps. Numerical inputs to
+those caps remain external. The intersection bounds, the graph argument
 and the full MCA assembly still use written proofs.
