@@ -28,6 +28,15 @@ gives rank one or zero in the unmasked test. Even with the prescribed
 mask, $H=z^2-X$ yields a short recurrence at the 722 million window.
 These examples obstruct a universal properness proof. They need not
 occur among the actual residuals.
+## 2026-12-17 · Singleton lists on one line can give every boundary label
+
+The [explicit eight-site grid](pp26-lines.md) has list size three at
+three errors and a received line with 56 bad scalars. Each successful
+fold has a singleton list and no five sites have a joint explanation.
+Even a cover by arbitrary affine codeword lines needs exactly 14 lines.
+At half rate generic grids can separate the two counts exponentially
+at gap $1/n$. The factor-of-length bound at this gap holds for smooth
+cosets.
 
 ## 2026-12-17 · Three restored derivative powers can be too few
 

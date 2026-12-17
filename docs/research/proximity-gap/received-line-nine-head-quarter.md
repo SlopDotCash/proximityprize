@@ -1,5 +1,8 @@
 # Nine conditioned heads and a nonlinear cofactor reserve
 
+[The compatibility reserve](received-line-compatibility-reserve.md) adds 1,250
+safe errors by charging contacts missed by an actual section.
+
 At length **2^30**, dimension **2^28**, and tolerance **2^-128**, the new
 operational Lean theorem proves MCA safety through **531,864,000 errors**.
 This adds **23,708** safe errors over the previous kernel-checked endpoint

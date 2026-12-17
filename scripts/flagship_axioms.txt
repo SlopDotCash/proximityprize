@@ -238,8 +238,11 @@ ArkLib.Research.ProximityGap.Collapse ProximityGap.grandMCAChallenge_iff_epsMCA_
 ArkLib.Research.ProximityGap.Lattice2.Core ProximityGap.GrandChallengesLattice.mcaThreshold_spec
 
 # ── KZG commitment scheme ──────────────────────────────────────────────
-ArkLib.Commitments.Functional.KZG.Correctness KZG.CommitmentScheme.correctness
-ArkLib.Commitments.Functional.KZG.Binding KZG.CommitmentScheme.map_binding_to_t_sdh_of_two_valid_openings
+# The generic-field API splits pointwise results from the game-level statements.
+ArkLib.Commitments.Functional.KZG.Correctness KZG.verifyOpening_generateOpening
+ArkLib.Commitments.Functional.KZG.FunctionalCommitment KZG.correctness_functionalCommitment
+ArkLib.Commitments.Functional.KZG.EvaluationBinding KZG.evalBindingReduction_wins
+ArkLib.Commitments.Functional.KZG.Security KZG.evalBinding_le_tsdh
 
 # ── Merkle tree extraction ─────────────────────────────────────────────
 ArkLib.Commitments.Functional.MerkleTree.Extraction InductiveMerkleTree.opening_binding

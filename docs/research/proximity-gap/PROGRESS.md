@@ -1,5 +1,39 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Eighth-rate MCA safety reaches 751,833,618 errors.**
+[Off-core interpolation and full contact costs](off-core-eighth.md)
+raise the first-failure lower bound by **33,794** to **751,833,619** at
+128-bit tolerance on every injective grid of length $2^{30}$, at every
+positive width and every prime at least the BLS scalar prime. The exact
+replay checks 183,828 shapes. Two Lean modules check the derivative and
+contact identities, intermediate bounds and final arithmetic.
+[Algebraic section descent](algebraic-section-descent.md) and the complete
+assembly are written proofs. The exact boundary remains open.
+
+**2026-12-17 · Sharp transfer at one agreement above dimension.**
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/ProductCircuitTransfer.lean)
+bounds bad scalars by length times list size on smooth cosets at
+$k+1$ agreements and every larger error radius, for independently
+chosen positive widths. The [comparison](pp26-lines.md) gives
+equality on a smooth octagon. On a different grid the worst list
+has size three while 56 labels occur. The [verifier](../../../scripts/probes/probe_pp26_lines.py)
+checks 46,200 support families, 280 two-error tests, 1,540 label
+comparisons and a prime where the two first failures differ.
+The arbitrary-grid separation is written.
+
+**2026-12-17 · Lean proves 531,865,250 safe quarter-rate MCA errors on the second prime.**
+[Accounting for missed contacts](received-line-compatibility-reserve.md)
+adds **1,250** safe errors at every positive width. The worst charge is
+2,146,935,536, leaving 548,112 of the allowed 2,147,483,648 scalars unused.
+The smooth first-failure bracket is **[531,865,251, 553,648,129]**.
+
+**2026-12-17 · Lean verifies list safety through 757,021,938 errors at rate 1/8.**
+The [weighted Taylor calculation](weighted-list-profiles.md) adds
+**575,620** safe errors to the previous pinned count. The first
+failure is at least **757,021,939** on every smooth grid in the BLS-to-256-bit
+range at every positive width. The proof includes the singular solutions.
+The stronger written bounds and the failure witnesses are unchanged.
+
 **2026-12-17 · Common-word bounds for LIST and MCA.**
 [The nine investigations](common-word-programme.md) connect the
 multiplication constraints for a single received word to the geometry
@@ -13,8 +47,10 @@ The geometry is written. Lean checks the conditional path prices.
 [Switching sections](switching-contact.md) give **351,459,876** safe
 errors at half rate for joint LIST. [Taylor base conditions and revised
 profiles](mca-taylor-base-loci.md) give **751,800,719** at eighth rate
-and **860,153,504** at sixteenth rate for MCA. All three improvements
-are written results with exact replays and partial Lean certificates.
+and **860,153,504** at sixteenth rate for MCA. The independent
+[off-core proof](off-core-eighth.md) gives a stronger eighth-rate
+bound. These are written results with exact replays and partial
+Lean certificates.
 The [cubic test](cubic-anchor-shortening.md) now gives at most **66**
 labels on every injective 16-site grid and **65** on smooth cosets under
 the stated characteristic guard.
