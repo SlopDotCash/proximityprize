@@ -124,7 +124,14 @@ class _InsertionPoints(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         if self._inert_stack:
-            if tag in self._INERT_CONTENT:
+            # Only template content is parsed as markup, so only there
+            # can an inert element really nest. Inside textarea/title
+            # (RCDATA) a reported tag is quoted text: pushing it made
+            # the real </textarea> mismatch the stack top, so the
+            # inert region never ended and the real <body> after it
+            # was ignored -- the page was skipped as body-less.
+            if (self._inert_stack[-1] == "template"
+                    and tag in self._INERT_CONTENT):
                 self._inert_stack.append(tag)
             return
         if tag in self._INERT_CONTENT:
