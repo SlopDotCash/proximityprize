@@ -1,5 +1,8 @@
 """Protect contact-certificate execution on macOS and stricter Unix workers."""
+import subprocess
+import sys
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from scripts.probes.fourth_order_lists import worker_limit
@@ -29,3 +32,19 @@ class ContactLimitTests(unittest.TestCase):
             r.setrlimit.side_effect = ValueError("rejected")
             with self.assertRaisesRegex(ValueError, "rejected"):
                 worker_limit.cap_address_space(3)
+
+    def test_quarter_worker_entry_points(self):
+        # Each real resource limit stays local to its subprocess.
+        root = Path(__file__).resolve().parents[2]
+        for name in ("probe_quarter_mca_reserved", "probe_quarter_eighth_contact"):
+            for invocation in ([f"scripts/probes/{name}.py"], ["-m", f"scripts.probes.{name}"]):
+                with self.subTest(invocation=invocation):
+                    result = subprocess.run(
+                        [sys.executable, "-B", "-Wdefault", *invocation, "--help"],
+                        cwd=root, capture_output=True, text=True, timeout=60,
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn("usage:", result.stdout)
+                    resource = worker_limit.resource
+                    if resource.RLIMIT_AS == getattr(resource, "RLIMIT_RSS", None):
+                        self.assertIn("RLIMIT_AS aliases RLIMIT_RSS", result.stderr)
