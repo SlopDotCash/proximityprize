@@ -1,0 +1,5 @@
+coinc    nosym total    126 largest    353   97:117 193:6 257:2 353:1
+coinc    sym   total    397 largest   5953   97:235 193:70 257:27 353:23 449:14 577:6 641:3 673:3 769:2 929:2 1153:2 1217:1
+full     nosym total   2871 largest    449   97:2763 193:80 257:20 353:6 449:2
+multdep  nosym total     81 largest    257   97:74 193:5 257:2
+multdep  sym   total    569 largest   9697   97:373 193:89 257:38 353:17 449:21 577:3 641:6 673:9 929:3 1153:2 1217:1 1249:1

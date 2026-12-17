@@ -1,0 +1,31 @@
+CHARACTERISTIC-0 ANSWER-TABLE MODEL  (n = 2^30; P1 budget 2^30, P2 budget 2^31)
+Model rule: over C the first failure is the best characteristic-free attack.
+This is a model, not a proof; see characteristic-0-answer-table.md.
+
+Small-length char-0 anchor (recomputed here from the exact maximum list sizes):
+  n=16, budget 3  list first-failure by rate 1/2,1/4,1/8,1/16: 6, 8, 11, 12   (= 6, 8, 11, 12)
+  n=16, budget 3  MCA  first-failure every rate: 3 (pairs safe at 2; four-site spike -> 4 bad scalars at 3 errors)
+
+cell             F_p window                    char-0 model  transfer conjecture
+--------------------------------------------------------------------------------
+P1 MCA 1/2       [268,435,457; 313,174,699]     313,174,699  conjecture F_p = char-0 (best F_p attack is char-free)
+P1 MCA 1/4       [447,392,428; 480,946,859]     480,946,859  conjecture F_p = char-0 (best F_p attack is char-free)
+P1 MCA 1/8       exact                          536,870,912  closed in F_p; char-0 = F_p
+P1 MCA 1/16      exact                          536,870,912  closed in F_p; char-0 = F_p
+P1 list 1/2      [319,373,769; 500,520,279]     500,520,279  conjecture F_p = char-0 (best F_p attack is char-free)
+P1 list 1/4      [540,186,852; 771,728,657]     771,728,657  conjecture F_p = char-0 (best F_p attack is char-free)
+P1 list 1/8      [707,327,427; 920,649,729]     920,649,729  conjecture F_p = char-0 (best F_p attack is char-free)
+P1 list 1/16     [819,801,883; 989,855,734]     989,855,734  conjecture F_p = char-0 (best F_p attack is char-free)
+P2 MCA 1/2       [313,965,901; 380,283,564]     380,283,564  conjecture F_p = char-0 (best F_p attack is char-free)
+P2 MCA 1/4       [535,815,532; 553,648,129]     553,648,129  conjecture F_p = char-0 (best F_p attack is char-free)
+P2 MCA 1/8       [671,088,640; 679,477,248]     679,477,248  conjecture F_p = char-0 (best F_p attack is char-free)
+P2 MCA 1/16      exact                          715,827,882  closed in F_p; char-0 = F_p
+P2 list 1/2      [321,048,806; 502,025,926]     502,025,926  conjecture F_p = char-0 (best F_p attack is char-free)
+P2 list 1/4      [549,755,814; 771,741,384]     771,741,384  conjecture F_p = char-0 (best F_p attack is char-free)
+P2 list 1/8      [709,206,475; 921,814,814]     921,814,814  conjecture F_p = char-0 (best F_p attack is char-free)
+P2 list 1/16     [820,050,001; 989,855,741]     989,855,741  conjecture F_p = char-0 (best F_p attack is char-free)
+
+Lower-step split-pencil exclusion over C (odd part must be <= 9 to exist):
+  P1 MCA 1/2: lower step needs degree d = 268,435,455, odd part = 268,435,455 (> 9)  -> no split pencil over C
+  P1 MCA 1/4: lower step needs degree d = 268,435,454, odd part = 134,217,727 (> 9)  -> no split pencil over C
+self-test passed

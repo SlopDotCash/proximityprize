@@ -23,6 +23,35 @@ Evidence classes: [L] Lean, [P] written proof, [C] exact computation, [H] heuris
   [`scripts/probes/regular_stage/arc_equidistribution.py`](../../../scripts/probes/regular_stage/arc_equidistribution.py)
   (`--cases` PASS, exit 0).
 
+- **[C] Unified H1 with the arc defect.** The in-tree HOMDS certificate
+  `det(zeta^{beta_j i})` (H1, `HOMDSSmoothObstruction`) vanishes iff the
+  beta-numbers collide mod n (n-core nonempty) — the same coset/`x^n=1` condition
+  that concentrates roots of a divisor of `X^n-1` in `mu_n`. Probe Part (C) checks
+  it exactly: capacity rectangle `a^{n/2}` has nonempty n-core (corank `n/2-1` at
+  `n=16`), generic staircase is distinct mod n. So the generic HOMDS route is dead
+  (`mu_n` MDS(L) needs field `n^{Theta(n)}`, H2 / MDS(3) lower bound) and the list
+  is governed by counting n-core-nonempty configs with per-stage cost = corank, not
+  `(2kj)^r`.
+
+- **[C/P] Target D05 REFUTED (this run, 2026-12-17).** The coset dichotomy for
+  the subspace-design minor on `mu_n`, proposed last run as the next step, is
+  false. Instantiating the in-tree over-budget list construction
+  (`list-volume-obstruction.md` Sec. 1: all `(k+1)`-subsets of `mu_n` with a fixed
+  `e_1`) exactly on `mu_n` and verifying end to end (actual received word +
+  codewords, agreement checked): the largest beyond-Johnson closed-ball list has
+  **non-coset** agreement sets, robustly across a prime sweep to saturation
+  (`n=16`: `L=35 >> 16`, all non-coset, up to `p=61441`; `n=32`: `L=574`; `n=64`:
+  `L=504`). Refutes D05(ii) literally. The rectangle `n`-core (`RectNCore`) is
+  nonempty for every such list yet does not imply coset agreement sets, so
+  D05(ii)'s "equivalently" is false (R2); the lists are `L >> n` and
+  super-polynomial, beyond any single `n x n` GM-MDS / `n`-core shape, so D05(i)
+  fails too (R3). Both horns fail. Note
+  [`d05-coset-dichotomy-refuted.md`](d05-coset-dichotomy-refuted.md); probe
+  [`scripts/probes/regular_stage/d05_coset_dichotomy.py`](../../../scripts/probes/regular_stage/d05_coset_dichotomy.py)
+  (`--cases` PASS). The real regular-stage quantity is the open `F_p` codeword-list
+  bound `SubJohnsonListBound`'s `L`; the `n`-core enumeration counts supports, not
+  that list. The extremal over-budget list is quantified exactly: at the capacity radius (agreement `k+1`, rate 1/2) the saturated worst-case structured list on `mu_n` has size exactly `C(n/2-1, n/4)` (exponential), driven by the antipodal relation `w^{n/2}=-1`, and is non-coset by a parity argument — probe `scripts/probes/regular_stage/capacity_spike.py`. This is at radius ~1/2 (capacity), far above the ~0.32 floor, so it does not move the floor; it refines the in-tree "spike approx generic/random" observation (mu_n is exponentially larger, an exact non-genericity witness).
+
 - **[open] Target D05** (most promising next step): the coset dichotomy for the
   Yuan-Zhu subspace-design minor `F` of an over-budget list on `mu_n` — either
   `sum_i min{r,ord} <= C D log_p n` (poly-log loss, feeds a list bound `n^{O(1)}`

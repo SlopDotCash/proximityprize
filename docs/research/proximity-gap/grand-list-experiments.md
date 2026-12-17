@@ -179,10 +179,14 @@ the current formal intervals are in [the staircase bracket](staircase-lists.md).
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 351,392,825 | 524,287,967 |
+| 1/2 | 351,445,312 | 524,287,967 |
 | 1/4 | 599,662,225 | 794,820,609 |
 | 1/8 | 763,069,706 | 931,135,489 |
 | 1/16 | 869,444,372 | 1,002,438,657 |
+
+At half rate, [pricing contacts on a fixed set of marked sites](marked-contact-half.md)
+adds another **1,470** safe errors. The complete rank and geometry argument
+is written. The local cost comparison and endpoint arithmetic are in Lean.
 
 At rates $1/8$ and $1/16$ the [boundary of the retained graph](pp26-terminal.md)
 gives smaller populations at 310,672,158 and 204,297,453 agreements.
@@ -224,7 +228,10 @@ preserve the component and its Taylor tail vanishes, the coefficient
 image has a cheap slice at the variable Taylor centre.
 At 722,000,000 agreements [unequal powers of two factors](residual-synthesis.md)
 reduce an overflow to one irreducible equation with 268 possible degree triples.
-The [68-case proof](combined-722350.md) now works at
+[Contact-dependent orders and marked full fibres](combined-722298.md)
+cover all 268 triples at 722,297,983 agreements. This gives 51,017 more
+safe errors. The exact checks include all grade and last-degree choices
+at weight eleven. The [previous 68-case proof](combined-722350.md) works at
 [722,349,000 agreements](combined-722349.md) by changing the weighted
 source at degree 28 and checking 296 retained patterns at weight twelve. Joint tests on grade and height control two hard
 coefficient patterns in [degree 26](degree-26-half.md) and

@@ -51,3 +51,45 @@ question is whether the congruences between `f^{p-1}` and `f^{(p-1)/2}` data on 
 `mu_{n/2}` (the tower step `x -> x^2`) constrain the number of `a` with `R(a) = d`. First test:
 compute `R(a)` for all `a` on `mu_32` and its square-root tower at `p = 193, 257, 353` and look
 for a relation between the split parameters at levels `n` and `n/2` that fails for accidents.
+
+## Second session (2026-12-17, later)
+
+### Digit rigidity at generalized Fermat primes [P, C]
+
+Note: [digit-rigidity-generalized-fermat.md](digit-rigidity-generalized-fermat.md). Probes:
+`scripts/probes/wild_padic/digit_rigidity.py`, `integer_avatar_search.py`.
+
+- Carry lemma: in `Z[X]/(X^m + 1)`, `|(X^u - g) b|_inf >= (g - 1)|b|_inf + 1` for `u` odd, `g >= 2`.
+  At `p = g^(n/2) + 1` prime the degree-one primes are `(X^u - g)`, so an element of `z` of them
+  has a coefficient at least `z + 1` (`g = 2`) or `((g-1)^(z+1) - 1)/(g - 2)` (`g >= 3`). This is
+  the Step B maximum-norm statement with an absolute constant, against the norm band's
+  `z > log(4m)/(2 log g)`. Exact counts at `p = 257, 1297, 65537` agree, including the closed
+  form `Q_m - 2` for vectors in `{-2..2}^m` at `2^m + 1`.
+- Scope: every such prime is at least `2^(n/2) + 1`. Nothing is proved for a prime of the
+  sponsor's size, and nothing for pencils (their minors have large coefficients).
+- Dual certificate at a general prime (Proposition 5): Step B for an exponent set `J` follows from
+  one sequence `t_i = sum_{j in J} c_j h^(-ij)` with `sum_i |t_i| < p/2` in least residues. Counting
+  says such a sequence exists only inside the norm band, so this restates the wall in dual form;
+  it is the form in which a special prime could be recognised.
+- Died: "a prime with a small integer in `mu_n` has rational split pencils on `+- g^e`". Every
+  pencil of degree 2 found over `Q` on `+- 2^e`, `+- 3^e` (`e < 12`) is an identity in `g`, hence
+  characteristic 0; there is none of degree 3 for `e < 8`.
+- Died: primes that merely divide `g^m + 1` (641, 193 at `m = 16`): counts follow the first
+  moment, no rigidity.
+
+### Paper triage
+
+arXiv 2511.04135 (Yuan-Zhu, list decoding over Galois rings; text in `~/papers` on the box, not
+in the tree). It runs Guruswami-Sudan over `GR(p^a, l)` and lifts candidates through the
+quotients `GR(p^t, l)`, keeping the Johnson list bound `n^2` at each level; the folded-RS part
+concerns a different code. It contains no statement beyond the Johnson radius for plain RS and
+no lifting criterion for configurations. Not usable for the transfer wall or for any endpoint.
+
+- Added (Lemma 6, Corollary 7 of the digit note): the same carry argument for primes
+  `g^(2m) - g^m + 1`, whose degree-one primes at level `2m` are `(X^{2u} + g X^u + g^2)`. For
+  `g = 2`, `m = 32` this is the Goldilocks prime: a subset of `mu_64` there has a vanishing odd
+  power sum only if it is a union of antipodal pairs [P]. AM-GM covers folded weight at most 15.
+- Lean [L]: `ProximityGap.DigitRigidity.digit_rigidity`
+  (`ArkLib/Research/ProximityGap/Frontier/DigitRigidityCarry.lean`) kernel-checks the carry lemma
+  and its iteration for antiperiodic integer sequences. The ideal-theoretic corollaries are
+  written proofs only.

@@ -4,7 +4,7 @@ A quadratic's leading coefficient supplies a second contact budget that
 can be combined with the usual separant budget. A small positive rebate
 improves the difficult sixteenth-rate signed comparisons. Replacing the
 separant budget entirely makes contact eight the obstruction.
-The [complete instance](#complete-sixteenth-rate-instance) raises the lower bound on first failure to **860,041,825**.
+The [complete instance](#complete-sixteenth-rate-instance) raises the lower bound on first failure to **860,045,825**.
 
 ## General signed comparison
 
@@ -148,17 +148,19 @@ systems are controls for the stated general two-root proof.
 
 [Lean](../../../ArkLib/Research/ProximityGap/Frontier/QuadraticContactRebates.lean) checks the weighted budget implication, the determinant credit,
 the middle and eighth-contact orders, and the primitive local
-substitution identity. All six printed axiom sets are subsets of
+substitution identity. It also checks the budget implication from the
+maximum bill below and the contact algebra for arbitrary highest-jet
+degree. All eight printed axiom sets are subsets of
 `propext`, `Classical.choice`, `Quot.sound`. These declarations do not
 formalize the local contact theorem, graph geometry, or full MCA bound.
 
 ## Complete sixteenth-rate instance
 
-The [complete replay](../../../scripts/probes/probe_sixteenth_separant_sections.py) at `A=213700000` passes. For `n=2^30`, exclusive
+The [complete replay](../../../scripts/probes/probe_sixteenth_separant_sections.py) at `A=213696000` passes. For `n=2^30`, exclusive
 degree bound `k=2^26`, every prime at least BLS, every injective grid,
-every positive finite width and every received pair, **860,041,824
+every positive finite width and every received pair, **860,045,824
 errors are MCA safe** at tolerance `2^-128`. First failure is at least
-**860,041,825**, an improvement of **11,673** over the [retained intervals](pp26-clips.md).
+**860,045,825**, an improvement of **15,673** over the [retained intervals](pp26-clips.md).
 The proof uses written geometry and exact arithmetic. The first-failure integer remains open.
 
 Use the three-cap quadratic graph section prices in
@@ -168,16 +170,17 @@ Index-seven signed bodies keep j=0. The two additional huge auxiliaries
 from the 673-error step are no longer necessary. Recompute each body's
 entire positive integer delta interval, with upper limits `19D,13D,24D`
 at indices eight, nine and seven, respectively. All 119 intervals pass.
-The first low-height index-seven body starts at 459 rather than 457.
-The direct four-cap quadratic formula remains valid at heights 457 and
-458 because the same strict volume chamber holds there.
+The first low-height index-seven body starts at 460.
+The direct four-cap quadratic formula remains valid at heights 457 through
+459 because the same strict volume chamber holds there.
 
-Set the Primary height to 6160 and Early height to 9271. Change the
-uniform Ten height to 55456031 and Nine2 height to 178972108. All other
+Set the Primary height to 6210 and Early height to 9340. Change the
+uniform heights to 100000000 for Ten, 60000000 for Quadratic,
+70000000 for Seven and 600000000 for Nine2. All other
 uniform source caps are unchanged. Their jet caps are recomputed from
 the new A. Thus the entry triples are
 
-    (6160,238,88), (2200,85,22), (1350,42,10).
+    (6210,238,88), (2200,85,22), (1350,42,10).
 
 Use [projected derivative-product prices](projected-eighth.md) in both
 Early and Middle, on each survivor-conditioned residual body whenever
@@ -201,17 +204,17 @@ strict factor and keeps original nonjoint supports.
 
 The additional leading-coefficient locus costs (5). The full replay
 checks 16 uniform sources and every division debit, all signed contact
-orders through their zero tails, all 801,151 singleton shapes (251,065
+orders through their zero tails, all 801,151 singleton shapes (251,083
 use a direct fee), and the empty and pair ends. The largest bill is at
-`(h,d,w,a)=(458,20,7,2)` and equals
+`(h,d,w,a)=(459,20,7,2)` and equals
 
-    153207364572271795311120222922945511314,
+    153590636576836306393435392261821581728,
 
 below `154095187621958656428822154526901524485` by
-`887823049686861117701931603956013171` labels.
+`504551045122350035386762265079942757` labels.
 
-    python3 -B scripts/probes/probe_sixteenth_separant_sections.py --profile contact --agreement 213700000
-    python3 -O -B scripts/probes/probe_sixteenth_separant_sections.py --profile contact --agreement 213700000
+    python3 -B scripts/probes/probe_sixteenth_separant_sections.py --profile contact --agreement 213696000
+    python3 -O -B scripts/probes/probe_sixteenth_separant_sections.py --profile contact --agreement 213696000
 
 The projected-price cubic expansion is checked against the original
 polarization on a full 4-by-4-by-4 grid and three independent auxiliary
@@ -219,3 +222,18 @@ vectors. Both formulas have coordinate degrees at most three and are
 linear in the auxiliary, so these 576 scalar equalities determine the
 polynomial identity by the elementary root bound. This is an exact
 identity check with a degree bound.
+
+The earlier replay remains available with `--profile contact --agreement
+213700000`. It starts the signed interval at height 459 and has maximum
+bill `153207364572271795311120222922945511314` at height 458. The new
+source heights free enough of the budget to pay directly for height 459.
+The two replays check their intervals separately.
+
+For highest-jet degree $r$ the same root argument gives
+$b_r(g)=\min(r,\lfloor g/4\rfloor)$ and the budget
+$\sum(g-b_r(g))\le\delta-rD$ if the evaluated leading coefficient
+is nonzero. Combining it with the separant bound gives
+$(q_0-i)A+(i+(r-1)j)D-i\delta$. A proper section must still pay for
+the exceptional zero locus. For $r=1$ this formula gives no further
+$D$ credit. This explains why the method helps here but leaves the
+linear-factor case at rate one eighth open.
