@@ -1,5 +1,12 @@
 # Proximity Prize research progress
 
+**2026-12-17 · A weighted list estimate over arbitrary fields.**
+[Counting every lifted jet](weighted-pinned-taylor.md#the-regular-price-over-arbitrary-fields)
+divides the regular incidence estimate by the product of the initial
+weights. Lean now proves the regular-solution inequality over arbitrary
+fields with the stated characteristic and price guards. Production
+integration still requires the singular term and interpolation counts.
+
 **2026-12-17 · Second-prime quarter-rate MCA safety through 531,840,292.**
 [Sharing the companion degree](received-line-shared-quarter.md) adds
 **218,419** safe errors in Lean. The 8,589 nonlinear allocation rows

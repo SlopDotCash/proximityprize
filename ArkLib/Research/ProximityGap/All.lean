@@ -2361,6 +2361,7 @@ import ArkLib.Research.ProximityGap.Frontier.WeightedHessianResultant
 import ArkLib.Research.ProximityGap.Frontier.WeightedHodgeWindows
 import ArkLib.Research.ProximityGap.Frontier.WeightedJetResultant
 import ArkLib.Research.ProximityGap.Frontier.WeightedList64
+import ArkLib.Research.ProximityGap.Frontier.WeightedPinnedCount
 import ArkLib.Research.ProximityGap.Frontier.WeightedPinnedTaylor
 import ArkLib.Research.ProximityGap.Frontier.WeightedPinnedTests
 import ArkLib.Research.ProximityGap.Frontier.WeightedRegularStep
