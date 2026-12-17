@@ -12,7 +12,8 @@ import Mathlib.Algebra.Field.ZMod
 /-!
 # Sum-check rounds that preserve an invariant
 
-These checks exercise `Sumcheck.InvariantFamily` from `ArkLib.Extensions.ProofSystem.Sumcheck.InvariantRound`
+These checks exercise `Sumcheck.InvariantFamily` from
+`ArkLib.Extensions.ProofSystem.Sumcheck.InvariantRound`
 on the two-round Sum-check of `f = 1 + 2x₀ + 3x₁ + x₀x₁` over `ZMod 7` and the Boolean domain.
 
 * **The family `Φ`.** The statement at `k` variables left lists the challenges drawn so far, the

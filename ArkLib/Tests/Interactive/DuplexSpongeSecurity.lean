@@ -12,7 +12,8 @@ import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.KnowledgeSoundness
 /-! # Kernel dependencies of the duplex-sponge security theorems -/
 
 run_cmd do
-  for decl in [``Interactive.DuplexSponge.Reduction.duplexSpongeFiatShamir_perfectCompleteness_fixed,
+  for decl in [
+      ``Interactive.DuplexSponge.Reduction.duplexSpongeFiatShamir_perfectCompleteness_fixed,
       ``Interactive.DuplexSponge.Reduction.duplexSpongeFiatShamir_zeroKnowledgeWith,
       ``Interactive.DuplexSponge.Verifier.duplexSpongeFiatShamir_soundness,
       ``Interactive.DuplexSponge.Verifier.duplexSpongeFiatShamir_knowledgeSoundnessWith_of_sr] do

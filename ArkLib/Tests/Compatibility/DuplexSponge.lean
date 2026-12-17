@@ -12,9 +12,9 @@ import ArkLib.Data.Hash.DomainSep
 namespace ArkLibTest.Compatibility.DuplexSponge
 
 /-- Matching rates and widths give the same capacity in the two models. -/
-theorem capacity_eq (U : Type) [size : SpongeSize U] [legacy : LegacyDuplex.SpongeSize]
+theorem capacity_eq (U : Type) [size : SpongeSize U] (legacy : LegacyDuplex.SpongeSize)
     (width : size.N = legacy.N) (rate : size.R = legacy.R) :
-    SpongeSize.C U = LegacyDuplex.SpongeSize.C := by
+    SpongeSize.C U = legacy.C := by
   simp only [SpongeSize.C, LegacyDuplex.SpongeSize.C, width, rate]
 
 #check ProtocolSpec.Codec

@@ -6,14 +6,13 @@ Authors: Quang Dao
 Adapted from Verified-zkEVM/ArkLib at 85c5441ce72f11140f958dddde33dc2f2b04fc5b.
 -/
 
-import
-  ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.RelativeFold
+import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.RelativeFold
 
 /-!
 # Relative fold count acceptance cases
 
 This file tests the results of
-`ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.RelativeFold`,
+`AffineCombiner.RelativeFold`,
 ported from leanVM.
 
 * `ReedSolomon.ClaimHolds` reduces at `α = 0` and `α = 1` to the claims on the two halves.
