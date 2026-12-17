@@ -78,6 +78,15 @@ list_lean_files() {
             break
         fi
     done < "$list_file"
+    # No Lean sources at all (a sparse or wrong tree, an ArkLib emptied of
+    # .lean files) is not a clean tree: passing would report a whitespace
+    # check that examined nothing, like the zero-source guards in
+    # check-layout.py and check-research-boundary.py.
+    if [ ! -s "$list_file" ]; then
+        echo "No Lean sources found under ArkLib; cannot check whitespace." >&2
+        rm -f "$list_file"
+        return 1
+    fi
     printf '%s\n' "$list_file"
 }
 
