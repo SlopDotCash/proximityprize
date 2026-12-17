@@ -403,8 +403,8 @@ Fraction of primes violating constant-one `DCEnergyBound` at each depth:
 
 | `n` | `θ` | `r = 2` | `r = 3` | `r = 4` | `r = 5` | model (Monte Carlo), `r = 2 … 5` | largest `m_r = D_r/(p·Wick_r)` |
 |---|---|---|---|---|---|---|---|
-| 2048 | 0.46–0.50 | 0.465 | 0.450 | 0.443 | 0.438 | 0.51, 0.49, 0.45, 0.40 | 4.58 (`r = 5`, `p = 4171777`) |
-| 4096 | 0.50–0.54 | 0.438 | 0.418 | 0.383 | 0.338 | 0.44, 0.43, 0.40, 0.38 | 3.94 (`r = 5`, `p = 4005889`) |
+| 2048 | 0.44–0.50 | 0.465 | 0.450 | 0.443 | 0.438 | 0.51, 0.49, 0.45, 0.40 | 4.58 (`r = 5`, `p = 4171777`) |
+| 4096 | 0.48–0.55 | 0.438 | 0.418 | 0.383 | 0.338 | 0.44, 0.43, 0.40, 0.38 | 3.94 (`r = 5`, `p = 4005889`) |
 
 Here the characteristic-zero margin is below 0.5%, and constant one fails at each depth for
 34% to 47% of primes. The rates agree with the model to within 0.05. These cells are close to
