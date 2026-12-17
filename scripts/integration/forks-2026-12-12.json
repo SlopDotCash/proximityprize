@@ -1997,8 +1997,8 @@
         "48c4fcb027e693ffc3f2d87f2cf844824c0d0b16",
         "2026-12-15T18:41:54+01:00",
         "WIP",
-        "prototype",
-        "Extends #1669 with Zook message and randomness data, their product equivalence and an encoder type. No query-hiding proof."
+        "ported",
+        "WHIR Zook message and randomness blocks, a product equivalence and an encoder with randomness injectivity. Query hiding remains open."
       ],
       [
         "536452781687e00164f7f5914f8e80e4df74cc57",
@@ -2232,12 +2232,14 @@
       "earlier-history": 7,
       "no-new-lean": 3,
       "partial-port": 1,
-      "ported": 17,
-      "prototype": 1,
+      "ported": 18,
       "separate-pr": 8,
       "unfinished-proof": 1
     },
     "extension_client_pairs": {
+      "48c4fcb027e693ffc3f2d87f2cf844824c0d0b16": [
+        "ProofSystem/Whir/Zook/Encoding"
+      ],
       "07b3d6675bd6e169f4265c808257a93bbfb675c7": [
         "Data/Probability/RejectionSampling"
       ],

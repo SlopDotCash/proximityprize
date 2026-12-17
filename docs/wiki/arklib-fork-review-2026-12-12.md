@@ -174,8 +174,10 @@ and `ArkLib/Tests/`, with suffix `.lean`.
 - [Ferinko’s WHIR rebase](https://github.com/NethermindEth/ArkLibFri/commit/6ced436d760b3145f2a9ee78ac890e01848c4ecb)
   imports the VCVio Foxglove bridge in its shared proofs and changes the
   CompPoly pin. Its legacy completeness and soundness modules contain
-  four and three admissions respectively. The separate Zook prototype
-  defines a message space and encoder type. A query-hiding proof is absent.
+  four and three admissions respectively. The separate [Zook encoder](../../ArkLib/Extensions/ProofSystem/Whir/Zook/Encoding.lean)
+  groups message and randomness blocks. Its [client](../../ArkLib/Tests/ProofSystem/Whir/Zook/Encoding.lean)
+  checks that different masks produce different codewords for a fixed message
+  and seed. Query hiding and the cost of inversion remain open.
 - The two identical generated trees at `c467779835` and `c67cbbe353`
   cover seven references with existing local pages. The other two
   generated heads match their previous trees. Canonical FRI-Binius

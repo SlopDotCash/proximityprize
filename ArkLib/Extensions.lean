@@ -42,6 +42,7 @@ import ArkLib.Extensions.Data.CodingTheory.ProximityGap.BCIKS20.WeightedAgreemen
 import ArkLib.Extensions.Data.CodingTheory.ProximityGap.Basic
 import ArkLib.Extensions.Data.CodingTheory.ProximityGap.CapacityBounds.UniqueDecoding.Curves
 import ArkLib.Extensions.Data.CodingTheory.ProximityGap.CapacityBounds.UniqueDecoding.LossyCurves
+import ArkLib.Extensions.Data.CodingTheory.ProximityGap.CurveDecodingAnyField
 import ArkLib.Extensions.Data.CodingTheory.ProximityGap.DG25.MainResults
 import ArkLib.Extensions.Data.CodingTheory.ProximityGap.Errors
 import ArkLib.Extensions.Data.CodingTheory.ProximityGap.Folding
@@ -117,6 +118,7 @@ import ArkLib.Extensions.Data.Polynomial.Avoidance
 import ArkLib.Extensions.Data.Polynomial.Bivariate
 import ArkLib.Extensions.Data.Polynomial.FrobeniusOrder
 import ArkLib.Extensions.Data.Polynomial.Indicator
+import ArkLib.Extensions.Data.Polynomial.MultisetCollision
 import ArkLib.Extensions.Data.Polynomial.MultisetProd
 import ArkLib.Extensions.Data.Polynomial.Multivariate.HasseVanishing
 import ArkLib.Extensions.Data.Polynomial.Multivariate.TransverseDirections
@@ -524,6 +526,7 @@ import ArkLib.Extensions.ProofSystem.Whir.Stage.Fold
 import ArkLib.Extensions.ProofSystem.Whir.Stage.Read
 import ArkLib.Extensions.ProofSystem.Whir.Stage.Sample
 import ArkLib.Extensions.ProofSystem.Whir.Stage.State
+import ArkLib.Extensions.ProofSystem.Whir.Zook.Encoding
 import ArkLib.Extensions.Security.DuplexSponge.Backtrack
 import ArkLib.Extensions.Security.DuplexSponge.Lookahead
 import ArkLib.Extensions.Security.DuplexSponge.RateOnlyCache
