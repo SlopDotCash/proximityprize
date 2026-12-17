@@ -87,12 +87,20 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
-| 1/2 | 344,856,825 | 520,093,677 | 520,093,638 |
+| 1/2 | 344,860,230 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,168,623 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,833,619 | 926,941,185 | 926,941,185 |
 | 1/16 | 860,151,825 | 1,000,341,505 | 1,000,341,505 |
 
-At half rate [counting both orders at an intersection](mca-partial-restoration.md)
+At half rate [two signed comparisons in degree sixteen](mca-degree-sixteen.md)
+add 3,405 safe errors to partial restoration. The larger primary
+height, one auxiliary index change and both signed sources are priced
+in [the replay](../../../scripts/probes/probe_mca_degree_sixteen.py).
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/McaDegreeSixteen.lean)
+checks the numerical implications and the limiting comparison.
+The population, rank and geometric inputs remain external.
+
+The earlier half-rate proof by [counting both orders at an intersection](mca-partial-restoration.md)
 adds another 75,000 safe errors. Twenty divisions can be made with
 no extra tightening in the highest-degree cases. Restoring four
 derivative powers then suffices. Lean checks the [product of orders
@@ -106,7 +114,8 @@ independent refinement of full Taylor restoration. It reduces the
 weight cutoff before interpolation and charges each terminal index once.
 The [Lean certificate](../../../ArkLib/Research/ProximityGap/Frontier/McaTaylorReservation.lean)
 checks the dimension inequalities, the two terminal slots and the
-tolerance implication. Partial restoration gives the stronger endpoint.
+tolerance implication. The degree-sixteen extension of partial
+restoration gives the stronger endpoint.
 
 At half rate [varying the scalar together with the four jets](mca-full-variations.md)
 adds 212,631 safe errors. A derivative restores all but one order per

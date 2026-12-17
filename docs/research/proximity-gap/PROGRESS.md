@@ -8,6 +8,15 @@ bounds weak cubic families at eight errors by **68** and the stated
 one-rich case by **66**. The global smooth-domain cap of 67 still
 uses a characteristic condition and a written joint-matching argument.
 
+**2026-12-17 · Half-rate MCA safety through 344,860,229 errors.**
+[Two degree-sixteen comparisons](mca-degree-sixteen.md) add **3,405**
+safe errors beyond partial restoration on every injective grid of
+length $2^{30}$, for every positive width and prime at least the BLS
+scalar prime. The exact replay reprices 2,279 allocations and tests
+41,820 signed comparisons. Lean checks the dimension and budget
+implications and the adjacent failure of the limiting comparison.
+The geometric reduction remains written.
+
 **2026-12-17 · Five mixed relations required at combined dimension 134.**
 [Independent cuts](mixed-cut-rank.md) force product rank at most **20**
 after shortening both systems to dimension five on the smooth BLS
