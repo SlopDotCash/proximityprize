@@ -289,10 +289,12 @@ def verified(rows):
 
 def combine(
     results, *, moment_lengths=(6, 96, 11, 11), weight_lengths=(8, 29),
-    degree26_sections=2, tail_charge=127110128484454237290527377266578964530,
+    degree25_crossings=None, degree26_sections=2, tail_charge=127110128484454237290527377266578964530,
 ):
     from scripts.probes.fourth_order_lists import combined_722349 as prior
 
+    if degree25_crossings is None:
+        degree25_crossings = (722279131, A)
     universe = set(kernel.TERMINAL)
     require(
         len(universe) == 268 and universe == set(prior.outer.old.ref.rs.TERMINAL),
@@ -386,8 +388,8 @@ def combine(
                 "maximizing pair census",
             )
             crossing = {
-                (25, 1): 722279131,
-                (25, 2): A,
+                (25, 1): degree25_crossings[0],
+                (25, 2): degree25_crossings[1],
                 (26, 1): 722265293,
                 (26, 2): 722265231,
             }

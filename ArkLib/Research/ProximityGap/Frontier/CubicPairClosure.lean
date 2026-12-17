@@ -3,6 +3,8 @@ Copyright (c) 2026 Proximity Prize Contributors. All rights reserved.
 SPDX-License-Identifier: MIT OR Apache-2.0
 -/
 import Mathlib.Data.Finset.Card
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Algebra.Field.Basic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
@@ -182,6 +184,139 @@ theorem no_two_fans [DecidableEq ι] (cl : Closed H) (A : Finset ι)
   omega
 
 end
+
+section
+
+variable [DecidableEq ι] (grid : Finset ι) (users : Finset Λ) (S : Λ → Finset ι)
+
+/-- Count incidences by their two projections. The rows are indexed,
+so repeated supports in different directions retain their multiplicity. -/
+private theorem incidence_sum (inside : ∀ i ∈ users, S i ⊆ grid) :
+    ∑ a ∈ grid, (users.filter fun i => a ∈ S i).card = ∑ i ∈ users, (S i).card := by
+  simp only [card_filter]
+  rw [sum_comm]
+  refine sum_congr rfl fun i hi => ?_
+  rw [← card_filter]
+  congr 1
+  ext a
+  exact mem_filter.trans ⟨And.right, fun ha => ⟨inside i hi ha, ha⟩⟩
+
+/-- A site without a full pair has at most thirty users. -/
+theorem degree_of_pair_cap (a : ι) (ha : a ∈ grid) (size : grid.card = 16)
+    (inside : ∀ i ∈ users, S i ⊆ grid) (large : ∀ i ∈ users, 8 ≤ (S i).card)
+    (cap : ∀ b ∈ grid.erase a,
+      ((users.filter fun i => a ∈ S i).filter fun i => b ∈ S i).card ≤ 14) :
+    (users.filter fun i => a ∈ S i).card ≤ 30 := by
+  let U := users.filter fun i => a ∈ S i
+  have bound : U.card * 7 ≤ (grid.erase a).card * 14 := calc
+    _ = ∑ _i ∈ U, 7 := by simp
+    _ ≤ ∑ i ∈ U, ((S i).erase a).card := by
+      apply sum_le_sum
+      intro i hi
+      obtain ⟨hu, h⟩ := mem_filter.mp hi
+      rw [card_erase_of_mem h]
+      have := large i hu
+      omega
+    _ = ∑ b ∈ grid.erase a, (U.filter fun i => b ∈ (S i).erase a).card :=
+      (incidence_sum _ _ (fun i => (S i).erase a)
+        fun i hi => erase_subset_erase _ (inside i (mem_filter.mp hi).1)).symm
+    _ ≤ ∑ _b ∈ grid.erase a, 14 := by
+      refine sum_le_sum fun b hb => ?_
+      refine le_trans (card_le_card ?_) (cap b hb)
+      intro i hi
+      obtain ⟨hu, h⟩ := mem_filter.mp hi
+      exact mem_filter.mpr ⟨hu, (mem_erase.mp h).2⟩
+    _ = _ := by simp
+  rw [card_erase_of_mem ha, size] at bound
+  change U.card ≤ 30
+  omega
+
+/-- Local bounds at the ends of full pairs suffice. For sites of higher
+degree, the pair-cap lemma supplies a full pair automatically. -/
+theorem weak_of_full_pair (size : grid.card = 16) (inside : ∀ i ∈ users, S i ⊆ grid)
+    (large : ∀ i ∈ users, 8 ≤ (S i).card)
+    (full : ∀ a ∈ grid, ∀ b ∈ grid.erase a,
+      15 ≤ ((users.filter fun i => a ∈ S i).filter fun i => b ∈ S i).card →
+      (users.filter fun i => a ∈ S i).card ≤ 30) : users.card ≤ 60 := by
+  have bound : users.card * 8 ≤ grid.card * 30 := calc
+    _ = ∑ _i ∈ users, 8 := by simp
+    _ ≤ ∑ i ∈ users, (S i).card := sum_le_sum large
+    _ = ∑ a ∈ grid, (users.filter fun i => a ∈ S i).card :=
+      (incidence_sum grid users S inside).symm
+    _ ≤ ∑ _a ∈ grid, 30 := by
+      refine sum_le_sum fun a ha => ?_
+      by_contra! hn
+      apply Nat.not_le.mpr hn
+      refine degree_of_pair_cap grid users S a ha size inside large fun b hb => ?_
+      by_contra! h
+      exact Nat.not_le.mpr hn (full a ha b hb h)
+    _ = _ := by simp
+  omega
+
+/-- Equality in the incidence estimate forces equality for every row and site. -/
+private theorem tight_incidence {r s : ℕ} (inside : ∀ i ∈ users, S i ⊆ grid)
+    (lo : ∀ i ∈ users, r ≤ (S i).card)
+    (hi : ∀ a ∈ grid, (users.filter fun i => a ∈ S i).card ≤ s)
+    (total : users.card * r = grid.card * s) :
+    (∀ i ∈ users, (S i).card = r) ∧
+    ∀ a ∈ grid, (users.filter fun i => a ∈ S i).card = s := by
+  have h₁ := sum_le_sum lo
+  have h₂ := sum_le_sum hi
+  have h₃ := incidence_sum grid users S inside
+  have h₄ : ∑ _i ∈ users, r = ∑ _a ∈ grid, s := by simpa using total
+  exact ⟨fun i hi' => ((sum_eq_sum_iff_of_le lo).mp (by omega) i hi').symm,
+    (sum_eq_sum_iff_of_le hi).mp (by omega)⟩
+
+/-- In the equality case all selected supports are short. The stronger
+extension test for short rows then forces a 2-(16,8,14) design. -/
+theorem equality_design (size : grid.card = 16) (inside : ∀ i ∈ users, S i ⊆ grid)
+    (large : ∀ i ∈ users, 8 ≤ (S i).card) (count : users.card = 60)
+    (full : ∀ a ∈ grid, ∀ b ∈ grid.erase a,
+      15 ≤ ((users.filter fun i => a ∈ S i).filter fun i => b ∈ S i).card →
+      (users.filter fun i => a ∈ S i).card ≤ 30 ∧
+      ((∀ i ∈ users, (S i).card = 8) → (users.filter fun i => a ∈ S i).card ≤ 28)) :
+    (∀ i ∈ users, (S i).card = 8) ∧
+    ∀ a ∈ grid, (users.filter fun i => a ∈ S i).card = 30 ∧
+      ∀ b ∈ grid.erase a, ((users.filter fun i => a ∈ S i).filter fun i => b ∈ S i).card = 14 := by
+  have hi : ∀ a ∈ grid, (users.filter fun i => a ∈ S i).card ≤ 30 := by
+    intro a ha
+    by_contra! hn
+    apply Nat.not_le.mpr hn
+    refine degree_of_pair_cap grid users S a ha size inside large fun b hb => ?_
+    by_contra! h
+    exact Nat.not_le.mpr hn (full a ha b hb h).1
+  obtain ⟨short, reg⟩ := tight_incidence grid users S inside large hi (by omega)
+  refine ⟨short, fun a ha => ⟨reg a ha, ?_⟩⟩
+  let U := users.filter fun i => a ∈ S i
+  let T := fun i => (S i).erase a
+  have sub : ∀ i ∈ U, T i ⊆ grid.erase a :=
+    fun i hi' => erase_subset_erase _ (inside i (mem_filter.mp hi').1)
+  have low : ∀ i ∈ U, 7 ≤ (T i).card := by
+    intro i hi'
+    obtain ⟨hu, h⟩ := mem_filter.mp hi'
+    simp [T, card_erase_of_mem h, short i hu]
+  have eq (b : ι) (hb : b ∈ grid.erase a) :
+      U.filter (fun i => b ∈ T i) = U.filter (fun i => b ∈ S i) := by
+    ext i
+    simp [T, (mem_erase.mp hb).1]
+  have up : ∀ b ∈ grid.erase a, (U.filter fun i => b ∈ T i).card ≤ 14 := by
+    intro b hb
+    rw [eq b hb]
+    by_contra! h
+    have := (full a ha b hb h).2 short
+    rw [reg a ha] at this
+    omega
+  have total : U.card * 7 = (grid.erase a).card * 14 := by
+    simp [U, reg a ha, card_erase_of_mem ha, size]
+  intro b hb
+  rw [← eq b hb]
+  exact (tight_incidence _ _ _ sub low up total).2 b hb
+
+end
+
+#print axioms equality_design
+#print axioms degree_of_pair_cap
+#print axioms weak_of_full_pair
 
 #print axioms affine_closed
 #print axioms no_two_fans

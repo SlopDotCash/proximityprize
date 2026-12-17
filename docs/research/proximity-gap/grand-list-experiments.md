@@ -203,9 +203,14 @@ finite sum. The geometry and full replay remain separate inputs.
 [Changing the order on one grade](contact-high-sites.md) and repairing
 the low-weight and weight-twelve comparisons add **1,108** safe errors.
 That comparison needs 722,279,157 joint agreements.
+[Combining unit content and high contact](content-high-sites.md)
+independently reduces the high-sites requirement by **1,000** to
+**722,278,157**. Its 268 cases use one common marking. Lean checks
+the corrected grade-94 comparisons from the local bounds and budgets.
+
 [Retaining the grade forced by the coefficient](retained-boundary-list.md)
 lowers the requirement to **722,250,000** agreements. This adds **29,157**
-safe errors. The full replay covers 268 cases, and an independent check
+safe errors over high sites or **28,157** over the combined estimate. The full replay covers 268 cases, and an independent check
 matches all 773 entries in 54 Lean tables.
 
 Independently, [counting the sites with content order zero](content-reserve-half.md)

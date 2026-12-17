@@ -141,7 +141,7 @@ geometric argument and assembly remain written.
 
 **2026-12-17 · Pair separation and a prime-field Paley estimate.**
 At 722 million hits an oversized half-rate list would contain
-[a sublist of at least $169\cdot10^{18}$ words](list-separated.md)
+[a sublist of at least $300\cdot10^{18}$ words](list-separated.md)
 in which any two distinct pairs are separated in both directions by
 at least 3,787,501 sites. Lean proves the reduction and the exclusion
 of short polynomial multipliers. The weighted count uses written geometry.
