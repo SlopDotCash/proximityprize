@@ -92,6 +92,16 @@ $$
 $$
 The rank is eleven in both cases. Merely deleting the forbidden inputs and using the original gain gives ten and nine respectively. For a direct calculation use $Y_0=T p_0$, $Y_a=p_{a-1}+T p_a$ for $a=1,2,3$. The three products beginning with $Y_1$ have independent order-zero terms and supply nine truncated dimensions. Subtract $T Y_1Y_a$ from $Y_0Y_a$ for $a=1,2,3$. The new terms of order two have coefficients $-p_1p_{a-1}$, of which two are new modulo the three order-zero forms. The term from $Y_0^2$ lies in the old span. Thus the new gain matters even at the two small indices.
 
+The two slacks $b=K-j-\ell$ and $f=L-\ell$ give
+$b+f=K+L-j-2\ell$. The independent rank calculation previously
+subtracted only one $\ell$ in this inequality. For
+$(q,W,L,H,U,K,M)=(6,7,1,3,4,2,7)$ without the value cap, take
+$(s,i,j,\ell)=(2,0,0,1)$. The correct $B=1$ gives $G=3$, so this
+monomial contributes one. Omitting the second $\ell$ gave $G=4$ and
+lost that dimension. Direct substitution has rank 204, as do both
+lattice counts after the correction. The primary calculation already
+used the two slacks separately.
+
 ## 3. Uniform comparisons
 
 Use the proof in [mca-quarter-intervals.md](mca-quarter-intervals.md) §§1–3 with the following changes. Put $D=k-1$, $\gamma=A-D$. Take $V=\lfloor(mA-1)/D\rfloor$ in each uniform row. Retain all six uniform rows' $m,H,W,L,U$. Impose $M=49$ at Primary and $M=112$ at Early. Omit $K$ everywhere in the uniform tests. At Short retain $(241,9,3,9)$ and use the following four index-four corners in the order $(h_0,d_0,w_0,\delta_0/D)$,
