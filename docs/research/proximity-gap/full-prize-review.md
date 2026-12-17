@@ -91,7 +91,13 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 | 1/2 | 345,851,825 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,205,630 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,864,644 | 926,941,185 | 926,941,185 |
-| 1/16 | 860,153,505 | 1,000,341,505 | 1,000,341,505 |
+| 1/16 | 860,170,825 | 1,000,341,505 | 1,000,341,505 |
+
+At rate one sixteenth, [contact on products and a split by actual degree](sixteenth-product-bridge-03g.md)
+add **17,320 safe errors**. The calculation covers 801,151 shapes on
+every injective grid. Five Lean files verify supporting algebra including
+the determinant, section prices and integer budget. The global bound uses
+written geometry and exact arithmetic.
 
 At half rate [polar intersections](mca-polar-orders.md) control the
 orders of every fixed divisor of an auxiliary space, including

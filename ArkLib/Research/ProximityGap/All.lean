@@ -461,6 +461,7 @@ import ArkLib.Research.ProximityGap.Frontier.DecouplingDecayCrossingDepth
 import ArkLib.Research.ProximityGap.Frontier.DeepBandCensusMarginRatio
 import ArkLib.Research.ProximityGap.Frontier.DeepBandOrbitCountDescent
 import ArkLib.Research.ProximityGap.Frontier.DeepListMcaTransfer
+import ArkLib.Research.ProximityGap.Frontier.DegreeLadderSections03g
 import ArkLib.Research.ProximityGap.Frontier.DegreeTenDeficitWindow
 import ArkLib.Research.ProximityGap.Frontier.DelsarteLPNoGo
 import ArkLib.Research.ProximityGap.Frontier.DeltaStarConditionalEntropyPin
@@ -1698,6 +1699,7 @@ import ArkLib.Research.ProximityGap.Frontier.PrizeSquares
 import ArkLib.Research.ProximityGap.Frontier.PrizeStability
 import ArkLib.Research.ProximityGap.Frontier.ProductCaps
 import ArkLib.Research.ProximityGap.Frontier.ProductCircuitTransfer
+import ArkLib.Research.ProximityGap.Frontier.ProductContactBudget03g
 import ArkLib.Research.ProximityGap.Frontier.ProductionBeyondJohnsonListMca
 import ArkLib.Research.ProximityGap.Frontier.ProductionHalfSubsetRelations
 import ArkLib.Research.ProximityGap.Frontier.ProductionMcaIntervals
@@ -1982,6 +1984,7 @@ import ArkLib.Research.ProximityGap.Frontier.ResultantBlsSixteenth
 import ArkLib.Research.ProximityGap.Frontier.ResultantListCounting
 import ArkLib.Research.ProximityGap.Frontier.ResultantStaircaseList
 import ArkLib.Research.ProximityGap.Frontier.RetainedCascade
+import ArkLib.Research.ProximityGap.Frontier.RetainedMultiSections03f
 import ArkLib.Research.ProximityGap.Frontier.ReverseHessianAffineSection
 import ArkLib.Research.ProximityGap.Frontier.RiccatiCrossRatioListCap
 import ArkLib.Research.ProximityGap.Frontier.RobustSplitListCliques
@@ -2221,6 +2224,7 @@ import ArkLib.Research.ProximityGap.Frontier.SixteenCubicTriangle
 import ArkLib.Research.ProximityGap.Frontier.SixteenFiberMass
 import ArkLib.Research.ProximityGap.Frontier.SixteenFiveListCap
 import ArkLib.Research.ProximityGap.Frontier.SixteenPrimeSubfieldLists
+import ArkLib.Research.ProximityGap.Frontier.SixteenthProductBridge03g
 import ArkLib.Research.ProximityGap.Frontier.SixteenthSaturatedHeads
 import ArkLib.Research.ProximityGap.Frontier.SixthDegreeThreeHeadWindow
 import ArkLib.Research.ProximityGap.Frontier.SixthMomentAntipodalShape
@@ -2442,6 +2446,7 @@ import ArkLib.Research.ProximityGap.Frontier.TaylorStripFiltration
 import ArkLib.Research.ProximityGap.Frontier.TaylorStripKernel
 import ArkLib.Research.ProximityGap.Frontier.TaylorTopCoefficient
 import ArkLib.Research.ProximityGap.Frontier.TelescopingQuotient
+import ArkLib.Research.ProximityGap.Frontier.TenDegreeBridge03g
 import ArkLib.Research.ProximityGap.Frontier.TenSmoothLines
 import ArkLib.Research.ProximityGap.Frontier.TerminalCaps
 import ArkLib.Research.ProximityGap.Frontier.TerminalCollinearHeadCount

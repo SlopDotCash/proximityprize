@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Sixteenth-rate MCA safety reaches 860,170,824 errors.**
+[Regular product contact](sixteenth-product-bridge-03g.md) and
+[actual-degree sections](degree-ladder-sections-03g.md) give a first
+failure of at least **860,170,825**. This adds 17,320 on any injective
+length-$2^{30}$ grid at every positive width over primes at least the
+BLS scalar prime and tolerance $2^{-128}$. The written proof uses exact
+checks on 801,151 shapes with 604 independent population and moment
+checks and 183,717 independent strip and graph counts. Lean checks
+supporting algebra. The exact cutoff remains open.
+
 **2026-12-17 · A single local order for two parts of the half-rate proof.**
 Lean now constructs the valuations in the
 [discriminant bound and Newton cuts](mca-nested-discriminants.md#6-exact-replay-and-formal-coverage).
