@@ -282,7 +282,7 @@ def isomorphic(rows, representative):
                 return True
         return False
 
-    return match(set(sites), [0]*15, 0)
+    return match(set(sites), [0]*len(rows), 0)
 
 
 def representatives(configurations):

@@ -88,13 +88,13 @@ $b=389401837910211953297$.
 
 Write $v$ and $h$ for the current vertex and edge counts. While
 $4h>2v$, a vertex has degree at least three. Deleting it cannot
-decrease $3v-h$. At the stopping time $2h\\le v$, so
-$5(2v-h)\\ge 3(3v-h)$. Next, while $4h>v$, a vertex has degree at
+decrease $3v-h$. At the stopping time $2h\le v$, so
+$5(2v-h)\ge 3(3v-h)$. Next, while $4h>v$, a vertex has degree at
 least two. Deleting it cannot decrease $2v-h$. At the second stopping
-time $7(v-h)\\ge 3(2v-h)$. Removing at most one vertex per remaining
+time $7(v-h)\ge 3(2v-h)$. Removing at most one vertex per remaining
 edge leaves a sublist $T$ with
 $$
- 35|T|\\ge 9(3m-b),\\qquad |T|\\ge 300395703530734935401>2^{68}.
+ 35|T|\ge 9(3m-b),\qquad |T|\ge 300395703530734935401>2^{68}.
 $$
 
 The [Lean reduction](../../../ArkLib/Research/ProximityGap/Frontier/ListSeparated.lean)
@@ -102,6 +102,6 @@ proves the fourfold count, the sublist conclusion and the polynomial
 consequence. Its theorem `half_rate_strong_alternative` leaves the
 exceptional population bound as the alternative. The normalized curve
 argument above rules it out in the written proof. The earlier
-$169\\cdot10^{18}$ conclusion remains available. This result constrains
+$169\cdot10^{18}$ conclusion remains available. This result constrains
 the structure of a hypothetical large list at 722 million hits. It
 does not exclude that list.
