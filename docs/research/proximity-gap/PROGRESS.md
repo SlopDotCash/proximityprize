@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · The smooth 32-site plane count is at most 1,367.**
+[The meeting-site argument](plane-eight-overlaps.md) and the
+[disjoint case](plane-eight-disjoint.md) exclude eight units of
+deficit. At dimension two the first MCA failure is 29 errors and the
+first list failure is 31 for budgets 1,367 through 4,959 at every
+positive width. The proof combines exact checks with written incidence
+and parity arguments. The maximum plane count is still open.
+
 **2026-12-17 · Total intersection dimension along a finite orbit.**
 [Invariant subspaces](pp26-torus.md) give a sharp algebraic proof
 of the dyadic ratio count, including intersection multiplicities.
