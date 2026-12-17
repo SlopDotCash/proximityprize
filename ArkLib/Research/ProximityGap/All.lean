@@ -654,6 +654,7 @@ import ArkLib.Research.ProximityGap.Frontier.FourRateSmoothMcaLift
 import ArkLib.Research.ProximityGap.Frontier.FourSecantListBoundary
 import ArkLib.Research.ProximityGap.Frontier.FourSupportSpectrum
 import ArkLib.Research.ProximityGap.Frontier.FourthOrderListObstruction
+import ArkLib.Research.ProximityGap.Frontier.FrobeniusBlocks
 import ArkLib.Research.ProximityGap.Frontier.FrobeniusJetCompression
 import ArkLib.Research.ProximityGap.Frontier.FullFiberMcaLift
 import ArkLib.Research.ProximityGap.Frontier.GaussPeriodR2CeilingGap
