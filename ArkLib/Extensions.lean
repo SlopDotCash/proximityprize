@@ -574,10 +574,14 @@ import ArkLib.Extensions.ProofSystem.Whir.Spec.General.ProverFinal
 import ArkLib.Extensions.ProofSystem.Whir.Spec.General.Reduction
 import ArkLib.Extensions.ProofSystem.Whir.Spec.General.RoundTypes
 import ArkLib.Extensions.ProofSystem.Whir.Spec.General.VerifierFinal
+import ArkLib.Extensions.ProofSystem.Whir.Spec.Legacy.HonestStates
+import ArkLib.Extensions.ProofSystem.Whir.Spec.Legacy.RoundSoundness
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Lenses.OracleContext
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Lenses.OracleStatement
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Lenses.Statement
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Lenses.Witness
+import ArkLib.Extensions.ProofSystem.Whir.Spec.Shared.Soundness
+import ArkLib.Extensions.ProofSystem.Whir.Spec.Shared.Transition
 import ArkLib.Extensions.ProofSystem.Whir.Spec.SingleRound.Composition
 import ArkLib.Extensions.ProofSystem.Whir.Spec.SingleRound.FoldPSpec
 import ArkLib.Extensions.ProofSystem.Whir.Spec.SingleRound.FoldProver

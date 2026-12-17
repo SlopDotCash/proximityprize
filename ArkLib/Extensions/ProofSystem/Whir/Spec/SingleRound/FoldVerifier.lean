@@ -143,8 +143,8 @@ noncomputable def foldVerifier
           weightPolynomial :=
             ⟨
               w_hat',
-              Utils.whirWeightPolynomial_mem_restrictDegree_separate whirStatement.weightPolynomial.2
-                αs (fun i j => zs i ^ 2 ^ j.val) γᵢ
+              Utils.whirWeightPolynomial_mem_restrictDegree_separate
+                whirStatement.weightPolynomial.2 αs (fun i j => zs i ^ 2 ^ j.val) γᵢ
             ⟩
         }
 
