@@ -270,6 +270,7 @@ import ArkLib.Research.ProximityGap.Frontier.CoarseJetDegree
 import ArkLib.Research.ProximityGap.Frontier.CollinearCubicPacking
 import ArkLib.Research.ProximityGap.Frontier.CollinearFreshMultiplicity
 import ArkLib.Research.ProximityGap.Frontier.ColumnBudgetMca
+import ArkLib.Research.ProximityGap.Frontier.Combined133Ceiling
 import ArkLib.Research.ProximityGap.Frontier.CommonAgreementBudget
 import ArkLib.Research.ProximityGap.Frontier.CommonAgreementDescent
 import ArkLib.Research.ProximityGap.Frontier.CommonParameterBudget
