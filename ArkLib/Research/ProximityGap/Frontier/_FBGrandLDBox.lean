@@ -4,9 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: ArkLib Contributors
 -/
 import ArkLib.Data.CodingTheory.ProximityGap.JohnsonListBound
-import ArkLib.Data.CodingTheory.ListDecodability
+import ArkLib.Extensions.Data.CodingTheory.ListDecodability
 import ArkLib.Data.CodingTheory.ProximityGap.JohnsonSplitSupply
 import ArkLib.Data.CodingTheory.InterleavedCode
+import ArkLib.Compatibility.ListSize
 
 /-!
 # Grand List-Decoding box (ABF26 Challenge 2): the provable floor, machine-checked
@@ -56,6 +57,17 @@ radius; the entire window `(1 − √ρ, 1 − ρ)` of Challenge 2 is open (see 
 hidden-derivative/Kopparty route yields lists `q^{O(d)} > ε*·q`, [Jo26] and PR #122 bound
 bad parameters rather than lists, and the LD⇒MCA transfer T5.1 runs the wrong way).  Nothing
 here is a closure.  Axiom-clean (`propext`, `Classical.choice`, `Quot.sound`).
+
+**Which `Lambda` (port note, 2026-12-16).**  Sections 2–5 are stated, exactly as in the
+2026-09-06 original, for `ListDecodable.Lambda` (`Set.ncard`-based, the list size used by
+`GrandChallenges.lean`).  On the restructured `main` that API lives in
+`ArkLib.Extensions.Data.CodingTheory.ListDecodability`; the canonical
+`ArkLib.Data.CodingTheory.ListDecodability` now defines the `Set.encard`-based `Code.Lambda`.
+The port changed only that import: no statement of sections 1–5 was altered.  Over a finite
+alphabet the two list sizes are equal (`codeLambda_interleave_eq`, from
+`ProximityPrize.Compatibility.legacyLambda_eq_canonical`), and section 6 restates the general
+Johnson bound, its Reed–Solomon instance and the rate-1/2 budget for `Code.Lambda`; every
+other bound transfers by the same one-line rewrite.
 -/
 
 set_option autoImplicit false
@@ -402,6 +414,60 @@ theorem prize_rate_half_budget (dom : Fin (2 ^ 30) ↪ F) (hF : 2 ^ 158 ≤ Fint
 
 end RS
 
+/-! ## 6. The same bounds for the canonical `Code.Lambda`
+
+`Code.Lambda` measures point lists by `Set.encard`, `ListDecodable.Lambda` by `Set.ncard`.
+The interleaved alphabet `κ → F` is finite here, so the two agree and every bound above
+transfers verbatim. -/
+
+section Canonical
+
+open ProximityGap.SpikeFloor ProximityGap.Ownership
+
+/-- Over a finite alphabet the canonical `Code.Lambda` of an interleaved code is the
+`ListDecodable.Lambda` used in sections 2–5. -/
+theorem codeLambda_interleave_eq {ι : Type*} [Fintype ι] {F : Type*} [Finite F]
+    {κ : Type*} [Finite κ] (C : Set (ι → F)) (δ : ℝ) :
+    Code.Lambda (interleave C κ) δ = Lambda (interleave C κ) δ :=
+  (ProximityPrize.Compatibility.legacyLambda_eq_canonical (interleave C κ) δ).symm
+
+/-- `Lambda_interleave_le` for `Code.Lambda`: the `m`-independent Johnson bound. -/
+theorem codeLambda_interleave_le {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {F : Type*} [DecidableEq F] [Fintype F] {κ : Type*} [Fintype κ] [DecidableEq κ]
+    (C : Set (ι → F)) (b : ℕ)
+    (hpair : ∀ c ∈ C, ∀ c' ∈ C, c ≠ c' → (univ.filter fun x => c x = c' x).card ≤ b)
+    (a : ℕ) (hgap : Fintype.card ι * b < a ^ 2) (δ : ℝ)
+    (hn : 0 < Fintype.card ι)
+    (hδ : δ * Fintype.card ι + a ≤ Fintype.card ι) :
+    Code.Lambda (interleave C κ) δ
+      ≤ ((Fintype.card ι ^ 2 / (a ^ 2 - Fintype.card ι * b) : ℕ) : ℕ∞) := by
+  rw [codeLambda_interleave_eq]
+  exact Lambda_interleave_le C b hpair a hgap δ hn hδ
+
+variable {F : Type} [Field F] [Fintype F] [DecidableEq F]
+variable {κ : Type*} [Fintype κ] [DecidableEq κ]
+
+/-- `Lambda_rs_interleave_le` for `Code.Lambda`. -/
+theorem codeLambda_rs_interleave_le {n : ℕ} [NeZero n] (dom : Fin n ↪ F) {k a : ℕ}
+    (hk : 1 ≤ k) (hgap : n * (k - 1) < a ^ 2) (δ : ℝ)
+    (hδ : δ * n + a ≤ n) :
+    Code.Lambda (interleave ((rsCode dom k : Submodule F (Fin n → F)) : Set (Fin n → F)) κ) δ
+      ≤ ((n ^ 2 / (a ^ 2 - n * (k - 1)) : ℕ) : ℕ∞) := by
+  rw [codeLambda_interleave_eq]
+  exact Lambda_rs_interleave_le (κ := κ) dom hk hgap δ hδ
+
+/-- `prize_rate_half_budget` for `Code.Lambda`: the Challenge-2 budget at rate 1/2 and the
+finite Johnson radius, for every field with `|F| ≥ 2^158` and every interleaving `κ`. -/
+theorem codeLambda_prize_rate_half_budget (dom : Fin (2 ^ 30) ↪ F)
+    (hF : 2 ^ 158 ≤ Fintype.card F) :
+    (2 ^ 128 : ℕ∞) * Code.Lambda (interleave ((rsCode dom (2 ^ 29) :
+      Submodule F (Fin (2 ^ 30) → F)) : Set (Fin (2 ^ 30) → F)) κ) (314491699 / 2 ^ 30)
+      ≤ (Fintype.card F : ℕ∞) := by
+  rw [codeLambda_interleave_eq]
+  exact prize_rate_half_budget (κ := κ) dom hF
+
+end Canonical
+
 end ArkLib.ProximityGap.Frontier.GrandLDBox
 
 -- Axiom audit (expected: propext, Classical.choice, Quot.sound only)
@@ -416,3 +482,7 @@ end ArkLib.ProximityGap.Frontier.GrandLDBox
 #print axioms ArkLib.ProximityGap.Frontier.GrandLDBox.prize_rate_sixteenth
 #print axioms ArkLib.ProximityGap.Frontier.GrandLDBox.koala_rate_half
 #print axioms ArkLib.ProximityGap.Frontier.GrandLDBox.prize_rate_half_budget
+#print axioms ArkLib.ProximityGap.Frontier.GrandLDBox.codeLambda_interleave_eq
+#print axioms ArkLib.ProximityGap.Frontier.GrandLDBox.codeLambda_interleave_le
+#print axioms ArkLib.ProximityGap.Frontier.GrandLDBox.codeLambda_rs_interleave_le
+#print axioms ArkLib.ProximityGap.Frontier.GrandLDBox.codeLambda_prize_rate_half_budget
