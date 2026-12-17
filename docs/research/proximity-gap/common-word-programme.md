@@ -78,12 +78,12 @@ ceilings are in the linked list table.
 
 | Rate | Finite Johnson | DKT reference | Written LIST safe | Written MCA safe | Al Kindi LIST fails by |
 |---|---:|---:|---:|---:|---:|
-| 1/2 | 314,491,699 | 332,969,542 | 351,463,824 | 345,851,824 | 528,482,305 |
+| 1/2 | 314,491,699 | 332,969,542 | 351,491,824 | 345,851,824 | 528,482,305 |
 | 1/4 | 536,870,913 | 570,379,879 | 599,662,224 | 588,218,622 | 796,917,761 |
 | 1/8 | 694,116,762 | 731,154,480 | 763,069,705 | 751,891,824 | 931,135,489 |
 | 1/16 | 805,306,370 | 839,549,996 | 869,444,371 | 860,170,824 | 1,002,438,657 |
 
-The table includes the [graded list comparison](graded-source-half.md)
+The table includes the [retained coefficient bound](retained-boundary-list.md)
 and [polar intersections](mca-polar-orders.md) at half rate,
 [two quartic intersections](quarter-multiplicity.md) at quarter rate,
 [ordinary coefficient orders](mca-eighth-ordinary.md) at eighth rate

@@ -2024,6 +2024,7 @@ import ArkLib.Research.ProximityGap.Frontier.ResultantBlsQuarter
 import ArkLib.Research.ProximityGap.Frontier.ResultantBlsSixteenth
 import ArkLib.Research.ProximityGap.Frontier.ResultantListCounting
 import ArkLib.Research.ProximityGap.Frontier.ResultantStaircaseList
+import ArkLib.Research.ProximityGap.Frontier.RetainedBoundaryList
 import ArkLib.Research.ProximityGap.Frontier.RetainedCascade
 import ArkLib.Research.ProximityGap.Frontier.RetainedMultiSections03f
 import ArkLib.Research.ProximityGap.Frontier.ReverseHessianAffineSection

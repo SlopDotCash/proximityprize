@@ -9,6 +9,9 @@ has at most $\lfloor p/2^{128}\rfloor$ messages with at least
 [the high-contact comparison](contact-high-sites.md) and 3,590 to
 [the content bound](content-reserve-half.md).
 
+A separate [retained-coefficient comparison](retained-boundary-list.md)
+reaches 351,491,824 safe errors, 28,000 higher.
+
 This written proof uses exact arithmetic and the previous geometric
 reduction. It concerns joint LIST, leaving the nonjoint MCA question
 open. No failure example is assumed at the lower bound.

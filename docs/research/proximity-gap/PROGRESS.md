@@ -8,11 +8,18 @@ first list failure is 31 for budgets 1,367 through 4,959 at every
 positive width. The proof combines exact checks with written incidence
 and parity arguments. The maximum plane count is still open.
 
-**2026-12-17 · Half-rate list safety reaches 351,463,824 errors.**
+**2026-12-17 · Half-rate list safety reaches 351,491,824 errors.**
+The [retained-coefficient bound](retained-boundary-list.md) adds 29,157
+safe errors over the high-site comparison on every injective grid at
+length $2^{30}$ over a prime field at least as large as the BLS scalar
+field, at every positive width. The written proof uses exact rank increments
+and 268 terminal cases. Lean verifies local estimates and the tabulated
+arithmetic. The full geometric argument remains written.
+
+**2026-12-17 · An independent list count and two field-specific ceilings.**
 [Using the actual grade in the source count](graded-source-half.md)
-adds **1,157** safe errors over the high-contact bound. The written
-first-failure interval is now **351,463,825–524,287,967** across the
-benchmark prime range. The audit covers all 268 triples. Lean checks
+gives **351,463,824** safe errors, 28,000 below the retained-coefficient
+bound. The audit covers all 268 triples. Lean checks
 all 1,702 contact costs and the resulting sum at weight eleven and
 degree 25, given the rank inputs. The geometric proof remains written.
 
