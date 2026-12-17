@@ -157,6 +157,15 @@ the first count `268,435,457` is safe (no punctured four-word list over `F_{P1}`
 pencil at `P1` — however improbable — would not be detected by any small-`n` computation. The
 kernel-checked interval `[268,435,457; 313,174,699]` is unchanged.
 
+**Related work.** Lane 08's [circle-walk lemma](fewhead-circle-walk.md) is the archimedean
+(characteristic-0) complement of this note: it gives a sharper necessary condition for the same
+three-fibre map over `C` and explicitly observes that it *fails over `F_p`* (it uses the
+archimedean place). This census and the defect-norm mechanism describe exactly that finite-field
+gap — the sporadic configurations the circle walk cannot see — and locate them (small primes only,
+in the tested range) with the `2^a·p^2` norm signature. The two together say: over `C` nothing, and
+over `F_p` only rare configurations whose admitting prime is the odd factor of a cyclotomic defect
+norm.
+
 ## Reproducing
 
 - `scripts/probes/p1_mca_half/three_fiber_pencil_census.py N M PMAX` — complete `n = 16` census;
