@@ -226,6 +226,7 @@ import ArkLib.Research.ProximityGap.Frontier.CarbonSYZM4RepairedStripAndMultiCor
 import ArkLib.Research.ProximityGap.Frontier.CarbonSYZMasterAuditAndF2Refutation
 import ArkLib.Research.ProximityGap.Frontier.CarbonSYZMiddleSlotLiftGate
 import ArkLib.Research.ProximityGap.Frontier.CarbonSYZMultiplicityThreeHrank
+import ArkLib.Research.ProximityGap.Frontier.CascadeSharpness
 import ArkLib.Research.ProximityGap.Frontier.CauchyJetRank
 import ArkLib.Research.ProximityGap.Frontier.CensusBudgetInfeasibleDeepBand
 import ArkLib.Research.ProximityGap.Frontier.CensusCapForbidsLargeAligned

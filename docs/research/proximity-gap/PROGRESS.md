@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · The cascade summation is sharp for integral counts.**
+The [source review and sharpness proof](surveys/2026-12-17-source-transfers.md)
+tracks twenty repositories and three papers. Lean proves the exact
+maximum over nested integer removal counts for any number of rounds.
+In all 84,322 distinct eighth-rate reservations, the first round
+dominates every unit price by more than a factor of two. This
+isolates the cost that must change within that relaxation.
+
 **2026-12-17 · Quarter-rate MCA with the last factor retained.**
 [Reserving the final factor in all three rounds](quarter-fourth-reserved.md)
 adds **57** safe errors to the fourth-power argument and raises the

@@ -1883,10 +1883,47 @@ def failed_narrow_control():
     )
 
 
+def sharpness_controls():
+    """Exact dominance and attainability in the projected three-round ledger."""
+    require(
+        PROFILE == "projected" and A == MARKINGS["projected"], "fixed price profile"
+    )
+    largest = [F(0)] * 3
+    count = 0
+
+    def test(s):
+        nonlocal count
+        g = subtract(ENTRIES[0], s)
+        require(g[0] >= g[1] >= g[2] >= 3, "incompatible single-factor grades")
+        early = first_round_projected(sum_vec(g, (s[0] % 20, 0, 0)), AUX[0])
+        for entry, aux in zip(ENTRIES[1:], AUX[1:], strict=True):
+            h, d, w = subtract(entry, s)
+            w = max(w + 2, 3)
+            d = max(d, w + 1)
+            h = max(h, d + 1, 8)
+            for i, e in enumerate(UNITS):
+                later = F(4 * k**3 * mixed5((h, d, w), e, aux), 4320)
+                require(0 < 2 * later < early[i], "loss of strict early dominance")
+                largest[i] = max(largest[i], later / early[i])
+        count += 1
+
+    test((0, 0, 0))
+    for w in range(3, 8):
+        for d in range((w + 2) // 3, 33):
+            for h in range(d, 561):
+                test((h, d, w))
+    require(count == 84322, "projection of shape census")
+    print("distinct triples including empty reservation", count)
+    print(
+        "maximal later / Early price, rounded up in parts per million",
+        [ceil(x * 10**6) for x in largest],
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--only", choices=["uniform", "signed", "controls"])
+    mode.add_argument("--only", choices=["uniform", "signed", "controls", "sharpness"])
     mode.add_argument("--row", choices=[name for name, *_ in signed_profiles()])
     parser.add_argument("--agreements", type=int)
     parser.add_argument("--profile", choices=tuple(MARKINGS), default="projected")
@@ -1896,6 +1933,9 @@ def main():
     A = MARKINGS[PROFILE] if args.agreements is None else args.agreements
     require(k < A <= n, "agreement range")
     require(BUDGET == 154095187621958656428822154526901524485, "BLS budget")
+    if args.only == "sharpness":
+        sharpness_controls()
+        return
     if args.only == "controls":
         independent_controls()
         combined_controls()
