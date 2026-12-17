@@ -1,5 +1,16 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-17 · Four residual roots need not give five conditions per step
+
+The [denominator multiplicity bound](pp26-bundles.md) gives
+$\dim W_a(U_2,V_j)\le(j-4a)_+$ in its high-degree case.
+[Two sparse series](pp26-anchorcurve.md) satisfy the degree and
+growth assumptions of that example, yet at $(a,j)=(2,13)$ the
+dimension is four, above the proposed bound of three. Every
+nonconstant rational pencil grows by at least three on the locator
+space. Any stronger argument must use additional information such as
+the connection between messages and marked agreements.
+
 ## 2026-12-17 · Dropping arbitrary coefficient heights invalidates the pivot count
 
 For first jets at order three with cap one, allowing only $H^2$ at

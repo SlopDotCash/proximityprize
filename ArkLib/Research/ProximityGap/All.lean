@@ -1343,6 +1343,7 @@ import ArkLib.Research.ProximityGap.Frontier.PrimitiveIntegralSectionChart
 import ArkLib.Research.ProximityGap.Frontier.PrimitiveReceivedInterpolation
 import ArkLib.Research.ProximityGap.Frontier.PrimitiveSaturatedStar
 import ArkLib.Research.ProximityGap.Frontier.Prize407EntropyPinSynthesis
+import ArkLib.Research.ProximityGap.Frontier.PrizeBundles
 import ArkLib.Research.ProximityGap.Frontier.PrizeCascade
 import ArkLib.Research.ProximityGap.Frontier.PrizeCeilingFermat
 import ArkLib.Research.ProximityGap.Frontier.PrizeCeilingPrimes
@@ -1357,6 +1358,7 @@ import ArkLib.Research.ProximityGap.Frontier.PrizeFiberRank
 import ArkLib.Research.ProximityGap.Frontier.PrizeFieldCeiling
 import ArkLib.Research.ProximityGap.Frontier.PrizeFloorFromCrossStep
 import ArkLib.Research.ProximityGap.Frontier.PrizeGaloisRank
+import ArkLib.Research.ProximityGap.Frontier.PrizeHeightloss
 import ArkLib.Research.ProximityGap.Frontier.PrizeInstancePaleySpectrum
 import ArkLib.Research.ProximityGap.Frontier.PrizeLiftJets
 import ArkLib.Research.ProximityGap.Frontier.PrizeNextSplit
