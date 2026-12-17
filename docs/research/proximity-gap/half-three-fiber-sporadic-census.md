@@ -75,6 +75,32 @@ four-fibre configuration that would make `M_31 = n-4` is absent — matching `n 
 four-fibre pencil occurs only at the degenerate `p = 17` (`μ_16 = F_17^×`; no such prime exists at
 `n = 32`, since `μ_32 = F_p^×` needs `p = 33`).
 
+## The admitting-prime mechanism (cyclotomic defect norms)
+
+`[C]` Each sporadic pencil admits at one specific prime, and that prime is an explicit cyclotomic
+invariant of the configuration. For disjoint exponent sets `Z,P,V` the monic locators
+`L_Z,L_P,L_V ∈ Z[ζ_32][X]` give a `2×7` coefficient-difference matrix (rows `L_Z-L_P`,
+`L_V-L_P`); the pencil condition is that all `21` of its `2×2` minors `δ_{ij} ∈ Z[ζ_32]` vanish.
+Over `C` they do not all vanish (char-0 exclusion), so each `δ_{ij}` has a nonzero rational norm,
+and `p` admits the configuration iff a prime above `p` divides every `δ_{ij}`, i.e.
+`p | gcd_{ij} N(δ_{ij})`. Computed exactly (`defect_norm.py`, norms as resultants against `Φ_32`):
+
+| witness (admits at) | `gcd_{ij} N(δ_{ij})` |
+|---|---|
+| `p = 97` | `2^4 · 97^2` |
+| `p = 97` (second triple) | `2^7 · 97^2` |
+| `p = 193` | `2^12 · 193^2` |
+| `p = 257` | `2^6 · 257^2` |
+
+In every case the gcd of the minor norms is `2^a · p^2` with `p` the **unique** admitting prime
+`≡ 1 (mod 32)` — the admitting prime appears to the **second power**, and no other odd prime
+divides it. So a configuration admits at `p` exactly when `p` divides this defect norm, and at
+`n = 32` those norms are small (`≈ 2^{17}`–`2^{27}`) with a single odd prime factor. This is the
+concrete object a transfer argument to `P1` must control: a configuration would fail at `P1` only
+if its degree-`2^28-1` defect norm were divisible by `P1 ≈ 2^158`. Whether every such norm avoids
+`P1` is open — at `n = 2^30` the norm is a product over `2^29` conjugates and is not bounded below
+`P1` by size alone, so the `2^a · p^2` structure, not a magnitude bound, is the thing to prove.
+
 ## Interpretation
 
 The decay is exactly the §4 heuristic of [p1-mca-half-four-word.md](p1-mca-half-four-word.md),
@@ -112,3 +138,5 @@ kernel-checked interval `[268,435,457; 313,174,699]` is unchanged.
   (compile-time prime); driver recompiles per prime and runs over the dihedral reps.
 - `scripts/probes/p1_mca_half/four_from_three.py` — groups three-fibre hits by pencil line and
   reports any four-fibre pencils.
+- `scripts/probes/p1_mca_half/defect_norm.py n  Z… / P… / V…` — exact cyclotomic defect norm of
+  one configuration (run with `python3 -I`); prints `gcd_{ij} N(δ_{ij})` and its factorization.
