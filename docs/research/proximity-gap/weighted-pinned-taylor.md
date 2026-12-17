@@ -79,3 +79,22 @@ The regular estimate only has to hold on divisors of the input equation.
 Thus a derivative-index bound can be inherited from the input. The
 resultant can use the existing lower-order estimate without inheriting
 the affine weights.
+
+## The regular price over arbitrary fields
+
+[WeightedPinnedCount](../../../ArkLib/Research/ProximityGap/Frontier/WeightedPinnedCount.lean)
+now combines these estimates. Set $M=\prod_{i=0}^r (u+bi)$. When $M\le R$
+and the weight and binomial guards hold, a finite regular family satisfies
+
+$$
+ |T|\le \deg_w(Q)\frac{R^r}{M}.
+$$
+
+To see the division by $M$, take an algebraic closure, pick a common
+regular centre off the evaluation grid and map every solution to its jet
+there. This is injective on the family. Shifted powers lift the family to
+exactly $M|T|$ points. Any subset of more than $R$ points has at least two
+different images, so it admits the pinned local tests. The lifted initial
+equation is nonzero and has ordinary degree at most $\deg_w(Q)$. Applying
+the hypersurface count and then dividing by $M$ gives the inequality.
+Injective base change preserves the polynomial support and the list size.
