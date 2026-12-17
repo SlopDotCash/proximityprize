@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Eighth-rate MCA safety reaches 751,833,618 errors.**
+[Off-core interpolation and full contact costs](off-core-eighth.md)
+raise the first-failure lower bound by **33,794** to **751,833,619** at
+128-bit tolerance on every injective grid of length $2^{30}$, at every
+positive width and every prime at least the BLS scalar prime. The exact
+replay checks 183,828 shapes. Two Lean modules check the derivative and
+contact identities, intermediate bounds and final arithmetic.
+[Algebraic section descent](algebraic-section-descent.md) and the complete
+assembly are written proofs. The exact boundary remains open.
+
 **2026-12-17 · Sharp transfer at one agreement above dimension.**
 [Lean](../../../ArkLib/Research/ProximityGap/Frontier/ProductCircuitTransfer.lean)
 bounds bad scalars by length times list size on smooth cosets at

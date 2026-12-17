@@ -127,6 +127,7 @@ import ArkLib.Research.ProximityGap.Frontier.AgreementSetTuplePacking
 import ArkLib.Research.ProximityGap.Frontier.AgreementSlicePacking
 import ArkLib.Research.ProximityGap.Frontier.AgreementSubsetListPacking
 import ArkLib.Research.ProximityGap.Frontier.AgreementSupportBarrier
+import ArkLib.Research.ProximityGap.Frontier.AlgebraicSectionDescent
 import ArkLib.Research.ProximityGap.Frontier.AlgebraicSectionSpecialization
 import ArkLib.Research.ProximityGap.Frontier.AlignableLePinnedMaxMult
 import ArkLib.Research.ProximityGap.Frontier.AlignedAmalgamation
@@ -575,6 +576,7 @@ import ArkLib.Research.ProximityGap.Frontier.EffKatzConductorBarrier
 import ArkLib.Research.ProximityGap.Frontier.EightCubics
 import ArkLib.Research.ProximityGap.Frontier.EighthBlowupDualWindow
 import ArkLib.Research.ProximityGap.Frontier.EighthCollinearOutlier
+import ArkLib.Research.ProximityGap.Frontier.EighthContactTail
 import ArkLib.Research.ProximityGap.Frontier.EighthCoreMultiplicityWindow
 import ArkLib.Research.ProximityGap.Frontier.EighthDihedralHeadDirections
 import ArkLib.Research.ProximityGap.Frontier.EighthDirectionImageFloors

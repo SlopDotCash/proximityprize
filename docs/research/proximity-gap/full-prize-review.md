@@ -89,7 +89,7 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 |---|---:|---:|---:|
 | 1/2 | 344,856,825 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,168,623 | 792,723,457 | 792,723,456 |
-| 1/8 | 751,799,825 | 926,941,185 | 926,941,185 |
+| 1/8 | 751,833,619 | 926,941,185 | 926,941,185 |
 | 1/16 | 860,151,825 | 1,000,341,505 | 1,000,341,505 |
 
 At half rate [counting both orders at an intersection](mca-partial-restoration.md)
@@ -124,6 +124,12 @@ outside the grid. Large rank gives a lower bound on the moving part
 of an intersection. Lean checks the [rank alternative](../../../ArkLib/Research/ProximityGap/Frontier/McaColumnShortening.lean)
 and [numerical estimates](../../../ArkLib/Research/ProximityGap/Frontier/McaMovingPrimary.lean).
 The geometric proof and its use for MCA remain written.
+
+At rate $1/8$, [interpolating on the complement of a common core](off-core-eighth.md)
+and charging each contact order add **33,794** safe errors. The proof counts
+algebraic coefficient sections even when the separant vanishes on a witness.
+The verifier covers 183,828 shapes. Lean checks the cleared derivatives,
+contact identities and final arithmetic. The curve geometry remains written.
 
 At rate $1/8$, [sharing the determinant bound](joint-contact-budget.md)
 between exceptional sites and excess degree adds 32,000 safe errors.
