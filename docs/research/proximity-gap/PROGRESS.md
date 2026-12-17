@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Joint list caps, tapered MCA and subgroup dilations.**
+[Four list profiles](joint-rate-certificates.md) pass the arithmetic checks.
+The half- and quarter-rate Lean implications still need three counts each.
+An [independent half-rate MCA proof](mca-taper-half.md) reaches 339,592,721
+safe errors, below the 339,863,060 from the [three-entry parent](mca-cubic-parents.md).
+For Paley, [the dilation argument](paley-dilation-rigidity.md) restricts
+near-perfect signed rectangles with a subgroup side. Lean checks the
+finite subgroup closure and disjointness steps.
+
 **2026-12-17 · Written half-rate MCA safety through 346,091,824 errors.**
 [Deleting regular assignments](mca-polar-deletion.md) leaves forced
 powers in every interpolation level. The [terminal comparison](mca-deletion-terminal.md)
