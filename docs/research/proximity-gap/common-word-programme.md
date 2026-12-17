@@ -54,11 +54,11 @@ $154095187621958656428822154526901524485$.
 |---|---|---|
 | [#4779](https://github.com/SlopDotCash/proximityprize/issues/4779) · [Fixed word](fixed-word-prolongation.md) | Projection inequality, finite cutoff, all depths for the triple-product family. The 32-site count falls from 407 to the exact 155. | Independent cuts break the lifted recursion even on six sites. The unlifted recursion is still valid. |
 | [#4780](https://github.com/SlopDotCash/proximityprize/issues/4780) · [Annihilator](locator-annihilator.md) | The monic scalar generator is the squarefree product over nonjoint labels. A single truncation detects all 29 cubic witnesses. A weighted degree estimate charges extra hits while subtracting persistent fits. The [locator pencil](locator-pencil.md) bounds all the marked labels together using the syndrome rank. | The degree counts one received line. Its raw presentation still has exponential size in unrestricted dimensions. |
-| [#4781](https://github.com/SlopDotCash/proximityprize/issues/4781) · [Histogram](contact-histogram.md) and [coefficient comparisons](switching-contact.md) | The retuned histogram gains 3,761 over its original baseline. Switching gains 1,052 over the later joint boundary. [Pricing zeros with multiplicity](coefficient-list.md) gains another 1,683 and [pricing high sites](contact-high-sites.md) adds 1,108. [Unit content](content-high-sites.md) adds another 1,000. | The next failed comparison in a given schedule is a limit of its certificate. It does not provide a received word. |
+| [#4781](https://github.com/SlopDotCash/proximityprize/issues/4781) · [Histogram](contact-histogram.md) and [coefficient comparisons](switching-contact.md) | The retuned histogram gains 3,761 over its original baseline. Switching gains 1,052 over the later joint boundary. [Pricing zeros with multiplicity](coefficient-list.md) gains another 1,683 and [pricing high sites](contact-high-sites.md) adds 1,108. [Unit content](content-high-sites.md) adds another 1,000. [Retaining grades](retained-boundary-list.md) improves on this by 28,157. | The next failed comparison in a given schedule is a limit of its certificate. It does not provide a received word. |
 | [#4782](https://github.com/SlopDotCash/proximityprize/issues/4782) · [Taylor base conditions](mca-taylor-base-loci.md) | The direct price survives the stated persistence guards. At $1/16$ the revised profile adds 1,680 safe errors. At $1/8$ a Taylor cost and [mixed fourth and fifth powers](mca-taylor-dual.md) add 12,819 over the two-root proof. | The sixteenth-rate gain also follows using the previous four sections after separating the index-ten payment. Further gains require the full maximum to decrease. |
 | [#4783](https://github.com/SlopDotCash/proximityprize/issues/4783) · [Mixed cuts](mixed-five-cuts.md) | At $A=549453955$ on the BLS grid, any overflow needs combined affine dimension **at least 135**. The last two patterns fail by [evaluating two slots](mixed-five-nonconcurrent.md) or by a common locator hyperplane. | The proof uses the marking on the original list. It gives no rank-23 bound for arbitrary cut spaces. Dimension 135 and above remain open. |
 | [#4784](https://github.com/SlopDotCash/proximityprize/issues/4784) · [Moving cofactors](moving-cofactor.md) | Exact obstructions at both quotient sizes under repeated-pole hypotheses. With two opposite double poles, a 512-site overflow needs some support with four through 24 antipodal pairs. | Other divisors and the intermediate supports remain possible. The merged small-grid counts in the specified slice give no improvement over the constant cofactor. |
-| [#4785](https://github.com/SlopDotCash/proximityprize/issues/4785) · [Anchor shortening](cubic-anchor-shortening.md) | The [16-site cubic cap at eight errors](cubic-pair-closure.md) is 62 projective labels on all injective grids. Each site in a weak family has at most 31 users. | The known 29-label family survives. A [saturated pair](saturated-cubic-pair.md) admits 15 labels through a single anchor. The exact maximum is open. |
+| [#4785](https://github.com/SlopDotCash/proximityprize/issues/4785) · [Anchor shortening](cubic-anchor-shortening.md) | The [16-site cubic cap at eight errors](cubic-pair-closure.md) is 59 projective labels on all injective grids. Sixty weak labels would force an [impossible design](cubic-design.md). | The known 29-label family survives. A [saturated pair](saturated-cubic-pair.md) admits 15 labels through a single anchor. The exact maximum is open. |
 | [#4788](https://github.com/SlopDotCash/proximityprize/issues/4788) · [Observable](contact-observable.md) | A simple branch proves conditional properness. Explicit counterexamples defeat unconditional properness even with the prescribed mask. All three charges fail at 722 million hits. | A uniform gain needs a proper cut for each exceptional branch and a complete inventory whose total charge fits. |
 | [#4789](https://github.com/SlopDotCash/proximityprize/issues/4789) · [Inverse statement](common-word-inverse.md) | The density hypothesis forces minimal product dimension. Minimal product already forces complete fibres, completion on the same grid and no rank loss at any lift depth. | At the BLS test the necessary capacity fails for $r+s\ge86$. This excludes the dense regime there, leaving less dense lists to the mixed-cut analysis. |
 
@@ -78,7 +78,7 @@ ceilings are in the linked list table.
 
 | Rate | Finite Johnson | DKT reference | Written LIST safe | Written MCA safe | Al Kindi LIST fails by |
 |---|---:|---:|---:|---:|---:|
-| 1/2 | 314,491,699 | 332,969,542 | 351,463,667 | 345,851,824 | 528,482,305 |
+| 1/2 | 314,491,699 | 332,969,542 | 351,491,824 | 345,851,824 | 528,482,305 |
 | 1/4 | 536,870,913 | 570,379,879 | 599,662,224 | 588,218,622 | 796,917,761 |
 | 1/8 | 694,116,762 | 731,154,480 | 763,069,705 | 751,891,824 | 931,135,489 |
 | 1/16 | 805,306,370 | 839,549,996 | 869,444,371 | 860,170,824 | 1,002,438,657 |
@@ -98,7 +98,7 @@ full geometric reductions and the large shape enumerations still rely
 on the written proofs and exact computations.
 
 The half-rate entries combine separate lines of work. The
-[combined coefficient census](content-high-sites.md)
+[retained-grade census](retained-boundary-list.md)
 and the [shared-intersection MCA bound](mca-clipped-rank.md) apply
 to all injective grids in this range. The [independent degree-sixteen
 calculation](mca-degree-sixteen.md) reaches 344,860,229 safe errors.
@@ -129,6 +129,9 @@ python3 -B -m scripts.probes.fourth_order_lists.contact_histogram --jobs 2 --rep
 python3 -B -m scripts.probes.probe_coefficient_list --jobs 2 --report /tmp/coefficient-list.json
 python3 -B -m scripts.probes.probe_contact_high_sites --jobs 2 --report /tmp/high-sites.json
 python3 -B -m scripts.probes.probe_content_high_sites --jobs 1 --report /tmp/content-high-sites.json
+python3 -B -m scripts.probes.probe_retained_boundary --jobs 2 --report /tmp/retained-boundary-list.json
+python3 -B -m scripts.probes.verify_retained_boundary_tables /tmp/retained-boundary-list.json
+python3 -B scripts/probes/probe_list_separated.py
 python3 -B scripts/probes/probe_mca_taylor_frontiers.py
 python3 -B scripts/probes/probe_mixed_five_cuts.py
 python3 -B scripts/probes/probe_mixed_five_nonconcurrent.py
@@ -138,6 +141,7 @@ python3 -B scripts/probes/probe_joint_jet_profiles.py
 python3 -B scripts/probes/probe_cubic_anchor_shortening.py
 python3 -B scripts/probes/probe_saturated_cubic_pair.py
 python3 -B scripts/probes/probe_cubic_pair_closure.py
+python3 -B scripts/probes/probe_cubic_design.py
 python3 -B -m scripts.probes.fourth_order_lists.contact_observable --report /tmp/observable.json
 python3 -B -m scripts.probes.fourth_order_lists.log_derivative_hankel
 python3 -B scripts/probes/probe_common_word_inverse.py

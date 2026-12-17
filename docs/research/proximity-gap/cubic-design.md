@@ -125,7 +125,7 @@ $$
  =(59,232,364,280).
 $$
 Trying $0\le n_5\le16$, $0\le n_4\le59$ and solving downwards leaves
-exactly three nonnegative vectors satisfying the bounds:
+exactly three nonnegative vectors within the bounds.
 $$
  (0,1,6,2,37,13),\quad (0,2,2,8,33,14),\quad (1,0,0,16,26,16).
 $$

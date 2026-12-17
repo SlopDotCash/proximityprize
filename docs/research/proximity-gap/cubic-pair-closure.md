@@ -1,6 +1,6 @@
 # Cubic MCA by closing common pairs
 
-**At most 60 projective bad labels** occur at eight errors on any
+**At most 59 projective bad labels** occur at eight errors on any
 injective grid of sixteen sites, in every field and at every positive
 finite width, for degree below four. This improves the uniform 66 and
 guarded 65 in [cubic anchor shortening](cubic-anchor-shortening.md).
@@ -13,8 +13,10 @@ The [saturated example](saturated-cubic-pair.md) attains the local bound
 of 15. The [Lean file](../../../ArkLib/Research/ProximityGap/Frontier/CubicPairClosure.lean)
 proves pair closure for projective labels and arbitrary width, and the
 incompatibility of the two remaining triples with a saturated four-line.
-The deletion reductions, further counts and finite searches remain
-separate inputs.
+The same file derives the weak bound of 60 and the design at equality
+from the local extension bounds. The [design exclusion](cubic-design.md),
+deletion reductions, rich-head argument and finite searches remain
+written or computational.
 
 Use the definitions and shortening lemma of
 [§§1–2 of cubic anchor shortening](cubic-anchor-shortening.md#1-exact-shortening).
@@ -490,24 +492,46 @@ for outsider pairs touching a marked set from the
 [marked pair restriction](cubic-anchor-shortening.md#marked-pair-restriction).
 Exterior pairs now have bound fifteen.
 
-**Pairs inside a marked set cost at most ten.** Shorten at such
-a pair. Among five remaining marks a row hits at most one, so it
-needs five of nine unmarked sites. With no four-line, counting
-unmarked pairs gives $\lfloor3\binom92/\binom52\rfloor=10$. A four-line with zero or one
-mark costs at most five or three respectively. With one mark all
-fresh sites must be unmarked and only six are available. After
-deleting a first four-line with $a$ marks each remaining row needs
-four of $5+a$ unmarked sites. With no second four-line the pair
-capacity is at most three by the deletion table, so there are at
-most $\lfloor3\binom{5+a}2/6\rfloor$ further rows. With a second
-four-line, the remainder needs three unmarked sites. This is possible
-only when each deleted line had one mark and exactly three unmarked
-sites remain. Each remaining row uses those three sites and one
-of the three remaining marks, since it still needs four hits. If
-two rows use the same mark the four sites give a line with one
-mark, costing at most three rows. All the remaining rows contain
-that line since they share the three unmarked sites. Otherwise the marks distinguish
-the rows. This gives at most $3+3+3$.
+**Pairs inside a marked set cost at most nine.** Shorten at such a
+pair. A row hits at most one of the five remaining marks, so it needs
+five of the nine unmarked sites. First consider the following three
+counts, each at a stage with no remaining four-line.
+
+| Four-lines deleted | Unmarked sites $u$ | Unmarked hits needed $s$ | Rows to exclude $m$ |
+| --- | ---: | ---: | ---: |
+| None | 9 | 5 | 10 |
+| One with zero marks | 5 | 4 | 5 |
+| One with one mark | 6 | 4 | 7 |
+
+A pair of unmarked sites serves at most three rows by the deletion
+lemma. If it serves three, its line must contain a third unmarked
+site. Otherwise the three rows need $3(s-2)>u-2$ disjoint further
+unmarked hits. With $m$ rows the slack in the pair count is
+$D=3\binom u2-m\binom s2$. At least $\binom u2-D$ pairs serve
+three rows. Each resulting triple accounts for three pairs and has
+three users, so at least that many row-triple incidences are needed.
+
+On four, five or six unmarked hits a row contains at most one, two
+or four triples respectively. Distinct triples never share a pair.
+On five sites take complementary pairs and on six count at most two
+triples at each site. In the first case $D=8$, allowing at most one
+row with six unmarked hits and none with seven. The upper bound
+$9\cdot2+4=22$ falls short of the required 28. In the other two cases
+$D=0,3$ respectively. Every row then has exactly four unmarked hits.
+The upper bounds of five and seven fall short of ten and twelve.
+
+A four-line with zero or one mark costs at most five or three
+respectively. With one mark all fresh sites must be unmarked and
+only six are available. Deleting such a line leaves the indicated
+second or third case of the table unless another four-line remains.
+If there are two deletions, the remainder needs three unmarked sites.
+This is possible only when each deleted line had one mark and exactly
+three unmarked sites remain. Each remaining row uses those three
+sites and one of the three remaining marks, since it still needs four
+hits. If two rows use the same mark the four sites give a line with
+one mark, costing at most three rows. All the remaining rows contain
+that line since they share the three unmarked sites. Otherwise the
+marks distinguish the rows. This gives at most $3+3+3$.
 
 **Exterior degrees.** In a family of outsiders a full pair disjoint
 from a marked set leaves that set admissible after shortening.
@@ -525,18 +549,38 @@ $9+\lfloor9\cdot28/5\rfloor=59$.
 outsider needs two of $2+t$ exterior sites, giving at most fifteen
 outsiders when $t=0$. When $t=1$ each exterior site has at most 28
 users, either by a full exterior pair or by counting the other two
-exterior sites at fourteen each. Thus the total is at most
-$18+3\cdot28/2=60$.
+exterior sites at fourteen each. Thus at most 42 outsiders occur.
+Equality would require each outsider to use exactly two exterior
+sites, three sites of each exclusive cell and no common site. Each
+exterior pair would then have fourteen users.
 
-When $t=2,3$ the pair prices of
-[§4](cubic-anchor-shortening.md#4-rich-heads) give at most
+Shorten at such an exterior pair. The common site and the other
+exterior site go unused, leaving only twelve available sites.
+Without a four-line, each site has at most
+$\lfloor11\cdot3/5\rfloor=6$ users, giving at most twelve rows.
+A first four-line costs at most four. Among the eight remaining
+sites each remaining row needs five hits. Without a second four-line,
+each pair serves at most two rows by disjoint fresh hits, giving
+at most $\lfloor2\binom82/10\rfloor=5$ more. A second four-line
+costs at most four and leaves four sites. Remaining rows must use
+all four, so a single pair bounds them by five. Thus at most
+$4+4+5=13$ users are possible, excluding equality.
+
+When $t=2,3$, write $x,y$ for hits in the two exclusive cells of
+size $7-t$ and $z$ for exterior hits. Each outsider satisfies
+$(x+z)(y+z)\ge25$ since each factor counts hits outside one
+marked set. Sum this product over all outsiders. Opposite exclusive
+pairs and exclusive-exterior pairs each cost at most fourteen.
+Use $z^2=2\binom z2+z$, with each exterior pair costing at most
+fifteen and each exterior site costing at most 28 by the same
+nine-site count as in the one-head case. This gives
 $$
- \left\lfloor
- \frac{14(8(7-t)^2+18(7-t)(2+t))+300\binom{2+t}2}{200}
- \right\rfloor
+ 25M\le14\big((7-t)^2+2(7-t)(2+t)\big)
+             +30\binom{2+t}2+28(2+t)
 $$
-outsiders, respectively 48 and 49. At $t=3$ the two heads together
-supply at most eleven labels.
+for $M$ outsiders. At $t=3$ the right side is 1224, giving at most
+48 outsiders. The two heads together supply at most eleven labels.
+At $t=2$ the bound gives at most 48 outsiders as well.
 
 At $t=2$ work with a generic scalar projection preserving the selected
 supports and head coincidences as in §1 of the earlier proof.
@@ -562,63 +606,46 @@ use at least three exterior pairs. There are at most
 $\lfloor(6\cdot14+2\cdot20)/3\rfloor=41$ outsiders in this case.
 
 **Three heads with the thirteen cell patterns.** Use the
-[stencil bounds](sixteen-cubic-anchored-prices.md#site-populations-and-the-complete-certificate-table)
-and the [Gram refinement](cubic-anchor-shortening.md#4-rich-heads)
-to 34 for $(0,4,4,1,4,1,1,1)$. When two marked sets share three
-sites, their heads together supply at most eleven labels and each
-supplies at most six. Their difference is a constant pair times a
-cubic vanisher, giving one common direction and at most five exterior
-sites. The common direction annihilates that difference and agrees
-on the union, hence gives a bad label for both heads by uniqueness
-of cubic interpolation. These upper bounds apply to the sets of
-available labels before choosing any single support per label.
+[original pattern enumeration](sixteen-cubic-anchored-prices.md#site-populations-and-the-complete-certificate-table).
+When two marked sets share three sites, their heads together supply
+at most eleven labels and each supplies at most six. Their difference
+is a constant pair times a cubic vanisher, giving one common direction
+and at most five exterior sites. The common direction annihilates
+that difference and agrees on the union, hence gives a bad label
+for both heads by uniqueness of cubic interpolation. These bounds
+apply to the sets of available labels before choosing individual
+supports.
 
-If at least two marked intersections have size three, the three
-heads supply at most $3\cdot6-2=16$ labels together. The two shared
-directions either give two duplicate counts or the same label in
-all three heads. Adding the largest stencil bound of 44 suffices.
-With just one such intersection the heads supply at most $11+9=20$
-labels together. Only the pattern $(1,4,3,1,3,1,2,1)$ has stencil
-bound above 40 in that case.
+According as zero, one or at least two marked intersections have size
+three, the three heads together supply at most 27, 20 or 16 labels.
+In the last case the two common directions either give two duplicate
+counts or the same label in all three heads.
 
-In this pattern choose an eight-site subset of each outsider.
-There is one exterior site and ten sites belonging to exactly one
-marked set, in cells of sizes $4,3,3$. With $z=1$ if the subset
-uses the exterior site and zero otherwise, it needs at least $7-2z$
-singleton sites since the sum of its three marked counts is at most
+For each of the thirteen patterns there is at most one exterior site.
+Let $s_1,s_2,s_3$ be the sizes of the three singleton cells, each
+belonging to exactly one marked set. Choose an eight-site subset of
+each outsider. If it has $z$ exterior sites then it needs at least
+$7-2z$ singleton sites since its three marked counts sum to at most
 nine. These give at least $5-3z$ pairs within individual singleton
-cells, by integer balancing. At most $\lfloor10\cdot14/5\rfloor=28$
-subsets use the exterior site. The twelve within-cell pairs cost at
-most ten each. Writing $M$ for the outsider count gives
-$5M\le12\cdot10+3\cdot28$, hence $M\le40$.
+cells by integer balancing. Each such pair costs at most nine.
+Writing $Z$ for the number of outsiders using the exterior site in
+their chosen subset gives $Z=0$ when there is no exterior site.
+Otherwise $Z\le28$ by exterior degree and
+$5Z\le14(s_1+s_2+s_3)$ by pairing the exterior site with its
+at least five singleton hits in each of these subsets.
+Consequently
+$$
+ 5M\le9\sum_{i=1}^3\binom{s_i}2+3Z.
+$$
+With the head counts above this gives at most 59 labels except in
+the first pattern, $(1,4,4,0,4,0,0,3)$.
 
-With no three-site intersection two patterns need attention.
-
-* At $(1,3,3,2,3,2,2,0)$ the same singleton calculation has three
-  cells of size three. At most $\lfloor9\cdot14/5\rfloor=25$ subsets
-  use the exterior site. Hence $5M\le9\cdot10+3\cdot25$ and $M\le33$.
-* At $(0,4,4,1,4,1,1,1)$ the bound of 34 suffices unless the heads
-  supply 27 labels. Then each supplies nine, so all nine vectors off
-  each marked set have distinct directions after subtracting its
-  head and applying generic scalar projection. An outsider eight-set
-  uses at most one double site and no triple site by the marked count
-  of nine. With just singleton sites it uses $3,3,2$ in some order.
-  With one double site it uses $3,2,2$ singleton sites, the three
-  coming from the head missing that double site.
-
-  Count a triple in one singleton cell together with a different
-  head on whose marked set the outsider has three hits. Each eight-set
-  supplies at least two such choices. Fix the triple and the other
-  head. Relative to that head the three directions are distinct.
-  The common two marks of the two heads collapse after shortening on
-  the triple. As above all other five marks stay distinct. The outsider
-  avoids both common marks since it already uses three sites of the
-  first head. Thus there are at most two labels per choice by the
-  disjoint complementary pairs on those five marks. It follows that
-  $2M\le3\binom43\cdot2\cdot2$, hence $M\le24$.
-
-Adding 27 suffices in both patterns and in the remaining patterns
-with no three-site intersection.
+In that pattern the three nonsingleton sites each belong to all
+three heads. Without the exterior site an eligible eight-set must
+take eight singleton sites. With it, at most one nonsingleton site
+can occur and six singleton sites are needed. The sharpened pair count is at least $7-4z$, giving
+$7M\le9\cdot18+4\cdot28$ and at most 39 outsiders. Adding sixteen
+suffices.
 
 **Remaining configurations.** Keep the case division of
 [the coupled Gram proof](sixteen-cubic-coupled-gram.md#6-rich-heads-and-the-global-theorem).
@@ -635,7 +662,9 @@ five and eight respectively. Including infinity gives at most
 $42+3\cdot5+1$ and $15+2\cdot8+1$.
 Fifteen or sixteen zero sites already give at most sixteen labels.
 The remaining quartet and nonconstant collinear bounds are 45 and 19.
-This finishes the rich bound of **60** and hence the uniform bound of **60**.
+This proves the **rich bound of 59**. Together with the
+[exclusion of the sixty-support design](cubic-design.md), this gives
+the **uniform bound of 59**.
 
 ## Reproduction
 
@@ -644,11 +673,12 @@ from the repository root with assertions enabled.
 
 ```sh
 python3 -B scripts/probes/probe_cubic_pair_closure.py
+python3 -B scripts/probes/probe_cubic_design.py
 scripts/pg-iterate.sh ArkLib/Research/ProximityGap/Frontier/CubicPairClosure.lean
 ```
 
-The Python verifier checks all four searches, the permutation tests,
+The first Python verifier checks all four searches, the permutation tests,
 the graphs and clique exclusions, and the marked and rich counts.
-It enumerates literal eight-subsets for the two-head prices and the
-three refined singleton counts. The previously published deletion
+It enumerates literal eight-subsets for the two-head product and all
+thirteen three-head patterns. The previously published deletion
 table, triple inequality, twelve-core exclusion, stencil and Gram bounds are used as stated.

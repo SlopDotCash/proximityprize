@@ -562,13 +562,14 @@ $p^b>2^{160}$, [matching prices](sixteen-cubic-matching-prices.md)
 and [joint matching charges](sixteen-cubic-joint-matchings.md)
 gave 68 and 67 respectively. [Shortening at pairs and triples](cubic-anchor-shortening.md)
 then gave 66 uniformly and 65 under the matching guard.
-[Closing common pairs](cubic-pair-closure.md) gives **62** on every
-injective sixteen-site grid. Under the smooth-grid guard,
+[Closing common pairs](cubic-pair-closure.md) and
+[excluding the resulting design](cubic-design.md) give **59**
+on every injective sixteen-site grid. Under the smooth-grid guard,
 [the seven-cubic classification](sixteen-cubic-seven-rigidity.md)
 gives 58 when no selected support has a six-site or larger core.
-This leaves **29 ≤ M₈ ≤ 62** on smooth grids in
+This leaves **29 ≤ M₈ ≤ 59** on smooth grids in
 characteristic zero or above 113. The local bound of 15 through one
-pair is [attained](saturated-cubic-pair.md). At budgets **62–279**
+pair is [attained](saturated-cubic-pair.md). At budgets **59–279**
 the first failure is nine or ten. For **266–279** it is exactly ten when
 $p^b>2^{160}$ with $b=|⟨p,-1⟩ \bmod 16|$, by the
 [nine-error bound](sixteen-cubic-all-directions.md). The upper bounds

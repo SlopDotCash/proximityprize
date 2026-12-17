@@ -21,16 +21,16 @@ the assumptions behind them.
 ## How close are the two prize solutions?
 
 **Both exact thresholds remain open in the general case.** At half rate,
-the [17 December 2026 update](https://github.com/SlopDotCash/proximityprize/tree/ee209525f39fc5fc427c01844fb25812d1312c2d)
+the [17 December 2026 update](https://github.com/SlopDotCash/proximityprize/tree/df0e000bb3076d1744df4472e08dfb1205788d41)
 leaves **174,241,852** unresolved error counts for mutual correlated
-agreement (MCA) and **172,824,299** for list decoding in the written proofs.
+agreement (MCA) and **172,796,142** for list decoding in the written proofs.
 These bounds apply at length $2^{30}$ and tolerance $2^{-128}$ for all positive widths and smooth domains over
 prime fields from the BLS12-381 scalar prime up to, but excluding, $2^{256}$.
 
 | Challenge | First failure in Lean | First failure in written proofs |
 |---|---:|---:|
 | [MCA](docs/research/proximity-gap/full-prize-review.md#mca-progress-at-length-230) | 339,297,732–520,093,677 | 345,851,825–520,093,677 |
-| [List decoding](docs/research/proximity-gap/grand-list-experiments.md#what-still-needs-a-proof) | 347,782,882–524,287,996 | 351,463,668–524,287,967 |
+| [List decoding](docs/research/proximity-gap/grand-list-experiments.md#what-still-needs-a-proof) | 347,782,882–524,287,996 | 351,491,825–524,287,967 |
 
 The intervals include both endpoints. The [Lean bounds](docs/research/proximity-gap/full-prize-review.md#specific-domain-bounds)
 cover the same parameters. The written proofs use additional geometric
@@ -49,7 +49,7 @@ At this revision the [Lean MCA construction](docs/research/proximity-gap/mca-pol
 matched the written ceiling of 520,093,677 half-rate errors. The
 [written list bound](docs/research/proximity-gap/switching-contact.md)
 gave safety through 351,459,876 errors. To reproduce the later written intervals
-above, run `python3 -B scripts/probes/probe_prize_gap_summary.py --compare ee209525`.
+above, run `python3 -B scripts/probes/probe_prize_gap_summary.py --compare df0e000b`.
 
 | Challenge | Gap closed in Lean | Gap closed with written proofs | Gap still open | Proof infrastructure (est.) | Full solution (est.) |
 |---|---:|---:|---:|---:|---:|
@@ -154,8 +154,8 @@ since the start of the comparison, using its own pinned revision.
 2. **List safety.** The [coupled boundary argument](docs/research/proximity-gap/joint-boundary-list.md)
    reaches 722,283,000 agreements, adding 9,558 safe errors to the
    [joint caps result](docs/research/proximity-gap/joint-caps-half.md).
-   The [combined content and contact argument](docs/research/proximity-gap/content-high-sites.md)
-   raises the written bound to **351,463,667** safe errors, **3,680,786**
+   [Retaining coefficient grades](docs/research/proximity-gap/retained-boundary-list.md)
+   raises the written bound to **351,491,824** safe errors, **3,708,943**
    beyond the [tapered Lean bound](docs/research/proximity-gap/graded-list-layers.md).
    The [grade-93 argument](docs/research/proximity-gap/content-reserve-half.md)
    independently adds 358 safe errors over the switching result.

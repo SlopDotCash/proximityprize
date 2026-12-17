@@ -290,14 +290,16 @@ scripts/pg-iterate.sh ArkLib/Research/ProximityGap/Frontier/RetainedBoundaryList
 python3 -B -m scripts.probes.verify_retained_boundary_tables /tmp/retained-boundary-list.json
 ```
 
-The replay rejects optimized Python. Each process has a 4-GiB address-space
-limit. The command above uses three workers and one parent, at most 16 GiB.
+The replay rejects optimized Python. The command above uses three workers
+and one parent. On platforms with a working address-space limit, the
+worker guard requests a 4 GiB limit per worker. On macOS the guard warns
+and continues without enforcing that limit.
 It includes 48 direct weighted-flag checks, 48 multi-cut support checks,
 144 actual chart matrices, and 37440 ordinary plus 74880 joint marked-set
 inequalities, in addition to the independent valuation enumeration above.
 The production moment and rank counts agree under both exact cone
-specializations 101 and 100003. Small controls test the implementation;
-the production arithmetic and written geometric proof carry the stated bound.
+specializations 101 and 100003. Small controls test the implementation. The production arithmetic and
+written geometric proof carry the stated bound.
 
 The Lean module proves the retained-grade inequality, summed coefficient-price
 contradiction, quadratic-price test and finite evaluations. It does not formalize

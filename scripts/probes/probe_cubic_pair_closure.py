@@ -412,65 +412,68 @@ def global_counts():
     assert 12*63*28-120*140+8*(120-deficit) == 63*80
     assert (12*14-140) % 3 != 0
 
-    # Marked pair inside a rich head, by first and second four-lines.
-    assert 3*comb(9, 2)//comb(5, 2) == 10
-    for marks, price in [(0, 5), (1, 3)]:
-        assert price+3*comb(5+marks, 2)//6 <= 10
-        for marks2, price2 in [(0, 5), (1, 3)]:
-            assert price+price2+(3 if 1+marks+marks2 >= 3 else 0) <= 10
+    # Unmarked pair capacities before any deletion, or after deleting
+    # one four-line with zero or one mark respectively.
+    for u, s, m in [(9, 5, 10), (5, 4, 5), (6, 4, 7)]:
+        slack = 3*comb(u, 2)-m*comb(s, 2)
+        assert 3*(s-2) > u-2 and 0 <= slack < min(2*s, comb(s+2, 2)-comb(s, 2))
+        upper = 2*m+2*(slack//s) if s == 5 else m
+        assert upper < comb(u, 2)-slack
+    assert 5+4 == 3+6 == 3+3+3 == 9
 
     # Degree bound from full pairs. Without a full partner, each of
     # the other 15 sites occurs at most 14 times with this one.
     assert 15*14//7 == 15+15 == 30
-    assert 16*30//8 == 60
+    assert 16*30 == 60*8 and 30*7 == 15*14
     assert 8*14//4 == 2*14 == 15+13 == 28
-    assert 9+9*28//5 == 59 and 18+3*28//2 == 60
+    assert 9+9*28//5 == 59 and 18+(3*28//2-1) == 59
+    assert 12*(11*3//5)//6 == 12 and 2*comb(8, 2)//10 == 5 and 4+4+5 < 14
     assert 18+(6*14+2*20)//3 == 59
-    assert 1+3*5+3*28//2 <= 60
+    assert 1+3*5+3*28//2 <= 59
 
-    # Two heads with t=2 or 3. Price literal eligible eight-subsets.
     for t in (2, 3):
         a, b = set(range(7)), set(range(7-t, 14-t))
         exterior = set(range(16))-(a | b)
         for row in map(set, combinations(range(16), 8)):
             if max(len(row & a), len(row & b)) <= 3:
                 x, y, z = len(row & (a-b)), len(row & (b-a)), len(row & exterior)
-                assert 8*x*y+9*(x+y)*z+20*comb(z, 2) >= 200
-        budget = 14*(8*(7-t)**2 + 18*(7-t)*(2+t)) + 300*comb(2+t, 2)
-        assert budget//200 + (10 if t == 2 else 11) <= 60
+                assert (x+z)*(y+z) >= 25
+        budget = 14*((7-t)**2+2*(7-t)*(2+t))+30*comb(2+t, 2)+28*(2+t)
+        assert budget//25 == 48 and budget//25 + (10 if t == 2 else 11) <= 59
 
-    # Last three-head stencil. Partition the 9 singleton sites in threes.
-    heads = [{0, 1, 2, 9, 10, 11, 12}, {3, 4, 5, 9, 10, 13, 14},
-             {6, 7, 8, 11, 12, 13, 14}]
-    for row in map(set, combinations(range(16), 8)):
-        if max(len(row & h) for h in heads) <= 3:
-            z = int(15 in row)
-            sizes = [len(row & set(range(i, i+3))) for i in (0, 3, 6)]
-            assert sum(sizes) >= 7-2*z
-            assert sum(comb(v, 2) for v in sizes) >= 5-3*z
-    assert max(s+(9*10-2*s)//5 for s in range(9*14//5+1)) == 33
-    # Three heads with singleton cells (4,3,3) or (4,4,4).
-    groups = [set(range(4)), set(range(4, 7)), set(range(7, 10))]
-    heads = [groups[0] | {10, 11, 15}, groups[1] | {10, 12, 13, 15},
-             groups[2] | {11, 12, 13, 15}]
-    for row in map(set, combinations(range(16), 8)):
-        if max(len(row & h) for h in heads) <= 3:
-            z = int(14 in row)
-            sizes = [len(row & g) for g in groups]
-            assert sum(sizes) >= 7-2*z
-            assert sum(comb(v, 2) for v in sizes) >= 5-3*z
-    assert (12*10 + 3*(10*14//5))//5 == 40
-    groups = [set(range(i, i+4)) for i in (0, 4, 8)]
-    heads = [groups[0] | {12, 13, 15}, groups[1] | {12, 14, 15},
-             groups[2] | {13, 14, 15}]
-    for row in map(set, combinations(range(16), 8)):
-        if max(len(row & h) for h in heads) <= 3:
-            assert sum(len(row & g) == 3 and len(row & h) == 3
-                       for i, g in enumerate(groups)
-                       for j, h in enumerate(heads) if i != j) >= 2
-    assert 3*comb(4, 3)*2*2//2 + 27 <= 60
-    assert 44+3*6-2 == 40+11+9 == 34+26 == 60
-    print('Weak and rich upper bounds 60, 60')
+    three_heads()
+    print('Pair closure bounds 60 weak before design exclusion and 59 rich')
+
+
+def three_heads():
+    """All thirteen patterns, without using the previous stencil prices."""
+    counts = []
+    for a, b, c in combinations_with_replacement(range(4), 3):
+        for t in range(4-c):
+            if a+b+c+2*t > 6:
+                continue
+            s1, s2, s3 = 7-a-b-t, 7-a-c-t, 7-b-c-t
+            ext = 16-s1-s2-s3-a-b-c-t
+            cells = (ext, s1, s2, a, s3, b, c, t)
+            if min(cells) < 0:
+                continue
+            assert ext <= 1
+            # Expand literal sites by their three membership bits.
+            sites = [i for i, size in enumerate(cells) for _ in range(size)]
+            groups = [{j for j, x in enumerate(sites) if x == bit} for bit in (1, 2, 4)]
+            heads = [{j for j, x in enumerate(sites) if x & bit} for bit in (1, 2, 4)]
+            exceptional = t == 3
+            base, saving = (7, 4) if exceptional else (5, 3)
+            for row in map(set, combinations(range(16), 8)):
+                if max(len(row & h) for h in heads) <= 3:
+                    z = sum(sites[j] == 0 for j in row)
+                    assert sum(comb(len(row & g), 2) for g in groups) >= base-saving*z
+            rich = (27, 20, 16, 16)[sum(x+t == 3 for x in (a, b, c))]
+            price = 9*sum(comb(len(g), 2) for g in groups)
+            zcap = min(28, 14*(s1+s2+s3)//5)
+            counts.append(rich + (price+zcap*ext*saving)//base)
+    assert len(counts) == 13 and max(counts) == 59
+    print('Three-head pattern bounds', counts)
 
 
 if __name__ == '__main__':
