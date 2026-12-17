@@ -23,6 +23,16 @@ Evidence classes: [L] Lean, [P] written proof, [C] exact computation, [H] heuris
   [`scripts/probes/regular_stage/arc_equidistribution.py`](../../../scripts/probes/regular_stage/arc_equidistribution.py)
   (`--cases` PASS, exit 0).
 
+- **[C] Unified H1 with the arc defect.** The in-tree HOMDS certificate
+  `det(zeta^{beta_j i})` (H1, `HOMDSSmoothObstruction`) vanishes iff the
+  beta-numbers collide mod n (n-core nonempty) — the same coset/`x^n=1` condition
+  that concentrates roots of a divisor of `X^n-1` in `mu_n`. Probe Part (C) checks
+  it exactly: capacity rectangle `a^{n/2}` has nonempty n-core (corank `n/2-1` at
+  `n=16`), generic staircase is distinct mod n. So the generic HOMDS route is dead
+  (`mu_n` MDS(L) needs field `n^{Theta(n)}`, H2 / MDS(3) lower bound) and the list
+  is governed by counting n-core-nonempty configs with per-stage cost = corank, not
+  `(2kj)^r`.
+
 - **[open] Target D05** (most promising next step): the coset dichotomy for the
   Yuan-Zhu subspace-design minor `F` of an over-budget list on `mu_n` — either
   `sum_i min{r,ord} <= C D log_p n` (poly-log loss, feeds a list bound `n^{O(1)}`

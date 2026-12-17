@@ -110,14 +110,42 @@ So the hybrid helps precisely where the problem is already easy (concentrated
 errors, far below the floor) and is vacuous precisely where the floor is set. It
 cannot move the rate-1/2 list floor off `0.3207 n` toward the ceiling `0.4883 n`.
 
+## One coset obstruction, two faces (H1 = the arc defect)
+
+The root concentration above is the subspace-design-side restatement of the exact
+in-tree HOMDS theorem **H1** (`HOMDSSmoothObstruction.homds_det_eq_zero_iff_nCore_nonempty`).
+For a shape `lambda` with beta-numbers `beta_j = lambda_j + (n-1-j)`, the GM-MDS /
+higher-order-MDS certificate `det(zeta^{beta_j * i})` over `mu_n` is zero **iff the
+`beta_j` collide mod `n`** (the abacus `n`-core is nonempty). "Collide mod `n`" is
+a cyclic/coset condition -- the same `x^n = 1` that makes a divisor of `X^n - 1`
+concentrate its roots in `mu_n`. Part (C) of the probe checks this coincidence
+exactly: the capacity-regime interior rectangle `a^{n/2}` (`a = k-1`) has nonempty
+`n`-core, so its certificate vanishes (at `n = 16` the corank is `7 = n/2 - 1`),
+while the generic staircase `beta = (n-1, ..., 0)` is distinct mod `n` and its
+certificate is nonzero. So the HOMDS certificate (H1) and the Yuan-Zhu root bound
+(*) degenerate on exactly the same configurations, for exactly the same reason.
+
+Two consequences for the lane:
+
+- The **generic** higher-order-MDS route is dead at prize scale: `mu_n` is MDS(L)
+  only if its field is `n^{Theta(n)}` (H2; the MDS(3) lower bound `q >= n^2-7n+11`
+  of 2612.07795 is the `L = 3`, `k = 3` shadow of this), whereas `q < 2^256 =
+  n^{~8.5}`. Every capacity-regime shape has nonempty `n`-core, so no generic-rank
+  statement controls the list.
+- The list is therefore governed entirely by **counting the `n`-core-nonempty
+  (coset) configurations and their multiplicity**. A regular-stage list bound is a
+  bound on that count, and its per-stage cost is the corank `n - #distinct(beta_j
+  mod n)` -- a combinatorial quantity, **not** a Bezout factor `(2kj)^r`.
+
 ## What this leaves: the one theorem that would use the engine
 
 The engine `(*)` is not wrong; it is applied to the wrong set. The only way to
 make a subspace-design/minor argument bite on `mu_n` is a **dichotomy** on the
 minor `F` of an over-budget list, replacing equidistribution (which is false) by
 coset-rigidity (no-go map **H2**: on a coset agreement set of `mu_a` the order-`l`
-intersection corank is `a - #distinct(e mod a)`, so the only way `F` can vanish to
-high order on many `x_i` is coset structure of the agreement sets):
+intersection corank is `a - #distinct(e mod a)`, the same `#distinct ... mod`
+count as the `n`-core of H1, so the only way `F` can vanish to high order on many
+`x_i` is coset structure of the agreement sets):
 
 > **Target D05 [open].** Let `F` be a nonzero `F_p`-combination of the order-`r`
 > minors of the subspace-design matrix of an over-budget list on `mu_n`,
@@ -145,7 +173,11 @@ equivalent to coset structure of the agreement sets. Target D05 (i) is the
   hypothesis fails and the root bound `(*)` is violated by the factor `p/n`. **[C]**
 - **Refuted:** that an arc-folding + subspace-design hybrid can beat order-three
   hidden derivatives on `mu_n`, by the alignment mismatch above. **[P]** (uses J6).
+- **Unified [C]:** the HOMDS certificate (H1) and the Yuan-Zhu root bound degenerate
+  on the same configurations (nonempty `n`-core = `beta` collide mod `n` = coset
+  structure); probe Part (C) checks the coincidence exactly on `mu_16`, `mu_64`.
 - **Open and promising:** Target D05, the coset dichotomy for the subspace-design
-  minor. Nothing in the tree proves or refutes it.
+  minor, now stated with the `n`-core corank as the per-stage cost. Nothing in the
+  tree proves or refutes it.
 
 Reproduce: `python3 -I scripts/probes/regular_stage/arc_equidistribution.py --cases`.
