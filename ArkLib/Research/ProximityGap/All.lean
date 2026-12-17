@@ -1943,6 +1943,7 @@ import ArkLib.Research.ProximityGap.Frontier.SharpSingularJet
 import ArkLib.Research.ProximityGap.Frontier.ShawFlatnessSubfieldCounterexample
 import ArkLib.Research.ProximityGap.Frontier.ShawValueBracketCenter
 import ArkLib.Research.ProximityGap.Frontier.ShawValueCapstone
+import ArkLib.Research.ProximityGap.Frontier.ShiftGrowthBudget
 import ArkLib.Research.ProximityGap.Frontier.ShiftShortening
 import ArkLib.Research.ProximityGap.Frontier.ShiftedCubicMca
 import ArkLib.Research.ProximityGap.Frontier.ShiftedHeightChain

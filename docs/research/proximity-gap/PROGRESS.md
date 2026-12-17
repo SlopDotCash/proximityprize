@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · At least 159 active half-rate quotient sites in dimension 134.**
+[Counting powers of the shifted locators](shift-growth-budget.md)
+raises the minimum from 156. Only six message dimensions remain at 159.
+The minimum rises to 167, 175, 182 and 190 at surpluses five through
+eight. Lean checks shortening, the arithmetic bounds and the implication
+from two population inequalities. The polynomial and tensor arguments
+are written, with 3,281 direct matrix checks. This leaves the dimension
+case open.
+
 **2026-12-17 · A shared contact bound adds 32,000 safe errors at rate one eighth.**
 [Coefficient sections](joint-contact-budget.md) give **751,799,824**
 safe MCA errors at length $2^{30}$ and tolerance $2^{-128}$ on every
