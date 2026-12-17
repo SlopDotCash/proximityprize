@@ -46,3 +46,8 @@ for r in range(2,13):
                         viol+=1
                         if viol<=4: print(f"T-VIOL S={sorted(Es)} t={t} e={e}")
 print(f"tested {tested} window-claims, violations: {viol}")
+if viol or not tested:
+    # A probe that found violations (or tested nothing) must not exit 0:
+    # callers gating on the exit code would read a refuted window claim
+    # as a pass.
+    raise SystemExit(1)
