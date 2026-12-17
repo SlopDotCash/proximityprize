@@ -90,7 +90,7 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 |---|---:|---:|---:|
 | 1/2 | 346,051,825 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,218,623 | 792,723,457 | 792,723,456 |
-| 1/8 | 751,864,644 | 926,941,185 | 926,941,185 |
+| 1/8 | 752,041,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 860,170,825 | 1,000,341,505 | 1,000,341,505 |
 
 At rate one sixteenth, [contact on products and a split by actual degree](sixteenth-product-bridge-03g.md)
@@ -152,6 +152,10 @@ eighth and sixteenth rates respectively. The geometric argument is written.
 At eighth rate, [ordinary and weighted coefficient orders](mca-eighth-ordinary.md)
 add **27,181** further errors and reach **751,891,824**. The new
 estimates cover 374 multiplicity partitions of the coefficient.
+[Splitting the early estimate by weighted degree](mca-eighth-split.md)
+adds another **150,000** and reaches **752,041,824**. Below $8D$
+the assigned product has only one factor, so the tighter bound on its
+order applies during each division in the comparison.
 
 At half rate [two signed comparisons in degree sixteen](mca-degree-sixteen.md)
 add 3,405 safe errors to partial restoration. The larger primary

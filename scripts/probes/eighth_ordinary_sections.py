@@ -75,7 +75,7 @@ def core(A):
     cap = n - F(L * (M * A - (M - m) * D) - D * K - n * R(m), R(M) - R(m))
     debt = F((M - m) * L, R(M) - R(m))
     require(debt <= F(13, 5) and cap > 0 and M * A + b * D < c.P, "core inequality")
-    require(H >= b and 24 * D < c.P and (2 * D + 2) * (A - D) >= n, "descent guards")
+    require(H >= b and 25 * D < c.P and (2 * D + 2) * (A - D) >= n, "descent guards")
     off = H * ((4 * D + 2) * b - 2 * D) + b * (n - A + 1)
     on = 558 * ((4 * D + 2) * 11 - 2 * D) + 11 * (n - A + 1)
     return cap, on, off
@@ -93,7 +93,12 @@ def tabulate(name, row, z, U, hmin, d, i, j, A):
         (U is None) == (z is None) and 2 <= d <= 13 and max(hmin, d) <= y <= 560,
         "degree chamber",
     )
-    require(hi <= 15 * D and b in [4, 5] and (b == 5 or (i - j) % 3 == 0), "caps")
+    require(
+        hi <= (16 if A == 321700000 else 15) * D
+        and b in [4, 5]
+        and (b == 5 or (i - j) % 3 == 0),
+        "caps",
+    )
     require(
         (m + b * i - j) * A > (i - j) * (hi + A - D) + j * (hi - 2 * D),
         "effective degree over the whole interval",
@@ -208,6 +213,9 @@ def partition_checks(key, A, d, cap, margin, beta, delta):
 
 
 def verify(rows, A):
+    require(A in (321850000, 321700000), "certified eighth-rate parameters")
+    expanded = A == 321700000
+    expected = (22, 4452, 374, 56377) if expanded else (21, 4304, 374, 56377)
     local()
     cap, on, off = core(A)
     cert = {}
@@ -217,6 +225,8 @@ def verify(rows, A):
         if name not in PROFILES:
             continue
         hmin, dlo, dhi, i, j, i0 = PROFILES[name]
+        if name == "Q2high" and expanded:
+            dhi = 13
         w, a, x, y, dl, dh, lo, hi, m, W, L, V, H, old, b = row
         require(dl <= dlo <= dhi <= dh and (a == 2) == (i0 is None), "target shape")
         gg = (y, max(dh, w + 3), w)
@@ -266,7 +276,7 @@ def verify(rows, A):
             cert[name, d] = ((hmin, y), fee, on)
     require(used == set(ROWS), "all price tables used")
     require(
-        (len(cert), ranks, parts, states) == (21, 4304, 374, 56377),
+        (len(cert), ranks, parts, states) == expected,
         "coefficient census",
     )
     print(

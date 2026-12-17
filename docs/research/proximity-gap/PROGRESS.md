@@ -13,6 +13,14 @@ degree mean estimate, index-five block identities and cancellation
 at two fractional slopes given the local data. The full half-rate
 interval in the [review](full-prize-review.md) remains open.
 
+**2026-12-17 · At eighth rate 752,041,824 errors are MCA safe.**
+[The early degree split](mca-eighth-split.md) gives 150,000 more
+safe errors on any injective length-$2^{30}$ grid in a prime field at
+least as large as the BLS scalar field, at every positive width and
+tolerance $2^{-128}$. The written first-failure floor is **752,041,825**.
+The arithmetic covers 21 uniform estimates, 17,316 signed comparisons
+or alternatives, and all 183,828 singleton shapes.
+
 **2026-12-17 · The smooth 32-site plane count is at most 1,367.**
 [The meeting-site argument](plane-eight-overlaps.md) and the
 [disjoint case](plane-eight-disjoint.md) exclude eight units of
@@ -20,6 +28,14 @@ deficit. At dimension two the first MCA failure is 29 errors and the
 first list failure is 31 for budgets 1,367 through 4,959 at every
 positive width. The proof combines exact checks with written incidence
 and parity arguments. The maximum plane count is still open.
+
+**2026-12-17 · Half-rate list safety reaches 351,491,824 errors.**
+The [retained-coefficient bound](retained-boundary-list.md) adds 29,157
+safe errors over the high-site comparison on every injective grid at
+length $2^{30}$ over a prime field at least as large as the BLS scalar
+field, at every positive width. The written proof uses exact rank increments
+and 268 terminal cases. Lean verifies local estimates and the tabulated
+arithmetic. The full geometric argument remains written.
 
 **2026-12-17 · Total intersection dimension along a finite orbit.**
 [Invariant subspaces](pp26-torus.md) give a sharp algebraic proof
