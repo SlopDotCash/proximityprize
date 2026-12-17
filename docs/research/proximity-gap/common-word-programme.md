@@ -45,7 +45,7 @@ $154095187621958656428822154526901524485$.
 | [#4779](https://github.com/SlopDotCash/proximityprize/issues/4779) · [Fixed word](fixed-word-prolongation.md) | Projection inequality, finite cutoff, all depths for the triple-product family. The 32-site count falls from 407 to the exact 155. | Independent cuts break the lifted recursion even on six sites. The unlifted recursion is still valid. |
 | [#4780](https://github.com/SlopDotCash/proximityprize/issues/4780) · [Annihilator](locator-annihilator.md) | The monic scalar generator is the squarefree product over nonjoint labels. The dual module gives a single truncation through the locator dimension. The full cubic matrix detects all 29 witnesses. | The degree counts one received line. Its raw presentation still has exponential size in unrestricted dimensions. |
 | [#4781](https://github.com/SlopDotCash/proximityprize/issues/4781) · [Histogram](contact-histogram.md) and [coefficient comparisons](switching-contact.md) | The first 268-case schedule gains 1,052 safe errors. [Pricing zeros with multiplicity](coefficient-list.md) gains another 1,683. | The next failed comparison in a given schedule is a limit of its certificate. It does not provide a received word. |
-| [#4782](https://github.com/SlopDotCash/proximityprize/issues/4782) · [Taylor base conditions](mca-taylor-base-loci.md) | The direct price survives the stated persistence guards. At $1/16$ the revised profile adds 1,680 safe errors. At $1/8$ it reaches 751,800,719, below the independent [off-core bound](off-core-eighth.md). | The sixteenth-rate gain also follows using the previous four sections after separating the index-ten payment. Further gains require the full maximum to decrease. |
+| [#4782](https://github.com/SlopDotCash/proximityprize/issues/4782) · [Taylor base conditions](mca-taylor-base-loci.md) | The direct price survives the stated persistence guards. At $1/16$ the revised profile adds 1,680 safe errors. At $1/8$ it reaches 751,800,719, below the [weighted contact bound](weighted-contact-eighth.md). | The sixteenth-rate gain also follows using the previous four sections after separating the index-ten payment. Further gains require the full maximum to decrease. |
 | [#4783](https://github.com/SlopDotCash/proximityprize/issues/4783) · [Mixed cuts](mixed-five-cuts.md) | At $A=549453955$ on the BLS grid, any overflow needs combined affine dimension **at least 135**. The last two patterns fail by [evaluating two slots](mixed-five-nonconcurrent.md) or by a common locator hyperplane. | The proof uses the marking on the original list. It gives no rank-23 bound for arbitrary cut spaces. Dimension 135 and above remain open. |
 | [#4784](https://github.com/SlopDotCash/proximityprize/issues/4784) · [Moving cofactors](moving-cofactor.md) | Exact obstructions at both quotient sizes under repeated-pole hypotheses. With two opposite double poles, a 512-site overflow needs some support with four through 24 antipodal pairs. | Other divisors and the intermediate supports remain possible. The merged small-grid counts in the specified slice give no improvement over the constant cofactor. |
 | [#4785](https://github.com/SlopDotCash/proximityprize/issues/4785) · [Anchor shortening](cubic-anchor-shortening.md) | The 16-site cubic cap at eight errors is 66 projective labels on all injective grids, 65 on smooth cosets under the characteristic guard. | The known 29-label family survives the direct and shortened checks. The exact maximum is open. |
@@ -70,7 +70,7 @@ ceilings are in the linked list table.
 |---|---:|---:|---:|---:|---:|
 | 1/2 | 314,491,699 | 332,969,542 | 351,461,559 | 344,860,229 | 528,482,305 |
 | 1/4 | 536,870,913 | 570,379,879 | 599,662,224 | 588,168,622 | 796,917,761 |
-| 1/8 | 694,116,762 | 731,154,480 | 763,069,705 | 751,833,618 | 931,135,489 |
+| 1/8 | 694,116,762 | 731,154,480 | 763,069,705 | 751,836,871 | 931,135,489 |
 | 1/16 | 805,306,370 | 839,549,996 | 869,444,371 | 860,153,504 | 1,002,438,657 |
 
 The written first-failure tables are [list first failures](grand-list-experiments.md#what-still-needs-a-proof)
@@ -99,9 +99,35 @@ Use the repository root with assertions enabled. For short regressions run
 python3 -B -m unittest discover -s scripts/tests -p test_common_word_certificates.py
 ~~~
 
-For the full arguments each note above gives its own command block.
-Run the large profile drivers in fresh processes. The direct 16-site
-specialization needs Python FLINT. The two inherited BLS exclusions
+These are the entry points for the main numerical checks, in the
+order of the table. Use the linked notes for the full arguments,
+field-specific controls, and Lean statements. The sparse 16-site
+specialization uses a C++17 compiler. Its dense alternative uses Python
+FLINT. Each large profile runs in its own process.
+
+~~~sh
+python3 -B scripts/probes/probe_fixed_word.py --full
+python3 -B scripts/probes/probe_locator_annihilator.py
+python3 -B scripts/probes/probe_locator_cubic_matrix.py --sparse
+python3 -B -m scripts.probes.fourth_order_lists.contact_histogram --jobs 2 --report /tmp/retuned.json
+python3 -B -m scripts.probes.probe_coefficient_list --jobs 2 --report /tmp/coefficient-list.json
+python3 -B scripts/probes/probe_mca_taylor_frontiers.py
+python3 -B scripts/probes/probe_mixed_five_cuts.py
+python3 -B scripts/probes/probe_mixed_five_nonconcurrent.py
+python3 -B scripts/probes/probe_moving_cofactor.py
+python3 -B scripts/probes/probe_opposite_jet_split.py
+python3 -B scripts/probes/probe_joint_jet_profiles.py
+python3 -B scripts/probes/probe_cubic_anchor_shortening.py
+python3 -B -m scripts.probes.fourth_order_lists.contact_observable --report /tmp/observable.json
+python3 -B -m scripts.probes.fourth_order_lists.log_derivative_hankel
+python3 -B scripts/probes/probe_common_word_inverse.py
+~~~
+
+The [projected lifts](projected-lifts.md) and [diagonal degree
+test](locator-label-degree.md) give independent controls. The
+[base charge](mca-taylor-base-charge.md) and [mixed-rank bound](mixed-cut-rank.md)
+record the intermediate reductions used before the final exclusion.
+The two inherited BLS exclusions
 can be replayed with [the quotient verifier](quotient-escape.md#verification).
 Use the [campaign build instructions](AGENTS.md) for Lean, including
 the generated umbrella and changed-module axiom audit. The
