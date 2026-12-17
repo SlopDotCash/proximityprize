@@ -1,6 +1,7 @@
 STATUS: EXHAUSTED
 
-Lane 18 (hypergraph / higher-order MDS on roots of unity), two rounds. No production statement is
+Lane 18 (hypergraph / higher-order MDS on roots of unity), three rounds (round 3: 2026-12-17, a
+second worker after the first hit a usage limit). No production statement is
 closed and nothing here moves a benchmark integer. What exists:
 
 * **Kernel-checked (round 2):** the involution lemma IL_3 for every `n = 2^nu` in characteristic 0
@@ -14,7 +15,12 @@ closed and nothing here moves a benchmark integer. What exists:
   for `n = 16, 32, 64`;
 * the reason the conic-torus construction of arXiv 2612.07795 avoids these failures and `mu_n` does
   not, and a domain-free form of the in-tree rate-1/2 counterexample;
-* a first map of dimension four (pattern `(3,3,2)`), where asymmetric families are the rule.
+* a first map of dimension four, list size 2 (pattern `(3,3,2)`) and list size 3 (pattern
+  `(3,3,3,3)`), where asymmetric families are the rule;
+* **kernel-checked (round 3):** the local step of the survey's Theorem R1 with `c = 3`
+  (`card_rawMembers_le_three`: a non-dihedral `(e-2)`-set lies in at most three raw members of the
+  list at agreement `k + 1`), and an asymmetric two-parameter family for dimension four, list
+  size three (`cubicDet_family`), the analogue of family T.
 
 **Correction to round 1 (prior art).** Round 1 presented family T, and Theorems A and B, as new.
 That was wrong for concurrency points inside the circle: those parts are the case `n = 2^nu` of
@@ -79,6 +85,14 @@ for `n = 2^30` over a prize prime, for any smaller agreement, or for proximity g
 | `fold_three_codewords` | Section 4 |
 | `weaklyPartitionConnected3_iff`, `tight_mds3_iff_balanced` | dictionary arithmetic (Section 2) |
 
+**(d) `_S16L18DimFourListThree.lean`** (round 3; imports `Mathlib.Tactic` only; namespace
+`...S16L18Dim4L3`). `cubicDet_family`: in every commutative ring with `w^2 = -1`, for all `S, U`,
+the four triples `{S U^2, w U^2, -S}, {-U, w S^2 U, U}, {-S U^2, S, w}, {-S U, S U, w U}` have
+linearly dependent split cubics (the determinant of the rows `(1, e1, e2, e3)` equals
+`w S^3 U^4 (S^2-1)(U-1)^3(U+1)(w^2+1)`). `cubicDet_smul`: homogeneity (rotation). Unconditional
+polynomial identities, axioms `[propext, Quot.sound]`; the reduction of the order-4 higher-MDS
+condition to the determinant is not formalised (Section 1.5).
+
 **(c) `_S16L18DimFourDoubling.lean`** (round 2; imports `Mathlib.Tactic` only):
 `secantPlaneDet_familyOne`, `secantPlaneDet_familyTwo`, `secantPlaneDet_smul`: two explicit
 one-parameter families on which the dimension-four `(3,3,2)` binomial vanishes identically, in
@@ -90,7 +104,12 @@ condition to the binomial is not formalised.
 ("Build completed successfully (6387 jobs)", no warnings from these files): every theorem listed in
 (a) reports `[propext, Classical.choice, Quot.sound]`; (c) reports that or `[propext, Quot.sound]`;
 (b) as in round 1 (`[propext, Classical.choice, Quot.sound]` or a subset). No `sorryAx`, no
-`Lean.ofReduceBool`.
+`Lean.ofReduceBool`. Round 3 re-ran `scripts/pg-iterate.sh` on all four files after its edits
+(`_S16L18PolygonInvolution`, `_S16L18InvolutionLemmaThree` with the two new theorems,
+`_S16L18DimFourDoubling`, `_S16L18DimFourListThree`): all OK, every `#print axioms` line inside
+`{propext, Classical.choice, Quot.sound}`; `card_rawMembers_le_three` and `functional_quadratic`
+report `[propext, Classical.choice, Quot.sound]`, `cubicDet_family` and `cubicDet_smul`
+`[propext, Quot.sound]`. No `sorry`, no `native_decide`.
 
 ### 1.2 Prior art: what is known and what is not
 
@@ -212,6 +231,8 @@ These replace the round-1 sweeps (which had found the same lists for `n = 16, 32
 of completeness) and the bound `12^(n/2)` (`4.3 * 10^8`, `1.8 * 10^17`, `3.4 * 10^34`). Odd primes
 `p != 1 mod n` dividing a norm are listed in the outputs as well (largest: 223, 94079 for
 `n = 16, 32`).
+
+Related work on main (read, not duplicated): lane 03, `swarm-2026-12-16-transfer-overdetermined.md`, uses the same "all primes at once from characteristic-0 norms" method for split pencils with three completely split fibres of degree `d = 3, 4, 5` on `mu_16` and `mu_32`; the involution case here is `d = 2`.
 
 **The general bound.** `abs N(D) <= (sum_j c_j^2)^(n/4)` where `D = sum_{j < n/2} c_j zeta^j`
 (arithmetic-geometric mean over the `n/2` embeddings and Parseval). The largest `sum c_j^2` over
@@ -341,10 +362,67 @@ Answers to the question put to this lane:
   dihedral symmetry.
 
 Not done: a uniform-in-`n` classification for `(3,3,2)` (the laminar-coset matching problem is
-well defined but was not implemented); the pattern `(3,3,3,3)` (four planes through a point: four
-split cubics linearly dependent, 216 monomials, list size 3) was not searched. In dimension three,
-list size 3 is IL_3: four chords exist only in the two dihedral families, so there T does **not**
-persist to list size 3.
+well defined but was not implemented).
+
+### 1.6 Dimension four, list size three: pattern `(3,3,3,3)` (round 3)
+
+For `RS_4` and list size 3 (order-4 higher MDS), the only pattern with all sets of size at most
+`k - 1 = 3` is `(3,3,3,3)`: four pairwise disjoint triples fail iff the four planes through them on
+the twisted cubic share a point, iff the four monic split cubics are linearly dependent, iff the
+`4 x 4` determinant of the rows `(1, e1, e2, e3)` vanishes (up to 216 monomials, so the additive
+matching engine is out of reach). For comparison, in dimension three the analogous four-chord
+concurrence is excluded outside the dihedral families by IL_3 (kernel-checked), so there T does
+**not** persist.
+
+*Exact census* (`s16_l18_dim4_3333.c`, a C twin of the round-2 Python probe; identical output at
+`n = 16`; exact by a norm bound with five 31-bit primes; "marked" = one triple contains `zeta^0`,
+which is `12/n` of all quadruples):
+
+| class (support of the common hyperplane `alpha e1 + beta e2 + gamma e3 = delta`) | `n = 16`, marked | `n = 32`, marked |
+|---|---:|---:|
+| all quadruples | 11,808 | 42,666,096 |
+| three cubics already dependent | 1,680 | 1,275,120 |
+| `cd`: four equal products (the analogue of P) | 4,308 | 38,138,124 |
+| `ab`: `alpha e1 + beta e2 = 0` | 60 | 24,948 |
+| `abcd`: generic hyperplane | 5,760 | 3,227,904 |
+| `abcd` with a dihedral symmetry | 48 | 480 |
+
+*Orbit census* (`s16_l18_dim4_3333_orbits.py`; the condition is invariant under `x -> zeta^c x^u`,
+`u` odd, a group of order `n^2/2`): class `abcd` has **69 orbits at `n = 16`** (51 with trivial
+stabiliser) and **18,494 orbits at `n = 32`** (15,170 with trivial stabiliser); class `ab` 2 and
+208; dependent-triple class 23 and 7,320.
+
+*Families* (`s16_l18_dim4_3333_family.c`: all directions `v in {0,1,2}^12` with
+`det(zeta^{e_i} s^{v_i}) = 0` identically in `s`, decided exactly as a degree-12 polynomial; then
+`s16_l18_dim4_3333_uniform.py`: two directions and a base point of the form
+`l0 + l1 v1 + l2 v2 + (n/m) k`, giving a family `c w^{k_i} S^{v1_i} U^{v2_i}` with `w` a primitive
+`m`-th root of unity, `m in {2, 4, 8}`, checked as an exact polynomial identity):
+
+* `n = 16`: of the 51 trivial-stabiliser `abcd` orbits, 38 lie on an exact one-parameter family
+  (all 18 with stabiliser 2 do as well); 32 of the 69 orbits lie on a two-parameter family with
+  coefficients in `mu_4`, none with coefficients `+-1` only.
+* `n = 32`, 600 random trivial-stabiliser `abcd` orbits: 276 lie on a one-parameter family with a
+  direction in the box; of these, 52 lie on a two-parameter family found by the search (15 with
+  coefficients in `mu_4`, 37 needing `mu_8`). The other 324 have no direction in `{0,1,2}^12`;
+  whether they are isolated torsion points or lie on families with larger steps was not decided.
+* One family is kernel-checked (`cubicDet_family`, Section 1.1(d)):
+  `{S U^2, i U^2, -S}, {-U, i S^2 U, U}, {-S U^2, S, i}, {-S U, S U, i U}` times any `c`. On
+  `mu_{2^nu}` it gives 16, 368, 2608 parameter pairs `(S, U)` with twelve distinct points at
+  `n = 16, 32, 64`, of which 16, 352, 2240 give a configuration fixed by no `x -> zeta^c x^u`
+  (`u` odd), none with a dependent triple or four equal products
+  (`s16_l18_dim4_3333_family_check.py`).
+
+**Answer to "do asymmetric families like T persist?"** Yes, in dimension four for both list
+size 2 (Section 1.5) and list size 3 (this section), and there they are the rule rather than the
+exception: at `n = 32`, 15,170 of the 18,494 generic-class orbits have trivial stabiliser under
+rotations, reflections and Galois automorphisms together, and explicit asymmetric two-parameter
+families exist (one kernel-checked as an identity). Unlike T they need `i` (or `zeta_8`) among the
+coefficients in every family found: no family with coefficients `+-1` turned up. In dimension
+three the list-size-3 analogue is ruled out by IL_3. This is a fixed-dimension statement (`k = 4`)
+about failures of a genericity property; it bounds no list.
+
+Not done: a classification of `(3,3,3,3)` (uniform cosets), `n = 64`, and the 324 sampled `n = 32`
+orbits without a found direction.
 
 ## 2. Dictionary: agreement hypergraphs <-> the SYZ arc
 
@@ -509,12 +587,19 @@ difference that here one coset family (T) is not explained by any symmetry of th
    IL_3.** That is what would turn the `c = 3` thresholds (rate 1/2 from `n >= 64`, ..., rate 1/16
    from `n >= 32768`, agreement `k + 1`, characteristic 0) into Lean facts. The inputs are the
    survey's Lemmas 3.1, 3.2, 3.6, 3.7 (field-independent algebra) and exact class counts
-   (Ramanujan sums); IL_3 is now available as `card_chords_le_three_charZero`. The result would
-   still be a statement at agreement `k + 1` only.
+   (Ramanujan sums); IL_3 is now available as `card_chords_le_three_charZero`, and the local step
+   in the survey's own terms as `card_rawMembers_le_three` (round 3). What remains is Lemma 3.2
+   (partial fractions: an exact member's `R = T \ {x,y}` is of involution type, with the c/x and
+   -x pairs characterised by `mu_T`), Lemmas 3.6-3.7 (level sets of `mu_T` versus anchors), the
+   double count, and the class counts. The result would still be a statement at agreement `k + 1`
+   only.
 2. **Uniform classification in dimension four.** Implement the laminar-coset matching engine for
    the `(3,3,2)` binomial (Section 1.5) and decide whether the solution set is a finite union of
    cosets uniform in `n`, as in dimension three, or whether new families keep appearing with `nu`
-   (the profile data leave this open). Then the pattern `(3,3,3,3)` (list size 3).
+   (the profile data leave this open). For `(3,3,3,3)` (Section 1.6) the orbit count jumps from 69
+   to 18,494 between `n = 16` and `32`; deciding whether the 54% of sampled `n = 32` orbits without
+   a small direction are isolated needs either `n = 64` (out of reach of the present enumeration)
+   or a direction search in a larger box.
 3. **Almost all primes, second moment.** Section 1.4 shows the first moment is short by `2^17` at
    production size for this problem. If lane 20 obtains a second-moment or large-sieve bound for
    linear forms in roots of unity, the twelve-term determinants here are a small, explicit test
@@ -537,7 +622,9 @@ difference that here one coset family (T) is not explained by any symmetry of th
 * Lean (all leaves; none is imported by an aggregate file):
   `ArkLib/Research/ProximityGap/Frontier/_S16L18InvolutionLemmaThree.lean` (round 2, IL_3),
   `.../_S16L18PolygonInvolution.lean` (round 1; docstring updated in round 2),
-  `.../_S16L18DimFourDoubling.lean` (round 2).
+  `.../_S16L18DimFourDoubling.lean` (round 2), `.../_S16L18DimFourListThree.lean` (round 3);
+  `_S16L18InvolutionLemmaThree.lean` gained Section 11 (`functional_quadratic`,
+  `card_rawMembers_le_three`) in round 3.
   `./scripts/lake-locked.sh build` of the three modules completed successfully.
 * Probes (all under `scripts/probes/`, outputs `_out_<name>.txt`), round 1:
   `s16_l18_torsion_lib.py` (Smith normal form, uniform cosets),
@@ -552,10 +639,20 @@ difference that here one coset family (T) is not explained by any symmetry of th
   `s16_l18_bad_primes.py` (`n = 16, 32`; outputs `_out_s16_l18_bad_primes_n16.txt`, `_n32.txt`),
   `s16_l18_bad_primes_n64.py` (needs PARI/GP for factoring; output `_out_s16_l18_bad_primes_n64.txt`),
   `s16_l18_oeis_a146212.py`,
-  `s16_l18_dim4_332.py`, `s16_l18_dim4_profiles.py`.
+  `s16_l18_dim4_332.py`, `s16_l18_dim4_profiles.py`, `s16_l18_dim4_3333.py` (`n = 16`).
+  Round 3: `s16_l18_dim4_3333.c` (census; outputs `_out_s16_l18_dim4_3333_c_n16.txt`,
+  `_out_s16_l18_dim4_3333_n32.txt`), `s16_l18_dim4_3333_orbits.py` (`_out_..._orbits.txt`),
+  `s16_l18_dim4_3333_family.c` and `s16_l18_dim4_3333_uniform.py`
+  (`_out_..._family_n16.txt`, `_out_..._family_n32.txt`), `s16_l18_dim4_3333_family_check.py`
+  (`_out_..._family_check.txt`). The round-2 Python run at `n = 32` was stopped (it would have
+  taken about four hours) and replaced by the C twin (16 minutes).
 * Edited existing file (one, at the integrator's request): a dated update paragraph in
-  `docs/research/proximity-gap/surveys/2026-11-29-list-inverse-theorem.md`, Computation 3.5.
+  `docs/research/proximity-gap/surveys/2026-11-29-list-inverse-theorem.md`, Computation 3.5
+  (round 3 added one sentence on `card_rawMembers_le_three`).
 * Commits on `claude/pp1216-l18-hypergraph-mds-roots-of-unity`: round 1 `fed208c607`, `2261a1b446`,
   `5fbbdc1e6e`, `9af256070d`; round 2 `6d3a1b0b5b` (IL_3 Lean file, exact bad primes at 16 and 32)
-  and the commits after it (dimension four, `n = 64`, this report).
+  and the commits after it (dimension four, `n = 64`, this report); round 3 `4bc7f13705` (round-2
+  report and outputs), `8a96c12b4a` (`card_rawMembers_le_three`, prior-art precision for exterior
+  members), `5205457c54` (`(3,3,3,3)` census and `cubicDet_family`), and the commit carrying this
+  line.
 * Papers were read outside the checkout (`~/papers-l18`).
