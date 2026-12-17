@@ -16,7 +16,25 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def polyfun_scripts():
     """Import PolyFun's `polyfun_scripts.py` from ArkLib's copy of PolyFun."""
-    manifest = json.loads((ROOT / "lake-manifest.json").read_text(encoding="utf-8"))
+    def no_duplicate_keys(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"duplicate key {key!r}")
+            result[key] = value
+        return result
+
+    try:
+        # Plain json.loads keeps the last duplicate silently, so a manifest
+        # spelling "packagesDir" twice imported (and ran) PolyFun's checker
+        # from the second tree instead of the pinned one. A missing or
+        # malformed manifest likewise tracebacked instead of exiting with
+        # the clean refusal every other manifest problem below gets.
+        manifest = json.loads(
+            (ROOT / "lake-manifest.json").read_text(encoding="utf-8"),
+            object_pairs_hook=no_duplicate_keys)
+    except (OSError, ValueError, RecursionError) as error:
+        sys.exit(f"check-writing.py: cannot read lake-manifest.json: {error}")
     packages_dir = manifest.get("packagesDir", ".lake/packages") \
         if isinstance(manifest, dict) else None
     if not isinstance(packages_dir, str) or not packages_dir \
