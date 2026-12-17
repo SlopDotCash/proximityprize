@@ -27,7 +27,16 @@ def load_dependencies(json_file: str):
     duplicate spellings merge into one node.
     """
     with open(json_file, 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        try:
+            data = json.load(f)
+        except RecursionError:
+            # A deeply nested graph raises RecursionError from the JSON
+            # decoder, not JSONDecodeError; main() catches OSError and
+            # ValueError only, so it crashed with a traceback instead of
+            # the clean malformed-graph error below, as the top-level
+            # graph generator already reports for the same input.
+            raise ValueError(
+                f"malformed dependency graph: {json_file!r}") from None
     if not isinstance(data, dict) \
             or not isinstance(data.get('nodes'), list) \
             or not isinstance(data.get('edges'), list) \
