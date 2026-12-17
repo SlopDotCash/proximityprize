@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Eleven more exact smooth budgets at length 32.**
+[Four projections, a dual configuration and parity](affine-direction-prices.md)
+lower the five-agreement plane bound from 642 to **631**. At dimension
+two, budgets 631–1,127 have first MCA failure at **28** errors and first
+list failure at **31** on every smooth coset at every positive width.
+Two exact replays agree on all 4,186,495 profiles. Lean verifies the
+point prices, the final equality contradiction given the geometry, and
+failure and list bounds at a prime of budget 631. The full upper bound
+uses the written projection argument.
+
 **2026-12-17 · Exact dimension of grouped basis products.**
 [The ideal description and recurrence](pp26-matroidrank.md) handle arbitrary
 multiplier order, including overlapping rank losses on small sets. The

@@ -47,7 +47,7 @@ maximum at 20 errors is 53 when the field size exceeds 4,950. A
 three-family construction attains it on the subgroup.
 At 24 errors the [maximum is 107](affine-core-prices.md). This
 uses a written counting proof and a finite integer verifier.
-For budgets 642 through 1,127, [mixed line intersections](mixed-line-pair-prices.md)
+For budgets 631 through 1,127, [four directions at infinity](affine-direction-prices.md)
 give first MCA failure at 28 errors. For budgets 1,413 through 4,959,
 [intersecting three-site lines](affine-plane-defect.md)
 give first MCA failure at 29 errors. First list failure occurs at 31
