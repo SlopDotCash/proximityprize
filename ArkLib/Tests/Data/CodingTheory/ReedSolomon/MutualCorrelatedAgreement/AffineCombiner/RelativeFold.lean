@@ -6,7 +6,7 @@ Authors: Quang Dao
 Adapted from Verified-zkEVM/ArkLib at 85c5441ce72f11140f958dddde33dc2f2b04fc5b.
 -/
 
-import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.RelativeFold
+import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner
 
 /-!
 # Relative fold count acceptance cases

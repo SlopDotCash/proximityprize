@@ -55,12 +55,12 @@ give first MCA failure at 28 errors. For budgets 1,371 through 4,959,
 [three-line rigidity](affine-four-hit-rigidity.md)
 give first MCA failure at 29 errors. First list failure occurs at 31
 errors on both intervals on every smooth 32-site coset.
-Lean proves the complete statements for [budgets 672 through 1,127
-on smooth cosets](affine-pencil-kernel.md), [1,413 through 4,959 on
+Lean proves the complete statements for [budgets 635 through 1,127
+on smooth cosets](affine-mixed-envelope-07i.md), [1,413 through 4,959 on
 injective grids in odd characteristic](affine-odd-kernel.md), and
 [1,419 through 4,959 on arbitrary injective grids](affine-full-plane-kernel.md).
 A smooth 32-site coset automatically has odd characteristic. Budgets
-631 through 671 and 1,371 through 1,412 still use the written geometry.
+631 through 634 and 1,371 through 1,412 still use the written geometry.
 The [sixteen-site dimension-two theorem](sixteen-affine-kernel.md) gives
 first failures 12 for MCA and 14 for lists at budgets 74 through 115
 on smooth cosets. These proofs include every positive width.
@@ -87,10 +87,46 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
-| 1/2 | 344,569,194 | 520,093,677 | 520,093,638 |
-| 1/4 | 588,148,623 | 792,723,457 | 792,723,456 |
-| 1/8 | 751,799,825 | 926,941,185 | 926,941,185 |
-| 1/16 | 860,151,825 | 1,000,341,505 | 1,000,341,505 |
+| 1/2 | 344,856,825 | 520,093,677 | 520,093,638 |
+| 1/4 | 588,168,623 | 792,723,457 | 792,723,456 |
+| 1/8 | 751,836,872 | 926,941,185 | 926,941,185 |
+| 1/16 | 860,153,505 | 1,000,341,505 | 1,000,341,505 |
+
+[Simultaneous Taylor conditions](mca-taylor-base-loci.md) and revised
+profiles add **1,680** safe errors at sixteenth rate. Separating
+the index-ten case already gives the gain with the earlier sections.
+The Taylor charge removes the need for four extra splits there. At
+eighth rate the same approach covers a failed direct test, reaching
+751,800,719 safe errors independently of the stronger
+[off-core schedule](off-core-eighth.md). Exact replays check 183,828
+and 801,151 shapes at eighth and sixteenth rates respectively. The
+geometric proof is written.
+
+At half rate [counting both orders at an intersection](mca-partial-restoration.md)
+adds another 75,000 safe errors. Twenty divisions can be made with
+no extra tightening in the highest-degree cases. Restoring four
+derivative powers then suffices. Lean checks the [product of orders
+at an actual message](../../../ArkLib/Research/ProximityGap/Frontier/McaPartialRestoration.lean)
+and [budget implication](../../../ArkLib/Research/ProximityGap/Frontier/McaPartialBudget.lean).
+The [exact replay](../../../scripts/probes/probe_mca_partial_restoration.py)
+covers 2,279 allocations. The global geometric argument remains written.
+
+[Reserving the terminal index](mca-taylor-reservation.md) is an
+independent refinement of full Taylor restoration. It reduces the
+weight cutoff before interpolation and charges each terminal index once.
+The [Lean certificate](../../../ArkLib/Research/ProximityGap/Frontier/McaTaylorReservation.lean)
+checks the dimension inequalities, the two terminal slots and the
+tolerance implication. Partial restoration gives the stronger endpoint.
+
+At half rate [varying the scalar together with the four jets](mca-full-variations.md)
+adds 212,631 safe errors. A derivative restores all but one order per
+division even at singular points. The resulting multiplicity reduces
+the cost of a proper intersection. The [replay](../../../scripts/probes/probe_mca_full_variations.py)
+checks 41,820 local comparisons and 1,269 allocations.
+Lean derives [full order and restoration](../../../ArkLib/Research/ProximityGap/Frontier/McaJetContact.lean)
+from marked agreements, degree bounds and chart divisibility. It also checks the
+[numerical implications](../../../ArkLib/Research/ProximityGap/Frontier/McaFullVariationBudget.lean).
+The reduction from MCA to these inputs remains written.
 
 At half rate [using the whole primary interpolation space](mca-moving-primary.md)
 adds 20,308 safe errors. Small evaluation rank allows a common divisor
@@ -98,6 +134,18 @@ outside the grid. Large rank gives a lower bound on the moving part
 of an intersection. Lean checks the [rank alternative](../../../ArkLib/Research/ProximityGap/Frontier/McaColumnShortening.lean)
 and [numerical estimates](../../../ArkLib/Research/ProximityGap/Frontier/McaMovingPrimary.lean).
 The geometric proof and its use for MCA remain written.
+
+At rate $1/8$, [weighting low-contact sites](weighted-contact-eighth.md)
+adds another **3,253** safe errors. Each witness must hit enough of those
+sites to force a single interpolation equation. Lean checks the weighted
+inequality for arbitrary contact maps. The full bound uses written geometry
+and an exact replay of 183,828 shapes.
+
+At rate $1/8$, [interpolating on the complement of a common core](off-core-eighth.md)
+and charging each contact order add **33,794** safe errors. The proof counts
+algebraic coefficient sections even when the separant vanishes on a witness.
+The verifier covers 183,828 shapes. Lean checks the cleared derivatives,
+contact identities and final arithmetic. The curve geometry remains written.
 
 At rate $1/8$, [sharing the determinant bound](joint-contact-budget.md)
 between exceptional sites and excess degree adds 32,000 safe errors.
@@ -122,6 +170,13 @@ safe errors to the [two-contact bound](quadratic-contact-rebates.md).
 This holds on all injective grids. Lean checks the terminal comparisons
 and budget subtraction. The geometry remains written and the finite
 case split uses an exact integer and rational replay.
+
+At quarter rate, [retaining high-order contacts](quarter-high-tail.md)
+adds **20,000** safe errors. The discriminant estimate uses every site
+of order at least six. A separate charge pays for restricting the
+local order reduction to orders six and seven. The independent replay
+checks all 64,360 terminal triples. Lean checks the forcing inequalities,
+the graph charge and the budget.
 
 The [enlarged joint-degree-two comparison](quarter-joint-two-extension.md)
 adds another **11,800** safe errors at quarter rate. The full written
@@ -323,8 +378,10 @@ The [resultant list proof](resultant-list-floors.md), its
 [repeated elimination](recursive-resultants.md#production-certificates),
 [unrestricted source counts](unrestricted-resultant-floors.md),
 [pinned Taylor cuts](pinned-list-floors.md),
-[weighted list certificates](weighted-list-profiles.md) and the
-[shifted cubic MCA proof](shifted-cubic-mca.md), together with the
+[weighted list certificates](weighted-list-profiles.md),
+[tapered list profiles](graded-list-layers.md), [shifted cubic MCA
+proof](shifted-cubic-mca.md), [degree-dependent supports](grade-dependent-half-mca.md)
+and [rebalanced classes](rebalanced-class-mca.md), together with the
 failure witnesses below, bound both operational answers on **each**
 smooth domain of length $2^{30}$,
 at every positive width and tolerance $2^{-128}$ for primes
@@ -334,10 +391,10 @@ unresolved tests are $a$ through $b-1$.
 
 | Rate | MCA lower bound | MCA upper bound | List lower bound | List upper bound |
 |---|---:|---:|---:|---:|
-| 1/2 | 334,677,596 | 520,093,680 | 347,761,964 | 524,287,996 |
-| 1/4 | 576,699,986 | 792,723,457 | 594,658,991 | 794,820,609 |
-| 1/8 | 739,433,444 | 926,941,185 | 756,446,319 | 931,135,489 |
-| 1/16 | 848,180,423 | 1,000,341,505 | 862,745,374 | 1,002,438,657 |
+| 1/2 | 334,706,660 | 520,093,677 | 347,782,882 | 524,287,996 |
+| 1/4 | 576,700,577 | 792,723,457 | 594,662,866 | 794,820,609 |
+| 1/8 | 739,433,444 | 926,941,185 | 757,021,939 | 931,135,489 |
+| 1/16 | 848,180,801 | 1,000,341,505 | 863,267,039 | 1,002,438,657 |
 
 The list lower bounds exceed the earlier [adaptive half-rate](staircase-half-adaptive.md)
 and [coupled lower-rate](lower-rate-exchange.md) estimates even in the
@@ -345,8 +402,8 @@ upper part of the field band. The pinned agreement argument shortens the
 Taylor prefix of each cut by the number of shared sites. At all four rates,
 elimination continues on singular solutions to an ordinary root count.
 For $p<2^{255}$ the half-rate list ceiling becomes **524,287,975** and
-the MCA ceiling becomes **520,093,656**. At the BLS scalar prime the
-half-rate ceilings drop further to **520,093,649** for MCA and
+the MCA ceiling becomes **520,093,643**. At the BLS scalar prime the
+half-rate ceilings drop further to **520,093,634** for MCA and
 **524,287,964** for list decoding.
 
 The [positive-jet cover](positive-jet-covers.md) counts rows and columns
@@ -362,7 +419,8 @@ rate. The two steps together add **226,215**, **264,736**, **100,914** and
 per top-jet derivative adds **3,724**, **3,850**, **3,398** and **3,132**
 safe errors across the four rates.
 The [padded transfer](padded-deep-mca.md) supplies the MCA failures, with
-[weighted masks at half rate](../../../ArkLib/Research/ProximityGap/Frontier/McaPoleProduction.lean).
+[parent-dependent prices](mca-pole-adjacency.md) in the
+[half-rate proof](../../../ArkLib/Research/ProximityGap/Frontier/McaPoleProduction.lean).
 The list proof combines [a decreasing degree cap](staircase-lists.md),
 [triangular contact in order-three interpolation](triangular-three.md)
 with [both orientations and optimized scores](oriented-stronger.md), the [cubic construction](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
@@ -406,14 +464,15 @@ preceding count by 16. Completing [two outside decoders](sixteen-cubic-double-ex
 gives 29 bad labels at eight errors. Lean checks the field-size window,
 hole completion and local MCA events. The finite censuses and specialization
 use exact external computations. A [coupled Gram bound](sixteen-cubic-coupled-gram.md)
-caps the eight-error count at **71** on every injective sixteen-site
-domain over any field. This leaves **29 ≤ M₈ ≤ 71** on smooth domains
-in characteristic zero or above 113. At budgets **71–279** the first
-failure is nine or ten. On smooth grids in characteristic zero or with
+gave the cap 71. On smooth grids in characteristic zero or with
 $p^b>2^{160}$, [matching prices](sixteen-cubic-matching-prices.md)
-give **29 ≤ M₈ ≤ 68**. [Joint matching charges](sixteen-cubic-joint-matchings.md)
-then give **29 ≤ M₈ ≤ 67** under the same guard. The nine-or-ten conclusion
-now includes **67–70**. For **266–279** it is exactly ten when
+and [joint matching charges](sixteen-cubic-joint-matchings.md)
+gave 68 and 67 respectively. [Shortening at pairs and triples](cubic-anchor-shortening.md)
+gives **66** on every injective sixteen-site grid over any field.
+This leaves **29 ≤ M₈ ≤ 66** on smooth grids in characteristic zero
+or above 113. Under the matching guard the new estimate is
+**29 ≤ M₈ ≤ 65**. At budgets **66–279** the first failure is nine
+or ten, also at 65 under that guard. For **266–279** it is exactly ten when
 $p^b>2^{160}$ with $b=|⟨p,-1⟩ \bmod 16|$, by the
 [nine-error bound](sixteen-cubic-all-directions.md). The upper bounds
 are written proofs with exact arithmetic checks and Lean lemmas for
@@ -495,8 +554,12 @@ The [formal received-line proof](received-line-quarter-safety.md) reaches
 **531,217,287** safe errors on every injective grid. The
 [cofactor selection proof](received-line-cofactor-quarter.md) adds **404,586**
 more for a total of **531,621,873**. [Sharing the companion degree](received-line-shared-quarter.md)
-adds **218,419** to reach **531,840,292**, leaving **4,189,708** errors to
-the written safety endpoint.
+adds **218,419** to reach **531,840,292**. [Separating the cases through
+nine heads](received-line-nine-head-quarter.md) adds **23,708** and reaches
+**531,864,000** safe errors. Accounting for [missing contacts on repeated
+cofactors](received-line-compatibility-reserve.md) adds another **1,250**.
+The Lean endpoint of **531,865,250** trails the written safety endpoint by
+**4,164,750** errors.
 
 At the second prime [multiple ordinary orders](mca-half-layers.md),
 [two slope equations](mca-mixed-slopes.md), [interpolation modulo
@@ -552,7 +615,7 @@ gives the first-prime quarter-rate ceiling. The
 quarter-rate ceiling. These six ceilings have written proofs and
 exact integer checks.
 
-The three exact MCA counts execute in Lean. On the second prime the eighth-rate safety endpoint 671,088,640 is kernel-checked end to end, and Lean certifies safety through 310,289,901 and [531,840,292](received-line-shared-quarter.md) errors at half and quarter rate. The [quarter-rate operational answer](../../../ArkLib/Research/ProximityGap/Frontier/ReceivedLineSharedQuarterAnswer.lean) lies between 531,840,293 and 553,648,129 on every smooth domain in this field. The table's half- and quarter-rate lower endpoints still use written geometry alongside Lean interpolation, determinant and counting results. [Second-prime kernel floors](../../../ArkLib/Research/ProximityGap/Frontier/SecondPrimeUnconditionalSafety.lean) · [Polar floors](../../../ArkLib/Research/ProximityGap/Frontier/SecondPrimePolarSafety.lean) Scalar and positive-width list budget tests coincide at these parameters. Every named list safety endpoint in the table exceeds the finite Johnson radius at its literal field budget. The half-rate bounds use derivatives of the coefficients of an interpolated equation. At 539,340,518 quarter-rate errors on the first prime, relations among logarithmic derivatives of the polynomial solutions force a degree-at-most-597 map of the projective line with too many completely split fibers. On the second prime at 547,807,172 errors, the same construction forces degree at most two, while the differential equation has at least three poles counted with multiplicity. At 538,870,914 quarter-rate errors on either prime, two independent proofs bound the list. The rational midpoint gives the first-prime budget directly. Comparing the branch discriminant with the height of a four-term unit equation gives the stronger cap of 510,014 words. Explicit received words give the failure bounds; at rate $1/8$ the ceilings 920,649,729 and 921,814,814 are kernel-checked on every smooth domain of order $2^{30}$ at every width, by a sixteen-anchor congruence allocation with a kernel-evaluated overlap bound. [Rate-1/8 congruence lists](list-congruence-upper-bounds.md) · [Half-rate joint occupancy and coefficient proof](half-list-joint-occupancy.md) · [Earlier half-rate second moment](half-list-quadratic-variance.md) · [First-prime eighth-rate discriminant](eighth-list-quartic-discriminant.md) · [First-prime cofactor and split-fiber proof](quarter-list-darboux-cofactors.md) · [Second-prime pole-count proof](quarter-list-second-darboux.md) · [Rational midpoint proof](quarter-list-rational-midpoint.md) · [Four-term bound on both primes](quarter-list-four-term-units.md) · [Cubic primary interpolation](joint-list-contact-boards.md) · [Second-prime sixteenth-rate bound](sixteenth-list-joint-quotient.md) · [Quarter-rate witnesses](quarter-locator-reweighting.md) · [Eighth-rate witnesses](staggered-locator-anchors.md) · [Named MCA evaluator](../../../ArkLib/Research/ProximityGap/SmoothProductionMcaExecutable.lean) · [Second-prime safety proofs](tangent-polar-windows.md) · [Received-line multiplicities](core-multiplicity-mca.md) · [List safety](../../../ArkLib/Research/ProximityGap/Frontier/InterleavedListJohnsonPuncture.lean) · [Second-prime fourth-moment bounds](spectral-deficit-list.md) · [Half-rate lists](oriented-fiber-list-bounds.md) · [Quarter- and eighth-rate lists](rotated-locator-union.md) · [Sixteenth-rate lists](sixteenth-locator-union.md) · [Larger first-prime sixteenth-rate witness](odd-product-sixteenth-locators.md)
+The three exact MCA counts execute in Lean. On the second prime the eighth-rate safety endpoint 671,088,640 is kernel-checked end to end, and Lean certifies safety through 310,289,901 and [531,865,250](received-line-compatibility-reserve.md) errors at half and quarter rate. The [quarter-rate operational answer](../../../ArkLib/Research/ProximityGap/Frontier/ReceivedLineCompatibilityQuarterAnswer.lean) lies between 531,865,251 and 553,648,129 on every smooth domain in this field. The table's half- and quarter-rate lower endpoints still use written geometry alongside Lean interpolation, determinant and counting results. [Second-prime kernel floors](../../../ArkLib/Research/ProximityGap/Frontier/SecondPrimeUnconditionalSafety.lean) · [Polar floors](../../../ArkLib/Research/ProximityGap/Frontier/SecondPrimePolarSafety.lean) Scalar and positive-width list budget tests coincide at these parameters. Every named list safety endpoint in the table exceeds the finite Johnson radius at its literal field budget. The half-rate bounds use derivatives of the coefficients of an interpolated equation. At 539,340,518 quarter-rate errors on the first prime, relations among logarithmic derivatives of the polynomial solutions force a degree-at-most-597 map of the projective line with too many completely split fibers. On the second prime at 547,807,172 errors, the same construction forces degree at most two, while the differential equation has at least three poles counted with multiplicity. At 538,870,914 quarter-rate errors on either prime, two independent proofs bound the list. The rational midpoint gives the first-prime budget directly. Comparing the branch discriminant with the height of a four-term unit equation gives the stronger cap of 510,014 words. Explicit received words give the failure bounds; at rate $1/8$ the ceilings 920,649,729 and 921,814,814 are kernel-checked on every smooth domain of order $2^{30}$ at every width, by a sixteen-anchor congruence allocation with a kernel-evaluated overlap bound. [Rate-1/8 congruence lists](list-congruence-upper-bounds.md) · [Half-rate joint occupancy and coefficient proof](half-list-joint-occupancy.md) · [Earlier half-rate second moment](half-list-quadratic-variance.md) · [First-prime eighth-rate discriminant](eighth-list-quartic-discriminant.md) · [First-prime cofactor and split-fiber proof](quarter-list-darboux-cofactors.md) · [Second-prime pole-count proof](quarter-list-second-darboux.md) · [Rational midpoint proof](quarter-list-rational-midpoint.md) · [Four-term bound on both primes](quarter-list-four-term-units.md) · [Cubic primary interpolation](joint-list-contact-boards.md) · [Second-prime sixteenth-rate bound](sixteenth-list-joint-quotient.md) · [Quarter-rate witnesses](quarter-locator-reweighting.md) · [Eighth-rate witnesses](staggered-locator-anchors.md) · [Named MCA evaluator](../../../ArkLib/Research/ProximityGap/SmoothProductionMcaExecutable.lean) · [Second-prime safety proofs](tangent-polar-windows.md) · [Received-line multiplicities](core-multiplicity-mca.md) · [List safety](../../../ArkLib/Research/ProximityGap/Frontier/InterleavedListJohnsonPuncture.lean) · [Second-prime fourth-moment bounds](spectral-deficit-list.md) · [Half-rate lists](oriented-fiber-list-bounds.md) · [Quarter- and eighth-rate lists](rotated-locator-union.md) · [Sixteenth-rate lists](sixteenth-locator-union.md) · [Larger first-prime sixteenth-rate witness](odd-product-sixteenth-locators.md)
 
 All four prize rates have length-independent list bounds at fixed relative errors beyond their asymptotic Johnson radii. The table applies on every injective grid, at every positive interleaving width, in characteristic zero or in the indicated prime characteristic. It implies the sponsor's list inequality whenever the field budget is at least the stated list cap. The quarter-rate proof bounds the heights of solutions on the quotient of a harmonic quartic and compares them with the height of its branch values. The full proofs are written arguments with exact arithmetic verifiers. Lean checks the quartic identities and the Riccati cross-ratio calculation. [Half-rate bound at 181/256](half-list-uniform-length.md) · [Two stronger half-rate agreements](half-list-joint-occupancy.md) · [Quarter-rate four-term proof](quarter-list-four-term-uniform.md) · [Independent quarter-rate Riccati proof](quarter-list-uniform-length.md) · [Eighth- and sixteenth-rate proofs](low-rate-uniform-lists.md) · [Lean algebraic identities](../../../ArkLib/Research/ProximityGap/Frontier/QuarticHarmonicInvariants.lean)
 
@@ -781,7 +844,7 @@ On the second designated prime ($B=2n$), the kernel-checked rate-$1/16$ supremum
 
 The same cutoff **715827882/n** holds at the second designated prime for every dimension $2\le K\le2^{26}$ and every positive width, on every injective domain of length $n$. The proof transports the predecessor safety down in dimension. A three-head construction attains failure in the smaller dimension. [Dimension comparison](../../../ArkLib/Research/ProximityGap/Frontier/DimensionRaiseMCA.lean) · [Named threshold and general field budgets](../../../ArkLib/Research/ProximityGap/Frontier/TerminalDimensionThreshold.lean)
 
-At the second prime written geometric arguments give first-failure lower bounds of **314,030,001**, **536,030,001** and **671,088,640** at half, quarter and eighth rate. The [quarter-rate variance test](mca-quarter-variance.md) strengthens the moving-center argument. [Integer occupancy](integer-head-occupancy.md) then sharpens the head count. [The half- and quarter-rate proofs](mca-uncovered.md) use a derivative divisor to count exceptional scalars and give extra interpolation weight to sites outside the rich cores. The [moving center](mca-moving-center.md) changes coordinates on the covered sites. [Dividing translated coefficients](mca-center-layers.md) saves rows and further equations constrain the common factors. Lean checks weighted selection, the charge for missed sites, the saving for deficient heads and the bilinear allocation. An exact integer verifier checks the allocation. Lean proves the eighth-rate bound end to end on every injective domain of the named size: the logarithmic per-component price discharges the only hypothesis of the eighth-rate assembly. At half and quarter rate the sharper polar price gives Lean bounds of **309,812,501** and **529,407,001**; that assembly saturates near these values. Removing heavy heads, conditioning the surfaces on the removed heads, stacking Veronese levels and adding an anchored triangle determinant raises the Lean bounds to **310,289,902** and **529,979,156** ([kernel floors](second-prime-kernel-floors.md)). Using [higher fixed Hasse derivatives](fixed-hasse-quarter-safety.md) raises the quarter-rate Lean floor to **530,004,683**. [Quadratic ownership counts](quadratic-hasse-quarter-safety.md) raise it again to **530,085,877**. The [integer union estimate](integer-quadratic-quarter-safety.md) reaches **530,118,621**, then [received-line heights](received-line-quarter-safety.md) give **531,217,288** and [cofactor selection](received-line-cofactor-quarter.md) reaches **531,621,874**. [Sharing companion degree across factors](received-line-shared-quarter.md) raises this to **531,840,293**. The written endpoints still need the graph intersection bounds, the derivative equation and the full conditioned allocation in Lean. Lean constructs the tangent-head interpolants. The geometric input from normalization and ramification is written for the half- and quarter-rate endpoints. On the designated subgroup, Lean proves failures by **380,283,564**, **553,648,129** and **679,477,248**, respectively. [Tangent determinants](tangent-polar-windows.md) · [Core multiplicities](core-multiplicity-mca.md) · [Polar kernel floors](second-prime-polar-safety.md) · [Shared-factor degree bounds](shared-factor-degrees.md) · [Eighth-rate geometric proof and verification scope](eighth-rich-head-safety.md) · [Half-rate witness](../../../ArkLib/Research/ProximityGap/Frontier/SecondPrimeCyclicCubics.lean) · [Quarter-rate witness](../../../ArkLib/Research/ProximityGap/Frontier/SecondPrimePlanarQuartet.lean) · [Eighth-rate Lean witness](../../../ArkLib/Research/ProximityGap/Frontier/EighthTransverseAttack.lean) · [Geometric construction](eighth-transverse-mobius.md) · [Half-rate sparse surface polars](half-sparse-gauss-window.md) · [Half-rate blow-up window](half-blowup-gauss-window.md) · [Half-rate Lean core](../../../ArkLib/Research/ProximityGap/Frontier/HalfBlowupGaussWindow.lean) · [Quarter-rate blow-up window](quarter-blowup-gauss-window.md) · [Quarter-rate Lean core](../../../ArkLib/Research/ProximityGap/Frontier/QuarterBlowupGaussWindow.lean)
+At the second prime written geometric arguments give first-failure lower bounds of **314,030,001**, **536,030,001** and **671,088,640** at half, quarter and eighth rate. The [quarter-rate variance test](mca-quarter-variance.md) strengthens the moving-center argument. [Integer occupancy](integer-head-occupancy.md) then sharpens the head count. [The half- and quarter-rate proofs](mca-uncovered.md) use a derivative divisor to count exceptional scalars and give extra interpolation weight to sites outside the rich cores. The [moving center](mca-moving-center.md) changes coordinates on the covered sites. [Dividing translated coefficients](mca-center-layers.md) saves rows and further equations constrain the common factors. Lean checks weighted selection, the charge for missed sites, the saving for deficient heads and the bilinear allocation. An exact integer verifier checks the allocation. Lean proves the eighth-rate bound end to end on every injective domain of the named size: the logarithmic per-component price discharges the only hypothesis of the eighth-rate assembly. At half and quarter rate the sharper polar price gives Lean bounds of **309,812,501** and **529,407,001**; that assembly saturates near these values. Removing heavy heads, conditioning the surfaces on the removed heads, stacking Veronese levels and adding an anchored triangle determinant raises the Lean bounds to **310,289,902** and **529,979,156** ([kernel floors](second-prime-kernel-floors.md)). Using [higher fixed Hasse derivatives](fixed-hasse-quarter-safety.md) raises the quarter-rate Lean floor to **530,004,683**. [Quadratic ownership counts](quadratic-hasse-quarter-safety.md) raise it again to **530,085,877**. The [integer union estimate](integer-quadratic-quarter-safety.md) reaches **530,118,621**, then [received-line heights](received-line-quarter-safety.md) give **531,217,288** and [cofactor selection](received-line-cofactor-quarter.md) reaches **531,621,874**. [Sharing companion degree across factors](received-line-shared-quarter.md) raises this to **531,840,293**. The [nine-head allocation](received-line-nine-head-quarter.md) gives **531,864,001**. The [compatibility reserve](received-line-compatibility-reserve.md) raises this to **531,865,251**. The written endpoints still need the graph intersection bounds, the derivative equation and the full conditioned allocation in Lean. Lean constructs the tangent-head interpolants. The geometric input from normalization and ramification is written for the half- and quarter-rate endpoints. On the designated subgroup, Lean proves failures by **380,283,564**, **553,648,129** and **679,477,248**, respectively. [Tangent determinants](tangent-polar-windows.md) · [Core multiplicities](core-multiplicity-mca.md) · [Polar kernel floors](second-prime-polar-safety.md) · [Shared-factor degree bounds](shared-factor-degrees.md) · [Eighth-rate geometric proof and verification scope](eighth-rich-head-safety.md) · [Half-rate witness](../../../ArkLib/Research/ProximityGap/Frontier/SecondPrimeCyclicCubics.lean) · [Quarter-rate witness](../../../ArkLib/Research/ProximityGap/Frontier/SecondPrimePlanarQuartet.lean) · [Eighth-rate Lean witness](../../../ArkLib/Research/ProximityGap/Frontier/EighthTransverseAttack.lean) · [Geometric construction](eighth-transverse-mobius.md) · [Half-rate sparse surface polars](half-sparse-gauss-window.md) · [Half-rate blow-up window](half-blowup-gauss-window.md) · [Half-rate Lean core](../../../ArkLib/Research/ProximityGap/Frontier/HalfBlowupGaussWindow.lean) · [Quarter-rate blow-up window](quarter-blowup-gauss-window.md) · [Quarter-rate Lean core](../../../ArkLib/Research/ProximityGap/Frontier/QuarterBlowupGaussWindow.lean)
 
 For every budget $1565873494\le B\le2013265922$, the last safe count is **671088639** and the first failure is **671088640**. The exact cutoff across the combined 581,610,155 budgets is $\max(671088640,\lfloor B/3\rfloor)/n$. On the integer steps $671088640\le e\le715827881$, the exact error probability is $3(e+1)/p$ whenever $p\ge2305843008139952128$. [Combined Lean theorem](../../../ArkLib/Research/ProximityGap/Frontier/ThreeHeadThresholdCurve.lean)
 

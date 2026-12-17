@@ -1,5 +1,185 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Weighted contacts add 3,253 safe eighth-rate MCA errors.**
+[One common interpolant](weighted-contact-eighth.md) counts the entire
+family off the ordinary coefficient, even when distinct witnesses hit
+different sites. At length $2^{30}$ with 128-bit tolerance the first failure
+is at least **751,836,872** on every injective grid, for all positive widths
+and all primes at least the BLS scalar prime. The full calculation checks
+18,040 signed or coefficient comparisons. Lean proves the dimension
+inequality from the two budgets, including the sharp cutoff for this
+choice of weights. The operational theorem remains a written proof.
+
+**2026-12-17 · Lean verifies the tapered list profile at rate 1/4.**
+[Decreasing the derivative ceiling on late layers](graded-list-layers.md)
+adds **3,875** safe errors over the constant-cap argument. Lean checks
+the interpolation surplus and the singular and regular list counts.
+The first failure is at least **594,662,866** on every smooth domain in the
+BLS-to-256-bit band at every positive width. The written bound and upper
+witness are unchanged.
+
+**2026-12-17 · Lean raises the MCA lower bounds at three rates.**
+[Degree-dependent jet supports](grade-dependent-half-mca.md) add **29,064**
+safe half-rate errors. [Rebalancing the top-jet classes](rebalanced-class-mca.md)
+adds **591** at quarter rate and **378** at sixteenth rate. The respective
+first-failure floors are **334,706,660**, **576,700,577** and **848,180,801**
+on smooth domains in the BLS-to-256-bit range at every positive width.
+The written lower bounds and the failure witnesses remain unchanged.
+
+**2026-12-17 · Lean verifies the tapered list profile at rate 1/2.**
+[Decreasing the derivative ceiling on late layers](graded-list-layers.md)
+adds **20,918** safe errors over the constant-cap argument. Lean checks
+the interpolation surplus and the singular and regular list counts.
+The first failure is at least **347,782,882** on every smooth domain in the
+BLS-to-256-bit band at every positive width. The written bound and upper
+witness are unchanged.
+
+**2026-12-17 · Eighth-rate MCA safety reaches 751,833,618 errors.**
+[Off-core interpolation and full contact costs](off-core-eighth.md)
+raise the first-failure lower bound by **33,794** to **751,833,619** at
+128-bit tolerance on every injective grid of length $2^{30}$, at every
+positive width and every prime at least the BLS scalar prime. The exact
+replay checks 183,828 shapes. Two Lean modules check the derivative and
+contact identities, intermediate bounds and final arithmetic.
+[Algebraic section descent](algebraic-section-descent.md) and the complete
+assembly are written proofs. The exact boundary remains open.
+
+**2026-12-17 · Sharp transfer at one agreement above dimension.**
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/ProductCircuitTransfer.lean)
+bounds bad scalars by length times list size on smooth cosets at
+$k+1$ agreements and every larger error radius, for independently
+chosen positive widths. The [comparison](pp26-lines.md) gives
+equality on a smooth octagon. On a different grid the worst list
+has size three while 56 labels occur. The [verifier](../../../scripts/probes/probe_pp26_lines.py)
+checks 46,200 support families, 280 two-error tests, 1,540 label
+comparisons and a prime where the two first failures differ.
+The arbitrary-grid separation is written.
+
+**2026-12-17 · Lean proves 531,865,250 safe quarter-rate MCA errors on the second prime.**
+[Accounting for missed contacts](received-line-compatibility-reserve.md)
+adds **1,250** safe errors at every positive width. The worst charge is
+2,146,935,536, leaving 548,112 of the allowed 2,147,483,648 scalars unused.
+The smooth first-failure bracket is **[531,865,251, 553,648,129]**.
+
+**2026-12-17 · Lean verifies list safety through 757,021,938 errors at rate 1/8.**
+The [weighted Taylor calculation](weighted-list-profiles.md) adds
+**575,620** safe errors to the previous pinned count. The first
+failure is at least **757,021,939** on every smooth grid in the BLS-to-256-bit
+range at every positive width. The proof includes the singular solutions.
+The stronger written bounds and the failure witnesses are unchanged.
+
+**2026-12-17 · Common-word bounds for LIST and MCA.**
+[The nine investigations](common-word-programme.md) connect the
+multiplication constraints for a single received word to the geometry
+of its locators. [Minimal product dimension](common-word-inverse.md)
+forces a shared rational parameter and complete fibres. It also permits
+completion to the binomial list size on the same grid at a new centre.
+At **549,453,955 hits** on the BLS half-rate grid, a
+[two-slot contraction and hyperplane argument](mixed-five-cuts.md)
+now forces combined affine dimension **at least 135** for an overflow.
+The geometry is written. Lean checks the conditional path prices.
+[Switching sections](switching-contact.md) give **351,459,876** safe
+errors at half rate for joint LIST. [Taylor base conditions and revised
+profiles](mca-taylor-base-loci.md) give **751,800,719** at eighth rate
+and **860,153,504** at sixteenth rate for MCA. The independent
+[off-core proof](off-core-eighth.md) gives a stronger eighth-rate
+bound. These are written results with exact replays and partial
+Lean certificates.
+The [cubic test](cubic-anchor-shortening.md) now gives at most **66**
+labels on every injective 16-site grid and **65** on smooth cosets under
+the stated characteristic guard.
+
+**2026-12-17 · Lean verifies list safety through 863,267,038 errors at rate 1/16.**
+The [weighted Taylor calculation](weighted-list-profiles.md) adds
+**521,665** safe errors to the previous pinned count. The first
+failure is at least **863,267,039** on every smooth grid in the BLS-to-256-bit
+range at every positive width. The proof includes the singular solutions.
+The stronger written bounds and the failure witnesses are unchanged.
+
+**2026-12-17 · A smaller auxiliary space for full restoration.**
+[Reserving the terminal index](mca-taylor-reservation.md) extends the
+full Taylor proof by 3,071 errors at half rate. The stronger
+[partial restoration proof](mca-partial-restoration.md) supplies the
+production bound. The independent calculation tightens
+the support before interpolation and through every division. The
+[verifier](../../../scripts/probes/probe_mca_taylor_reservation.py)
+covers 41,820 comparisons and 1,269 allocations and checks 146 table
+entries against Lean. The kernel checks the dimension inequalities
+and the allocation argument. The geometric and rank inputs remain
+written.
+
+**2026-12-17 · Half-rate MCA safety through 344,856,824 errors.**
+The [partial restoration proof](mca-partial-restoration.md) saves
+75,000 more errors on every injective grid at length $2^{30}$, every
+positive width and prime at least the BLS scalar prime.
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/McaPartialRestoration.lean)
+proves the local product inequality at marked messages. The
+[verifier](../../../scripts/probes/probe_mca_partial_restoration.py)
+checks 20 auxiliary dimension tests, 41,820 local comparisons and
+2,279 allocations. The new global bound is written.
+
+**2026-12-17 · Quarter-rate MCA safety through 588,168,622 errors.**
+[Keeping high-order contacts](quarter-high-tail.md) adds **20,000**
+safe errors at length $2^{30}$ on every injective grid, at every
+positive width and prime at least the BLS scalar prime. The
+[replay](../../../scripts/probes/probe_quarter_high_tail.py) checks
+565 noncritical signed orders and 64,360 terminal triples. The
+[Lean proofs](../../../ArkLib/Research/ProximityGap/Frontier/QuarterHighTail.lean)
+cover the numerical implications and graph charge. The geometric
+argument remains written.
+
+**2026-12-17 · Lean proves 531,864,000 safe quarter-rate MCA errors on the second prime.**
+[Conditioning on up to nine heads](received-line-nine-head-quarter.md)
+adds **23,708** safe errors at every positive width. The worst charge is
+2,147,411,795, leaving 71,853 of the allowed 2,147,483,648 scalars unused.
+The smooth first-failure bracket is **[531,864,001, 553,648,129]**.
+The stronger written lower endpoint is still 4,166,000 errors higher.
+
+**2026-12-17 · The list proof allows a decreasing derivative-index cap.**
+[Layered interpolation](graded-list-layers.md) preserves the affine
+grade through the supported kernel. Lean proves the general all-width
+bound and a closed terminal-layer formula. Four independently replayed
+profiles improve on constant caps by **20,918**, **3,875**, **4,092**
+and **3,404** errors. Profile arithmetic is separate from the operational
+Lean table and the stronger written bounds.
+
+**2026-12-17 · The 32-site smooth Lean interval starts at budget 635.**
+[Mixed incidences](affine-mixed-envelope-07i.md) bound the number of
+five-site or larger full nonjoint planes by 635 for arbitrary injective
+grids in characteristic zero or above seven. On smooth grids with
+budgets 635 through 1,127 this gives exact first failures of **28 for
+MCA and 31 for lists** in dimension two at every positive width.
+The kernel also verifies the left endpoint on a subgroup over the
+prime $81299 \cdot 2^{121}+1$. Budgets 631 through 634 retain written
+proofs.
+
+**2026-12-17 · Half-rate MCA safety through 344,781,824 errors.**
+The [full Taylor variation](mca-full-variations.md) increases the
+written first-failure floor by **212,631** for every injective grid
+of length $2^{30}$, positive width and prime at least the BLS scalar
+prime. The [verifier](../../../scripts/probes/probe_mca_full_variations.py)
+tests 12 auxiliary orders, 41,820 signed comparisons and 1,269
+allocations. Lean now proves [Taylor order at an actual marked
+message](../../../ArkLib/Research/ProximityGap/Frontier/McaJetContact.lean)
+from chart divisibility and the weight cutoff. This includes the
+scalar variation and restoration at singular points. Lean checks
+the budget given the rank and geometric inputs.
+
+**2026-12-17 · The written half-rate list floor is now 351,458,825.**
+[The boundary argument](joint-boundary-list.md) retains the same
+grade in the local order and rank estimates. It gains **9,558**
+safe errors for prime fields at least the BLS scalar prime. The exact
+replay covers 268 cases and the transcription check matches 152 entries.
+Lean verifies the arithmetic. The geometric reduction remains written.
+
+**2026-12-17 · The weighted list proof now prices the actual support.**
+[One affine grade](affine-grade-taylor.md) bounds all terms, including
+when the largest total degree and the largest derivative index occur
+in different terms. The Lean proof covers regular solutions, singular
+solutions and supported interpolation certificates. A checked small
+example drops the regular cost per cut from 21 to 9. The production
+profiles require a separate rank and source calculation.
+
 **2026-12-17 · Three dimension-two intervals proved in Lean.**
 At length 32 the [full five-agreement argument](affine-pencil-kernel.md)
 extends the smooth 28-error first MCA failure to budgets **672–1,127**.
@@ -19,6 +199,43 @@ covers all 2,779,904 gap classes at order 512 in each field. The
 four-point cap and the rank estimates concern different steps of
 the three-error argument. Unrestricted rank four at these larger
 orders and the production thresholds remain open.
+
+**2026-12-17 · Half-rate failure witnesses, list classes and Paley signs.**
+The [parent-dependent mask prices](mca-pole-adjacency.md) give Lean
+MCA failure witnesses by **520,093,677** errors across the field range,
+**520,093,643** through $2^{255}$ and **520,093,634** at the BLS scalar
+prime. The first matches the sorted written count. The [mask
+limit](mca-pole-limit.md) and [two-pole obstruction](mca-pole-obstruction.md)
+explain why the specified 131-root construction stops at 20 extra sites.
+The [derivative construction](mca-balanced-derivative.md) reaches
+520,093,667 outside fewer than $2^{104}$ exceptional primes.
+The [root-height argument](mca-root-discriminant.md) addresses a
+separate local step on the safety side.
+
+At **722,283,000 hits**, [counting partial fibres](fibre-class-separation.md)
+bounds the number of scalar classes containing at least ten candidates
+by **17** for each fixed fibre size and residue. At most one class can
+contain 16. The [unique difference theorem](../../../ArkLib/Research/ProximityGap/Frontier/ListSidon.lean)
+applies to arbitrary interleavings on any injective grid of this length.
+[Several simultaneous shifts](fibre-multishift.md) constrain smaller
+classes in the scalar case. A [fixed set of three eighths of the grid](list-support-caps.md)
+contains all common roots of at most ten unordered pairs. The total
+list size remains open.
+The [58-case formalization](extended-reduction.md) now includes the
+[two-cut dimension calculation](section-boundary.md) and a
+[one-fraction estimate](section-interpolation.md) with explicit geometric
+hypotheses. The full written list bound still needs an end-to-end Lean proof.
+
+For Paley, the [corner calculation](paley-quarter-gap-box.md) lowers the
+limiting bound for a restricted block to **0.249994** in its stated range.
+[Signed blocks](paley-block-equivalence.md) of weak characters admit a
+power saving up to the indicated size. [Opposing Jacobi terms](paley-jacobi-opposition.md)
+occur on actual sparse rectangles and on [nearly full subsets](paley-balanced-opposition.md).
+For [two independently chosen geometric directions](paley-two-directions.md),
+the written proof bounds the net sum for most pairs of generators and
+arbitrary adaptive rows. The column set must expand slowly under
+the indicated short shifts. The [shared sign identity](paley-shared-signs.md)
+rules out one random model for a counterexample. Unrestricted sets remain open.
 
 **2026-12-17 · Lean verifies list safety through 594,658,990 errors at rate 1/4.**
 The [weighted Taylor calculation](weighted-list-profiles.md) adds

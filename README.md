@@ -15,9 +15,171 @@ the [δ* programme guide](docs/wiki/deltastar-programme.md), the
 For human review of the two grand challenges, start with the
 [threshold manuscript](docs/research/proximity-gap/support-rank-thresholds.tex) and
 [Lean reproduction guide](docs/research/proximity-gap/full-prize-review.md).
-Both operational cutoffs have exact finite rank formulas on every supplied smooth
-prize code. The [current results table](PROGRESS.md) lists the fields and rates
-with numerical cutoffs and identifies outstanding production cases.
+The [research log](docs/research/proximity-gap/PROGRESS.md) tracks new bounds and
+the assumptions behind them.
+
+## How close are the two prize solutions?
+
+**17 December 2026** · [Bound tables](https://github.com/SlopDotCash/proximityprize/tree/6a5eb480744a28aea38484179f8521d79c8db39b) · [Updated Lean MCA ceiling](docs/research/proximity-gap/mca-pole-adjacency.md) · [Written list bound](docs/research/proximity-gap/joint-boundary-list.md)
+
+**Both exact thresholds remain open in the general case.** At half rate,
+the written proofs leave **175,236,852** undecided error counts for MCA
+and **172,829,142** for list decoding. The new Lean construction brings
+the uniform MCA failure ceiling down by three errors to **520,093,677**,
+matching the written ceiling.
+
+Lean gives an [exact finite rank test](ArkLib/Research/ProximityGap/RankReview.lean)
+for both challenges on any supplied smooth code. Evaluating it at prize scale
+can be prohibitively expensive. We still need to locate the **first failing
+error count** for each input. A solution must prove safety at the preceding
+count and exhibit failure at the next one.
+
+| Challenge | Gap closed in Lean | Gap closed with written proofs | Gap still open | Proof infrastructure (est.) | Full solution (est.) |
+|---|---:|---:|---:|---:|---:|
+| Mutual correlated agreement (MCA) | 20.95% | 25.86% | **74.14%** | 75–85% | 20–30% |
+| List decoding | 26.41% | 28.64% | **71.36%** | 80–90% | 25–35% |
+
+![Share of the four-rate gap closed in Lean, covered by additional written bounds and still open](docs/research/proximity-gap/prize-gaps-2026-12-17.svg)
+
+The gap columns measure uncertainty between the Johnson radius and capacity.
+The open share uses the strongest written bounds, which include
+arguments with finite computations or geometric steps still to formalize.
+The last two columns are judgment calls. Infrastructure covers definitions,
+reductions, constructions and verification tools. The solution estimate
+reflects the difficulty of the remaining mathematics. Neither estimate predicts
+time to completion.
+
+Since the [14 December snapshot](https://github.com/SlopDotCash/proximityprize/tree/ba61d48da9204a869ffad3d4d20d8e8d58d082c0),
+the four Lean intervals have narrowed by **7,553,385** error counts for
+MCA and **11,813,957** for lists. The corresponding written intervals
+have narrowed by **898,733** and **68,293**. The Lean gains largely bring
+previously written results into the formal proofs. These counts include
+all contributors and overlap, so they should not be added together.
+
+### Bounds by rate and comparison with prior work
+
+The benchmark uses $n=2^{30}$ sites, tolerance $2^{-128}$, every positive
+interleaving width and every smooth domain over a prime field from the
+BLS12-381 scalar prime up to, but excluding, $2^{256}$. Each safe radius is
+the fraction of sites that can be in error while the written bound still holds.
+
+| Rate | First-order reference | MCA safe (relative gain) | MCA gap open | List safe (relative gain) | List gap open |
+|---|---:|---:|---:|---:|---:|
+| 1/2 | 31.010% | 32.117% (+3.57%) | 78.80% | 32.732% (+5.55%) | 77.72% |
+| 1/4 | 53.121% | 54.777% (+3.12%) | 76.20% | 55.848% (+5.13%) | 72.70% |
+| 1/8 | 68.094% | 70.020% (+2.83%) | 71.35% | 71.066% (+4.37%) | 68.48% |
+| 1/16 | 78.189% | 80.108% (+2.45%) | 69.63% | 80.973% (+3.56%) | 66.06% |
+
+The reference is the [Dao–Kominers–Thaler first-order curve](https://opencryptology.org/2026/2056),
+evaluated at each rate in the [literature survey](docs/research/proximity-gap/surveys/2026-11-27-contract-and-literature.md).
+At half rate the written bounds exceed that curve by **1.107 percentage points
+for MCA** and **1.722 points for lists**. Lean alone certifies **31.1693%**
+for MCA (+0.51% relative) and **32.3898%** for lists (+4.45% relative).
+
+Across the four rates, the reference accounts for **13.15%** of the
+Johnson-to-capacity interval. Written safety bounds cover another
+**7.57 percentage points for MCA** and **11.69 for lists**. Failure examples
+exclude **5.14** and **3.80** points respectively at the capacity end.
+These figures compare with one published curve. They do not establish
+a percentage lead over all prior work. For instance, [results up to
+capacity](https://arxiv.org/abs/2609.05870) with fixed positive slack
+do not give an exact cutoff for this finite budget.
+
+On the failure side, the [Al Kindi construction](https://opencryptology.org/2026/2245)
+gives a half-rate list ceiling of 528,482,305 errors at this length using
+the $2^{128}$ budget cap. The [current list construction](docs/research/proximity-gap/grand-list-experiments.md#what-still-needs-a-proof)
+lowers that ceiling by **4,194,338 errors** to 524,287,967.
+
+<details>
+<summary>How the gaps are calculated</summary>
+
+Let $[L,U]$ contain the first failing count. Safety holds through $L-1$ errors
+and failure occurs by $U$. The $U-L$ unresolved tests run from $L$ through
+$U-1$, leaving $U-L+1$ possible first failures. At rate $R$, the
+reference width in errors is $n(\sqrt R-R)$, the distance from $1-\sqrt R$
+to $1-R$ times $n$. Divide the unresolved count by that width to get the open
+share. The four-rate totals divide the sum of the unresolved counts by the
+sum of the widths. The relative gain is the safe radius $(L-1)/n$ divided by
+the first-order reference, minus one.
+
+| Rate | MCA first failure | Unresolved MCA tests | List first failure | Unresolved list tests |
+|---|---:|---:|---:|---:|
+| 1/2 | 344,856,825–520,093,677 | 175,236,852 | 351,458,825–524,287,967 | 172,829,142 |
+| 1/4 | 588,168,623–792,723,457 | 204,554,834 | 599,662,225–794,820,609 | 195,158,384 |
+| 1/8 | 751,833,619–926,941,185 | 175,107,566 | 763,069,706–931,135,489 | 168,065,783 |
+| 1/16 | 860,151,825–1,000,341,505 | 140,189,680 | 869,444,372–1,002,438,657 | 132,994,285 |
+
+See the [written MCA bounds](docs/research/proximity-gap/full-prize-review.md#mca-progress-at-length-230),
+[written list bounds](docs/research/proximity-gap/grand-list-experiments.md#what-still-needs-a-proof)
+and [Lean bounds for both challenges](docs/research/proximity-gap/full-prize-review.md#specific-domain-bounds).
+The [comparison script](scripts/probes/probe_prize_gap_summary.py) checks the
+tables and chart against the two dated revisions. To see the numbers
+at another local revision without changing the chart, run
+`python3 -B scripts/probes/probe_prize_gap_summary.py --compare HEAD`.
+
+The [two designated benchmark primes](docs/research/proximity-gap/full-prize-review.md#earlier-joint-lean-bracket-and-named-benchmark-fields)
+have three exact MCA cutoffs between them. Those separate field-specific
+results do not enter the percentages above. The [earlier 17 December
+chart](docs/research/proximity-gap/bounds-2026-12-17.md) shows the changes
+since the start of the comparison, using its own pinned revision.
+
+</details>
+
+### What to tackle next
+
+1. **MCA safety.** Prove the interpolation ranks and intersection counts
+   for arbitrary received words in Lean. The [intersection multiplicity argument](docs/research/proximity-gap/mca-partial-restoration.md)
+   would add **10,179,229** certified safe errors at half rate. The
+   [root multiplicity estimate](docs/research/proximity-gap/mca-root-discriminant.md)
+   handles one local step. Quarter rate has the widest unresolved interval
+   for both challenges.
+2. **List safety.** The [coupled boundary argument](docs/research/proximity-gap/joint-boundary-list.md)
+   reaches 722,283,000 agreements, adding 9,558 safe errors to the
+   [joint caps result](docs/research/proximity-gap/joint-caps-half.md).
+   Starting from the [tapered Lean bound](docs/research/proximity-gap/graded-list-layers.md),
+   formalizing the full written half-rate argument would certify
+   **3,675,943** more safe errors. Derive the chart ranks from an over-budget
+   list, then handle singular intersections and count the candidates on
+   each surviving component. The [one-fraction estimate](docs/research/proximity-gap/section-interpolation.md)
+   handles proper intersections given smooth local coordinates.
+3. **List sizes within classes.** For a fixed grouping of sites and
+   exponent, the [scalar class bound](docs/research/proximity-gap/fibre-class-separation.md)
+   allows at most 15 classes of size ten or more at 722,350,000 hits.
+   At 722,283,000 hits, Lean permits 17, and at most one class can
+   contain 16 or more candidates. The [unique difference theorem](ArkLib/Research/ProximityGap/Frontier/ListSidon.lean)
+   applies across the whole list, including interleavings. A [fixed set of
+   three eighths of the grid](docs/research/proximity-gap/list-support-caps.md)
+   contains all the common roots of at most ten pairs. Find a small family
+   of such sets covering many pairs and control differences with more roots.
+4. **Earlier failures.** At half rate, extending the
+   [two-anchor MCA construction](docs/research/proximity-gap/mca-dual-prime.md)
+   to its exceptional primes at 3,777 shifts would lower the uniform
+   ceiling by **1,090** errors. A [collision count](docs/research/proximity-gap/mca-balanced-derivative.md)
+   already gives 520,093,667 outside fewer than $2^{104}$ exceptional
+   primes. The [131-root construction](docs/research/proximity-gap/mca-pole-obstruction.md)
+   already attains its limit under the stated restrictions. At the BLS
+   prime, beating the list example at 524,287,870 errors requires
+   going beyond the
+   [three locator models studied so far](docs/research/proximity-gap/arbitrary-pole-centres.md).
+
+### Paley graph conjecture
+
+Estimated completion is **40–55%** for proof infrastructure and **5–10%**
+for the solution. The coding-theory interval has no direct analogue
+here. We need a power saving in the [quadratic character sum](docs/research/proximity-gap/paley-discrepancy-strategy.md)
+for **every** pair of sufficiently large sets.
+
+The [one-generator argument](docs/research/proximity-gap/paley-geometric-adaptive.md)
+requires a product-size condition. The new [two-direction proof](docs/research/proximity-gap/paley-two-directions.md)
+removes that condition for most independent generator pairs, with
+arbitrary rows and columns that expand slowly under those shifts.
+This is a written argument with finite checks. To address arbitrary
+columns, exploit [identities shared by the signs](docs/research/proximity-gap/paley-shared-signs.md)
+in each row. The
+[short-stride example](docs/research/proximity-gap/paley-stride-obstruction.md)
+shows why the moment bounds alone leave room for large bias.
+
+## Library foundation and build
 
 The campaign uses the complete upstream ArkLib library as its canonical foundation,
 including the original library overview below. Lean module and package names remain

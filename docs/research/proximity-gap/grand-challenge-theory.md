@@ -439,6 +439,13 @@ codes and false with constant 1 here (few heads give `s(e+1)` bad scalars), but 
 hidden-derivative proofs give MCA at the cost of one factor `n`. The needed statement is
 `M(e) <= n * poly * L'(e)` with `L'` the list profile of the two-fold interleaved code.
 
+**Update 2026-12-17.** The [syndrome line comparison](pp26-lines.md)
+rules out any fixed polynomial in length, list size and inverse gap
+on arbitrary injective grids. At $k+1$ hits and every larger error
+radius, the factor $n$ holds on smooth cosets and is sharp.
+The same-radius question at more than $k+1$ hits on smooth grids
+remains open.
+
 **D. Classification of degenerate few-head configurations in `F_p`.** For the linear regime:
 prove that pencils with three or four completely split fibres on `mu_n` are pullbacks of
 the characteristic-0 ones when their degree exceeds `C n / log_n p`. This is the transfer

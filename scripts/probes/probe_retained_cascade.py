@@ -2,8 +2,8 @@
 """Retained cascade: exact eighth-rate MCA certificate.
 
 Standard library only. No input data, network, assertions, floating point or
-imports from other probes in the original three profiles. The joint
-profile also checks the exact rational tables in eighth_contact_sections. Lattice engine adapted from in-tree brion_bands.py
+imports from other probes in the original three profiles. The joint,
+offcore and weighted profiles check the exact rational tables in eighth_contact_sections. Lattice engine adapted from in-tree brion_bands.py
 and probe_mca_capped_rank.py; combined-cap ranks from
 probe_mca_quarter_mixed.py. New pricing and full accounting below.
 Default certificate is specified in main below.
@@ -1275,11 +1275,14 @@ def symbolic_ehrhart_controls():
 
 
 PROFILE = "projected"
+PRIMARY_M = 67
 MARKINGS = {
     "retained": 321975000,
     "clipped": 321974982,
     "projected": 321974000,
     "joint": 321942000,
+    "offcore": 321908206,
+    "weighted": 321904953,
 }
 B = BUDGET
 ENTRIES = ((3500, 160, 64), (1170, 57, 16), (560, 32, 10))
@@ -1361,7 +1364,10 @@ def prefix(s):
         )
         v = tuple(F(4 * k**3 * mixed5((h, d, w), e, u), 4320) for e in UNITS)
         require(min(v) > 0, "negative partial summation price")
-        if PROFILE in ("projected", "joint") and entry == ENTRIES[0]:
+        if (
+            PROFILE in ("projected", "joint", "offcore", "weighted")
+            and entry == ENTRIES[0]
+        ):
             contracted = (g[0] + s[0] % 20, g[1], g[2])
             cheaper = first_round_projected(contracted, u)
             require(
@@ -1372,7 +1378,7 @@ def prefix(s):
         nxt = tuple(max(x, y) for x, y in zip(v, envelope))
         bound += dot(subtract(nxt, envelope), g)
         envelope = nxt
-    return exceptional(k, A, (3500, 160, 66)) + ceil(bound)
+    return exceptional(k, A, (*ENTRIES[0][:2], ENTRIES[0][2] + 2)) + ceil(bound)
 
 
 @cache
@@ -1427,17 +1433,18 @@ def eliminated_population(a, b, weight, m):
 
 
 def uniform_profiles():
-    joint = PROFILE == "joint"
+    joint = PROFILE in ("joint", "offcore", "weighted")
+    offcore = PROFILE in ("offcore", "weighted")
     return [
-        ("Primary", 67, 64, 3500, 16, 32, []),
+        ("Primary", PRIMARY_M, 64, ENTRIES[0][0], 16, 32, []),
         ("EarlyH", 121, 119, 4900, 29, 60, [(1171, 1, 3, 4)]),
         (
             "EarlyDI",
             121,
             119,
-            5200 if joint else 5150,
+            AUX[0][0],
             29,
-            61,
+            60 if offcore else 61,
             [(58, 58, 3, 58), (6, 6, 17, 6)],
         ),
         (
@@ -1449,7 +1456,7 @@ def uniform_profiles():
             630,
             [(561, 1, 3, 4), (33, 33, 3, 33), (4, 4, 11, 4)],
         ),
-        ("Peel", 2200, 2112, 341000 if joint else 330000, 528, 1122, [(3, 3, 8, 4)]),
+        ("Peel", 2200, 2112, AUX[2][0], 528, 1118 if offcore else 1122, [(3, 3, 8, 4)]),
         (
             "TallLinear",
             12000,
@@ -1457,7 +1464,10 @@ def uniform_profiles():
             50000000 if joint else 40000000,
             2959,
             6000,
-            [(3, 3, 7, F(15, 2)), (2, 2, 6, F(15) if joint else F(139, 10))],
+            [
+                (3, 3, 7, F(8) if offcore else F(15, 2)),
+                (2, 2, 6, F(15) if joint else F(139, 10)),
+            ],
         ),
         ("TallQuadratic", 12000, 11490, 20000000, 2959, 6213, [(2, 2, 6, 13, 2)]),
         (
@@ -1532,7 +1542,7 @@ def signed_profiles():
     rows["E3x"] = (
         *r[:4],
         13,
-        14 if PROFILE == "joint" else 13,
+        14 if PROFILE in ("joint", "offcore", "weighted") else 13,
         13 * D,
         TALL_START,
         *r[8:12],
@@ -1547,7 +1557,7 @@ def signed_profiles():
     caps = {}
     if PROFILE != "retained":
         selected["E5"] = 3
-    if PROFILE in ("projected", "joint"):
+    if PROFILE in ("projected", "joint", "offcore", "weighted"):
         for name in ("E2b", "E2c"):
             row = rows[name]
             rows[name] = (*row[:7], 1448000000, *row[8:])
@@ -1561,7 +1571,7 @@ def signed_profiles():
         "E6": (400000, 341669, 88270, 963350, 40000000000, 170110, 16440),
         "E5": (400000, 437908, 111653, 953295, 40000000000, 218954, 17469),
     }
-    if PROFILE not in ("projected", "joint"):
+    if PROFILE not in ("projected", "joint", "offcore", "weighted"):
         optimized["E3"] = (
             1000000,
             912499,
@@ -1617,9 +1627,34 @@ def signed_profiles():
         1776,
         4,
     )
-    if PROFILE == "joint":
+    if PROFILE in ("joint", "offcore", "weighted"):
         e5 = rows["E5"]
         rows["E5"] = (*e5[:5], 18, e5[6], 19 * D, *e5[8:])
+    if PROFILE in ("offcore", "weighted"):
+        for name in ("J7", "K7"):
+            row = rows[name]
+            rows[name] = (*row[:7], 8 * D, *row[8:])
+        # Split E1 on its weighted grade and use the E4b source for E4a.
+        er, lr = rows["E1"], rows["E2c"]
+        split = 43 * D // 4 if PROFILE == "weighted" else 21 * D // 2
+        rows["E1low"] = (*er[:7], split, *lr[8:])
+        caps["E1low"] = lr[9] // 2
+        selected["E1low"] = 3
+        rows["E1"] = (*er[:6], split, *er[7:])
+        er, lr = rows["E4a"], rows["E4b"]
+        rows["E4a"] = (*er[:8], *lr[8:])
+        caps["E4a"] = lr[9] // 2
+        qr = rows["Q2"]
+        rows["Q2high"] = (*qr[:4], 11, 12, 11 * D, *qr[7:13], 1720, qr[14])
+        rows["Q2"] = (*qr[:5], 10, *qr[6:])
+    if PROFILE == "weighted":
+        # Changing V only for degree twelve preserves the original
+        # degree-eleven contact schedule and all of its charges.
+        er = rows["E3"]
+        rows["E3"] = (*er[:5], 11, *er[6:])
+        rows["E3twelve"] = (*er[:4], 12, 12, 12 * D, *er[7:11], 2342681, *er[12:])
+        caps["E3twelve"] = caps["E3"]
+        selected["E3twelve"] = 3
     result = []
     for name, row in rows.items():
         if name == "E6":
@@ -1812,7 +1847,9 @@ def check_coverage(caps, rows, fees):
                         for x, y, ww, b, *args in cs:
                             power, eta = args + [1, A - D][len(args) :]
                             if d >= y and w >= ww and (a >= power):
-                                intervals.append((int(b * D), 67 * A - 1, x, 560))
+                                intervals.append(
+                                    (int(b * D), PRIMARY_M * A - 1, x, 560)
+                                )
                     for name, row, zr, U in rows:
                         rw, ra, x, y, dl, dh, lo, hi, *_ = row
                         if (
@@ -1839,7 +1876,7 @@ def check_coverage(caps, rows, fees):
                         for lo, hi, x, y in intervals:
                             if x <= h <= y and lo <= start:
                                 start = max(start, hi + 1)
-                        require(start >= 67 * A, (h, d, w, a, z, start))
+                        require(start >= PRIMARY_M * A, (h, d, w, a, z, start))
                         counts[1] += 1
 
     def small(h, d, w):
@@ -1944,7 +1981,8 @@ def failed_narrow_control():
 def sharpness_controls():
     """Exact dominance and attainability in the projected three-round ledger."""
     require(
-        PROFILE == "projected" and A == MARKINGS["projected"], "fixed price profile"
+        PROFILE in ("projected", "offcore", "weighted") and A == MARKINGS[PROFILE],
+        "fixed price profile",
     )
     largest = [F(0)] * 3
     count = 0
@@ -1988,12 +2026,26 @@ def main():
     parser.add_argument("--agreements", type=int)
     parser.add_argument("--profile", choices=tuple(MARKINGS), default="projected")
     args = parser.parse_args()
-    global A, PROFILE, AUX, AUXILIARIES, TALL_START
+    global A, PROFILE, AUX, AUXILIARIES, TALL_START, ENTRIES, PRIMARY_M
     PROFILE = args.profile
+    PRIMARY_M = 66 if PROFILE in ("offcore", "weighted") else 67
+    ENTRIES = (
+        (3619, 158, 64)
+        if PROFILE == "weighted"
+        else (3607, 158, 64)
+        if PROFILE == "offcore"
+        else (3500, 160, 64),
+        (1170, 57, 16),
+        (560, 32, 10),
+    )
+    AUX = AUXILIARIES = ((5150, 290, 119), (42750, 2878, 1200), (330000, 5277, 2112))
+    TALL_START = 139 * D // 10
+    if args.row and args.row not in {name for name, *_ in signed_profiles()}:
+        parser.error("row absent from selected profile")
     A = MARKINGS[PROFILE] if args.agreements is None else args.agreements
     require(k < A <= n, "agreement range")
     certificates = None
-    if PROFILE == "joint":
+    if PROFILE in ("joint", "offcore", "weighted"):
         if __package__:
             from . import eighth_contact_sections as sections
         else:
@@ -2005,6 +2057,18 @@ def main():
             (341000, 5277, 2112),
         )
         TALL_START = 15 * D
+        if PROFILE in ("offcore", "weighted"):
+            AUX = AUXILIARIES = (
+                (5338, 290, 119),
+                (42750, 2878, 1200),
+                (377360, 5276, 2112),
+            )
+        if PROFILE == "weighted":
+            AUX = AUXILIARIES = (
+                (5353, 290, 119),
+                (42750, 2878, 1200),
+                (381647, 5276, 2112),
+            )
         certificates = sections.verify(
             A,
             signed_profiles(),
@@ -2014,10 +2078,14 @@ def main():
             mixed,
             combined_mixed,
             direct_limit,
+            offcore=PROFILE in ("offcore", "weighted"),
+            weighted=PROFILE == "weighted",
+            prime=P,
         )
     if args.only == "coefficients":
         require(
-            certificates is not None, "select --profile joint for coefficient checks"
+            certificates is not None,
+            "select --profile joint, offcore or weighted for coefficient checks",
         )
         return
     require(BUDGET == 154095187621958656428822154526901524485, "BLS budget")
@@ -2030,6 +2098,18 @@ def main():
         symbolic_ehrhart_controls()
         projected_controls()
         failed_narrow_control()
+        if PROFILE in ("offcore", "weighted"):
+            sections.e1_tail_schedule_controls(
+                A,
+                signed_profiles(),
+                population,
+                compact_rank,
+                direct_limit,
+                mixed,
+                combined_mixed,
+                prefix,
+                B,
+            )
         return
     if args.only == "uniform":
         check_uniform()
@@ -2053,7 +2133,21 @@ def main():
         fees.append(f)
     counts, peak = check_coverage(caps, rows, fees)
     require(sum(counts) == 183828, "shape census")
-    if A == MARKINGS["joint"] and PROFILE == "joint":
+    if PROFILE == "weighted" and A == MARKINGS["weighted"]:
+        require((uc, count) == (16, 18040), ("weighted comparison census", uc, count))
+        require(counts == [98877, 84951], "weighted shape census")
+        require(
+            peak == (154079670539224009268939627684183409292, "direct 272 16 5 1 3"),
+            "weighted maximum bill",
+        )
+    elif PROFILE == "offcore" and A == MARKINGS["offcore"]:
+        require((uc, count) == (16, 18040), "off-core comparison census")
+        require(counts == [98882, 84946], "off-core shape census")
+        require(
+            peak == (154093508411226479031451819198004999490, "direct 197 12 6 1 3"),
+            "off-core maximum bill",
+        )
+    elif A == MARKINGS["joint"] and PROFILE == "joint":
         require((uc, count) == (16, 11120), "joint comparison census")
         require(counts == [98918, 84910], "joint shape census")
         require(
@@ -2086,7 +2180,9 @@ def main():
         n - A + 1,
         "uniform cuts",
         uc,
-        "signed or coefficient cases" if PROFILE == "joint" else "signed comparisons",
+        "signed or coefficient cases"
+        if PROFILE in ("joint", "offcore", "weighted")
+        else "signed comparisons",
         count,
         flush=True,
     )

@@ -81,7 +81,8 @@ def local(t, w, l, v, h, u, b, r):
             (1, 4, 2, 2 * u),
             (1, 3, 1, u + l),
             (1, 2, 2, 2 * b),
-            (1, 1, 1, b + l),
+            # (K - j - ell) + (L - ell) subtracts ell twice.
+            (1, 2, 1, b + l),
             (1, 3, 2, r - ((r - bit) % 2)),
             (2, 5, 2, r + 2 * l),
             (3, 6, 2, 2 * r),
@@ -145,6 +146,14 @@ def gain(C, r):
 def check():
     a.rows = points
     a.gain = gain
+    # The previous independent count gave 203 here. The monomial with
+    # (s,i,j,ell)=(2,0,0,1) has gain 3, not 4, so it contributes one.
+    case = (6, 7, 1, None, 3, 4, 2, 7)
+    direct = sum(
+        (4 - t) * a.rank((t, 7, 1, 4, 2, 7), 6, q.P) for t in range(4)
+    )
+    assert gain((3, 7, 1, 4, 2, 7), (0, 0, 1)) == 3
+    assert local(*case) == mixed.local(*case) == direct == 204
     rng = Random(545)
     nb = nr = 0
     for width in range(1, 13):
@@ -193,6 +202,7 @@ def check():
         assert mixed.sizes(width, L, V, H, U, K, M) == (N, J)
         assert mixed.local(m, width, L, V, H, U, K, M) == R
         assert mixed.local(m, width, L, None, H, U, K, M) == R2
+        assert local(m, width, L, None, H, U, K, M) == R2
     print("24 small box checks")
 
 

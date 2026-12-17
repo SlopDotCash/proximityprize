@@ -133,6 +133,18 @@ def module_components(name):
             index = end
         if index < len(name) and name[index] == ".":
             index += 1
+    # A guillemet-quoted component can carry a path separator or a dot
+    # segment (`MathCollab.«../../evil»`, `MathCollab.«/etc/passwd»`):
+    # joined into a Path it escapes the fetched source tree and the
+    # artifact directory -- an absolute component even discards the
+    # prefix -- so the verifier would read and compile a file outside
+    # the pinned external checkout and write its olean outside the
+    # output directory. An empty component names no module either.
+    if not parts or any(
+            not part or part in (".", "..")
+            or "/" in part or "\\" in part or "\x00" in part
+            for part in parts):
+        raise ValueError(f"invalid module name: {name!r}")
     return parts
 
 

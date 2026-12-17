@@ -6,7 +6,7 @@ Authors: Quang Dao
 Adapted from Verified-zkEVM/ArkLib at d7811c6469f4692296144a1a3818d6d85a198cde.
 -/
 
-import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.FreeThreshold
+import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner
 
 /-!
 # Free persistence threshold acceptance cases

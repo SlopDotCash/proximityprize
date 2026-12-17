@@ -31,6 +31,68 @@ $n\ge k+2s+3$, take $v$ to be the indicator of $s+3$ sites and
 $u=-xv$. The pair has $d=s+2$ extra dimensions. At $e=s+2$ the zero
 decoder gives at least $s+3$ bad scalars. The [finite check](../../../scripts/probes/probe_shifted_pair_rank.py)
 replays this at $s=3$ on nine fields. No prize endpoint changes.
+## 2026-12-17 · Fixed-word rank does not pass to the two independent cuts
+
+[Four and six sites](fixed-word-prolongation.md#why-independent-cuts-lose-the-word)
+give stable parent and child dimensions $(2,1,0)$ and $(3,1,0)$.
+In the latter example both child spaces are nontrivial. The projection
+bound is valid on the marked list itself. Independent cuts need not
+preserve its word equations. The unlifted Pascal contraction survives.
+
+## 2026-12-17 · Repeated grid poles restrict moving cofactors at BLS
+
+The [two-jet bound](moving-cofactor.md) rules out overflow on 256 sites
+with a repeated grid pole, nonzero corrected value there and at most
+5,093,564 cofactor jet pairs. This includes monic cubics with all roots
+in one 256-element alphabet. On 512 sites, linear cofactors with a zero
+pole and a repeated grid pole of nonzero corrected value cannot overflow
+using only 68-subsets with at most sixteen unpaired roots. With
+opposite double poles and nonzero corrected values at both poles,
+the combined cost of all supports with at most three or at least 25
+antipodal pairs stays below budget. Overflow needs at least one support with four through 24 pairs.
+Other denominators and those intermediate cases remain open.
+
+## 2026-12-17 · Subtracting predictable poles does not force a proper determinant
+
+For [the contact observable](contact-observable.md), $H=z^2-Y_3^3$
+gives rank one or zero in the unmasked test. Even with the prescribed
+mask, $H=z^2-X$ yields a short recurrence at the 722 million window.
+These examples obstruct a universal properness proof. They need not
+occur among the actual residuals.
+## 2026-12-17 · Singleton lists on one line can give every boundary label
+
+The [explicit eight-site grid](pp26-lines.md) has list size three at
+three errors and a received line with 56 bad scalars. Each successful
+fold has a singleton list and no five sites have a joint explanation.
+Even a cover by arbitrary affine codeword lines needs exactly 14 lines.
+At half rate generic grids can separate the two counts exponentially
+at gap $1/n$. The factor-of-length bound at this gap holds for smooth
+cosets.
+
+## 2026-12-17 · Three restored derivative powers can be too few
+
+In [partial restoration](mca-partial-restoration.md) with 20 delayed
+divisions and initial order 121, order six of the primary factor and
+one of the remaining factor meet the exact initial requirement.
+Restoring three powers permits a product of orders of just 96,
+short of the required 101. Four suffice at every positive order.
+The [Lean control](../../../ArkLib/Research/ProximityGap/Frontier/McaPartialRestoration.lean)
+checks both claims about this inequality. Separately the fixed
+index-five, degree-16 signed comparison loses positivity when A
+falls by 111. Neither test exhibits an unsafe word.
+
+## 2026-12-17 · The primary count runs out before the signed comparisons
+
+In the [full variation calculation](mca-full-variations.md) hold
+the height 6469 and all other choices fixed. At 728,959,976
+agreements the primary surplus is −439248767186. The signed
+comparisons still have slack there. The first one to fail as the
+agreement count decreases has index six, degree and height 16,
+third exponent one and site order 12. Its surplus goes from
+2353273154489606950 to −13007046310734323106 between 728,959,599
+and 728,959,598 agreements. These tests only rule out extending
+the fixed numerical certificate by substitution.
+
 ## 2026-12-17 · The cubic norm height cannot bound coefficient energy
 
 The [order-16 quartet](pp26-sharpheight.md#the-unrestricted-four-row-bound-and-its-limitation)
@@ -159,6 +221,26 @@ A separate failure in the first iterated overlap calculation came
 from evaluating slopes per grid tick at unscaled coordinates.
 The [corrected check](iterated-sublists.md) verifies the interpolants
 at their defining vertices. Only the corrected thresholds are used.
+
+## 2026-12-17 · Counting signs and correlated strides
+
+The [quarter-target count](mca-quarter-slots.md) requires 207,737
+distinct sign slots in its counting model. The 21st extra agreement
+would permit only 199,728. At [one prime](mca-pole-obstruction.md), arbitrary observations on both pole fibres still cannot supply that agreement for the external evaluation construction.
+For Paley, the [short-stride model](paley-stride-obstruction.md)
+matches the moment bounds while allowing large row correlations
+on each individual arc. It lacks the shared-row sign identities of
+an actual Paley matrix.
+
+## 2026-12-14 · Two limits on counting arguments
+
+The [constant-seven mask count](mca-pole-limit.md) falls short of
+gain 21 even with the best 99,864 patterns under its uniform
+two-value charge. Other target choices and a count of actual values
+remain possible. For Paley, a [rational construction](paley-corner-obstruction.md)
+retains density $1/8$ under the corner restrictions. Iterating those
+restrictions alone misses the prime-field input needed for a power saving.
+
 ## 2026-12-14 · Two limits of the derivative product estimate
 
 In the [projected volume formula](mca-derivative-products.md) §3

@@ -39,6 +39,11 @@ its generated index imports the retained campaign modules. `ArkLibTest` owns
 `ArkLib.Tests.*` and remains the `lake test` driver. The existing target IDs are
 kept for command compatibility; the source paths now share one Lean root.
 
+The [affine combiner extension](../../ArkLib/Extensions/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner.lean)
+re-exports the free threshold, monomial count, relative fold and round checks.
+Use this focused import in the affine combiner tests. The individual downstream
+paths exceed the acceptance clients’ 100-character line limit.
+
 Research and acceptance clients can import the library. Production modules
 cannot import research or tests. Existing mathematical declaration namespaces,
 including `ProximityPrize.*`, remain intact; Lean import paths follow the new
