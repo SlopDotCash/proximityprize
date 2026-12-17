@@ -4707,6 +4707,13 @@ import ArkLib.Research.ProximityGap.Frontier._S16L22NecessityAudit
 import ArkLib.Research.ProximityGap.Frontier._S16L23CollaborativeDictionary
 import ArkLib.Research.ProximityGap.Frontier._S16L24BandAccident
 import ArkLib.Research.ProximityGap.Frontier._S16L24WindowNormDescent
+import ArkLib.Research.ProximityGap.Frontier._S16L27PinnedMcaChain
+import ArkLib.Research.ProximityGap.Frontier._S16L27PinnedMcaConstants
+import ArkLib.Research.ProximityGap.Frontier._S16L27PinnedMcaCount
+import ArkLib.Research.ProximityGap.Frontier._S16L27PinnedMcaIncidence
+import ArkLib.Research.ProximityGap.Frontier._S16L27PinnedMcaProduction
+import ArkLib.Research.ProximityGap.Frontier._S16L27PinnedMcaStage
+import ArkLib.Research.ProximityGap.Frontier._S16L27PinnedMcaTests
 import ArkLib.Research.ProximityGap.Frontier._S2NonSymTower
 import ArkLib.Research.ProximityGap.Frontier._S2PuncturedJohnsonDischarge
 import ArkLib.Research.ProximityGap.Frontier._SAC01SignedPunctureSupportNoGo
