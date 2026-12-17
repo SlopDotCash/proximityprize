@@ -13,14 +13,14 @@ public import ArkLib.Interactive.Choreo.Soundness
 public import ArkLib.Interactive.Security.Implications.BadEvents
 public import ArkLib.Extensions.ProofSystem.Whir.Spec.Interaction.Constraints
 public import ArkLib.Extensions.ProofSystem.Whir.Spec.Interaction.Protocol
-public import ArkLib.Extensions.ProofSystem.Whir.Spec.Shared.Collision
+public import ArkLib.Extensions.ProofSystem.Whir.Spec.Interaction.Shift
 public import ArkLib.Extensions.ProofSystem.Whir.Spec.Shared.Soundness
 
 /-! # WHIR round-by-round soundness from challenge bounds
 
 The out-of-domain collision and final query estimates follow from finite counts. The
-sumcheck and shift estimates remain explicit hypotheses. Each round uses only the
-estimates for the challenges it runs.
+shift estimate uses uniqueness outside the collision event and the power-batch root
+bound. The sumcheck estimate remains an explicit hypothesis.
 -/
 
 @[expose]
@@ -155,6 +155,61 @@ def FinalChallengeBound : Prop :=
 end Challenges
 
 open ReedSolomon in
+/-- The shift probability bound follows from the nearby list and out-of-domain uniqueness.
+Choose candidates before the shift scalar and retain all query repetitions. -/
+theorem shift_challenge_spec [Fintype F] [SampleableType F] : ShiftChallengeBound F degZ degX := by
+  intro log_order num_vars _ _ domain k t δ δ' ℓ _ h_list statement α f g z0 y0 h_state h_ood
+  classical
+  let D := domain.subdomain k
+  let m := num_vars - k.val
+  let I := Fin (2 ^ (log_order - k.val))
+  let u := ProximityGap.iteratedFoldWord domain f k α
+  let W := Utils.foldWeight statement.weightPolynomial.val α
+  let C := constrainedCode D m W statement.target
+  let R : Set (I → F) := ReedSolomon.code (D : I ↪ F) (2 ^ m)
+  let L := Code.closeCodewordsRel R g δ'
+  let T := (Set.toFinite L).toFinset
+  let a := fun v ↦ checkSum (codewordMle D m v) W - statement.target
+  let b := fun v ↦ (codewordMle D m v).eval (powPoint m z0) - y0
+  refine shift_prob t δ ℓ u C T a b _ h_state ?_ ?_ ?_ ?_
+  · have hh : (L.ncard : ℝ) ≤ ℓ :=
+      (Code.isListDecodable_iff_forall_ncard_le.mp h_list g).2
+    rw [Set.ncard_eq_toFinset_card L (Set.toFinite L)] at hh
+    exact_mod_cast hh
+  · intro v hv ha
+    have hv' := (Set.toFinite L).mem_toFinset.mp hv
+    apply (codewordMle_constraint D (Code.mem_closeCodewordsRel_iff.mp hv').1 W
+      statement.target).mpr
+    exact sub_eq_zero.mp ha
+  · intro v hv w hw hvb hwb
+    by_contra hne
+    exact h_ood ⟨v, (Set.toFinite L).mem_toFinset.mp hv, w, (Set.toFinite L).mem_toFinset.mp hw,
+      hne, (sub_eq_zero.mp hvb).trans (sub_eq_zero.mp hwb).symm⟩
+  · intro rs γ h
+    let vals := fun i ↦ u (rs i)
+    let next := nextStatement domain k statement statement.target α z0 y0 rs γ vals
+    have hclose :
+        δᵣ(g, constrainedCode D m
+          (Utils.foldWeight (n := m) next.weightPolynomial.val (Fin.elim0 : Fin 0 → F))
+          next.target) ≤ δ' := by
+      simp only [roundLanguage, Set.mem_ofPred_eq, ProximityGap.iteratedFoldWord_zero,
+        Domain.CosetFftDomain.subdomain_zero_eq_self] at h
+      exact h
+    obtain ⟨v, hv, hd⟩ := (Code.relCloseToCode_iff_relCloseToCodeword_of_minDist g δ').mp hclose
+    have hvR : v ∈ ReedSolomon.code (D : I ↪ F) (2 ^ m) := by
+      obtain ⟨hr, _⟩ := hv
+      exact hr
+    have hvL : v ∈ T := by
+      refine (Set.toFinite L).mem_toFinset.mpr (Code.mem_closeCodewordsRel_iff.mpr ⟨hvR, ?_⟩)
+      exact_mod_cast hd
+    refine ⟨v, hvL, ?_⟩
+    have hw := (codewordMle_constraint D hvR _ _).mp hv
+    change checkSum _ _ = _ at hw
+    rw [checkSum_fold_zero] at hw
+    exact (checkSum_shift domain k statement α v hvR z0 y0 rs γ vals).symm.trans
+      (sub_eq_zero.mpr hw)
+
+open ReedSolomon in
 /-- The final polynomial, if it can pass at all, gives a constrained word. A far
 input must differ from that word at enough positions for the sampling estimate. -/
 theorem final_challenge_spec : FinalChallengeBound F degZ degX := by
@@ -168,7 +223,6 @@ theorem final_challenge_spec : FinalChallengeBound F degZ degX := by
   unfold weightConstraint toWeightAssignment
   simp only [eval_foldWeight]
   exact h.2
-
 
 section Verifier
 
@@ -336,7 +390,6 @@ theorem sumcheckRound_rbrSoundness
 
 /-- Round-by-round soundness of the fold round (Theorem 5.2 items 2 and 3 of [ACFY24b]). -/
 theorem foldRound_rbrSoundness
-    (hShift : ShiftChallengeBound F degZ degX)
     [NeZero degZ] [NeZero degX]
     (domain : Domain.SmoothCosetFftDomain log_order F)
     (k : Fin (num_vars + 1))
@@ -364,7 +417,7 @@ theorem foldRound_rbrSoundness
       refine ⟨oodCollision_probability (domain.subdomain k) (num_vars - k) δ' ℓ
         h_list g, fun z0 h_ood ↦ ?_⟩
       intro y0
-      exact ⟨hShift domain k t δ δ' ℓ h_domain h_list x.1.1 x.1.2 x.2 g z0 y0
+      exact ⟨shift_challenge_spec domain k t δ δ' ℓ h_domain h_list x.1.1 x.1.2 x.2 g z0 y0
         h_x h_ood, fun _ _ ↦ trivial⟩)
     fun x _ tr _ h_out ↦ ?_
   obtain ⟨⟨statement, α⟩, f⟩ := x
@@ -439,7 +492,6 @@ noncomputable def whirError (params : FoldingParams num_vars) (δ ℓ err : ℕ 
 /-- Round-by-round soundness of a WHIR iteration. -/
 theorem iteration_rbrSoundness
     (hSumcheck : SumcheckChallengeBound F degZ degX)
-    (hShift : ShiftChallengeBound F degZ degX)
     [NeZero degZ] [NeZero degX]
     (domain : Domain.SmoothCosetFftDomain log_order F)
     (k : Fin (num_vars + 1))
@@ -471,7 +523,7 @@ theorem iteration_rbrSoundness
     (εTail := foldError log_order k t (num_vars - k) δ ℓ')
     (fun j ↦ sumcheckRound_rbrSoundness hSumcheck domain j δ ℓ err h_domain (h_list j) (h_mca j)
       (h_rate j))
-    (foldRound_rbrSoundness hShift domain k t δ δ' ℓ' h_domain h_list')
+    (foldRound_rbrSoundness domain k t δ δ' ℓ' h_domain h_list')
 
 /-- Round-by-round soundness of the last WHIR iteration. -/
 theorem lastIteration_rbrSoundness
@@ -508,7 +560,6 @@ theorem lastIteration_rbrSoundness
 /-- Round-by-round soundness of WHIR (Theorem 5.2 of [ACFY24b]). -/
 theorem whir_rbrSoundness
     (hSumcheck : SumcheckChallengeBound F degZ degX)
-    (hShift : ShiftChallengeBound F degZ degX)
     [NeZero degZ] [NeZero degX]
     (domain : Domain.SmoothCosetFftDomain log_order F)
     (params : FoldingParams num_vars)
@@ -576,7 +627,7 @@ theorem whir_rbrSoundness
         (numVarsRec num_vars params.num_sumcheck_rounds (i + 1))
         (δ i) (ℓ i) (err i) (ℓ (i + 1)))
     (fun i ↦
-      iteration_rbrSoundness hSumcheck hShift
+      iteration_rbrSoundness hSumcheck
         (subdomainRec domain params.num_sumcheck_rounds i)
         ⟨params.num_sumcheck_rounds i, params.num_sumcheck_rounds_lt (round := i.castSucc)⟩
         (params.num_queries i) (δ i) (δ (i + 1)) (ℓ i) (ℓ (i + 1)) (err i) (h_round i)

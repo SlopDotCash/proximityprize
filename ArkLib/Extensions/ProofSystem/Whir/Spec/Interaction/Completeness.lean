@@ -190,40 +190,6 @@ theorem fold_encode
     rw [iteratedFoldWord_eq_evalOnPoints_powAlgHom (g := g) (encode_eq_evalOnPoints domain g),
       encode_eq_evalOnPoints, foldMle_eq_subst]
 
-omit [DecidableEq F] in
-private theorem sum_eqTilde_mul_eval
-    (g : F⦃≤ 1⦄[X Fin num_vars]) (x : Fin num_vars → F) (c : F) :
-    ∑ b : Fin num_vars → Fin 2, g.val.eval (b : Fin num_vars → F) *
-      (c * eqTilde x (b : Fin num_vars → F)) = c * g.val.eval x := by
-  have h := aeval_multilinear_eq_sum_eqTilde g.property x
-  rw [aeval_def, Algebra.algebraMap_self, eval₂_id] at h
-  rw [h, mul_sum]
-  refine sum_congr rfl fun b _ ↦ ?_
-  have hsym : eqTilde x (b : Fin num_vars → F) = eqTilde (b : Fin num_vars → F) x :=
-    eqPolynomial_symm x _
-  rw [hsym, RingHom.id_apply]
-  ring
-
-omit [DecidableEq F] in
-/-- The extra equality terms in the weight polynomial contribute exactly the out-of-domain
-evaluation and the queried values, with their prescribed powers of the challenge. -/
-private theorem sum_shift_terms {t : ℕ}
-    (g : F⦃≤ 1⦄[X Fin num_vars]) (z0 : F) (zs : Fin t → F) (γ : F) :
-    ∑ b : Fin num_vars → Fin 2, g.val.eval (b : Fin num_vars → F) *
-      (∑ i : Fin (t + 1), γ ^ (i.val + 1) *
-        ∏ j : Fin num_vars, ((Fin.cases z0 zs i ^ 2 ^ j.val) * (b j).val +
-          (1 - Fin.cases z0 zs i ^ 2 ^ j.val) * (1 - ((b j).val : F)))) =
-    γ * g.val.eval (powPoint num_vars z0) +
-      ∑ j : Fin t, γ ^ (j.val + 2) * g.val.eval (powPoint num_vars (zs j)) := by
-  simp only [mul_sum]
-  rw [sum_comm]
-  have h (i : Fin (t + 1)) := sum_eqTilde_mul_eval g
-    (powPoint num_vars (Fin.cases z0 zs i)) (γ ^ (i.val + 1))
-  simp only [eqTilde_eq_prod, powPoint] at h
-  simp_rw [h]
-  rw [Fin.sum_univ_succ]
-  simp
-
 /-- The honest fold keeps the relation (Claim 4.15 of [ACFY24b]). -/
 theorem honest_foldRound
     [NeZero degZ] [NeZero degX]

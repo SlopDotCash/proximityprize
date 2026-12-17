@@ -7,7 +7,7 @@ module
 
 public import ArkLib.Data.Finset.QueryCount
 public import ArkLib.Data.Probability.Instances
-public import ArkLib.Extensions.ProofSystem.Whir.Spec.Shared.Transition
+public import ArkLib.Extensions.ProofSystem.Whir.Spec.Shared.Soundness
 
 /-! # WHIR encoding, weight constraints and sampled agreement -/
 
@@ -124,5 +124,44 @@ theorem eval_foldWeight
     · simp
     · rw [eval_X]
       rfl
+
+omit [DecidableEq F] in
+/-- The multilinear extension chosen by the out-of-domain test is multilinear. -/
+theorem codewordMle_multilinear
+    (D : Domain.SmoothCosetFftDomain log_order F)
+    {v : Fin (2 ^ log_order) → F}
+    (hv : v ∈ ReedSolomon.code (D : Fin (2 ^ log_order) ↪ F) (2 ^ num_vars)) :
+    codewordMle D num_vars v ∈ F⦃≤ 1⦄[X Fin num_vars] := by
+  rw [codewordMle, dite_eq_left hv]
+  exact (mem_restrictDegree_iff_degreeOf_le _ _).mpr fun _ ↦ degreeOf_linearMvExtension_le
+
+omit [DecidableEq F] in
+/-- A codeword meets a WHIR weight constraint exactly when its decoded polynomial does. -/
+theorem codewordMle_constraint
+    (D : Domain.SmoothCosetFftDomain log_order F)
+    {v : Fin (2 ^ log_order) → F}
+    (hv : v ∈ ReedSolomon.code (D : Fin (2 ^ log_order) ↪ F) (2 ^ num_vars))
+    (w : MvPolynomial (Fin (num_vars + 1)) F) (σ : F) :
+    v ∈ constrainedCode D num_vars w σ ↔ weightConstraint (codewordMle D num_vars v) w σ := by
+  rw [codewordMle, dite_eq_left hv]
+  rw [Subsingleton.elim (fun a b : Fin (2 ^ log_order) ↦ Classical.propDecidable (a = b))
+    (inferInstance : DecidableEq (Fin (2 ^ log_order)))]
+  exact ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨hv, h⟩⟩
+
+/-- Weighted sum over the Boolean cube, with the first variable set to the polynomial value. -/
+noncomputable def checkSum
+    (g : MvPolynomial (Fin num_vars) F) (w : MvPolynomial (Fin (num_vars + 1)) F) : F :=
+  ∑ b : Fin num_vars → Fin 2, w.eval (toWeightAssignment g b)
+
+omit [DecidableEq F] in
+/-- With no challenges, the weight gives the original sum. -/
+theorem checkSum_fold_zero
+    (g : MvPolynomial (Fin num_vars) F) (w : MvPolynomial (Fin (num_vars + 1)) F) :
+    checkSum g (Utils.foldWeight w (Fin.elim0 : Fin 0 → F)) = checkSum g w := by
+  refine sum_congr rfl fun b _ ↦ ?_
+  have h := eval_foldWeight w (Fin.elim0 : Fin 0 → F) (g.eval (b : Fin num_vars → F))
+    (b : Fin num_vars → F)
+  simp only [Nat.not_lt_zero, ↓reduceDIte, Nat.sub_zero] at h
+  exact h
 
 end Whir.Spec
