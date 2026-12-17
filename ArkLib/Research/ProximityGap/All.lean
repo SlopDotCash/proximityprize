@@ -1353,6 +1353,7 @@ import ArkLib.Research.ProximityGap.Frontier.PrimitiveSaturatedStar
 import ArkLib.Research.ProximityGap.Frontier.Prize407EntropyPinSynthesis
 import ArkLib.Research.ProximityGap.Frontier.PrizeBundles
 import ArkLib.Research.ProximityGap.Frontier.PrizeCascade
+import ArkLib.Research.ProximityGap.Frontier.PrizeCastelnuovo
 import ArkLib.Research.ProximityGap.Frontier.PrizeCeilingFermat
 import ArkLib.Research.ProximityGap.Frontier.PrizeCeilingPrimes
 import ArkLib.Research.ProximityGap.Frontier.PrizeCeilingProperPowers
@@ -1369,6 +1370,7 @@ import ArkLib.Research.ProximityGap.Frontier.PrizeGaloisRank
 import ArkLib.Research.ProximityGap.Frontier.PrizeHeightloss
 import ArkLib.Research.ProximityGap.Frontier.PrizeInstancePaleySpectrum
 import ArkLib.Research.ProximityGap.Frontier.PrizeLiftJets
+import ArkLib.Research.ProximityGap.Frontier.PrizeMaximalSupport
 import ArkLib.Research.ProximityGap.Frontier.PrizeNextSplit
 import ArkLib.Research.ProximityGap.Frontier.PrizePigeonhole
 import ArkLib.Research.ProximityGap.Frontier.PrizeRegimeDCEnergyBridge

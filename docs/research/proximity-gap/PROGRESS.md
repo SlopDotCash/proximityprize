@@ -42,6 +42,16 @@ certificates. Lean proves local inequalities in each argument.
 | MCA | 1/8 | 751,741,825 | 199,888 | [Sparse derivatives](pp26-cascade.md) |
 | MCA | 1/16 | 860,030,152 | 48,327 | [Entry-specific charges](pp26-clips.md) |
 
+**2026-12-17 · A shorter received word from the locator parameter.**
+At the half-rate BLS predecessor, [interpolating entire locator fibres](pp26-maximal-support.md)
+retains every message on a common quotient even when the parameter
+fields differ. A largest complete polynomial subspace controls the
+exceptional labels. At combined dimension 133 this forces intrinsic
+locator degree at least $s+7$, where $s$ is the affine locator dimension.
+This explains why the [sharp abstract products](pp26-castelnuovo.md)
+cannot supply the corresponding list. Lean checks the subspace
+implication and finite comparisons. The quotient descent is written.
+
 **2026-12-17 · Both outer half-rate dimension pairs excluded.**
 At 549,453,955 agreements, [bounds on rational pencil chains](pp26-curvature.md)
 exclude $(61,72)$ for a list above the BLS budget. [Component ranks
