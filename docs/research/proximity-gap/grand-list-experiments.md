@@ -179,7 +179,7 @@ the current formal intervals are in [the staircase bracket](staircase-lists.md).
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 351,449,267 | 524,287,967 |
+| 1/2 | 351,458,825 | 524,287,967 |
 | 1/4 | 599,662,225 | 794,820,609 |
 | 1/8 | 763,069,706 | 931,135,489 |
 | 1/16 | 869,444,372 | 1,002,438,657 |
@@ -191,6 +191,8 @@ covers 268 cases. The rank and geometry argument is written. Lean checks
 local grade inequalities and the earlier marked-contact comparison.
 [Simultaneous caps and switching moment estimates](joint-caps-half.md)
 add **442** more errors to the safe range, reaching **351,449,266**.
+[Keeping the same grade in both boundary estimates](joint-boundary-list.md)
+adds **9,558** more and reaches **351,458,824** safe errors.
 
 At rates $1/8$ and $1/16$ the [boundary of the retained graph](pp26-terminal.md)
 gives smaller populations at 310,672,158 and 204,297,453 agreements.
