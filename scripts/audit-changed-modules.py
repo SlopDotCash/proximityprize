@@ -722,6 +722,13 @@ def main() -> int:
     where.add_argument("--keep", help="directory used in place and kept for the next run, "
                                       "which then compiles only what changed or failed")
     def positive(text: str) -> int:
+        # int() also reads "4_0" (as 40), "+4", surrounding whitespace
+        # and non-ASCII digits, so a mistyped --jobs or --timeout was
+        # silently reinterpreted instead of refused. Require the plain
+        # decimal spelling the help text shows.
+        if not text.isascii() or not text.isdigit():
+            raise argparse.ArgumentTypeError(
+                "must be a plain decimal integer")
         value = int(text)
         if value < 1:
             raise argparse.ArgumentTypeError("must be at least 1")
