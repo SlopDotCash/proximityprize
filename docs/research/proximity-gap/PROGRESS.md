@@ -17,6 +17,16 @@ even with more seeds than field elements. At the boundary the
 attains the full width-two loss over every odd finite field.
 Lean proves both statements at the canonical probability interface.
 
+**2026-12-16 · A bounded quotient for large half-rate lists.**
+At 549,453,955 agreements a list above the BLS budget either has total
+intrinsic degree at least 187 or the message and locator spaces have
+[the same parameter field](common-parameter-constraint.md). In the latter
+case with degree sum at most 186, [descent using common agreements](common-agreement-quotient.md)
+retains every message on a single received word at no more than 202
+sites. At combined affine dimension 133 and degree sum 137, the
+bounds leave two 139-site cases. Lean checks the descent from normalized
+data and the arithmetic tables. The geometric argument remains written.
+
 **2026-12-16 · Two unequal pairs extend the quarter-rate field range.**
 The [paired-target construction](quarter-paired-targets.md) improves the
 MCA upper endpoint by one error to **792,723,456** on an additional field

@@ -265,6 +265,10 @@ import ArkLib.Research.ProximityGap.Frontier.ClosedTwoLinePhase
 import ArkLib.Research.ProximityGap.Frontier.CoarseJetDegree
 import ArkLib.Research.ProximityGap.Frontier.CollinearFreshMultiplicity
 import ArkLib.Research.ProximityGap.Frontier.ColumnBudgetMca
+import ArkLib.Research.ProximityGap.Frontier.CommonAgreementBudget
+import ArkLib.Research.ProximityGap.Frontier.CommonAgreementDescent
+import ArkLib.Research.ProximityGap.Frontier.CommonParameterBudget
+import ArkLib.Research.ProximityGap.Frontier.CommonParameterPencil
 import ArkLib.Research.ProximityGap.Frontier.CommonSectionChart
 import ArkLib.Research.ProximityGap.Frontier.ComplementHodgeWindows
 import ArkLib.Research.ProximityGap.Frontier.ComplementaryListPencil
