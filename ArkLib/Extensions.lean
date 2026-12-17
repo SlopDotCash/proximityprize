@@ -585,6 +585,7 @@ import ArkLib.Extensions.ProofSystem.Whir.Spec.Lenses.OracleContext
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Lenses.OracleStatement
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Lenses.Statement
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Lenses.Witness
+import ArkLib.Extensions.ProofSystem.Whir.Spec.OutOfDomain
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Shared.Soundness
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Shared.Transition
 import ArkLib.Extensions.ProofSystem.Whir.Spec.SingleRound.Composition
