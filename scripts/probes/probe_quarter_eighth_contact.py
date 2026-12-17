@@ -10,14 +10,13 @@ from collections import defaultdict
 from contextlib import contextmanager
 from fractions import Fraction as F
 from math import ceil, lcm
-import resource
 from unittest.mock import patch
 
 import probe_quarter_filtration_extension as prior
 
 if not __debug__:
     raise SystemExit("Run without -O or -OO")
-resource.setrlimit(resource.RLIMIT_AS, (8 << 30, 8 << 30))
+# The imported reserved calculation sets the Linux address-space limit.
 contact, audit = prior.contact, prior.audit
 r, old, q = prior.r, prior.old, prior.q
 n, D, k = prior.n, prior.D, prior.k

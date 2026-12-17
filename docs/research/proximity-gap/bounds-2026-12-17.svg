@@ -31,12 +31,12 @@
 <rect x="735.00" y="132" width="1.00" height="368" fill="#d6dfd9"/>
 <text x="27" y="162" font-size="16" fill="#15363a" font-weight="600" text-anchor="start">List</text>
 <text x="117" y="162" font-size="16" fill="#15363a" font-weight="400" text-anchor="end">1/2</text>
-<rect x="150.00" y="146" width="72.06" height="20" fill="#006f5f"/>
-<rect x="222.06" y="146" width="337.05" height="20" fill="url(#gap)"/>
+<rect x="150.00" y="146" width="72.09" height="20" fill="#006f5f"/>
+<rect x="222.09" y="146" width="337.01" height="20" fill="url(#gap)"/>
 <rect x="559.10" y="144" width="3.00" height="24" fill="#15363a"/>
 <path d="M186.03 149l7 7-7 7-7-7z" fill="#514380" stroke="#faf9f4" stroke-width="1.5"/>
-<text x="833" y="162" font-size="16" fill="#006f5f" font-weight="600" text-anchor="end">+36.95M</text>
-<text x="953" y="162" font-size="16" fill="#814c19" font-weight="600" text-anchor="end">172.84M</text>
+<text x="833" y="162" font-size="16" fill="#006f5f" font-weight="600" text-anchor="end">+36.97M</text>
+<text x="953" y="162" font-size="16" fill="#814c19" font-weight="600" text-anchor="end">172.83M</text>
 <text x="27" y="205" font-size="16" fill="#15363a" font-weight="600" text-anchor="start">List</text>
 <text x="117" y="205" font-size="16" fill="#15363a" font-weight="400" text-anchor="end">1/4</text>
 <rect x="150.00" y="189" width="122.44" height="20" fill="#006f5f"/>
@@ -63,36 +63,36 @@
 <text x="953" y="291" font-size="16" fill="#814c19" font-weight="600" text-anchor="end">132.99M</text>
 <text x="27" y="352" font-size="16" fill="#15363a" font-weight="600" text-anchor="start">MCA</text>
 <text x="117" y="352" font-size="16" fill="#15363a" font-weight="400" text-anchor="end">1/2</text>
-<rect x="150.00" y="336" width="58.61" height="20" fill="#006f5f"/>
-<rect x="208.61" y="336" width="342.31" height="20" fill="url(#gap)"/>
+<rect x="150.00" y="336" width="60.70" height="20" fill="#006f5f"/>
+<rect x="210.70" y="336" width="340.22" height="20" fill="url(#gap)"/>
 <rect x="550.92" y="334" width="3.00" height="24" fill="#15363a"/>
 <path d="M186.03 339l7 7-7 7-7-7z" fill="#514380" stroke="#faf9f4" stroke-width="1.5"/>
-<text x="833" y="352" font-size="16" fill="#006f5f" font-weight="600" text-anchor="end">+30.06M</text>
-<text x="953" y="352" font-size="16" fill="#814c19" font-weight="600" text-anchor="end">175.54M</text>
+<text x="833" y="352" font-size="16" fill="#006f5f" font-weight="600" text-anchor="end">+31.13M</text>
+<text x="953" y="352" font-size="16" fill="#814c19" font-weight="600" text-anchor="end">174.47M</text>
 <text x="27" y="395" font-size="16" fill="#15363a" font-weight="600" text-anchor="start">MCA</text>
 <text x="117" y="395" font-size="16" fill="#15363a" font-weight="400" text-anchor="end">1/4</text>
-<rect x="150.00" y="379" width="99.96" height="20" fill="#006f5f"/>
-<rect x="249.96" y="379" width="398.95" height="20" fill="url(#gap)"/>
+<rect x="150.00" y="379" width="100.03" height="20" fill="#006f5f"/>
+<rect x="250.03" y="379" width="398.88" height="20" fill="url(#gap)"/>
 <rect x="648.91" y="377" width="3.00" height="24" fill="#15363a"/>
 <path d="M215.34 382l7 7-7 7-7-7z" fill="#514380" stroke="#faf9f4" stroke-width="1.5"/>
-<text x="833" y="395" font-size="16" fill="#006f5f" font-weight="600" text-anchor="end">+51.26M</text>
-<text x="953" y="395" font-size="16" fill="#814c19" font-weight="600" text-anchor="end">204.59M</text>
+<text x="833" y="395" font-size="16" fill="#006f5f" font-weight="600" text-anchor="end">+51.30M</text>
+<text x="953" y="395" font-size="16" fill="#814c19" font-weight="600" text-anchor="end">204.55M</text>
 <text x="27" y="438" font-size="16" fill="#15363a" font-weight="600" text-anchor="start">MCA</text>
 <text x="117" y="438" font-size="16" fill="#15363a" font-weight="400" text-anchor="end">1/8</text>
-<rect x="150.00" y="422" width="112.42" height="20" fill="#006f5f"/>
-<rect x="262.42" y="422" width="341.59" height="20" fill="url(#gap)"/>
+<rect x="150.00" y="422" width="112.55" height="20" fill="#006f5f"/>
+<rect x="262.55" y="422" width="341.45" height="20" fill="url(#gap)"/>
 <rect x="604.01" y="420" width="3.00" height="24" fill="#15363a"/>
 <path d="M222.22 425l7 7-7 7-7-7z" fill="#514380" stroke="#faf9f4" stroke-width="1.5"/>
-<text x="833" y="438" font-size="16" fill="#006f5f" font-weight="600" text-anchor="end">+57.65M</text>
-<text x="953" y="438" font-size="16" fill="#814c19" font-weight="600" text-anchor="end">175.17M</text>
+<text x="833" y="438" font-size="16" fill="#006f5f" font-weight="600" text-anchor="end">+57.72M</text>
+<text x="953" y="438" font-size="16" fill="#814c19" font-weight="600" text-anchor="end">175.10M</text>
 <text x="27" y="481" font-size="16" fill="#15363a" font-weight="600" text-anchor="start">MCA</text>
 <text x="117" y="481" font-size="16" fill="#15363a" font-weight="400" text-anchor="end">1/16</text>
-<rect x="150.00" y="465" width="106.74" height="20" fill="#006f5f"/>
-<rect x="256.74" y="465" width="273.58" height="20" fill="url(#gap)"/>
+<rect x="150.00" y="465" width="106.95" height="20" fill="#006f5f"/>
+<rect x="256.95" y="465" width="273.37" height="20" fill="url(#gap)"/>
 <rect x="530.32" y="463" width="3.00" height="24" fill="#15363a"/>
 <path d="M216.78 468l7 7-7 7-7-7z" fill="#514380" stroke="#faf9f4" stroke-width="1.5"/>
-<text x="833" y="481" font-size="16" fill="#006f5f" font-weight="600" text-anchor="end">+54.74M</text>
-<text x="953" y="481" font-size="16" fill="#814c19" font-weight="600" text-anchor="end">140.30M</text>
+<text x="833" y="481" font-size="16" fill="#006f5f" font-weight="600" text-anchor="end">+54.85M</text>
+<text x="953" y="481" font-size="16" fill="#814c19" font-weight="600" text-anchor="end">140.19M</text>
 <rect x="27.00" y="315" width="926.00" height="1" fill="#cdd7d0"/>
 <text x="27" y="524" font-size="14" fill="#15363a" font-weight="400" text-anchor="start">Each row starts at its own Johnson count. One million errors is about 0.093 percentage points of the block.</text>
 </g></svg>

@@ -29,6 +29,85 @@ Lean checks selected implications, with the production counts external.
 [Sampled folds](deep-weighted-stages.md) give separate guarantees
 when the verifier enforces simultaneous replies.
 
+**2026-12-17 · Quarter-rate MCA safety reaches 588,198,622 errors.**
+[A mixed resultant](quarter-sylvester.md) adds **30,000** safe errors
+for all injective grids and all positive widths at the production
+length over primes at least the BLS scalar prime. Two coefficient
+polynomials share a factor. A second discriminant argument bounds
+the sites where their quotient fails to recover the received line.
+Lean verifies local identities, determinant orders and numerical
+implications. The [replay](../../../scripts/probes/probe_quarter_sylvester.py)
+checks the ranks and case partition. The global proof remains written.
+
+**2026-12-17 · The smooth 32-site plane bound reaches 1,370.**
+[Counting Pasch incidences](plane-pasch-flags.md) gives first failures
+at 29 errors for MCA and 31 for lists, dimension two, all positive
+widths and budgets 1,370 through 4,959. An exact replay reduces 218,604
+local profiles to four global alternatives and excludes 1,015 flag
+allocations in the last case. Lean checks the new charge and incidence
+arithmetic. The geometric argument is written.
+
+**2026-12-17 · All four joint-cap column counts are verified in Lean.**
+The [eighth- and sixteenth-rate certificates](joint-column-count.md)
+complete the production dimension checks. Each calculation counts the
+actual tapered support. No operational threshold follows from dimensions alone.
+
+**2026-12-17 · Two improved Lean bounds on the second prime.**
+[Reallocating companion degree and counting how many cores meet at each
+site](received-line-integer-occupancy-reserve.md) proves safety through
+**311,950,000** half-rate MCA errors (+1,660,099) and **531,935,000**
+quarter-rate errors (+69,750) at every positive width. The scalar budgets
+have 19,150,299 and 440,864 to spare. On a smooth domain the quarter-rate
+first failure lies in **[531,935,001, 553,648,129]**.
+
+**2026-12-17 · Nested discriminants with roots at infinity.**
+[The grid theorem](../../../ArkLib/Research/ProximityGap/Frontier/McaGridDiscriminant.lean)
+now derives the total credit from coefficient weights, local splittings
+and normalized valuations. [The leading coefficient](mca-nested-discriminants.md)
+compensates for every pole in the pair count. The six-module audit
+checked 80 declarations with only standard axioms. The half-rate
+first-failure floor of **345,621,825** remains a written result.
+
+**2026-12-17 · Eighth-rate MCA safety reaches 751,851,824 errors.**
+[Combining two marked root budgets](two-root-budget.md) handles the
+last ordinary coefficient. [Counting missing vertical orders](dual-contact-eighth.md)
+improves the fifth-power case and the complete first-failure lower bound
+by **14,953** to **751,851,825** on any injective length-$2^{30}$ grid,
+at every positive width, over every prime at least the BLS scalar prime
+at 128-bit tolerance. Both Python modes pass all 183,828 shapes.
+Lean verifies eleven supporting theorems. The full bound uses written
+geometric arguments and the exact threshold is open.
+
+**2026-12-17 · Contact gives a common Sylvester determinant.**
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/QuarterSylvesterOrders.lean)
+checks three normalized Taylor cancellations, the additional horizontal
+vanishing and ten local resultant bounds over a commutative ring.
+The mixed determinant has orders at least 12 and 18 on the two
+coefficient profiles. A general theorem charges every determinant
+term by a column sum less a row sum. The passage from a received
+line to these coefficient hypotheses remains written.
+
+**2026-12-17 · Half-rate MCA safety reaches 345,621,824 errors.**
+[Clipped factor shares](mca-clipped-rank.md) and
+[nested discriminants](mca-nested-discriminants.md) improve the written
+first-failure floor by 765,000 to **345,621,825** at length $2^{30}$
+on every injective grid, for primes at least the BLS scalar prime,
+all positive widths and tolerance $2^{-128}$. The replay covers seven
+rank rows, fourteen singular cases, fourteen division tests and
+474,380 terminal comparisons. Lean proves the rank sum, the finite
+share argument and the packet and layer credit implications.
+Separately, [partial restoration](mca-partial-restoration.md) now
+has a Lean proof of the coefficient restrictions and stopping
+argument. Interpolation, geometry and the reduction from the full
+MCA problem to these inputs remain written.
+
+**2026-12-17 · Lean counts the columns under a joint high-jet cap.**
+[Two triangular differences](joint-column-count.md) replace two loops over
+exponents. The half- and quarter-rate production column counts and their
+arithmetic surplus tests pass in the kernel. Independent enumeration
+confirms the formula on **6,912** small cases. These are source dimensions.
+The corresponding rank bounds still need to be checked separately.
+
 **2026-12-17 · Weighted contacts add 3,253 safe eighth-rate MCA errors.**
 [One common interpolant](weighted-contact-eighth.md) counts the entire
 family off the ordinary coefficient, even when distinct witnesses hit

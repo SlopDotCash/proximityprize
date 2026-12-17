@@ -1,5 +1,8 @@
 # Compatibility reserves for repeated cofactors
 
+[Integer occupancy](received-line-integer-occupancy-reserve.md) raises
+the quarter-rate endpoint to 531,935,000 safe errors.
+
 The new operational Lean theorem proves P2 quarter-rate MCA safety through
 **531,865,250 errors**, at length `2^30`, dimension `2^28`, tolerance `2^-128`,
 and every positive interleaving width. The actual smooth-domain first-failure

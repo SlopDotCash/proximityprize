@@ -6,7 +6,7 @@ Run with assertions enabled; no optimization output is read.
 """
 
 import argparse
-import resource
+import sys
 from collections import Counter
 from fractions import Fraction as F
 from functools import cache
@@ -15,7 +15,15 @@ from math import ceil
 import probe_mca_quarter_mixed as prior
 
 assert __debug__, "Run without -O"
-resource.setrlimit(resource.RLIMIT_AS, (8 * 1024**3, 8 * 1024**3))
+# Darwin aliases RLIMIT_AS to RLIMIT_RSS and rejects this address-space cap.
+# All quarter-rate audit clients import this module. Apply the limit once.
+if sys.platform.startswith("linux"):
+    import resource
+
+    soft, hard = resource.getrlimit(resource.RLIMIT_AS)
+    limit = min(v for v in (soft, hard, 8 << 30) if v != resource.RLIM_INFINITY)
+    resource.setrlimit(resource.RLIMIT_AS, (limit, hard))
+
 q = prior.q
 n, k, D, B = q.n, q.k, q.D, q.B
 A = 485643104
@@ -259,11 +267,14 @@ def coverage():
     for d, heights in direct_heights.items():
         assert heights == list(range(d, max(heights) + 1))
         print("direct degree", d, "through height", max(heights), flush=True)
-    assert max(direct_heights[11]) == 170
-    assert prefix((170, 11, 4)) + direct(170, 11, 4) <= B
-    assert prefix((171, 11, 4)) + direct(171, 11, 4) > B
+    boundary = LO - 1
+    assert max(direct_heights[11]) == boundary
+    assert prefix((boundary, 11, 4)) + direct(boundary, 11, 4) <= B
+    assert prefix((LO, 11, 4)) + direct(LO, 11, 4) > B
     assert sum(counts.values()) == 64360
-    print("prefix empty", prefix((0, 0, 0)), "prefix boundary", prefix((170, 11, 4)), flush=True)
+    print(
+        "prefix empty", prefix((0, 0, 0)), "prefix boundary", prefix((boundary, 11, 4)), flush=True
+    )
     print(
         "cleared fee",
         cleared_fee(),

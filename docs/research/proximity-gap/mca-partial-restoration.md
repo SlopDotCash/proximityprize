@@ -315,3 +315,21 @@ $10939908\cdot10^{30}$ in the first case and zero in the second.
 These checks take the rank totals and geometric estimates as inputs.
 The rank construction, intersection estimates and global reduction
 of MCA to these alternatives remain written.
+
+### Formal division argument
+
+The [descent lemma](../../../ArkLib/Research/ProximityGap/Frontier/McaDivisionDescent.lean)
+works with finite families and their pairwise differences. At each
+stage choose an origin, divide differences relative to it, then take
+a largest fibre of the high coefficients. The origin may change after
+each restriction. The [coefficient window](../../../ArkLib/Research/ProximityGap/Frontier/McaCoefficientWindow.lean)
+proves that this enforces the next strict cutoff, including windows
+crossing site degree zero. The [delayed section](../../../ArkLib/Research/ProximityGap/Frontier/McaDelayedSection.lean)
+includes the initial restriction, charges each later window and
+forces a stop by positive third degree. Its marked-message theorem
+then gives the product estimate for the same quotient at every
+marked message on the equation. To use (1), take the starting
+family of size at least $p^{\mathrm{net}}$, initial monomial set of
+size N and later covering sets of size $N_i$ after the delay.
+Producing the starting family and evaluating those populations
+remain separate inputs.

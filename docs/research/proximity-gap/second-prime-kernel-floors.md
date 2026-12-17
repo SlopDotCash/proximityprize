@@ -1,5 +1,9 @@
 # Kernel-checked second-prime MCA floors from head removal and anchored determinants
 
+[The new allocation](received-line-integer-occupancy-reserve.md) proves
+311,950,000 safe half-rate errors and 531,935,000 safe quarter-rate
+errors in Lean at every positive width on the second prime.
+
 At length $n=2^{30}$ with bad-label budget $2^{31}$ (the second designated prime), MCA is safe through **310,289,901 errors at half rate** and **529,979,155 errors at quarter rate**, on every injective domain and at every positive interleaving width. Both statements are kernel-checked end to end. They raise the previous kernel-checked floors by 477,401 and 572,155 errors. The written floors 313,250,001 and 534,425,001 of [Second-prime MCA safety from received-line multiplicities](core-multiplicity-mca.md) are not reached. The last section lists the written steps that are still missing. [Lean windows](../../../ArkLib/Research/ProximityGap/Frontier/SecondPrimeWrittenFloors.lean) · [Integer mirror](../../../scripts/probes/p2_written_floors/final_windows.py) · [Frontier search](../../../scripts/probes/p2_written_floors/frontier_search.py)
 
 | Cell | Previous kernel-checked floor | New kernel-checked floor | Written floor | Kernel-checked failure (benchmark subgroup) |

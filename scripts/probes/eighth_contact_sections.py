@@ -425,17 +425,33 @@ def verify(
     *,
     offcore=False,
     weighted=False,
+    dual=False,
     prime=None,
 ):
+    require(
+        not dual or (offcore and not weighted), "two-root profile with off-core checks"
+    )
     require(not weighted or offcore, "weighted profile requires off-core checks")
     # A signed row can use the alternate argument only after *all* checks.
     require(
-        (321904953 if weighted else 321908206 if offcore else 321942000)
+        (
+            321890000
+            if dual
+            else 321904953
+            if weighted
+            else 321908206
+            if offcore
+            else 321942000
+        )
         <= A
         <= 321974000,
         "joint agreement range",
     )
     active = OFFCORE_ROWS if offcore else JOINT_ROWS
+    if dual:
+        # The fourth degree enters the same affine and contact chamber.
+        e6 = next(r for r in OFFCORE_ROWS if r[:2] == ("E6", 5))
+        active = (*active, ("E6", 4, *e6[2:]))
     face_local_checks()
     adjacent_local_checks()
     joint_local_checks()
@@ -444,7 +460,10 @@ def verify(
     if offcore:
         offcore_controls(A, prime, rows, mixed, combined_mixed)
         q2_full_contact_checks(A, prime, rows, population, plainrank)
-    joint_budget_checks(A, active, offcore, weighted)
+    joint_budget_checks(A, active, offcore, weighted, dual)
+    if dual:
+        two_root_controls(population)
+        two_root_checks(rows, population, compact_rank, mixed, prime, A)
     total = 0
     certified = {}
     for name, dd, low, hs, g0, alpha, off, defprice, beta, bd, bcap, ccap in active:
@@ -500,11 +519,15 @@ def verify(
             cost <= old and dd <= (10 if name == "Q2" else 11),
             ("coefficient fee", name, cost, old),
         )
-        certified[name, dd] = (hs, old)
-        use_weights = weighted and name in ("E2d", "E3")
+        extra_on = 0
+        if dual and name in ("E2d", "E3"):
+            extra_on = 558 * ((4 * D + 2) * 9 - 2 * D) + 9 * (n - A + 1)
+        certified[name, dd] = (hs, old, extra_on)
+        use_weights = (weighted or dual) and name in ("E2d", "E3")
         if use_weights:
             require(ccap == 9 * D and g0 == 5 and alpha == 0, "weighted ordinary caps")
-            weighted_ordinary(A, prime, old)
+            if weighted:
+                weighted_ordinary(A, prime, old)
         N, J = population(W, L, V, H, U)
         for h in hs:
             N1, J1 = population(
@@ -559,13 +582,17 @@ def verify(
                     )
                 total += 1
             require(q <= 0 and loss == 0, ("joint zero tail", name))
-    require(total == (374 if offcore else 314), ("joint schedule count", total))
+    require(
+        total == (434 if dual else 374 if offcore else 314),
+        ("joint schedule count", total),
+    )
     print("joint budget:", total, "endpoint/contact schedule checks", flush=True)
 
     require(
         set(certified)
         == {("E2d", 10), ("E3", 11), ("Q2", 10), ("E6", 6), ("E6", 7)}
-        | ({("E6", 5)} if offcore else set()),
+        | ({("E6", 5)} if offcore else set())
+        | ({("E6", 4)} if dual else set()),
         "coefficient domains",
     )
     return certified
@@ -632,7 +659,7 @@ def weighted_ordinary(A, prime, fee):
     )
 
 
-def joint_budget_checks(A, active, offcore, weighted):
+def joint_budget_checks(A, active, offcore, weighted, dual):
     checks = 0
     for name, dd, low, hs, g0, alpha, off, defprice, beta, bd, bcap, ccap in active:
         if offcore and name == "Q2":
@@ -666,6 +693,22 @@ def joint_budget_checks(A, active, offcore, weighted):
             base += lam * (bcap - sum(part) * D)
             # outside + lambda E <= tau max(n/off,lambda/beta).
             bound = base + tau * max(F(n, off), lam / beta)
+            if dual and part == (5,) and name in ("E2d", "E3"):
+                # A noncore site pays all its missing vertical orders.
+                f = WEIGHTED_FLOORS[4]
+                require(
+                    3 * f <= min(WEIGHTED_FLOORS[:4]) and f <= n * beta,
+                    "fifth-power prices",
+                )
+                require(
+                    (diag, cross, lam, bcap) == ([1], [], F(1, 3), 8 * D),
+                    "fifth-power partition",
+                )
+                require(
+                    base == n - A + 2 * D - F(2, 3) * (A - 2 * D) * F(1023, 1024),
+                    "fifth-power mixed moment",
+                )
+                bound = base + F(tau * n, 3 * f)
             require(bound < n, ("joint coefficient exclusion", name, part, bound, n))
             worst = max(worst, (bound, part))
             checks += 1
@@ -682,7 +725,7 @@ def joint_budget_checks(A, active, offcore, weighted):
             n - worst[0],
             flush=True,
         )
-        if ccap is not None and not (weighted and name in ("E2d", "E3")):
+        if ccap is not None and not ((weighted or dual) and name in ("E2d", "E3")):
             penalty = tau * max(F(n, defprice), 1 / beta)
             slack = (g0 - 1) * A - ccap - penalty
             require(slack > 0, ("joint ordinary coefficient root count", name, slack))
@@ -695,7 +738,10 @@ def joint_budget_checks(A, active, offcore, weighted):
                 slack,
                 flush=True,
             )
-    require(checks == (170 if offcore else 225), ("joint global profile count", checks))
+    require(
+        checks == (182 if dual else 170 if offcore else 225),
+        ("joint global profile count", checks),
+    )
 
 
 def offcore_saving(A, es, ds, diag, pairs, cross, lam):
@@ -720,7 +766,7 @@ def offcore_saving(A, es, ds, diag, pairs, cross, lam):
 
 
 def offcore_controls(A, P, rows, mixed, combined_mixed):
-    require(A > 2 * D and 321904953 <= A <= 321974000, "offcore range")
+    require(A > 2 * D and 321890000 <= A <= 321974000, "offcore range")
     for d in range(1, 9):
         for t in range(-2, 3 * d + 2):
             for height in (1, 3, 7, 1023):
@@ -745,7 +791,7 @@ def offcore_controls(A, P, rows, mixed, combined_mixed):
     require(on + off < 3000000000000, "full on/off population price")
     excess_cap = 1000 * (321974000 - A)
     require(
-        0 <= excess_cap <= 70000000 and 18 * D + excess_cap < P and P > D and P > 9,
+        0 <= excess_cap <= 84000000 and 18 * D + excess_cap < P and P > D and P > 9,
         "characteristic guard",
     )
     for name, row, z, U in rows:
@@ -997,4 +1043,198 @@ def q2_full_contact_checks(A, P, rows, population, plainrank):
         "local states; 67 partitions; minimum normalized slack",
         worst,
         flush=True,
+    )
+
+
+TWO_ROOT_ROWS = (
+    (
+        "E3",
+        11,
+        220,
+        11 * D,
+        1000000,
+        912499,
+        240855,
+        2382681,
+        105000000000,
+        443734,
+        40131,
+        3009,
+    ),
+    (
+        "E2d",
+        10,
+        249,
+        1448000000,
+        1000000,
+        911025,
+        242472,
+        2431403,
+        130000000000,
+        443966,
+        40107,
+        3008,
+    ),
+)
+
+
+def root_floor(g):
+    return max(0, g - 2, min(5, g - 1))
+
+
+def two_root_controls(population):
+    den = 1
+    count = 0
+    # The four-coefficient identity yields ord C >= g-2 universally.
+    symbolic = {}
+    for name, power, c in [
+        ("C", 2, 1),
+        ("B", 5, 1),
+        ("E", 4, -1),
+        ("H", 7, -2),
+        ("E", 4, -1),
+        ("H", 7, -2),
+        ("B", 5, -1),
+        ("H", 7, 2),
+        ("E", 4, 2),
+        ("H", 7, 2),
+    ]:
+        symbolic[name, power] = symbolic.get((name, power), 0) + c
+    require(
+        {x: c for x, c in symbolic.items() if c} == {("C", 2): 1},
+        "integral C tail identity",
+    )
+    for g in range(2, 7):
+        for aa in range(g - 1):
+            for ss in range(g - 1 - aa):
+                dd = certificate(chart_rows(ss + 2, g, ((1, 1, 1),)), (aa, ss, 0, 1, 1))
+                den = den * dd // gcd(den, dd)
+                count += 1
+    require(count == 35 and den == 6, ("C finite identity census", count, den))
+    # Independent direct global source counts on all these small supports.
+    controls = 0
+    for H in range(1, 8):
+        for V in range(H + 1):
+            for W in range(1, 6):
+                L = W // 3
+                U = (W + L) // 2
+                rawN = rawJ = 0
+                for c in range(H + 1):
+                    for ss in range(V + 1):
+                        for i in range(W + 1):
+                            for j in range(W // 2 + 1):
+                                for ell in range(L + 1):
+                                    t = ss + i + j + ell
+                                    if (
+                                        c + t <= H
+                                        and t <= V
+                                        and i + 2 * j + 3 * ell <= W
+                                        and j + 2 * ell <= U
+                                    ):
+                                        rawN += 1
+                                        rawJ += t
+                require(
+                    population(W, L, V, H, U) == (rawN, rawJ),
+                    "independent small population and moment",
+                )
+                controls += 1
+    print(
+        "PASS local C identities",
+        count,
+        "denominator",
+        den,
+        "independent source counts",
+        controls,
+    )
+
+
+def two_root_checks(rows, population, compact_rank, mixed, P, agreements):
+    # The separate, stronger branch result is checked at the same
+    # parameters regardless of which larger marking the cascade uses.
+    A = 321627000
+    require(A <= agreements <= 321974000, "two-root marking")
+    BUDGET = P // 2**128
+    require(
+        A == 321627000 and D == 134217727 and n == 1073741824, "production parameters"
+    )
+    counts = 0
+    for name, d, hlo, delta0, m, W, L, V, H, U, i, coef in TWO_ROOT_ROWS:
+        [(_, actual, z, cap)] = [r for r in rows if r[0] == name]
+        require(
+            (actual[0], actual[1], actual[3], actual[7], *actual[8:], z, cap)
+            == (6, 1, 560, 15 * D, m, W, L, V, H, i, 5, 3, U),
+            "two-root source/fee match",
+        )
+        require(
+            actual[4] <= d <= actual[5] and max(actual[6], d * D) == delta0,
+            "two-root degree coverage",
+        )
+        ordinary = i - coef
+        require(
+            0 < coef < i and H - 560 >= max(V, m + 5 * i + W),
+            "slope and affine chamber",
+        )
+        N, J = population(W, L, V, H, U)
+        minimum = None
+        for h in (hlo, 560):
+            NN, JJ = population(W - 6, L - 1, V - d, H - h, U - 3)
+            dim = N - NN
+            require(dim > 0 and NN >= i * dim, "weighted-degree monotonicity")
+            for delta in (delta0, 15 * D):
+                require(delta >= d * D, "true weighted lower bound")
+                # Full infinite contact range: after first q<=0 both ranks vanish.
+                for g in range(5 + ceil(F(m, i)) + 3):
+                    phi = root_floor(g)
+                    q = m + 5 * i - coef - ordinary * g - coef * phi
+                    loss = compact_rank(q, W, L, H, U) - compact_rank(
+                        q - g, W - 6, L - 1, H - h, U - 3
+                    )
+                    val = dim * (
+                        (m + 5 * i - coef) * A
+                        - ordinary * (delta + A - D)
+                        - coef * (delta - 2 * D)
+                    )
+                    val += NN * delta - D * (J - JJ) - n * loss
+                    require(val > 0, ("two-root determinant", name, h, delta, g, val))
+                    item = (F(val, (m + 4 * i) * dim), h, g, delta)
+                    minimum = item if minimum is None else min(minimum, item)
+                    counts += 1
+                require(q <= 0 and loss == 0, "infinite zero tail")
+        expected = (
+            F(
+                7145028516356701848166666008602962124618,
+                111348866038179228773371398370312745,
+            )
+            if name == "E3"
+            else F(
+                2221736160539680763314479563596660356486,
+                34363461031789096998404821462355485,
+            )
+        )
+        require(
+            minimum[0] == expected * F(m + 4 * i - coef, m + 4 * i) - 63000
+            and minimum[0] > 1000,
+            ("literal minimum", name, minimum),
+        )
+        on = 558 * ((4 * D + 2) * 9 - 2 * D) + 9 * (n - A + 1)
+        fee = mixed((560, max(d, 9), 6), (H, V, W), True, L)
+        require(on + fee < BUDGET, ("on/off population charge", name, on, fee))
+        require(24 * D < P and max(H, (m + 5 * i) * A) < P, "characteristic guards")
+        print(
+            name,
+            "minimum normalized margin",
+            minimum,
+            "on",
+            on,
+            "proper fee",
+            fee,
+            "total",
+            on + fee,
+        )
+    require(counts == 264, "two-root comparison census")
+    print(
+        "two-root ordinary coefficient:",
+        counts,
+        "signed endpoint/contact checks; factor branches through A=",
+        A,
     )
