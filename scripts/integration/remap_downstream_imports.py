@@ -75,7 +75,11 @@ def strip_comment_suffix(token: str) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    # allow_abbrev=False: --che must not be silently accepted as --check,
+    # or a truncated flag quietly reports candidates instead of migrating
+    # (or, read the other way, a mistyped flag changes whether this run
+    # writes at all).
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--check", action="store_true", help="Report candidates from the historical map without writing")
     args = parser.parse_args()
     historical = load_json_no_duplicates(ROOT / "scripts/integration/downstream-extensions.json")
