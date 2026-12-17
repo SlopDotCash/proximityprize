@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Second-prime quarter-rate MCA safety through 531,840,292.**
+[Sharing the companion degree](received-line-shared-quarter.md) adds
+**218,419** safe errors in Lean. The 8,589 nonlinear allocation rows
+leave 734 spare scalars. On every smooth second-prime grid at every
+positive width, first failure lies in **[531,840,293, 553,648,129]**.
+The additional shared-loss and tangent-height lemmas are separate from
+the numerical proof.
+
 **2026-12-17 · Smooth sixteen-site cubic MCA narrows to 29–68 labels.**
 [Matching prices](sixteen-cubic-matching-prices.md) reduce the upper
 bound from **71 to 68** at eight errors in characteristic zero or when

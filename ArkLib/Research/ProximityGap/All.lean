@@ -1740,6 +1740,13 @@ import ArkLib.Research.ProximityGap.Frontier.ReceivedLineQuarterAnswer
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLineQuarterSafety
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLineResidualAccounting
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLineSectionCap
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineSharedAccounting
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineSharedHeight
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineSharedLoss
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineSharedPopulation
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineSharedPrice
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineSharedQuarterAnswer
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineSharedQuarterSafety
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLineSurfaceChart
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLineWitnessOrder
 import ArkLib.Research.ProximityGap.Frontier.ReceivedOrderChartFamily
