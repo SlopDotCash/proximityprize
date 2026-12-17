@@ -1,8 +1,8 @@
 {
   "counts": {
-    "files_with_citations": 1743,
+    "files_with_citations": 1744,
     "keys_cited": 101,
-    "total_citation_edges": 2259
+    "total_citation_edges": 2261
   },
   "files": {
     "ArkLib/Commitments/Functional/Basic.lean": [
@@ -4596,6 +4596,10 @@
     "ArkLib/Research/ProximityGap/Frontier/_EtaFrequencyParity.lean": [
       "ABF26"
     ],
+    "ArkLib/Research/ProximityGap/Frontier/_FBGrandLDBox.lean": [
+      "Jo26",
+      "KKH26"
+    ],
     "ArkLib/Research/ProximityGap/Frontier/_FoldedPinBrick1.lean": [
       "GG25",
       "GK16"
@@ -7821,6 +7825,7 @@
       "ArkLib/Research/ProximityGap/Frontier/_B2ExplainingCurveList.lean",
       "ArkLib/Research/ProximityGap/Frontier/_B2StackAgreementWeld.lean",
       "ArkLib/Research/ProximityGap/Frontier/_B2StructuredCloseSetBudget.lean",
+      "ArkLib/Research/ProximityGap/Frontier/_FBGrandLDBox.lean",
       "ArkLib/Research/ProximityGap/Frontier/_GG25CurveDecodNextBrick.lean",
       "ArkLib/Research/ProximityGap/Frontier/_GG25CurveDecodabilityOpener.lean",
       "ArkLib/Research/ProximityGap/Frontier/_W17CurveDecodStitching.lean",
@@ -7896,6 +7901,7 @@
       "ArkLib/Research/ProximityGap/Frontier/_AvD3_ParsevalThresholdS128.lean",
       "ArkLib/Research/ProximityGap/Frontier/_BchksF4_GoodPrimeLinnik.lean",
       "ArkLib/Research/ProximityGap/Frontier/_DeltaStarDefinitive.lean",
+      "ArkLib/Research/ProximityGap/Frontier/_FBGrandLDBox.lean",
       "ArkLib/Research/ProximityGap/Frontier/_KKH26s128ThornerZamanBridge.lean",
       "ArkLib/Research/ProximityGap/Frontier/_PrizeFloorOfBGK.lean",
       "ArkLib/Research/ProximityGap/Frontier/_TZDirichletUnconditional.lean",
