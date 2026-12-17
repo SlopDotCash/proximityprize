@@ -1,5 +1,12 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Written second-prime quarter-rate floor rises to 536,030,001.**
+[Integer head occupancy](integer-head-occupancy.md) adds **10,000** safe
+errors on every injective grid. The exact allocation replay caps the bad
+labels at **2,143,679,119**, leaving **3,804,529** to spare. Lean proves
+the local inequalities. The geometry and full allocation remain written,
+with a gap of **4,189,708** errors to the operational Lean lower bound.
+
 **2026-12-17 · A weighted list estimate over arbitrary fields.**
 [Counting every lifted jet](weighted-pinned-taylor.md#the-regular-price-over-arbitrary-fields)
 divides the regular incidence estimate by the product of the initial

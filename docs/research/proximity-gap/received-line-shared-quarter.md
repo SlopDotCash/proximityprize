@@ -9,8 +9,8 @@ literal second prime `2^30*(2^129+13)+1` satisfies both guards.
 On every smooth domain in that prime, the actual first-failure answer lies in
 **[531,840,293, 553,648,129]**. This adds **218,419** safe errors to the
 [cofactor theorem](received-line-cofactor-quarter.md). The scalar cap
-is **2,147,482,914**, with **734** below the budget `2^31`. The written
-first-failure floor `536020001` remains **4,179,708** errors higher.
+is **2,147,482,914**, with **734** below the budget `2^31`. The [written first-failure floor](integer-head-occupancy.md)
+of **536,030,001** remains **4,189,708** errors higher.
 The exact threshold remains open.
 The newer [BLS-field MCA counts](shifted-cubic-mca.md) have a larger field
 hypothesis and do not supersede this P2 bound.

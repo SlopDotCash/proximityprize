@@ -828,6 +828,7 @@ import ArkLib.Research.ProximityGap.Frontier.ImplicitDerivativeBidegree
 import ArkLib.Research.ProximityGap.Frontier.ImplicitDerivativeNumerator
 import ArkLib.Research.ProximityGap.Frontier.ImprimitiveSpikeStructure
 import ArkLib.Research.ProximityGap.Frontier.IncidenceDevL2Offset
+import ArkLib.Research.ProximityGap.Frontier.IntegerHeadOccupancy
 import ArkLib.Research.ProximityGap.Frontier.IntegerQuadraticHeads
 import ArkLib.Research.ProximityGap.Frontier.IntegerQuadraticPopulation
 import ArkLib.Research.ProximityGap.Frontier.IntegerQuadraticQuarterAnswer
