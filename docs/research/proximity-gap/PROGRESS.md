@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Eight integral identities recover two coefficients at any degree.**
+[Homogeneous rescaling](mca-eighth-integral-rows.md) removes the
+degree limit on the weighted order comparison for Q and R. Lean
+checks the eight recovery forms, extends them by linearity over
+arbitrary commutative rings, and verifies two shorter ordinary
+identities. The change of variables and geometric application are
+written. The numerical eighth-rate bound is unchanged.
+
 **2026-12-17 · Half-rate safety through 346,051,824 errors.**
 [Successive interpolation spaces](mca-polar-compression.md) and
 [one regular estimate per factor](mca-polar-terminal.md) raise the
