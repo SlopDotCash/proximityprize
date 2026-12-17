@@ -1,8 +1,8 @@
 {
   "counts": {
-    "files_with_citations": 1744,
+    "files_with_citations": 1745,
     "keys_cited": 101,
-    "total_citation_edges": 2261
+    "total_citation_edges": 2262
   },
   "files": {
     "ArkLib/Commitments/Functional/Basic.lean": [
@@ -4656,6 +4656,9 @@
     "ArkLib/Research/ProximityGap/Frontier/_RMTBoundedDepthUniversalityNoGo.lean": [
       "ABF26"
     ],
+    "ArkLib/Research/ProximityGap/Frontier/_S16L21ExtensionFieldBaseDomain.lean": [
+      "CS25"
+    ],
     "ArkLib/Research/ProximityGap/Frontier/_SYZ10BCIKS57Chunk1.lean": [
       "BCIKS20"
     ],
@@ -7034,6 +7037,7 @@
       "ArkLib/Extensions/Data/CodingTheory/Connections/ListDecodingAndCA.lean",
       "ArkLib/Research/ProximityGap/CapacityBounds.lean",
       "ArkLib/Research/ProximityGap/CapacityBoundsProofs.lean",
+      "ArkLib/Research/ProximityGap/Frontier/_S16L21ExtensionFieldBaseDomain.lean",
       "ArkLib/Research/ProximityGap/GrandChallenges.lean",
       "ArkLib/Research/ProximityGap/LegacyWorkbench.lean",
       "ArkLib/Research/ProximityGap/ListDecodingConjectureRefutation.lean",
