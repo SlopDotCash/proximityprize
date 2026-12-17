@@ -1,5 +1,12 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Four sites on a line force a plane count of at most 1,361.**
+[Parallel matchings](plane-long-matchings.md) exclude every normalized
+charge through fourteen units in the smooth 32-site budget band.
+Lean checks both coordinate obstructions. The reduction to the
+matching diagrams and the exact incidence inventory are separate.
+This strengthens the long-line case of the 1,367 bound.
+
 **2026-12-17 · Kernel proof of the short-relation bound.**
 [Lean now counts the exceptional powers](dyadic-boxes.md#2-count-bad-extensions-of-a-tuple)
 for actual boxes of integer combinations. At most $24i^2$ exponents
