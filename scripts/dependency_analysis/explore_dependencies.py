@@ -26,9 +26,22 @@ def load_dependencies(json_file: str):
     nodes, so a lookup by either spelling finds the module and
     duplicate spellings merge into one node.
     """
+    def no_duplicate_keys(pairs):
+        # Plain json.load keeps the last duplicate silently, so a graph
+        # with a duplicated "nodes"/"edges" key (e.g. from a bad merge)
+        # explored whichever copy happened to come last.
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(
+                    f"malformed dependency graph: {json_file!r} "
+                    f"(duplicate key {key!r})")
+            result[key] = value
+        return result
+
     with open(json_file, 'r', encoding='utf-8') as f:
         try:
-            data = json.load(f)
+            data = json.load(f, object_pairs_hook=no_duplicate_keys)
         except RecursionError:
             # Report nesting errors through the same path as malformed graphs.
             raise ValueError(
