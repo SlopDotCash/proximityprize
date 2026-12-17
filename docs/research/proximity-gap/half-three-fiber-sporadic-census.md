@@ -60,11 +60,13 @@ finite-field accident (none lifts to `C`). Distinct three-fibre pencils, primes 
 |---|---|---|---|---|---|---|---|
 | distinct three-fibre pencils | 598 | admits | admits | 0 | 0 | 0 | 0 |
 
-So sporadic three-fibre degree-7 pencils occur at `97, 193, 257` and are **gone by `4,001`**,
-staying `0` through `≈2³¹` (each verdict exhaustive over all `52{,}819` dihedral reps). The last
-admitting prime lies in `[257, 4001)`. (`193, 257` are positive — a reported pencil is genuine
-regardless of search completeness; their exact dihedral counts are small and still finishing.) One `p = 97` witness, independently
-verified rank-1:
+Among the tested primes, sporadic three-fibre degree-7 pencils occur only at `97, 193, 257`; each
+of `4,001`, `65,537`, `786,433`, `≈2³¹` admits **none** — and because each verdict is exhaustive
+over all `52{,}819` dihedral reps, "`0`" is a complete statement about that prime. (`193, 257` are
+positive — a reported pencil is genuine regardless of search completeness; their exact dihedral
+counts are small and still finishing.) The census tests specific primes, not an interval: whether
+some configuration admits at an untested prime above `257` is a question about defect norms (next
+section), not settled by this table. One `p = 97` witness, independently verified rank-1:
 `Z = {0,1,2,3,4,6,10}`, `P = {5,12,18,19,24,25,27}`, `V = {9,14,15,16,23,26,29}` (exponents of
 `μ_32`), locator-difference direction `(1,76,83,29,83,7,41)` over `F_97`.
 
