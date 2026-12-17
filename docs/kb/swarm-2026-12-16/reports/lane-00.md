@@ -1,4 +1,4 @@
-STATUS: IN PROGRESS
+STATUS: EXHAUSTED
 
 # Lane 00 — repair of the three ported 2026-09-06 Fable modules
 
@@ -66,4 +66,92 @@ left as they are: they do not fail the build and are outside the repair.
 
 ## `./scripts/validate.sh`
 
-Pending; see the section below once the run finishes.
+Run on 2026-12-17 against the integration branch `origin/claude/fable-swarm-2026-12-16` at
+`62080b6023`, compared with `60e3c97e1d`, the `main` commit that branch last merged (merge
+`57ecabf08f`), and for the Python tests also with `origin/main` at `1679948422`.
+
+Against `60e3c97e1d` the swarm branch only adds files (31 Lean leaves under
+`ArkLib/Research/ProximityGap/Frontier/`, probes, docs) and modifies four:
+`ArkLib/Research/ProximityGap/All.lean`, `docs/kb/_generated/lean-citations.json`,
+`docs/research/proximity-gap/AGENTS.md` and `DISPROOF_LOG.md`. It changes no Lean module that
+existed before, no Python script or test, no `ArkLib/Tests` file, and no lakefile, manifest or
+toolchain pin. A failure in a pre-existing module therefore has the same source on both sides.
+
+`validate.sh` stops at the first failing step, so every default step was run in order with a
+wrapper that records each exit status and continues (same commands as `validate.sh`). Steps 2
+onwards ran in a worktree whose `.lake` already held the lane-branch build.
+
+| # | Step | Integration branch | Verdict |
+|---|---|---|---|
+| 1 | Python regressions | 6253 tests, 15 failures, 35 skipped | pre-existing (table below) |
+| 2 | check-layout | pass | |
+| 3 | check-imports | pass | |
+| 4 | forbidden_tokens | pass | |
+| 5 | sorry_census --fail-on-holes | pass | |
+| 6 | lake build (default targets) | fail: 12 modules | pre-existing (table below); all 31 swarm modules built |
+| 7 | VCVio submodules | pass | |
+| 8 | check-kernel-bypass | pass | |
+| 9 | lake test (ArkLibTest) | fail: `FixedWorld.lean:89` | pre-existing (same module as step 6) |
+| 10 | ArkLibTest warning budget | fail: 32 warnings, all in `ArkLib/Tests/` | pre-existing: `ArkLib/Tests` identical on both sides and on current `main` |
+| 11 | ArkLib warning budget | pass | |
+| 12 | test-retiredsweep | pass | |
+| 13 | retiredsweep --require-empty | pass | |
+| 14 | lint-style | fail: 23 errors, all in `ArkLib/Tests/` (lines over 100 characters, two missing copyright headers) | pre-existing: same files, unchanged on current `main` |
+| 15 | test-lint-plugin | pass | |
+| 16–21 | toyproblem, hachi, sumcheck, fri-extractor, binius64, plonk runtimes | pass | |
+| 22 | test-universe-rule | pass | |
+| 23 | universe-rule | pass | |
+| 24 | interpreter acceptance clients | pass | |
+| 25 | axiom audit | fail | pre-existing: the audit's module build fails on `UniformThreeHeadExclusions`, `P1HalfFourFiberStratum`, `FlatSurfacePopulation`, `CarbonMCAGenCurveIntervals` (step 6), and `scripts/flagship_axioms.txt:242` names `ArkLib.Commitments.Functional.KZG.Binding`, a file that exists neither at `60e3c97e1d` nor on current `main` |
+| 26 | test-build-timing-report | pass | |
+| 27 | check-docs-integrity | pass | |
+| 28 | kb check_generated | pass | (it failed on the lane branch alone; the integration branch regenerated `lean-citations.json`) |
+| 29 | kb lint | pass | |
+
+The cheap gates (2–5, 27–29) were also run on `60e3c97e1d`: all pass there too.
+
+### Python failures (step 1)
+
+The full suite was run on both `60e3c97e1d` and the integration head: both report exactly the
+same 15 failures (identical lists), and the same 15 as the earlier lane-branch run. The four
+test modules pass on current `origin/main` (14 tests, OK); they were repaired there by
+`79b76964ce` ("Exercise actual proof gates, disappearing sources, portable cubic roots and
+braced authors").
+
+| Test | Count | Status |
+|---|---|---|
+| `test_ci_sorry_census_spaced_paths.test_unscannable_entry_fails_closed` | 1 | pre-existing, fixed on `main` by `79b76964ce` |
+| `test_claude_pr_triage_gate.test_both_merge_paths_use_the_same_gate` | 1 | pre-existing, fixed on `main` by `79b76964ce` |
+| `test_claude_pr_triage_gate.test_documented_protected_paths_are_blocked` (11 subtests: `.github/workflows/ci.yml`, `DISPROOF_LOG.md`, `CLAUDE.md`, `AGENTS.md`, the two proximity-gap guides, `lean-toolchain`, `lakefile.toml`, `lakefile.lean`, `.gitmodules`, `scripts/arklib-upstream.json`) | 11 | pre-existing, fixed on `main` by `79b76964ce` |
+| `test_cubic_benefit_char0_explore_166_arguments.test_valid_run_still_works` (floating-point digits of a root) | 1 | pre-existing, fixed on `main` by `79b76964ce` |
+| `test_kb_authors_others.test_real_names_mentioning_others_stay` (`split_authors("{others}")`) | 1 | pre-existing, fixed on `main` by `79b76964ce` |
+
+### Lean build failures (step 6)
+
+Every failing module has identical source at `60e3c97e1d` and at the integration head, so all
+are pre-existing. Each has since been changed on `main`; those commits were not built here.
+
+| Module (`ArkLib/...`) | Error | Changed on `main` by |
+|---|---|---|
+| `Research/ProximityGap/Frontier/McaForcedLift.lean` | invalid induction alternative `h` | `54e048a36c` |
+| `Research/ProximityGap/Frontier/BinarySupportRank.lean` | invalid induction alternative `h` | `9c9c83a1f4` |
+| `Research/ProximityGap/Frontier/LocatorJetHermite.lean` | type mismatch after simplification | `b48e8ee9b5` |
+| `ProofSystem/Spartan/TightSecondCompleteness.lean` | depends on a `noncomputable` definition | `ea9c4a4f83` |
+| `Research/ProximityGap/Frontier/QuadraticRegular.lean` | `split_ifs` finds no condition | `6a414838b0` |
+| `Research/ProximityGap/Frontier/SharedCircuitWindows.lean` | application type mismatch, `intro` failure | `9589c2afd8` |
+| `Research/ProximityGap/Frontier/UniformThreeHeadExclusions.lean` | maximum recursion depth | `551a0b9b24` |
+| `Extensions/Interactive/FiatShamir/DuplexSponge/ZeroKnowledge/FixedWorld.lean` | `rewrite` pattern not found | `e17c86b790` |
+| `Research/ProximityGap/Frontier/FlatSurfacePopulation.lean` | heartbeat timeout | `e104039bb8` |
+| `Research/ProximityGap/Frontier/P1HalfFourFiberStratum.lean` | heartbeat timeout | `dbdd6af648` |
+| `Research/ProximityGap/Frontier/CarbonMCAGenCurveIntervals.lean` | kernel deterministic timeout | `2f04f4f98f` |
+| `Research/ProximityGap/Frontier/SepticHalfWitness.lean` | Lean exit 137 (killed); a lone retry reached 20 GB resident before I stopped it to protect the shared box | `9589c2afd8` |
+
+### Result
+
+No failure is introduced by the swarm branch, so there was nothing to fix and no
+`claude/pp1216-l00-validate-fixes` branch was created. `validate.sh` on the integration head
+would exit 1 at step 1; with every step run, the failing steps are 1, 6, 9, 10, 14 and 25, all
+pre-existing. The Python failures and the twelve module failures are already repaired on
+current `main`, so merging `main` into the integration branch again should clear steps 1, 6, 9
+and most of 25; steps 10 and 14 (`ArkLib/Tests` style and warnings) and the stale
+`KZG.Binding` entry in `scripts/flagship_axioms.txt` would remain, as they do on `main`.
