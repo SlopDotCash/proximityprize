@@ -18,6 +18,7 @@ open scoped NNReal ENNReal
 
 variable {F I : Type} [Field F] [Fintype I] [Nonempty I] [DecidableEq I]
 
+omit [Nonempty I] in
 /-- Each label uses the common agreements and its own private site.
 The other sites impose no condition on this witness. -/
 theorem event (D : I ↪ F) (P R : F[X]) (u v : I → F) (δ : ℝ≥0) {k : ℕ}

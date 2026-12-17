@@ -140,6 +140,7 @@ section Saturation
 
 variable {R S H U : Type*} [CommRing R] [IsDomain R] [CommRing S] [IsDomain S]
 
+omit [IsDomain R] in
 /-- The variable of the source is the challenge. The target variable
 is the local parameter at a site. A pure challenge factor is constant
 in that parameter, even if it later vanishes at a label. -/
