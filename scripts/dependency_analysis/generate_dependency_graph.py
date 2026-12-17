@@ -534,7 +534,10 @@ def generate_text_summary(graph: Dict[str, List[str]], output_file: str):
             f.write(f"{module}: {len(deps)} dependencies\n")
 
 def main():
-    parser = argparse.ArgumentParser(description='Generate dependency graph for ArkLib')
+    # allow_abbrev=False: --r/--output/--f must not be silently accepted
+    # as --root/--output-dir/--format.
+    parser = argparse.ArgumentParser(
+        description='Generate dependency graph for ArkLib', allow_abbrev=False)
     parser.add_argument('--root', default='.', help='Root directory (default: current)')
     parser.add_argument('--output-dir', default='dependency_graphs', help='Output directory for graphs')
     parser.add_argument('--format', choices=['dot', 'json', 'text', 'all'], default='all',
