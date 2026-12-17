@@ -33,7 +33,14 @@ def fetch_run_jobs():
             "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
         })
         with urllib.request.urlopen(request, timeout=30) as response:
-            payload = json.load(response)
+            try:
+                payload = json.load(response)
+            except RecursionError as error:
+                # A deeply nested payload makes the JSON decoder raise
+                # RecursionError, not the ValueError a malformed payload
+                # is reported as below; uncaught it crashed the wait
+                # instead of taking the caller's transient-failure retry.
+                raise ValueError(f"malformed jobs payload: {error}") from error
         # A malformed payload is a transient API failure the caller retries;
         # report it as ValueError so a KeyError from a missing environment
         # variable above is not mistaken for one and polled for 45 minutes.
@@ -295,6 +302,36 @@ class BlueprintCITests(unittest.TestCase):
                     os.environ[key] = value
         self.assertEqual(len(jobs), 101)
         self.assertEqual(jobs[-1]["name"], "blueprint")
+
+    def test_fetch_run_jobs_reports_a_deeply_nested_payload_as_malformed(self):
+        # The JSON decoder raises RecursionError, not ValueError, on a
+        # deeply nested payload; fetch_run_jobs must report it as the
+        # malformed payload the caller retries, not crash the wait.
+        class Response:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return ("[" * 20000 + "]" * 20000).encode()
+
+        env = {"GITHUB_REPOSITORY": "o/r", "GITHUB_RUN_ID": "1", "GITHUB_TOKEN": "t"}
+        old_env = {key: os.environ.get(key) for key in env}
+        old_urlopen = urllib.request.urlopen
+        os.environ.update(env)
+        urllib.request.urlopen = lambda request, timeout: Response()
+        try:
+            with self.assertRaisesRegex(ValueError, "malformed jobs payload"):
+                fetch_run_jobs()
+        finally:
+            urllib.request.urlopen = old_urlopen
+            for key, value in old_env.items():
+                if value is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = value
 
     def test_waiting_retries_after_a_malformed_jobs_payload(self):
         polls = iter([
