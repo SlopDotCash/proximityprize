@@ -14,6 +14,10 @@ and no improvement to either prize threshold. The calculation combines
 published counting arguments with the repository's list bounds. The
 derivation is written and the arithmetic is reproducible in Python.
 
+The [multi-input result](deep-batch-directions.md) generalizes the
+argument and separates fresh sampling from adaptive reuse. For a different
+linear map, [three simultaneous outputs](deep-linear-checks.md) suffice.
+
 ## Inputs and results
 
 Use a scalar Reed–Solomon code on any injective grid of length $n=2^{30}$

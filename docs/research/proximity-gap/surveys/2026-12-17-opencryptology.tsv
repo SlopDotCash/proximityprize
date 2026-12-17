@@ -168,7 +168,7 @@ month	paper	review	title	url	full_text_phrase_hits	abstract_sha256
 2026-09	2026/2016	Screened	Refining Leakage Diagram Analyses for Random Probing Security	https://opencryptology.org/2026/2016	-	7af966247e586d5ea8da926e4fd39d310d586884d47b7690bd52fd02da269626
 2026-09	2026/2017	Screened	On the eCK Security of MQV-Style LWE-Based Authenticated Key Exchange	https://opencryptology.org/2026/2017	-	257a72f17d22d087a0982f2c7006cc9c1ec005dbf24d1bc113d87ee4cbe99ebd
 2026-09	2026/2018	Screened	On the (Im)possibility of Asynchronous Proactive Secret Sharing	https://opencryptology.org/2026/2018	-	3c2d4b06c69ddd895efa19b7dd9e0f6c3fb92c1958f4183dd6d2477f9e087276
-2026-09	2026/2019	Screened	The Geometry of Zero Knowledge: Tight Masking and Efficient Multilinear Arguments	https://opencryptology.org/2026/2019	proximity gap	671517bdf958c8c46c8cddad05c8c577c5573affb51f6344d3965ecff6417130
+2026-09	2026/2019	Methods	The Geometry of Zero Knowledge: Tight Masking and Efficient Multilinear Arguments	https://opencryptology.org/2026/2019	proximity gap	671517bdf958c8c46c8cddad05c8c577c5573affb51f6344d3965ecff6417130
 2026-09	2026/2021	Screened	Silk: Computation-Efficient and Post-Quantum-Friendly Randomness Beacon	https://opencryptology.org/2026/2021	-	459e044e7914695420c934f11a66926485a983da2c53a2c97faa9aa25d65b6d1
 2026-09	2026/2022	Screened	A Partial Injection from Unsatisfiable to Uniquely Satisfiable Quadratic Systems	https://opencryptology.org/2026/2022	-	0dcca43bb2897b6d2bf709f4dcb89ebf19a779482780ac7cab536c2273eac15a
 2026-09	2026/2023	Screened	Robust Side Channel Analysis with Blocking and Quantification of Leakage	https://opencryptology.org/2026/2023	-	ceb1974e06f93f02c7af968240eae562856b93083882a2a132dd428067ac1ffe

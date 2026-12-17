@@ -1,5 +1,22 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-17 · Limits of the second round of literature tests
+
+* [Six-column recovery](shifted-pair-extraction.md) on a 20-site
+  example over $\mathbb F_{29}$ gives 21 head labels and 22 bad
+  scalars. The production cover does not extend to that example.
+  On the [punctured 16-site grid](shifted-pair-specialization.md),
+  none of 13,023 accepted supports lifts primitively modulo $p^2$.
+  These calculations leave the production existence question open.
+* Even allowing [split allocations](two-fibre-limit.md), an extra
+  site in the two formal label families leaves the best counts short
+  of the two budgets by 57,400 and 327,724 messages. Coincidences
+  between different labels in the field are outside the model.
+* [Reusing samples](deep-batch-directions.md) permits an adaptive
+  polynomial difference vanishing on the samples. The conditional
+  triple estimate needs fresh randomness. [Simultaneous linear
+  checks](deep-linear-checks.md) use a different experiment.
+
 ## 2026-12-17 · One extra rank invalidates the shifted-pair count
 
 In the [shifted-pair test](shifted-pair-rank.md), the bound

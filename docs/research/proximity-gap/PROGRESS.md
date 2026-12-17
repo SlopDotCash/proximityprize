@@ -87,9 +87,23 @@ of a factor are removed. The kernel checks 8,246 allocation rows, with
 **[531,621,874, 553,648,129]** at every positive width. The written safety
 endpoint remains **4,398,127** errors higher.
 
+**2026-12-17 · Eight stronger list floors and a test for failing pairs.**
+The [follow-up to the four-month review](surveys/2026-12-17-opencryptology.md)
+covers 26 papers. At both named primes, [sharper contact costs](short-contact-profiles.md)
+give lists of at most $2^{30}$ through 323,513,943, 555,064,234,
+713,799,711 and 822,354,717 errors in rate order. This is a written
+proof with exact arithmetic and interval checks. For half-rate MCA
+at the first prime's successor, [six columns](shifted-pair-extraction.md)
+recover a necessary puncture and affine direction. The shifted space
+has codimension exactly one at shift $2^{28}-2$. Lean checks the
+normalized rank, the affine conversion and a separate [bound from
+joint lists](pair-excess.md). For a modified fold, [three simultaneous
+replies](deep-linear-checks.md) suffice at all four pinned BLS list
+radii. The ordinary MCA intervals remain unchanged.
+
 **2026-12-17 · Three applications from the four-month literature review.**
 The [OpenCryptology survey](surveys/2026-12-17-opencryptology.md)
-retains 25 papers. At 268,435,457 errors and half rate on the first
+originally retained 25 papers. At 268,435,457 errors and half rate on the first
 prime, an over-budget pair must generate a [shifted space](shifted-pair-rank.md)
 of codimension at most two. [Short residual products](short-residual-products.md)
 give another count of exceptional scalars beyond Johnson. Separately,

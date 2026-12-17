@@ -5,7 +5,9 @@ by the evaluation coordinate can have very few bad scalars. For the first
 prime at half rate and **268,435,457 errors**, an over-budget pair would
 have to generate a space of codimension at most two at the shift depth
 specified below. This is a necessary condition. It leaves the threshold
-open.
+open. Using the additional four-head structure, the
+[extraction argument](shifted-pair-extraction.md) narrows the condition
+at that count to codimension exactly one.
 
 **Evidence.** The argument is written [P]. An [exact Python probe](../../../scripts/probes/probe_shifted_pair_rank.py)
 checks finite scalar examples [C]. The space comes from Frigo and shelat,

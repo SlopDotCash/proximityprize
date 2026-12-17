@@ -427,18 +427,25 @@ The table gives **first failing integer error counts** at length $2^{30}$ and to
 
 | Rate | First prime MCA | Second prime MCA | First prime list | Second prime list |
 |---|---:|---:|---:|---:|
-| $1/2$ | 268,435,457–313,174,699 | 314,030,001–369,098,752 | 323,411,038–494,925,579 | 323,411,038–494,927,053 |
-| $1/4$ | 447,392,428–480,946,859 | 536,020,001–553,648,128 | 555,017,149–763,363,329 | 555,017,149–771,741,023 |
-| $1/8$ | **536,870,912** | 671,088,640–679,477,248 | 713,716,191–918,552,540 | 713,716,191–918,552,565 |
-| $1/16$ | **536,870,912** | **715,827,882** | 822,217,802–989,855,731 | 822,217,802–989,855,740 |
+| $1/2$ | 268,435,457–313,174,699 | 314,030,001–369,098,752 | 323,513,944–494,925,579 | 323,513,944–494,927,053 |
+| $1/4$ | 447,392,428–480,946,859 | 536,020,001–553,648,128 | 555,064,235–763,363,329 | 555,064,235–771,741,023 |
+| $1/8$ | **536,870,912** | 671,088,640–679,477,248 | 713,799,712–918,552,540 | 713,799,712–918,552,565 |
+| $1/16$ | **536,870,912** | **715,827,882** | 822,354,718–989,855,731 | 822,354,718–989,855,740 |
 
-The [symmetric contact argument](symmetric-all.md) and
-[separate charges for repeated factors](split-contact-weights.md)
-raise all eight list floors. The rank implication is checked in
-Lean. The local factorization and the final geometric argument are
-written. The new verifiers check 252 local coefficient relations,
-47 nonlinear and 126 linear weight intervals, plus 795 comparisons
-involving the leading coefficient of a quadratic.
+The [new contact profiles](short-contact-profiles.md) raise all eight
+written list floors. They refine the [symmetric contact argument](symmetric-all.md)
+and [separate charges for repeated factors](split-contact-weights.md).
+The gains in rate order are 102,906, 47,086, 83,521 and 136,916 safe
+errors. The rank implication is checked in Lean. The factorization and
+geometric implications remain written. Exact arithmetic and Z3 verify
+the interval comparisons, with 252 local coefficient checks, 50 high
+intervals, 799 quadratic cases and 126 linear pieces.
+
+At half rate, [the two-fibre allocation](two-fibre-limit.md) cannot
+raise either construction's gain by one more site using the same formal
+labels. On the first prime, a [six-column test](shifted-pair-extraction.md)
+recovers the missing site for any supplied pair exceeding the MCA budget
+at 268,435,457 errors. Existence on the production subgroup is open.
 
 At rate $1/16$, [eight pairs of adjacent anchors](adjacent-anchors.md)
 give 1,089,949,296 messages at 989,855,731 errors for the first prime and

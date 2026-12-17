@@ -415,6 +415,8 @@ import ArkLib.Research.ProximityGap.Frontier.DecouplingCrossingDepthRateConstant
 import ArkLib.Research.ProximityGap.Frontier.DecouplingDecayCrossingDepth
 import ArkLib.Research.ProximityGap.Frontier.DeepBandCensusMarginRatio
 import ArkLib.Research.ProximityGap.Frontier.DeepBandOrbitCountDescent
+import ArkLib.Research.ProximityGap.Frontier.DeepBatchDirection
+import ArkLib.Research.ProximityGap.Frontier.DeepBatchLinearChecks
 import ArkLib.Research.ProximityGap.Frontier.DeepListMcaTransfer
 import ArkLib.Research.ProximityGap.Frontier.DegreeTenDeficitWindow
 import ArkLib.Research.ProximityGap.Frontier.DelsarteLPNoGo
@@ -1135,6 +1137,7 @@ import ArkLib.Research.ProximityGap.Frontier.PackingFloorTwoPowLower
 import ArkLib.Research.ProximityGap.Frontier.PaddedDeepMca
 import ArkLib.Research.ProximityGap.Frontier.PaddedPowerSpecialization
 import ArkLib.Research.ProximityGap.Frontier.PairDeletion
+import ArkLib.Research.ProximityGap.Frontier.PairExcess
 import ArkLib.Research.ProximityGap.Frontier.PairedSignatureBalance
 import ArkLib.Research.ProximityGap.Frontier.PaleyAbsoluteSlice
 import ArkLib.Research.ProximityGap.Frontier.PaleyActiveTypes
@@ -1951,6 +1954,8 @@ import ArkLib.Research.ProximityGap.Frontier.ShiftShortening
 import ArkLib.Research.ProximityGap.Frontier.ShiftedCubicMca
 import ArkLib.Research.ProximityGap.Frontier.ShiftedHeightChain
 import ArkLib.Research.ProximityGap.Frontier.ShiftedJetHeight
+import ArkLib.Research.ProximityGap.Frontier.ShiftedPairAffine
+import ArkLib.Research.ProximityGap.Frontier.ShiftedPairRank
 import ArkLib.Research.ProximityGap.Frontier.ShiftedPowerCurveCount
 import ArkLib.Research.ProximityGap.Frontier.ShiftedRankPrice
 import ArkLib.Research.ProximityGap.Frontier.ShortListExtension
@@ -2277,6 +2282,7 @@ import ArkLib.Research.ProximityGap.Frontier.TwoErrorSliceSlots
 import ArkLib.Research.ProximityGap.Frontier.TwoErrorSliceThreshold
 import ArkLib.Research.ProximityGap.Frontier.TwoErrorSliceTransfer
 import ArkLib.Research.ProximityGap.Frontier.TwoErrorSliceWeight
+import ArkLib.Research.ProximityGap.Frontier.TwoFibreCut
 import ArkLib.Research.ProximityGap.Frontier.TwoHeadExtraCoset
 import ArkLib.Research.ProximityGap.Frontier.TwoHeadExtraWitness
 import ArkLib.Research.ProximityGap.Frontier.TwoHeadLinearBudget

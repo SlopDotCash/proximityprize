@@ -8,17 +8,43 @@ For a verifier that can ask for extra evaluations, read
 [BEEP](https://opencryptology.org/2026/2930) with
 [DEEP Revisited](https://opencryptology.org/2026/3053).
 
-This review found **no improvement to a production threshold**.
-The three applications below are written arguments with reproducible
-computations. None has been formalized in Lean. No numerical results
-in the campaign ledger have been replaced.
+## Follow-up results
+
+The first pass identified 25 candidates. A second pass added Wang and
+Xiang, giving **26 papers**. Applying the interpolation papers to the
+existing contact proof raised all eight **written** list floors for the
+two named primes. The exact first failures remain open. The current
+[benchmark table](../full-prize-review.md#earlier-joint-lean-bracket-and-named-benchmark-fields)
+keeps the checks in Lean separate from the written arguments.
+
+* [New list certificates](../short-contact-profiles.md) add **102,906,
+  47,086, 83,521 and 136,916 safe errors** in rate order. These use
+  the first derivative, sharp local costs and smaller weight intervals.
+  The [two-fibre allocation limit](../two-fibre-limit.md) explains why
+  redistributing sites alone cannot improve the half-rate construction.
+* [Shifted-pair extraction](../shifted-pair-extraction.md) sharpens the
+  half-rate requirement to **codimension one** and identifies the missing
+  site from a six-column computation. [Specialization](../shifted-pair-specialization.md)
+  isolates the three splitting primes where the punctured four-word
+  example exists at length 16. This census cannot decide length $2^{30}$.
+* [Charging pairs of labels](../pair-excess.md) gives a new conversion
+  from joint lists to ordinary MCA. Lean checks the conditional implication
+  for every linear code. At BLS the direct RS bounds remain stronger.
+* [Projection and affine folding](../deep-batch-directions.md) extend
+  the sample calculation to arbitrary widths and give an explicit
+  obstruction to reusing samples. [Three simultaneous linear checks](../deep-linear-checks.md)
+  remove the second batch for a modified check with a different verifier.
+  Neither modified experiment moves the prize thresholds.
+
+The three original applications below record the starting points for
+these results. Their derivations are written with reproducible probes.
 
 ## What we could use
 
 | Application | Result | What remains |
 |---|---|---|
 | [Ordinary MCA, a rank test](../shifted-pair-rank.md) | At the first prime, rate $1/2$, length $2^{30}$ and 268,435,457 errors, any over-budget pair must generate a shifted space of dimension at least $2^{30}-2$. The proof allows any positive finite width. | The high-rank cases survive. Use the test to reject low-rank candidate families before counting labels. |
-| [Ordinary MCA and lists, short residual products](../short-residual-products.md) | Across four fixed profiles at length $2^{30}$, the exponents bounding bad scalar counts fall from 149–151 to 103–106 when only a small number of sites is used per product. At half rate this proves safety through 326,520,832 errors at BLS. | [Cubic Taylor interpolation](../cubic-parent-mca.md) already reaches 334,673,871 there. The gain is relative to the full-product method alone. |
+| [Ordinary MCA and lists, short residual products](../short-residual-products.md) | Across four fixed profiles at length $2^{30}$, the exponents bounding bad scalar counts fall from 149–151 to 103–106 when only a small number of sites is used per product. At half rate this proves safety through 326,520,832 errors at BLS. | [Cubic Taylor interpolation](../shifted-cubic-mca.md) already reaches 334,677,595 there. The gain is relative to the full-product method alone. |
 | [One modified fold, two sample batches](../deep-list-budget.md) | At the BLS scalar prime and the four [pinned list radii](../pinned-list-floors.md), a univariate sample followed by two fresh samples gives at least 136, 137, 138 and 140 bits respectively. The multilinear version gives at least 164 bits. | First replies must be fixed before the fresh samples. The probability averages over all samples and the final challenge. It gives neither ordinary MCA nor a full protocol guarantee. |
 
 The distinction matters for the [two grand challenges](https://proximityprize.org/).
@@ -33,9 +59,11 @@ larger budget. See the [benchmark and sponsor tables](../full-prize-review.md).
 
 ## Eight priority papers
 
-These are ordered by usefulness to the present work. The first five
-informed the new computations. The last three provide the references
-against which we compared them.
+The first pass tested the first five papers and compared the last
+three with the existing bounds. The follow-up used Dao, Kominers and
+Thaler and Gabizon to [tighten the contact profiles](../short-contact-profiles.md)
+and tested [allocations on two fibres](../two-fibre-limit.md) in the
+subgroup construction suggested by Al Kindi.
 
 | Paper and place to read | What carries over | Limit or decision |
 |---|---|---|
@@ -58,10 +86,11 @@ against which we compared them.
 | [3188 · Cascudo et al., ListFold, Thm 1 and Lemmas 3–7](https://opencryptology.org/2026/3188.pdf#page=16) · Dec | Keep track of the three message evaluations used to filter candidates. Different openings can select different polynomials. Neither a single decoder nor a bound on all unfiltered candidates follows. |
 | [2133 · Li et al., folding linear codes, Thm 4.9](https://opencryptology.org/2026/2133.pdf) · Sep | A polynomial curve of candidate codewords can be counted by its degree and the number of error sites. At degree one the graph cost is $e+1$. The strongest applications use folded RS or multiplicity codes, which change the alphabet and positions. |
 
-## Five methods worth retaining
+## Six methods worth retaining
 
 | Paper | Useful test and its boundary |
 |---|---|
+| [2019 · Wang and Xiang, The Geometry of Zero Knowledge, Proposition B.3](https://opencryptology.org/2026/2019.pdf#page=50) · Sep | A minimax kernel bound limits how well a fixed number of linear checks can filter a list. With the BEEP estimate two outputs fall short. A [quartic extension construction](../deep-linear-checks.md) with three simultaneous outputs passes at all pinned BLS radii. |
 | [3151 · Kudo and Yokoyama, Gröbner specialization, Thm 3.1](https://opencryptology.org/2026/3151.pdf#page=9) · Dec | Before transporting a homogeneous ideal calculation, compare the two Hilbert functions through the degree used and verify the required initial segment condition. The [sporadic pencil census](../half-three-fiber-sporadic-census.md) illustrates why a characteristic-zero exclusion needs a separate prime check. |
 | [3123 · Huang and Zhang, expand-accumulate-accumulate codes, Lemma 20 and §8](https://opencryptology.org/2026/3123.pdf) · Nov | For three words, total agreements with one center are bounded by $n$ plus the three pair equality counts minus the triple equality count. Retain that subtraction in small list searches. The random encoder estimates do not transfer to a fixed grid. |
 | [2454 · Nguyen, Shamir leakage, §6.1](https://opencryptology.org/2026/2454.pdf) · Oct | Zeros on the complement of a dual support already count as agreements to zero. Grouping by support size before charging the remaining hits is useful. Leakage distance averages over a distribution, whereas the prize maximizes over received words. |
@@ -93,11 +122,11 @@ window.
 
 | OpenCryptology listing | Unique papers | Abstracts matched | Retained |
 |---|---:|---:|---:|
-| [September](https://opencryptology.org/2026?month=9#papers) | 434 | 434 | 8 |
+| [September](https://opencryptology.org/2026?month=9#papers) | 434 | 434 | 9 |
 | [October](https://opencryptology.org/2026?month=10#papers) | 426 | 426 | 6 |
 | [November](https://opencryptology.org/2026?month=11#papers) | 420 | 420 | 7 |
 | [December to date](https://opencryptology.org/2026?month=12#papers) | 214 | 214 | 4 |
-| **Total** | **1,494** | **1,494** | **25** |
+| **Total** | **1,494** | **1,494** | **26** |
 
 1. Use the four month pages for membership, with ePrint IDs as keys.
    The snapshot runs from 2026/1850 through 2026/3348, excluding the five
@@ -121,7 +150,7 @@ window.
 4. Read relevant sections of the strongest candidates and compare the
    assumptions with the [campaign exclusions](2026-11-27-no-go-map.md#8-a-filter-for-new-proposals).
    The last two adjacent settings use abstracts and indexed passages.
-   The 1,469 entries marked Screened had no transfer worth retaining
+   The 1,468 entries marked Screened had no transfer worth retaining
    in this pass. This is a screening review with targeted full-text
    checks. It cannot exclude useful details hidden in other proofs or
    missed by the text extraction.
@@ -149,6 +178,13 @@ python3 -B scripts/probes/probe_short_residual_products.py
 python3 -B scripts/probes/probe_deep_list_budget.py
 python3 -B -m unittest discover -s scripts/tests -p 'test_opencryptology_transfers.py'
 ```
+
+The tests also replay the extraction, contact, pair and modified-fold
+probes. For the longer computations use the [16-site sieve and
+independent lift check](../shifted-pair-specialization.md#reproduce),
+[allocation search](../two-fibre-limit.md), [interval verification](../short-contact-profiles.md)
+and [affine fold recount](../deep-batch-directions.md). These notes
+give the compiler, solver and input requirements for each run.
 
 For the older baselines, run the [four-rate comparison](../../../../scripts/probes/probe_prize_comparison.py)
 and [Gabizon comparison](../../../../scripts/probes/s14_gabizon_2048_compare.py).

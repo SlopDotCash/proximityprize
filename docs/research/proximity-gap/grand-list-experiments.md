@@ -27,6 +27,11 @@ lowers both minimum budgets.
 
 ## New tests from simultaneous interpolation
 
+The [revised first-order profiles](short-contact-profiles.md) give safe
+counts of 323,513,943, 555,064,234, 713,799,711 and 822,354,717 at both
+named primes, in rate order. The probe identifies which inequality
+fails first at one more error for each fixed choice of parameters.
+
 [Hermite trajectory rank](hermite-trajectory-rank.md) controls the degrees
 of independent equations that retain contact at every site. Counting
 [successive degree layers](hermite-layers.md) constrains common factors
@@ -66,7 +71,9 @@ give almost the maximum possible quadratic expansion at half rate.
 The [full phase](named-pole-transport.md) preserves an extra bit
 at a pole. [Using two fibres](named-two-fibres.md) lowers the
 half-rate first-failure ceilings on the first and second named
-primes to 494,925,579 and 494,927,053 respectively.
+primes to 494,925,579 and 494,927,053 respectively. These gains are
+[optimal within the two formal label families](two-fibre-limit.md),
+including allocations split between the fibres.
 
 ## What the tests changed
 

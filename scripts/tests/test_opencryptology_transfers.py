@@ -1,4 +1,4 @@
-"""Replay the three fixed-input probes and check the paper ledger against the review."""
+"""Replay the literature transfers and check the paper ledger against the review."""
 
 import csv
 import re
@@ -10,11 +10,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SURVEY = ROOT / "docs/research/proximity-gap/surveys/2026-12-17-opencryptology"
-PROBES = ("shifted_pair_rank", "short_residual_products", "deep_list_budget")
+PROBES = (
+    "shifted_pair_rank", "short_residual_products", "deep_list_budget",
+    "short_contact_profiles", "pair_excess", "deep_batch_directions",
+    "deep_linear_checks", "two_fibre_limit", "shifted-pair-extraction",
+    "shifted-pair-specialization",
+)
 
 
 def run_probe(name, *args):
-    path = ROOT / "scripts/probes" / f"probe_{name}.py"
+    stem = name if "-" in name else f"probe_{name}"
+    path = ROOT / "scripts/probes" / f"{stem}.py"
     return subprocess.run(
         [sys.executable, "-B", str(path), *args], cwd=ROOT,
         text=True, capture_output=True, timeout=120,
@@ -37,7 +43,7 @@ class OpenCryptologyReview(unittest.TestCase):
             self.assertRegex(row["abstract_sha256"], r"^[0-9a-f]{64}$")
         self.assertEqual(sum(r["full_text_phrase_hits"] != "-" for r in rows), 72)
         kept = [r["paper"] for r in rows if r["review"] != "Screened"]
-        self.assertEqual(len(kept), 25)
+        self.assertEqual(len(kept), 26)
         text = SURVEY.with_suffix(".md").read_text(encoding="utf8")
         linked = re.findall(r"^\| \[(\d{4}) · [^\]]+\]\(https://opencryptology.org/2026/\1", text, re.M)
         self.assertCountEqual(kept, ["2026/" + number for number in linked])
@@ -46,7 +52,8 @@ class OpenCryptologyReview(unittest.TestCase):
         for name in PROBES:
             for arg in ("--bogus", "extra"):
                 with self.subTest(name=name, arg=arg):
-                    result = run_probe(name, arg)
+                    args = ["supports.txt", arg] if name == "shifted-pair-specialization" else [arg]
+                    result = run_probe(name, *args)
                     self.assertEqual(result.returncode, 2)
                     self.assertIn("usage:", result.stderr)
                     self.assertEqual(result.stdout, "")
@@ -76,3 +83,41 @@ class OpenCryptologyReview(unittest.TestCase):
         rows = [line.split(" | ") for line in text.splitlines() if line.startswith("1/")]
         self.assertEqual([int(row[3]) for row in rows], [136, 137, 138, 140])
         self.assertEqual([int(row[5]) for row in rows], [164] * 4)
+
+    def test_shifted_extraction(self):
+        text = self.replay("shifted-pair-extraction")
+        self.assertIn("9 primes  widths 1 and 2  scalar ranks=[21, 23, 25, 27, 29, 31, 32]", text)
+        self.assertIn("heads=21  bad=22  extras=[3]", text)
+        self.assertIn("heads=20  bad=21  extras=[0]", text)
+
+    def test_contact_profiles_and_published_first_failure_floors(self):
+        text = self.replay("short_contact_profiles")
+        rows = [line.split(" | ") for line in text.splitlines() if line.startswith("1/")]
+        self.assertEqual([(r[0], r[1], r[2]) for r in rows], [
+            ("1/2", "323,513,943", "+102,906"), ("1/4", "555,064,234", "+47,086"),
+            ("1/8", "713,799,711", "+83,521"), ("1/16", "822,354,717", "+136,916"),
+        ])
+        self.assertEqual(re.findall(r"(\w+) at D=.* to -\d+ with one more error", text),
+                         ["tangent", "secant", "tangent", "high"])
+        profiles = (SURVEY.parent.parent / "short-contact-profiles.md").read_text(encoding="utf8")
+        for rate, errors, *_ in rows:
+            floor = int(errors.replace(",", "")) + 1
+            self.assertIn(f"| {errors} | {floor:,} |", profiles, rate)
+
+    def test_pair_excess(self):
+        text = self.replay("pair_excess")
+        self.assertIn("Normalized pairs 625, multiple labels 480, covered pairs 6400", text)
+        rows = [line.split(" | ") for line in text.splitlines() if line.startswith("1/")]
+        self.assertEqual(len(rows), 4)
+        for row in rows:
+            self.assertLess(int(row[4]), int(row[3]))
+            self.assertLessEqual(int(row[3]), 2**108)
+
+    def test_modified_fold(self):
+        text = self.replay("deep_batch_directions").split("rate | expanded errors")[1]
+        rows = [line.split(" | ") for line in text.splitlines() if line.startswith("1/")]
+        self.assertEqual([int(r[3]) for r in rows], [132, 133, 134, 136])
+        self.assertIn("Reuse obstruction checked on 8 primes", text)
+        text = self.replay("deep_linear_checks")
+        rows = [line.split(" | ") for line in text.splitlines() if line.startswith("1/")]
+        self.assertEqual([int(r[2]) for r in rows], [35, 35, 37, 33])
