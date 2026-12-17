@@ -1373,6 +1373,8 @@ import ArkLib.Research.ProximityGap.Frontier.QuadraticRegular
 import ArkLib.Research.ProximityGap.Frontier.QuadraticTight
 import ArkLib.Research.ProximityGap.Frontier.QuadraticTwoHeadCount
 import ArkLib.Research.ProximityGap.Frontier.QuadraticTwoHeadThreshold
+import ArkLib.Research.ProximityGap.Frontier.QuarterBlockAnchor
+import ArkLib.Research.ProximityGap.Frontier.QuarterBlockAnchorPrime
 import ArkLib.Research.ProximityGap.Frontier.QuarterBlowupGaussWindow
 import ArkLib.Research.ProximityGap.Frontier.QuarterBranchConcentration
 import ArkLib.Research.ProximityGap.Frontier.QuarterBudgetFourRates

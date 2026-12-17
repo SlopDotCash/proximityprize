@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-16 · A wider field interval for quarter-rate MCA failure.**
+[Choosing targets independently on four-leaf blocks](quarter-block-anchor.md)
+gives the **792,723,456** upper endpoint for primes up to a strict cutoff
+of approximately $1.16801\cdot 2^{255}$, up from $1.15863\cdot 2^{255}$.
+Lean verifies an explicit prime in the added interval, an element of
+order $2^{30}$, the numerical bound and the collision calculation.
+The count uses an external integer verifier and the construction is written.
+
 **2026-12-16 · Nine more exact quarter-rate budgets at length 16.**
 The first MCA failure is **eight** for every smooth domain and positive
 width at budgets **18–26**. A [triangle of three cubic heads](sixteen-cubic-triangle.md)
