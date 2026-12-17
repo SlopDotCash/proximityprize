@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Three applications from the four-month literature review.**
+The [OpenCryptology survey](surveys/2026-12-17-opencryptology.md)
+retains 25 papers. At 268,435,457 errors and half rate on the first
+prime, an over-budget pair must generate a [shifted space](shifted-pair-rank.md)
+of codimension at most two. [Short residual products](short-residual-products.md)
+give another count of exceptional scalars beyond Johnson. Separately,
+[two batches of samples](deep-list-budget.md) certify one modified fold at
+the pinned BLS list radii. These are written arguments with reproducible
+probes. The production intervals are unchanged.
+
 **2026-12-17 · A joint cap on the two highest jets forces ten dependencies.**
 For a [third-order interpolation block](third-taylor-common-parent.md)
 with 168 columns and a full support matching, Lean proves rank at most

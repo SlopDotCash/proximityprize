@@ -1,5 +1,15 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-17 · One extra rank invalidates the shifted-pair count
+
+In the [shifted-pair test](shifted-pair-rank.md), the bound
+$\lfloor d/\max(1,d-e)\rfloor$ on bad scalars requires $d\le s+1$
+when the total span is proper. On every injective grid with
+$n\ge k+2s+3$, take $v$ to be the indicator of $s+3$ sites and
+$u=-xv$. The pair has $d=s+2$ extra dimensions. At $e=s+2$ the zero
+decoder gives at least $s+3$ bad scalars. The [finite check](../../../scripts/probes/probe_shifted_pair_rank.py)
+replays this at $s=3$ on nine fields. No prize endpoint changes.
+
 ## 2026-12-17 · Arbitrary injective 32-site grids can exceed 1128 four-hit labels
 
 An [elliptic configuration](four-hit-elliptic-obstruction.md) gives 1136
