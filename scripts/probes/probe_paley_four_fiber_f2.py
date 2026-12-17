@@ -199,14 +199,28 @@ class Marking:
         return len(fv) == 1 and len(gv) == 1 and next(iter(gv)) == self.scale * next(iter(fv)) % p
 
 
+_QSYM = {}
+
+
+def _quartic_symbols(p):
+    """Map from the four 4th roots of unity to Z/4, using the same generator choice
+    (least i with i^2 = -1) as the record's census."""
+    if p not in _QSYM:
+        nr = next(g for g in range(2, p) if pow(g, (p - 1) // 2, p) == p - 1)
+        r = pow(nr, (p - 1) // 4, p)
+        fourth = min(r, p - r)
+        assert fourth * fourth % p == p - 1
+        _QSYM[p] = {pow(fourth, j, p): j for j in range(4)}
+    return _QSYM[p]
+
+
 def quartic_pass(mk, s):
     """Quartic test of four-fiber-quadratic-characters.md for the partition s."""
     p = mk.p
     if p % 4 != 1:
         return None
     s0, s1, s2, s3 = s
-    fourth = next(i for i in range(2, p) if i * i % p == p - 1)
-    symbols = {pow(fourth, j, p): j for j in range(4)}
+    symbols = _quartic_symbols(p)
 
     def q(v):
         return symbols[pow(v % p, (p - 1) // 4, p)]
@@ -307,6 +321,9 @@ def six_tuples_random(n, p, count, rng):
     return out
 
 
+CENSUS_LIMIT = 14  # markings with a larger affine solution space are reported as unchecked
+
+
 def _expansions(H, base, shape):
     rest = [v for v in H if v not in base]
     for u in rest:
@@ -329,9 +346,9 @@ def _census_worker(args):
                     continue
                 res["markings"] += 1
                 for twist in (0, 1):
-                    sols, dim = mk.solutions(twist, limit=22)
+                    sols, dim = mk.solutions(twist, limit=CENSUS_LIMIT)
                     if sols is None:
-                        if dim > 22:
+                        if dim > CENSUS_LIMIT:
                             res["unchecked"] += 1
                         continue
                     res["solutions"] += len(sols)
@@ -364,7 +381,8 @@ def census_all(n, p, workers, shape="complete"):
     tot = {"markings": 0, "solutions": 0, "balanced": 0, "quartic": 0, "exact": 0, "unchecked": 0}
     found = []
     with Pool(workers) as pool:
-        for res, fd in pool.imap_unordered(_census_worker, chunks):
+        for done, (res, fd) in enumerate(pool.imap_unordered(_census_worker, chunks)):
+            print("  chunk %d/%d %s" % (done + 1, len(chunks), res), file=sys.stderr, flush=True)
             for k in tot:
                 tot[k] += res[k]
             found.extend(fd)
