@@ -1970,6 +1970,7 @@ import ArkLib.Research.ProximityGap.Frontier.ShiftedPowerLift
 import ArkLib.Research.ProximityGap.Frontier.ShiftedPowerLiftChecks
 import ArkLib.Research.ProximityGap.Frontier.ShiftedRankPrice
 import ArkLib.Research.ProximityGap.Frontier.ShortListExtension
+import ArkLib.Research.ProximityGap.Frontier.ShortPencilGrowth
 import ArkLib.Research.ProximityGap.Frontier.ShortTupleOrders
 import ArkLib.Research.ProximityGap.Frontier.ShortenedThreeHeadThreshold
 import ArkLib.Research.ProximityGap.Frontier.SiblingCensus

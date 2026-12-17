@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Two uniform growth bounds at combined dimension 134.**
+On the smooth half-rate predecessor, [every rational pencil of height
+one through three](short-pencil-growth.md) in the common parameter
+adds at least **four** message dimensions and **six** locator dimensions
+to any overbudget list at that split. A bivariate relation descends
+through both families of cuts. The enlarged side forces a short ratio
+on the opposite side. Lean checks all 200 numerical comparisons and
+the replay checks the contraction formulas. The geometry is written.
+The unrestricted threshold remains open.
+
 **2026-12-17 · Smooth cubic MCA at sixteen sites now lies between 29 and 67 labels.**
 [Joint matching charges](sixteen-cubic-joint-matchings.md) rule out 68
 bad labels at eight errors in characteristic zero or when $p^b>2^{160}$
