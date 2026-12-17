@@ -1,0 +1,224 @@
+# command: python3 s16_l08_periods.py --validate
+validate n=64 p=62017 depths 1..8: max relative error of m_r against exact integers = 2.14e-15; m_2=1.087360 m_8=1.142988
+validate n=64 p=399937 depths 1..8: max relative error of m_r against exact integers = 6.94e-16; m_2=0.980961 m_8=0.399745
+validate n=256 p=1002241 depths 1..6: max relative error of m_r against exact integers = 1.49e-15; m_2=1.036797 m_6=1.789861
+validate n=2048 p=4206593 depths 1..5: max relative error of m_r against exact integers = 4.35e-15; m_2=0.950355 m_5=0.943688
+validate n=4096 p=4206593 depths 1..5: max relative error of m_r against exact integers = 2.29e-14; m_2=0.975005 m_5=1.715127
+
+# command: python3 s16_l08_periods.py --cell 64:15:400 --cell 64:18:400 --cell 64:21:400 --cell 64:24:300 --cell 64:27:200 --cell 64:29:120 --cell 64:31:80 --R 30 --jobs 5
+# cell n=64  p in [17729, 32321]  (47 primes, log2 p ~ 15)  theta=0.410  cosets N~277  ln N=5.62
+  obs   CENTRED (D_r > (p-1) E0_r): some depth 4..30: 12/47 = 0.255 | per depth  2:15 3:14 4:12 5:10 6:6 8:2 10:2 12:2 14:2 16:2 20:2 24:0 30:0
+  obs   some depth 2..30 violated: 13/47 = 0.277 | per depth r:count  2:13 3:13 4:10 5:5 6:4 8:2 10:2 12:2 14:2 16:2 20:0 24:0 30:0
+  obs   K* quantiles 50%=0.9686 90%=1.0364 max=1.5539 | largest y=eta^2/n: median=9.416 max=18.908
+  obs   min |m_r - 1| over primes and depths = 1.551e-03
+  model CENTRED (D_r > (p-1) E0_r): some depth 4..30: 19/47 = 0.404 | per depth  2:26 3:21 4:19 5:11 6:9 8:2 10:2 12:2 14:1 16:1 20:0 24:0 30:0
+  model some depth 2..30 violated: 24/47 = 0.511 | per depth r:count  2:23 3:19 4:11 5:8 6:3 8:2 10:2 12:1 14:0 16:0 20:0 24:0 30:0
+  model K* quantiles 50%=1.0090 90%=1.0825 max=1.2104 | largest y=eta^2/n: median=9.346 max=15.671
+  P(largest y: obs > model) = 0.544, P(K*: obs > model) = 0.419  (0.5 if same law; s.e. ~ 0.060)
+  largest K* = 1.5539 at p=21569
+  Gumbel chi^2_1 law for max y at N=397: 10%=7.617 50%=9.801 90%=13.300 99%=17.741 | obs max y: 10%=8.086 50%=9.416 90%=11.343 | obs fraction above the Gumbel 99% point = 0.043
+# cell n=64  p in [131713, 261761]  (331 primes, log2 p ~ 18)  theta=0.342  cosets N~2058  ln N=7.63
+  obs   CENTRED (D_r > (p-1) E0_r): some depth 4..30: 91/331 = 0.275 | per depth  2:13 3:54 4:79 5:89 6:82 8:64 10:47 12:35 14:25 16:17 20:10 24:8 30:3
+  obs   some depth 2..30 violated: 46/331 = 0.139 | per depth r:count  2:13 3:16 4:30 5:40 6:43 8:35 10:25 12:16 14:10 16:10 20:5 24:2 30:1
+  obs   K* quantiles 50%=0.9888 90%=1.0159 max=1.9345 | largest y=eta^2/n: median=13.118 max=32.111
+  obs   min |m_r - 1| over primes and depths = 1.012e-03
+  model CENTRED (D_r > (p-1) E0_r): some depth 4..30: 156/331 = 0.471 | per depth  2:179 3:169 4:148 5:137 6:120 8:84 10:56 12:42 14:31 16:19 20:10 24:5 30:1
+  model some depth 2..30 violated: 157/331 = 0.474 | per depth r:count  2:138 3:115 4:96 5:75 6:64 8:45 10:32 12:20 14:10 16:7 20:1 24:0 30:0
+  model K* quantiles 50%=0.9988 90%=1.0638 max=1.4006 | largest y=eta^2/n: median=13.189 max=23.861
+  P(largest y: obs > model) = 0.507, P(K*: obs > model) = 0.437  (0.5 if same law; s.e. ~ 0.022)
+  largest K* = 1.9345 at p=204353
+  Gumbel chi^2_1 law for max y at N=3028: 10%=11.336 50%=13.578 90%=17.136 99%=21.623 | obs max y: 10%=11.083 50%=13.118 90%=16.090 | obs fraction above the Gumbel 99% point = 0.021
+# cell n=64  p in [1048897, 2092801]  (400 primes, log2 p ~ 21)  theta=0.292  cosets N~16389  ln N=9.70
+  obs   CENTRED (D_r > (p-1) E0_r): some depth 4..30: 140/400 = 0.350 | per depth  2:1 3:111 4:123 5:119 6:116 8:94 10:70 12:47 14:36 16:26 20:15 24:5 30:1
+  obs   some depth 2..30 violated: 34/400 = 0.085 | per depth r:count  2:1 3:3 4:10 5:16 6:25 8:31 10:22 12:18 14:10 16:5 20:2 24:0 30:0
+  obs   K* quantiles 50%=0.9917 90%=0.9918 max=1.3252 | largest y=eta^2/n: median=16.247 max=27.114
+  obs   min |m_r - 1| over primes and depths = 2.864e-04
+  model CENTRED (D_r > (p-1) E0_r): some depth 4..30: 208/400 = 0.520 | per depth  2:189 3:184 4:186 5:167 6:154 8:128 10:100 12:67 14:46 16:30 20:14 24:3 30:2
+  model some depth 2..30 violated: 121/400 = 0.302 | per depth r:count  2:87 3:49 4:43 5:46 6:44 8:37 10:30 12:19 14:10 16:4 20:2 24:1 30:0
+  model K* quantiles 50%=0.9929 90%=1.0143 max=1.4467 | largest y=eta^2/n: median=16.483 max=30.532
+  P(largest y: obs > model) = 0.471, P(K*: obs > model) = 0.522  (0.5 if same law; s.e. ~ 0.020)
+  largest K* = 1.3252 at p=1077761
+  Gumbel chi^2_1 law for max y at N=23787: 10%=15.198 50%=17.473 90%=21.069 99%=25.589 | obs max y: 10%=14.379 50%=16.247 90%=18.929 | obs fraction above the Gumbel 99% point = 0.003
+# cell n=64  p in [8397761, 16708609]  (300 primes, log2 p ~ 24)  theta=0.254  cosets N~131215  ln N=11.78
+  obs   CENTRED (D_r > (p-1) E0_r): some depth 4..30: 86/300 = 0.287 | per depth  2:0 3:25 4:39 5:65 6:74 8:72 10:67 12:56 14:42 16:34 20:13 24:5 30:3
+  obs   some depth 2..30 violated: 11/300 = 0.037 | per depth r:count  2:0 3:0 4:1 5:3 6:7 8:10 10:11 12:9 14:5 16:5 20:3 24:0 30:0
+  obs   K* quantiles 50%=0.9921 90%=0.9921 max=1.1726 | largest y=eta^2/n: median=19.807 max=28.913
+  obs   min |m_r - 1| over primes and depths = 2.954e-04
+  model CENTRED (D_r > (p-1) E0_r): some depth 4..30: 177/300 = 0.590 | per depth  2:149 3:152 4:150 5:143 6:136 8:111 10:93 12:73 14:55 16:39 20:18 24:6 30:2
+  model some depth 2..30 violated: 12/300 = 0.040 | per depth r:count  2:6 3:0 4:0 5:1 6:2 8:5 10:7 12:8 14:4 16:2 20:1 24:0 30:0
+  model K* quantiles 50%=0.9923 90%=0.9968 max=1.1206 | largest y=eta^2/n: median=19.827 max=27.251
+  P(largest y: obs > model) = 0.491, P(K*: obs > model) = 0.515  (0.5 if same law; s.e. ~ 0.024)
+  largest K* = 1.1726 at p=10437313
+  Gumbel chi^2_1 law for max y at N=195567: 10%=19.200 50%=21.497 90%=25.120 99%=29.664 | obs max y: 10%=17.913 50%=19.807 90%=22.544 | obs fraction above the Gumbel 99% point = 0.000
+# cell n=64  p in [67523713, 133720897]  (200 primes, log2 p ~ 27)  theta=0.226  cosets N~1055058  ln N=13.87
+  obs   CENTRED (D_r > (p-1) E0_r): some depth 4..30: 78/200 = 0.390 | per depth  2:0 3:1 4:43 5:59 6:62 8:63 10:64 12:57 14:45 16:37 20:23 24:9 30:4
+  obs   some depth 2..30 violated: 4/200 = 0.020 | per depth r:count  2:0 3:0 4:0 5:0 6:1 8:3 10:4 12:4 14:4 16:4 20:2 24:0 30:0
+  obs   K* quantiles 50%=0.9921 90%=0.9922 max=1.0944 | largest y=eta^2/n: median=23.087 max=32.330
+  obs   min |m_r - 1| over primes and depths = 4.448e-03
+  model CENTRED (D_r > (p-1) E0_r): some depth 4..30: 134/200 = 0.670 | per depth  2:103 3:98 4:103 5:104 6:102 8:94 10:81 12:70 14:53 16:40 20:25 24:13 30:6
+  model some depth 2..30 violated: 5/200 = 0.025 | per depth r:count  2:0 3:0 4:0 5:0 6:0 8:2 10:4 12:4 14:5 16:4 20:1 24:1 30:0
+  model K* quantiles 50%=0.9923 90%=0.9941 max=1.1586 | largest y=eta^2/n: median=23.250 max=34.056
+  P(largest y: obs > model) = 0.476, P(K*: obs > model) = 0.484  (0.5 if same law; s.e. ~ 0.029)
+  largest K* = 1.0944 at p=70578433
+  Gumbel chi^2_1 law for max y at N=1572895: 10%=23.195 50%=25.507 90%=29.150 99%=33.712 | obs max y: 10%=21.165 50%=23.087 90%=25.777 | obs fraction above the Gumbel 99% point = 0.000
+# cell n=64  p in [269051329, 534374657]  (120 primes, log2 p ~ 29)  theta=0.210  cosets N~4203927  ln N=15.25
+  obs   CENTRED (D_r > (p-1) E0_r): some depth 4..30: 39/120 = 0.325 | per depth  2:0 3:0 4:16 5:17 6:23 8:34 10:34 12:30 14:24 16:18 20:12 24:8 30:2
+  obs   some depth 2..30 violated: 1/120 = 0.008 | per depth r:count  2:0 3:0 4:0 5:0 6:0 8:0 10:0 12:0 14:1 16:0 20:0 24:0 30:0
+  obs   K* quantiles 50%=0.9922 90%=0.9922 max=1.0022 | largest y=eta^2/n: median=25.194 max=31.115
+  obs   min |m_r - 1| over primes and depths = 6.674e-03
+  model CENTRED (D_r > (p-1) E0_r): some depth 4..30: 78/120 = 0.650 | per depth  2:60 3:60 4:58 5:64 6:64 8:62 10:52 12:43 14:34 16:24 20:17 24:9 30:6
+  model some depth 2..30 violated: 1/120 = 0.008 | per depth r:count  2:0 3:0 4:0 5:0 6:0 8:0 10:0 12:0 14:1 16:1 20:0 24:0 30:0
+  model K* quantiles 50%=0.9922 90%=0.9932 max=1.0130 | largest y=eta^2/n: median=25.200 max=32.119
+  P(largest y: obs > model) = 0.503, P(K*: obs > model) = 0.488  (0.5 if same law; s.e. ~ 0.037)
+  largest K* = 1.0022 at p=323295809
+  Gumbel chi^2_1 law for max y at N=6445633: 10%=25.913 50%=28.233 90%=31.886 99%=36.459 | obs max y: 10%=23.398 50%=25.194 90%=27.656 | obs fraction above the Gumbel 99% point = 0.000
+# cell n=64  p in [1087927553, 2133179777]  (80 primes, log2 p ~ 31)  theta=0.196  cosets N~16998868  ln N=16.65
+  obs   CENTRED (D_r > (p-1) E0_r): some depth 4..30: 21/80 = 0.263 | per depth  2:0 3:0 4:3 5:5 6:8 8:17 10:18 12:17 14:15 16:11 20:10 24:6 30:2
+  obs   some depth 2..30 violated: 0/80 = 0.000 | per depth r:count  2:0 3:0 4:0 5:0 6:0 8:0 10:0 12:0 14:0 16:0 20:0 24:0 30:0
+  obs   K* quantiles 50%=0.9922 90%=0.9922 max=0.9922 | largest y=eta^2/n: median=27.104 max=32.772
+  obs   min |m_r - 1| over primes and depths = 1.563e-02
+  model CENTRED (D_r > (p-1) E0_r): some depth 4..30: 53/80 = 0.662 | per depth  2:27 3:32 4:37 5:36 6:39 8:33 10:31 12:26 14:20 16:15 20:11 24:9 30:2
+  model some depth 2..30 violated: 0/80 = 0.000 | per depth r:count  2:0 3:0 4:0 5:0 6:0 8:0 10:0 12:0 14:0 16:0 20:0 24:0 30:0
+  model K* quantiles 50%=0.9921 90%=0.9924 max=0.9929 | largest y=eta^2/n: median=27.157 max=31.896
+  P(largest y: obs > model) = 0.474, P(K*: obs > model) = 0.662  (0.5 if same law; s.e. ~ 0.046)
+  largest K* = 0.9922 at p=2133179777
+  Gumbel chi^2_1 law for max y at N=26105310: 10%=28.617 50%=30.944 90%=34.606 99%=39.188 | obs max y: 10%=25.594 50%=27.104 90%=29.922 | obs fraction above the Gumbel 99% point = 0.000
+
+# command: python3 s16_l08_periods.py --cell 256:19:400 --cell 256:22:400 --cell 256:25:300 --cell 256:28:150 --cell 256:31:60 --R 30 --jobs 5
+# cell n=256  p in [262657, 523777]  (154 primes, log2 p ~ 19)  theta=0.431  cosets N~1026  ln N=6.93
+  obs   CENTRED (D_r > (p-1) E0_r): some depth 4..30: 45/154 = 0.292 | per depth  2:61 3:56 4:45 5:38 6:31 8:20 10:5 12:4 14:1 16:1 20:0 24:0 30:0
+  obs   some depth 2..30 violated: 64/154 = 0.416 | per depth r:count  2:57 3:48 4:41 5:31 6:29 8:14 10:5 12:4 14:1 16:1 20:0 24:0 30:0
+  obs   K* quantiles 50%=0.9922 90%=1.0558 max=1.2676 | largest y=eta^2/n: median=11.990 max=19.027
+  obs   min |m_r - 1| over primes and depths = 5.443e-05
+  model CENTRED (D_r > (p-1) E0_r): some depth 4..30: 73/154 = 0.474 | per depth  2:88 3:84 4:71 5:62 6:50 8:38 10:20 12:14 14:9 16:6 20:1 24:1 30:0
+  model some depth 2..30 violated: 97/154 = 0.630 | per depth r:count  2:87 3:80 4:65 5:54 6:46 8:35 10:19 12:13 14:7 16:5 20:1 24:0 30:0
+  model K* quantiles 50%=1.0148 90%=1.1190 max=1.6131 | largest y=eta^2/n: median=12.222 max=23.550
+  P(largest y: obs > model) = 0.456, P(K*: obs > model) = 0.402  (0.5 if same law; s.e. ~ 0.033)
+  largest K* = 1.2676 at p=337153
+  Gumbel chi^2_1 law for max y at N=1507: 10%=10.046 50%=12.272 90%=15.813 99%=20.286 | obs max y: 10%=10.086 50%=11.990 90%=14.476 | obs fraction above the Gumbel 99% point = 0.000
+# cell n=256  p in [2102273, 4188161]  (400 primes, log2 p ~ 22)  theta=0.371  cosets N~8212  ln N=9.01
+  obs   CENTRED (D_r > (p-1) E0_r): some depth 4..30: 162/400 = 0.405 | per depth  2:89 3:115 4:147 5:148 6:129 8:96 10:63 12:43 14:25 16:15 20:5 24:3 30:1
+  obs   some depth 2..30 violated: 138/400 = 0.345 | per depth r:count  2:89 3:99 4:119 5:117 6:100 8:72 10:55 12:30 14:20 16:8 20:4 24:1 30:0
+  obs   K* quantiles 50%=0.9952 90%=1.0548 max=1.5339 | largest y=eta^2/n: median=15.798 max=30.223
+  obs   min |m_r - 1| over primes and depths = 9.538e-05
+  model CENTRED (D_r > (p-1) E0_r): some depth 4..30: 183/400 = 0.458 | per depth  2:191 3:183 4:170 5:160 6:135 8:98 10:64 12:37 14:22 16:16 20:6 24:2 30:1
+  model some depth 2..30 violated: 220/400 = 0.550 | per depth r:count  2:174 3:149 4:144 5:128 6:109 8:76 10:48 12:27 14:18 16:10 20:5 24:2 30:0
+  model K* quantiles 50%=1.0017 90%=1.0488 max=1.5755 | largest y=eta^2/n: median=15.969 max=29.718
+  P(largest y: obs > model) = 0.494, P(K*: obs > model) = 0.504  (0.5 if same law; s.e. ~ 0.020)
+  largest K* = 1.5339 at p=3493121
+  Gumbel chi^2_1 law for max y at N=12265: 10%=13.950 50%=16.216 90%=19.802 99%=24.312 | obs max y: 10%=13.798 50%=15.798 90%=19.200 | obs fraction above the Gumbel 99% point = 0.010
+# cell n=256  p in [16843777, 33540097]  (300 primes, log2 p ~ 25)  theta=0.325  cosets N~65796  ln N=11.09
+  obs   CENTRED (D_r > (p-1) E0_r): some depth 4..30: 127/300 = 0.423 | per depth  2:6 3:90 4:107 5:110 6:107 8:93 10:72 12:47 14:36 16:27 20:10 24:3 30:1
+  obs   some depth 2..30 violated: 65/300 = 0.217 | per depth r:count  2:6 3:8 4:28 5:47 6:57 8:58 10:49 12:36 14:28 16:15 20:6 24:1 30:0
+  obs   K* quantiles 50%=0.9977 90%=1.0433 max=1.3414 | largest y=eta^2/n: median=19.764 max=31.995
+  obs   min |m_r - 1| over primes and depths = 8.670e-06
+  model CENTRED (D_r > (p-1) E0_r): some depth 4..30: 161/300 = 0.537 | per depth  2:140 3:150 4:142 5:141 6:132 8:104 10:83 12:69 14:45 16:30 20:12 24:3 30:0
+  model some depth 2..30 violated: 151/300 = 0.503 | per depth r:count  2:99 3:80 4:88 5:90 6:86 8:81 10:68 12:48 14:34 16:25 20:5 24:0 30:0
+  model K* quantiles 50%=1.0003 90%=1.0530 max=1.2217 | largest y=eta^2/n: median=19.643 max=28.708
+  P(largest y: obs > model) = 0.499, P(K*: obs > model) = 0.476  (0.5 if same law; s.e. ~ 0.024)
+  largest K* = 1.3414 at p=27586049
+  Gumbel chi^2_1 law for max y at N=100135: 10%=17.924 50%=20.215 90%=23.830 99%=28.367 | obs max y: 10%=17.360 50%=19.764 90%=23.423 | obs fraction above the Gumbel 99% point = 0.003
+# cell n=256  p in [137920001, 266413057]  (150 primes, log2 p ~ 28)  theta=0.290  cosets N~538750  ln N=13.20
+  obs   CENTRED (D_r > (p-1) E0_r): some depth 4..30: 69/150 = 0.460 | per depth  2:0 3:56 4:60 5:58 6:57 8:48 10:39 12:32 14:22 16:18 20:13 24:7 30:1
+  obs   some depth 2..30 violated: 28/150 = 0.187 | per depth r:count  2:0 3:0 4:1 5:8 6:17 8:25 10:23 12:19 14:17 16:16 20:10 24:2 30:0
+  obs   K* quantiles 50%=0.9980 90%=1.0427 max=1.2531 | largest y=eta^2/n: median=23.512 max=34.784
+  obs   min |m_r - 1| over primes and depths = 6.580e-04
+  model CENTRED (D_r > (p-1) E0_r): some depth 4..30: 99/150 = 0.660 | per depth  2:71 3:71 4:76 5:77 6:73 8:61 10:50 12:42 14:34 16:25 20:11 24:5 30:0
+  model some depth 2..30 violated: 47/150 = 0.313 | per depth r:count  2:18 3:9 4:6 5:15 6:20 8:28 10:31 12:31 14:24 16:16 20:7 24:2 30:0
+  model K* quantiles 50%=0.9985 90%=1.0336 max=1.1822 | largest y=eta^2/n: median=23.518 max=33.070
+  P(largest y: obs > model) = 0.503, P(K*: obs > model) = 0.502  (0.5 if same law; s.e. ~ 0.033)
+  largest K* = 1.2531 at p=194994689
+  Gumbel chi^2_1 law for max y at N=769938: 10%=21.823 50%=24.130 90%=27.767 99%=32.323 | obs max y: 10%=21.374 50%=23.512 90%=27.830 | obs fraction above the Gumbel 99% point = 0.013
+# cell n=256  p in [1089577217, 2124602113]  (60 primes, log2 p ~ 31)  theta=0.260  cosets N~4256161  ln N=15.26
+  obs   CENTRED (D_r > (p-1) E0_r): some depth 4..30: 33/60 = 0.550 | per depth  2:0 3:25 4:26 5:26 6:23 8:22 10:21 12:18 14:15 16:12 20:7 24:3 30:0
+  obs   some depth 2..30 violated: 8/60 = 0.133 | per depth r:count  2:0 3:0 4:0 5:0 6:2 8:6 10:8 12:8 14:7 16:7 20:5 24:1 30:0
+  obs   K* quantiles 50%=0.9980 90%=1.0429 max=1.0943 | largest y=eta^2/n: median=27.612 max=34.053
+  obs   min |m_r - 1| over primes and depths = 8.906e-04
+  model CENTRED (D_r > (p-1) E0_r): some depth 4..30: 38/60 = 0.633 | per depth  2:32 3:29 4:28 5:32 6:30 8:25 10:21 12:19 14:15 16:12 20:4 24:1 30:0
+  model some depth 2..30 violated: 8/60 = 0.133 | per depth r:count  2:0 3:0 4:0 5:0 6:1 8:3 10:8 12:7 14:7 16:7 20:1 24:0 30:0
+  model K* quantiles 50%=0.9982 90%=1.0227 max=1.0660 | largest y=eta^2/n: median=28.045 max=32.903
+  P(largest y: obs > model) = 0.479, P(K*: obs > model) = 0.482  (0.5 if same law; s.e. ~ 0.053)
+  largest K* = 1.0943 at p=1100240641
+  Gumbel chi^2_1 law for max y at N=6956866: 10%=26.060 50%=28.381 90%=32.035 99%=36.608 | obs max y: 10%=25.208 50%=27.612 90%=31.813 | obs fraction above the Gumbel 99% point = 0.000
+
+# command: python3 s16_l08_periods.py --cell 2048:22:300 --cell 2048:25:300 --cell 2048:28:150 --cell 2048:31:50 --R 30 --jobs 5
+# cell n=2048  p in [2101249, 4188161]  (140 primes, log2 p ~ 22)  theta=0.509  cosets N~1026  ln N=6.93
+  obs   CENTRED (D_r > (p-1) E0_r): some depth 4..30: 57/140 = 0.407 | per depth  2:63 3:58 4:54 5:49 6:40 8:29 10:15 12:7 14:6 16:2 20:0 24:0 30:0
+  obs   some depth 2..30 violated: 72/140 = 0.514 | per depth r:count  2:62 3:58 4:54 5:47 6:39 8:29 10:14 12:7 14:6 16:2 20:0 24:0 30:0
+  obs   K* quantiles 50%=1.0013 90%=1.0914 max=1.3388 | largest y=eta^2/n: median=12.507 max=19.822
+  obs   min |m_r - 1| over primes and depths = 3.275e-04
+  model CENTRED (D_r > (p-1) E0_r): some depth 4..30: 53/140 = 0.379 | per depth  2:66 3:56 4:53 5:43 6:35 8:22 10:14 12:11 14:7 16:2 20:1 24:0 30:0
+  model some depth 2..30 violated: 73/140 = 0.521 | per depth r:count  2:66 3:56 4:51 5:42 6:35 8:22 10:14 12:11 14:7 16:2 20:1 24:0 30:0
+  model K* quantiles 50%=1.0019 90%=1.1122 max=1.4561 | largest y=eta^2/n: median=12.337 max=22.379
+  P(largest y: obs > model) = 0.547, P(K*: obs > model) = 0.538  (0.5 if same law; s.e. ~ 0.035)
+  largest K* = 1.3388 at p=2486273
+  Gumbel chi^2_1 law for max y at N=1560: 10%=10.110 50%=12.336 90%=15.879 99%=20.352 | obs max y: 10%=10.407 50%=12.507 90%=15.661 | obs fraction above the Gumbel 99% point = 0.000
+# cell n=2048  p in [16900097, 33445889]  (300 primes, log2 p ~ 25)  theta=0.447  cosets N~8252  ln N=9.02
+  obs   CENTRED (D_r > (p-1) E0_r): some depth 4..30: 141/300 = 0.470 | per depth  2:151 3:140 4:134 5:118 6:105 8:74 10:54 12:34 14:22 16:13 20:4 24:2 30:1
+  obs   some depth 2..30 violated: 176/300 = 0.587 | per depth r:count  2:145 3:137 4:132 5:117 6:103 8:73 10:51 12:33 14:20 16:13 20:3 24:2 30:1
+  obs   K* quantiles 50%=1.0023 90%=1.0734 max=1.6890 | largest y=eta^2/n: median=15.993 max=32.495
+  obs   min |m_r - 1| over primes and depths = 2.608e-05
+  model CENTRED (D_r > (p-1) E0_r): some depth 4..30: 160/300 = 0.533 | per depth  2:157 3:153 4:148 5:129 6:111 8:78 10:51 12:30 14:15 16:9 20:0 24:0 30:0
+  model some depth 2..30 violated: 190/300 = 0.633 | per depth r:count  2:157 3:151 4:146 5:128 6:110 8:77 10:50 12:28 14:14 16:8 20:0 24:0 30:0
+  model K* quantiles 50%=1.0092 90%=1.0581 max=1.2165 | largest y=eta^2/n: median=16.245 max=24.005
+  P(largest y: obs > model) = 0.491, P(K*: obs > model) = 0.495  (0.5 if same law; s.e. ~ 0.024)
+  largest K* = 1.6890 at p=21780481
+  Gumbel chi^2_1 law for max y at N=12357: 10%=13.964 50%=16.230 90%=19.816 99%=24.326 | obs max y: 10%=13.760 50%=15.993 90%=19.768 | obs fraction above the Gumbel 99% point = 0.010
+# cell n=2048  p in [134987777, 267712513]  (150 primes, log2 p ~ 28)  theta=0.400  cosets N~65912  ln N=11.10
+  obs   CENTRED (D_r > (p-1) E0_r): some depth 4..30: 69/150 = 0.460 | per depth  2:63 3:66 4:62 5:58 6:56 8:44 10:32 12:23 14:15 16:9 20:4 24:0 30:0
+  obs   some depth 2..30 violated: 82/150 = 0.547 | per depth r:count  2:59 3:62 4:59 5:56 6:54 8:43 10:32 12:23 14:15 16:8 20:3 24:0 30:0
+  obs   K* quantiles 50%=1.0009 90%=1.0525 max=1.1854 | largest y=eta^2/n: median=19.872 max=28.153
+  obs   min |m_r - 1| over primes and depths = 1.522e-05
+  model CENTRED (D_r > (p-1) E0_r): some depth 4..30: 75/150 = 0.500 | per depth  2:70 3:66 4:64 5:62 6:56 8:46 10:35 12:26 14:16 16:12 20:2 24:2 30:0
+  model some depth 2..30 violated: 90/150 = 0.600 | per depth r:count  2:68 3:66 4:61 5:60 6:50 8:42 10:34 12:26 14:13 16:12 20:2 24:1 30:0
+  model K* quantiles 50%=1.0023 90%=1.0443 max=1.2976 | largest y=eta^2/n: median=20.098 max=30.633
+  P(largest y: obs > model) = 0.521, P(K*: obs > model) = 0.512  (0.5 if same law; s.e. ~ 0.033)
+  largest K* = 1.1854 at p=170782721
+  Gumbel chi^2_1 law for max y at N=93785: 10%=17.799 50%=20.089 90%=23.704 99%=28.240 | obs max y: 10%=17.848 50%=19.872 90%=23.262 | obs fraction above the Gumbel 99% point = 0.000
+# cell n=2048  p in [1082284033, 2139768833]  (50 primes, log2 p ~ 31)  theta=0.359  cosets N~528459  ln N=13.18
+  obs   CENTRED (D_r > (p-1) E0_r): some depth 4..30: 24/50 = 0.480 | per depth  2:11 3:14 4:18 5:20 6:16 8:14 10:12 12:10 14:7 16:7 20:3 24:1 30:0
+  obs   some depth 2..30 violated: 21/50 = 0.420 | per depth r:count  2:11 3:12 4:16 5:16 6:14 8:12 10:12 12:9 14:7 16:7 20:3 24:1 30:0
+  obs   K* quantiles 50%=0.9994 90%=1.0602 max=1.2375 | largest y=eta^2/n: median=23.688 max=34.691
+  obs   min |m_r - 1| over primes and depths = 3.189e-06
+  model CENTRED (D_r > (p-1) E0_r): some depth 4..30: 36/50 = 0.720 | per depth  2:24 3:29 4:29 5:29 6:28 8:21 10:15 12:10 14:8 16:7 20:2 24:0 30:0
+  model some depth 2..30 violated: 36/50 = 0.720 | per depth r:count  2:19 3:25 4:22 5:19 6:23 8:19 10:13 12:10 14:8 16:7 20:1 24:0 30:0
+  model K* quantiles 50%=1.0015 90%=1.0556 max=1.1245 | largest y=eta^2/n: median=23.905 max=31.138
+  P(largest y: obs > model) = 0.480, P(K*: obs > model) = 0.399  (0.5 if same law; s.e. ~ 0.058)
+  largest K* = 1.2375 at p=1825007617
+  Gumbel chi^2_1 law for max y at N=814817: 10%=21.931 50%=24.240 90%=27.877 99%=32.433 | obs max y: 10%=21.646 50%=23.688 90%=28.567 | obs fraction above the Gumbel 99% point = 0.020
+
+# command: python3 s16_l08_periods.py --cell 4096:24:300 --cell 4096:27:200 --cell 4096:31:50 --R 30 --jobs 5
+# cell n=4096  p in [8404993, 16760833]  (245 primes, log2 p ~ 24)  theta=0.509  cosets N~2052  ln N=7.63
+  obs   CENTRED (D_r > (p-1) E0_r): some depth 4..30: 95/245 = 0.388 | per depth  2:118 3:106 4:93 5:77 6:64 8:49 10:29 12:20 14:13 16:9 20:4 24:0 30:0
+  obs   some depth 2..30 violated: 130/245 = 0.531 | per depth r:count  2:117 3:106 4:92 5:75 6:64 8:48 10:29 12:20 14:13 16:9 20:4 24:0 30:0
+  obs   K* quantiles 50%=1.0014 90%=1.0905 max=1.4743 | largest y=eta^2/n: median=13.384 max=24.514
+  obs   min |m_r - 1| over primes and depths = 1.482e-04
+  model CENTRED (D_r > (p-1) E0_r): some depth 4..30: 108/245 = 0.441 | per depth  2:114 3:115 4:106 5:89 6:73 8:52 10:35 12:23 14:12 16:6 20:1 24:0 30:0
+  model some depth 2..30 violated: 140/245 = 0.571 | per depth r:count  2:114 3:114 4:106 5:89 6:73 8:52 10:34 12:22 14:12 16:6 20:1 24:0 30:0
+  model K* quantiles 50%=1.0049 90%=1.1092 max=1.4650 | largest y=eta^2/n: median=13.609 max=23.985
+  P(largest y: obs > model) = 0.477, P(K*: obs > model) = 0.504  (0.5 if same law; s.e. ~ 0.026)
+  largest K* = 1.4743 at p=11517953
+  Gumbel chi^2_1 law for max y at N=3082: 10%=11.369 50%=13.611 90%=17.170 99%=21.657 | obs max y: 10%=11.448 50%=13.384 90%=16.995 | obs fraction above the Gumbel 99% point = 0.016
+# cell n=4096  p in [67219457, 133844993]  (200 primes, log2 p ~ 27)  theta=0.451  cosets N~16411  ln N=9.71
+  obs   CENTRED (D_r > (p-1) E0_r): some depth 4..30: 99/200 = 0.495 | per depth  2:90 3:89 4:85 5:83 6:77 8:59 10:40 12:22 14:15 16:9 20:2 24:1 30:0
+  obs   some depth 2..30 violated: 118/200 = 0.590 | per depth r:count  2:87 3:87 4:84 5:80 6:77 8:59 10:38 12:22 14:15 16:9 20:2 24:1 30:0
+  obs   K* quantiles 50%=1.0026 90%=1.0511 max=1.4368 | largest y=eta^2/n: median=17.199 max=29.867
+  obs   min |m_r - 1| over primes and depths = 5.170e-05
+  model CENTRED (D_r > (p-1) E0_r): some depth 4..30: 95/200 = 0.475 | per depth  2:84 3:94 4:88 5:83 6:72 8:57 10:39 12:26 14:18 16:10 20:2 24:1 30:1
+  model some depth 2..30 violated: 120/200 = 0.600 | per depth r:count  2:83 3:93 4:87 5:81 6:70 8:56 10:39 12:26 14:17 16:10 20:1 24:1 30:1
+  model K* quantiles 50%=1.0042 90%=1.0683 max=1.6312 | largest y=eta^2/n: median=17.419 max=34.746
+  P(largest y: obs > model) = 0.475, P(K*: obs > model) = 0.514  (0.5 if same law; s.e. ~ 0.029)
+  largest K* = 1.4368 at p=98062337
+  Gumbel chi^2_1 law for max y at N=25470: 10%=15.327 50%=17.603 90%=21.200 99%=25.721 | obs max y: 10%=15.255 50%=17.199 90%=20.909 | obs fraction above the Gumbel 99% point = 0.005
+# cell n=4096  p in [1091174401, 2141286401]  (50 primes, log2 p ~ 31)  theta=0.393  cosets N~266400  ln N=12.49
+  obs   CENTRED (D_r > (p-1) E0_r): some depth 4..30: 29/50 = 0.580 | per depth  2:22 3:19 4:23 5:22 6:21 8:19 10:17 12:11 14:7 16:4 20:1 24:0 30:0
+  obs   some depth 2..30 violated: 32/50 = 0.640 | per depth r:count  2:22 3:18 4:20 5:21 6:18 8:19 10:15 12:11 14:7 16:4 20:1 24:0 30:0
+  obs   K* quantiles 50%=1.0018 90%=1.0334 max=1.1514 | largest y=eta^2/n: median=22.827 max=29.865
+  obs   min |m_r - 1| over primes and depths = 9.916e-07
+  model CENTRED (D_r > (p-1) E0_r): some depth 4..30: 34/50 = 0.680 | per depth  2:29 3:31 4:31 5:29 6:24 8:18 10:17 12:13 14:9 16:6 20:3 24:0 30:0
+  model some depth 2..30 violated: 39/50 = 0.780 | per depth r:count  2:27 3:31 4:30 5:28 6:22 8:18 10:16 12:12 14:9 16:6 20:3 24:0 30:0
+  model K* quantiles 50%=1.0027 90%=1.0617 max=1.1469 | largest y=eta^2/n: median=23.570 max=30.815
+  P(largest y: obs > model) = 0.472, P(K*: obs > model) = 0.448  (0.5 if same law; s.e. ~ 0.058)
+  largest K* = 1.1514 at p=1290858497
+  Gumbel chi^2_1 law for max y at N=387433: 10%=20.506 50%=22.809 90%=26.439 99%=30.990 | obs max y: 10%=20.778 50%=22.827 90%=26.351 | obs fraction above the Gumbel 99% point = 0.000
+

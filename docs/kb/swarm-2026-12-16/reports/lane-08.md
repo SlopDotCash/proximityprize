@@ -7,8 +7,9 @@ Scope: the deep DC-subtracted additive energy of `μ_n ⊂ F_p^×`, `n = 2^m`, a
 read through arXiv 2611.34837, 2611.39850, 2611.40098 and 2609.13891.
 
 Nothing in this report closes a prize target. The Paley/BGK core is exactly as open as before.
-Evidence labels: [L] kernel-checked Lean in this branch, [C] exact computation with a script and
-a recorded output, [H] heuristic model. Statements about the four papers are my reading of
+Evidence labels: [L] kernel-checked Lean in this branch (Lean-proved), [C] exact or validated
+floating-point computation with a script and a recorded output (probe-backed), [H] heuristic
+model, [A] analysis only (paper argument or recalled literature, not formalized or probed). Statements about the four papers are my reading of
 unverified external claims.
 
 Notation: `E_r(p) = rEnergy μ_n r`, `E0_r` its characteristic-zero value (closed `2r`-step walks
@@ -21,7 +22,13 @@ in `ℤ^{n/2}`), `Wick_r = (2r-1)‼ n^r`, `D_r(p) = p E_r(p) - n^{2r} = Σ_{b�
 |---|---|
 | `ArkLib/Research/ProximityGap/Frontier/_S16L08VinogradovSubgroupSystems.lean` | [L] 13 theorems, axioms `propext`, `Classical.choice`, `Quot.sound` |
 | `scripts/probes/s16_l08_deep_energy.py`, `_out_s16_l08_deep_energy.txt` | [C] exact deep energies by ideal-lattice enumeration, `n = 8, 16` |
-| `scripts/probes/s16_l08_dc_fluctuation.py`, `_out_s16_l08_dc_fluctuation.txt` | [C] exact censuses `n = 64 … 1024`, tower doubling constants; [H] production table and model Monte Carlo |
+| `scripts/probes/s16_l08_dc_fluctuation.py`, `_out_s16_l08_dc_fluctuation.txt` | [C] exact censuses `n = 64 … 1024` (second pass adds `n = 2048, 4096`, depths 1…5), tower doubling constants; [H] production table and model Monte Carlo |
+| `ArkLib/Research/ProximityGap/Frontier/_S16L08ConstantOneCounterexample.lean` | [L] `¬ DCEnergyBound μ_32 2` in `F_449` (commit `e81557cb11`) |
+| `ArkLib/Research/ProximityGap/Frontier/_S16L08ConstantKPeriodBound.lean` | [L] conditional constant-`K` consumers at the production shape (commits `e81557cb11`, `9616e0bc10`) |
+| `ArkLib/Research/ProximityGap/Frontier/_S16L08CubicTwistDepthTwo.lean` | [L] depth-two `{1,3}` solutions are trivial (commit `4f87748778`) |
+| `scripts/probes/s16_l08_small_violation.py`, `_out_…` | [C] smallest fields violating the constant-one bound |
+| `scripts/probes/s16_l08_cubic_twist.py`, `_out_…` | [C] `S(a,b) = Σ e_p(ax+bx³)`, `J_r`, twisted energies (commit `0a3367bf2d`) |
+| `scripts/probes/s16_l08_periods.py`, `_out_…` | [C, float64 validated] Gauss periods, `n = 64 … 4096`, `p < 2^31` (commit `e26b9808df`) |
 
 ## Per-paper table
 
@@ -213,6 +220,289 @@ This agrees with the earlier in-tree no-gos and adds the exact constants.
   Lewko type does not reach it (it concerns bounded `s`, the lists have `s ≈ n/2`). Not attacked
   here beyond this dictionary.
 
+## 7. Second pass: review of the unpublished commit and the new Lean
+
+Commit `e81557cb11` (left unpublished by the first worker) was reviewed and published
+unchanged. Both files recompile with `scripts/pg-iterate.sh`. `#print axioms` gives
+`[propext, Classical.choice, Quot.sound]` for every theorem. Neither file contains
+`sorry`, `native_decide` or `admit`.
+
+* [L] `_S16L08ConstantOneCounterexample.lean`: `not_dcEnergyBound_mu32_two :
+  ¬ DCEnergyBound mu32 2`. It uses the in-tree `DCEnergyCorrection.DCEnergyBound`, and
+  `mu32 = univ.filter (· ^ 32 = 1)` is the actual subgroup of `ZMod 449`. The energy
+  `rEnergy mu32 2 = 5664` is a `decide +kernel` triple count, transported through
+  `rEnergy_two_eq_additiveEnergy`. Arithmetic: `449·5664 − 32^4 = 1494560 > 1379328 =
+  449·3·32^2`. This is a small field (`θ ≈ 0.57`). It refutes only the claim that the bound
+  holds for every prime and every depth. [C] `s16_l08_small_violation.py` was rerun and
+  reproduces its recorded output exactly: no violation for `n ≤ 16`, `p < 4000`; 11 of the 32
+  primes `p ≡ 1 (mod 32)` below 4000 violate it, the first being 449. The census is
+  consistent with the in-tree depth-two theorem `dcEnergyBound_two_rootsOfUnity`, whose
+  hypothesis `12^{φ(n)} < p^2` fails at `n = 32`, `p = 449`.
+* [L] `_S16L08ConstantKPeriodBound.lean`, conditional consumers (each takes the constant-K
+  wall as a hypothesis; no instance at production size is proved):
+  `eta_mul_left`, `card_mul_eta_pow_le_of_dcEnergyBoundWithConstant` (orbit factor `|G|`),
+  `eta_sq_le_of_orbit_budget`, `production_worstCase_of_dcEnergyBoundWithConstant`,
+  `production_worstCase_depth{7,20,89}`, `production_eta_sq_le_depth89`,
+  `production_depthFive_ceiling_of_depth20`. Commit `9616e0bc10` adds
+  `production_log_ratio_ge` and `production_nearRamanujan_of_depth89` (section 9).
+* [L] new, commit `4f87748778`: `_S16L08CubicTwistDepthTwo.lean`, with
+  `cubic_pair_classification` and `linear_pair_violates_cubic` (section 11). Axioms
+  `[propext, Classical.choice, Quot.sound]`.
+
+## 8. Which modules depend on the constant-one bound
+
+Scope: every `.lean` file under `ArkLib/` that mentions `DCEnergyBound` or `DCEnergyWall`.
+There are 80 such files, not counting this lane's own; 16 are in `ArkLib/Data/` and 64 in
+`ArkLib/Research/`. Another 9 files mention only the all-depth wall `WallHolds` (listed below). Classification of the constant-one hypothesis or headline:
+
+* (i) unaffected: it is a hypothesis about one given field, or a theorem proved about one
+  field.
+* (ii) quantifies over fields or primes, so it is false as stated.
+* (iii) could be restated with `DCEnergyBoundWithConstant … K` at no cost: the proof is
+  linear in the Wick budget, so the conclusion only gains the factor `K^r` (`K` in `‖η‖²`).
+
+None of these modules was edited.
+
+| Group | Modules | How they use the constant-one bound | Class |
+|---|---|---|---|
+| Definition | `Data/…/DCEnergyCorrection` | `def DCEnergyBound`; `eta_pow_le_of_dcEnergyBound` | (i), (iii): the K-form exists in `_R240`, `_R376`, `_R390` |
+| Proved instances in a regime | `Data/…/DCEnergyBaseCase` (`r = 1`), `DCEnergyRungTwo` (`12^{φ(n)} < p^2`), `DCEnergyRungThree` (`RepThree`), `EnergyBoundImplication` (from `GaussianEnergyBound`), `_G81DeepRungDCRecovery` (`(2r−1)‼ ≥ n^r`, and `|G| = 2` at depth 3), `_FS15SpectralLadderAlmostAllPrimes` (good primes of a family) | theorems concluding `DCEnergyBound` for one field under a hypothesis | (i); consistent with the `F_449` counterexample (rung two needs `12^16 < 449^2`, which is false) |
+| Exact reformulations (iff / ⇐ / ⇒ for one field) | `_AssaultV2_CrossFormBridge`, `_AvSOS_CorrectObjectDCRescue`, `_DE_DCSubtractedDeep`, `_G57AllDepthWraparoundDCConsumer`, `_G59CharZeroFloorInsufficiency`, `_G61PureDCGateStrictlyStronger`, `_G78WeightedRelationEmbeddingRigidity`, `_G88CrossOrbitFirstIncidence`, `_G96DepthMomentWeld`, `_G101ExactSignedDepthWeld`, `_G101OrbitClassVarianceNormalForm`, `_G126DisjointCensusGate`, `_R54Depth3PerFrequencyChain`, `_R55Depth3VarianceReformulation`, `_R240GeneralRFoldVariance` (C = 1 part), `_R317DeepShadowCollisionHeadroom`, `_R365CenteredShadowMassWeld`, `_R366CenteredRelationAnomaly`, `_WallBetaPlusOneLocalization`, `_G75RawDeviationVsRelationAnomaly`, `_G89FirstIncidenceWallEquivalence`, `_G135CensusToSupBound` (proof-internal) | `DCEnergyBound G r ↔ (some exact count ≤ budget)` or a sufficient condition for it | (i); (iii) by replacing the budget `(2r−1)‼n^r` with `K^r(2r−1)‼n^r` (`_R240` already does this for its own iff's) |
+| Single-depth consumers (period, energy and sup bounds) | `Data/…/DCOptimized`, `DCWorstCaseWiring`, `FourthMomentCLT`, `PrizeEnergyHeadline`, `PrizeSupNormHeadline`, `SupNormBracket`, `CarbonBGKCoreOrbitAndPeriodLaws`, `CarbonBGKM4ConfluentStepanovAndMoments`, `_BGKRenergyRepresentationBridge`, `_N3MomentNotDeadDCEscape`, `PrizeRegimeDCEnergyBridge`, `_R218…`, `_R219…`, `_R220…`, `_R221NonzeroCarrierPrizeEndpoint`, `_R369FourthPowerSaddleRecovery` (`FourthPowerSaddleDCEnergy`), `_R389WickBudgetSupBound` (`dcEnergyBudget_one_iff`) | hypothesis `DCEnergyBound G r` at one depth `r ≥ log q` (or `⌈log q⌉`), conclusion `‖η_b‖² ≤ 2e·n·r` or its corollaries | (i); (iii): `_R240.eta_sq_le_dcOptimizedWithConstant`, `_R376.worstCase_of_dcEnergyBoundWithConstant_*`, `_R389` (`C`-inflated) and this lane's `_S16L08ConstantKPeriodBound` already carry `K` |
+| Constant-K forms | `_R240GeneralRFoldVariance`, `_R304OrbitChebyshevDCEnergyConsumer`, `_R376PerFrequencyShadowLogMEndpoint`, `_R390PerFrequencyShadowEnergyConverse` | `DCEnergyBoundWithConstant`, walls with `K` | already (iii) |
+| All-depth or depth-window walls for one field | `_MomentOptimizedSupNorm.WallHolds`, `_WallCapstone.WallHolds` (the DOSSIER's named wall), `_TwoSidedCapstone`, `_MomentWallWiringCheck`; production chains `_G129FullDescentBudget` (`hDC` on depths 102…109), `_G133CensusTower` (`dcEnergyBound_of_census_family`: conclusion at every depth up to 110; `hanchor` at depths up to 10), `_FBDepthFourSectorDischarge` (depth 110). `WallHolds`-only files: `_R13HyperplaneSecondMoment`, `_R14SupNormWeakerThanWall`, `_R24FullRungAssembly`, `_R38SexticVarietyInput`, `_R43GaussUnification`, `_R44EtaTower`, `_R87WallGlueBudgetBridge`, `_R88WallGlueOptimizedBudgetBridge`, `_R89MomentWallNaturalBudgetBridge` | `∀ r, DCEnergyBound G r` (or every depth in a window) for the one given field | (i) as logic: they assume the wall for the field in hand. But the all-depth wall is refuted for `(μ_32, F_449)` [L], and at the production shape it fails with model probability about 0.4 per prime [H] (section 4). Every consumer downstream reads one depth, so (iii) costs nothing: assume one depth, or all depths with `K` |
+| Quantified over every finite field | `_R389WickBudgetSupBound.UniformSubgroupWickBudget C` (`∀ F d, DCEnergyBudget (μ_d) (wickDepth q) C`), consumer `sup_le_of_uniformSubgroupWickBudget` | (ii) | already refuted in-tree for every `C` (`_R389UniformWickBudgetRefuted.not_uniformSubgroupWickBudget`, by proper subfields) |
+| Docstring mention only | `Data/…/GaussPeriodMomentBound`, `GaussPeriodMomentBoundSlack`, `QREnergyCubicLower`, `SecondMomentLowerBound`, `SixTermResultantImproved`; `_A1SOSLadderN16`, `_Attack03DepthGatedWraparound`, `_B6ConnectAll`, `CongruenceSizeBlindNoGo`, `_FErightedgeLDPRateFloor`, `_FS8PerFrequencyAlmostAllPrimes`, `_G100…`, `_G121…`, `_G125…`, `_G128…`, `_G181…`, `_G58AllDepthLedgerReversal`, `_G77…`, `_G97…`, `_NovelTransferOperator2`, `_ProveAssemblyConcreteDC`, `_R15…`, `_R348…`, `LegacyWorkbench` | none | (i) |
+
+Findings (from greps of declaration headers and bodies, after stripping comments):
+
+1. Apart from `UniformSubgroupWickBudget`, no Lean statement in the tree quantifies the
+   constant-one bound over primes or fields. Class (ii) is that one def and its consumer,
+   and both are already refuted in-tree. The prime-quantified claims are in prose:
+   docstrings such as "`A_K ≤ Wick_K` holds at every prime" in `_DE_DCSubtractedDeep` (a
+   statement about the characteristic-zero part) and the DOSSIER framing of `WallHolds` as
+   the prize wall.
+2. The live risk is the all-depth form `WallHolds G = ∀ r, DCEnergyBound G r` (and the
+   depth-window hypotheses of `_G129`, `_G133`, `_FBDepthFour`). As stated, these
+   hypotheses are about the field in hand, so they are not false. But they are the
+   statements that fail for `F_449` [L], for 10% to 35% of primes at `n = 64 … 1024` [C],
+   and with model probability about 0.4 at `n = 2^30` [H]. Every consumer reads a single
+   depth, so restating them at one depth or with `K` loses nothing.
+
+## 9. How much constant the production consumers tolerate
+
+Convention: `DCEnergyBoundWithConstant G r K` multiplies the Wick budget by `K^r`, so `K`
+enters `‖η_b‖²` linearly. At depth `r`, let `C(r) = (q·(2r−1)‼/n)^{1/r}` be the least
+budget constant with `q·(2r−1)‼ ≤ n·C(r)^r`. Then [L] `eta_sq_le_of_orbit_budget` gives
+`‖η_b‖² ≤ C(r)·K·n` (orbit-sharpened by the factor `|G|`). At `n = 2^30` and
+`q ∈ [2^158, 3·2^158]` (both prize primes):
+
+| depth `r` | `C(r)`, `q = 2^158` | `C(r)`, `q = 3·2^158` | `K` tolerated by the `2^51` consumer (`C(r)·K ≤ 2^21`) | near-Ramanujan constant per unit `K`, `C(r)/ln(q/n)` |
+|---|---|---|---|---|
+| 7 | 1.73·10^6 | 2.02·10^6 | 1.0 (Lean: `production_worstCase_depth7`, `K = 1`) | ~2·10^4 |
+| 20 | 1264 | 1336 | 1570 (Lean: `K = 1400`) | 14.9 |
+| 40 | 273 | 280 | 7480 | 3.12 |
+| 60 | 195 | 198 | 10570 | 2.21 |
+| 89 | 178.1 | 180.4 | 11630 (Lean: `K = 11000`) | 2.008 |
+| 110 | 182 | 184 | 11420 | 2.045 |
+| 160 | 205 | 207 | 10140 | 2.30 |
+
+(Entries marked Lean are instances proved in `_S16L08ConstantKPeriodBound.lean`. The rest of
+the table is floating-point arithmetic.)
+
+* The depth-five collision ceiling (`BGKNineBitGap.rEnergy_le_production_ceiling_sharp`)
+  consumes `WorstCaseIncompleteSumBound ψ G 2^51`. That is 21 bits above `n`, so a single
+  depth anywhere in `[20, 160]` tolerates `K` in the thousands. [L]
+  `production_worstCase_depth20` (`K = 1400`), `production_worstCase_depth89`
+  (`K = 11000`), `production_depthFive_ceiling_of_depth20`.
+* The prize-quality period bound is `GeneralizedPaleyNearRamanujan C ψ G`, i.e.
+  `‖η_b‖² ≤ C·n·log(q/n)`. [L] `production_nearRamanujan_of_depth89`: for `|G| = 2^30` and
+  `2^158 ≤ q ≤ 3·2^158`, `DCEnergyBoundWithConstant G 89 K → GeneralizedPaleyNearRamanujan
+  (2.05·K) ψ G` (axioms `propext`, `Classical.choice`, `Quot.sound`; commit `9616e0bc10`).
+  The loss relative to constant one is exactly the factor `K` in `C`. With `K = 1` the
+  constant 2.05 is within 2.5% of the Gaussian extreme-value constant 2
+  (`max η²/n ≈ 2 ln N`, `N = (q−1)/n`). With the model's 99.9% quantile `K* = 1.045`
+  (section 4, [H]) it becomes 2.14; with `K = 1.1` it becomes 2.26.
+* So the production consumers tolerate any constant `K` that the model makes plausible. The
+  sup-bound endpoint pays exactly `K`. The `2^51` ceiling pays nothing for `K` up to about
+  `10^4`. This is a statement about consumers. No `DCEnergyBoundWithConstant` instance at
+  `n = 2^30` is proved for any `K`, and the conditional theorems above do not reduce the open
+  core.
+
+## 10. Data toward the production regime
+
+### 10.1 Method and how far it reaches
+
+* [C] Integer-exact energies (class-transfer convolution in `s16_l08_dc_fluctuation.py`).
+  The first pass covers `n ≤ 1024`. This pass adds `n = 2048, 4096` at depths 1…5 with
+  `p ≤ 3.3·10^7` (`θ ≥ 0.44` and `θ ≥ 0.48`). Output:
+  `_out_s16_l08_dc_fluctuation.txt` (appended). The `int64` guard `n^R < 2^62` caps the depth
+  at 5 for these `n`.
+* [C, floating point] Gauss periods computed directly (`s16_l08_periods.py`; float64
+  cosines; `p < 2^31` keeps `c·x < 2^62`). Validation against the exact integers at five
+  fields up to `n = 4096` gives relative error at most `2.3·10^-14` in `m_r`. In every cell
+  the smallest distance `min |m_r − 1|` is at least `10^-6`, so no verdict depends on
+  rounding. Depths 2…30. A pseudo-random set of primes `p ≡ 1 (mod n)` per bit size; primes
+  just above powers of two are excluded. Each prime gets one draw of the independent-coset
+  model (`N` independent samples of `Σ_{i ≤ n/2} 2cos θ_i`), run through the same code.
+* **How far below `θ = 0.32` the data reaches.** Only at `n = 64` (down to `θ = 0.196`) and
+  `n = 256` (down to `θ = 0.26`), both in floating point. At `n = 2048` and `4096` the floor
+  is `θ = 0.359` and `θ = 0.393` (`p < 2^31`). Integer-exact data stops at `θ = 0.32`
+  (`n ≤ 1024`, first pass) and `θ ≥ 0.44` (`n = 2048, 4096`). No exact or floating-point
+  datum combines production thinness (`θ = 0.12 … 0.19`) with a subgroup larger than 64.
+  The production cell has `n = 2^30` and `N ≈ 2^128` cosets. The largest cell here has
+  `N ≈ 1.7·10^7`.
+
+### 10.2 Violation rate of constant-one `DCEnergyBound` (some depth in 2…30) against `θ`
+
+| `n` | `log₂ p` | `θ` | primes | observed | model | largest `K*` | violated depths, observed (count of primes per depth) |
+|---|---|---|---|---|---|---|---|
+| 64 | 15 | 0.410 | 47 | 0.277 | 0.511 | 1.55 | 2…16 |
+| 64 | 18 | 0.342 | 331 | 0.139 | 0.474 | 1.93 | 2…30 |
+| 64 | 21 | 0.292 | 400 | 0.085 | 0.302 | 1.33 | 2…20 |
+| 64 | 24 | 0.254 | 300 | 0.037 | 0.040 | 1.17 | 4…20 |
+| 64 | 27 | 0.226 | 200 | 0.020 | 0.025 | 1.09 | 6…20 |
+| 64 | 29 | 0.210 | 120 | 0.008 | 0.008 | 1.002 | 14 |
+| 64 | 31 | 0.196 | 80 | 0 | 0 | 0.992 | none |
+| 256 | 19 | 0.431 | 154 | 0.416 | 0.630 | 1.27 | 2…16 |
+| 256 | 22 | 0.371 | 400 | 0.345 | 0.550 | 1.53 | 2…24 |
+| 256 | 25 | 0.325 | 300 | 0.217 | 0.503 | 1.34 | 2…24 |
+| 256 | 28 | 0.290 | 150 | 0.187 | 0.313 | 1.25 | 4…24 |
+| 256 | 31 | 0.260 | 60 | 0.133 | 0.133 | 1.09 | 6…24 |
+| 2048 | 22 | 0.509 | 140 | 0.514 | 0.521 | 1.34 | 2…16 |
+| 2048 | 25 | 0.447 | 300 | 0.587 | 0.633 | 1.69 | 2…30 |
+| 2048 | 28 | 0.400 | 150 | 0.547 | 0.600 | 1.19 | 2…20 |
+| 2048 | 31 | 0.359 | 50 | 0.420 | 0.720 | 1.24 | 2…24 |
+| 4096 | 24 | 0.509 | 245 | 0.531 | 0.571 | 1.47 | 2…20 |
+| 4096 | 27 | 0.451 | 200 | 0.590 | 0.600 | 1.44 | 2…24 |
+| 4096 | 31 | 0.393 | 50 | 0.640 | 0.780 | 1.15 | 2…20 |
+
+Readings.
+
+* At fixed small `n` the rate falls as `θ` falls: `n = 64` from 28% to 0 between
+  `θ = 0.41` and `0.196`; `n = 256` from 42% to 13% between `0.43` and `0.26`. This is the
+  characteristic-zero margin `1 − E0_r/Wick_r ≈ r(r−1)/(2n)`, which at small `n` is large at
+  exactly the depths where the fluctuation lives. It does not test production, where the
+  margin is about `10^-5`.
+* At `n = 2048, 4096` the rate stays at 42% to 64% over `θ = 0.36 … 0.51`, with violations
+  from depth 2 up to depth 24.
+* The independent-coset model is never below the observation. The ratio observed/model is
+  0.43 to 1.0 at `n ≥ 256`. At `n = 64`, `θ ≥ 0.29` the model overestimates by a factor
+  1.8 to 3.6, and from `θ = 0.25` down the two agree.
+* `K*` (the least `K` with `DCEnergyBoundWithConstant` at all depths 2…30) has its 90%
+  quantile at most 1.09 in every cell, and its maximum between 0.99 and 1.93. The maximum
+  shrinks as `N` grows at fixed `n`. In cells with few cosets, a single large coset carries
+  a whole deep moment.
+
+The model's 0.42 at `n = 2^30`, depths 38…160 (section 4) remains an untested
+extrapolation. These cells agree with the model where they overlap, but none has the
+production shape. In particular, none has a rare-coset regime that starts beyond depth 40.
+
+Integer-exact census [C] (commit `bd9b300f3b`): 400 primes each, `p ∈ [4·10^6, 3.3·10^7]`.
+Fraction of primes violating constant-one `DCEnergyBound` at each depth:
+
+| `n` | `θ` | `r = 2` | `r = 3` | `r = 4` | `r = 5` | model (Monte Carlo), `r = 2 … 5` | largest `m_r = D_r/(p·Wick_r)` |
+|---|---|---|---|---|---|---|---|
+| 2048 | 0.44–0.50 | 0.465 | 0.450 | 0.443 | 0.438 | 0.51, 0.49, 0.45, 0.40 | 4.58 (`r = 5`, `p = 4171777`) |
+| 4096 | 0.48–0.55 | 0.438 | 0.418 | 0.383 | 0.338 | 0.44, 0.43, 0.40, 0.38 | 3.94 (`r = 5`, `p = 4005889`) |
+
+Here the characteristic-zero margin is below 0.5%, and constant one fails at each depth for
+34% to 47% of primes. The rates agree with the model to within 0.05. These cells are close to
+`θ = 1/2`.
+
+### 10.3 Largest Gauss periods against the Gumbel law
+
+`y = η²/n`, compared with the maximum of `N` independent `χ²_1` values
+(`P(max ≤ t) = (1 − erfc√(t/2))^N`) and with the finite-`n` model:
+
+| `n` | `θ` | median `max y`, observed | Gaussian Gumbel median | finite-`n` model median | observed share above the Gumbel 99% point |
+|---|---|---|---|---|---|
+| 64 | 0.196 | 27.10 | 30.94 | 27.16 | 0 |
+| 64 | 0.254 | 19.81 | 21.50 | 19.83 | 0 |
+| 256 | 0.260 | 27.61 | 28.38 | 28.05 | 0 |
+| 256 | 0.325 | 19.76 | 20.22 | 19.64 | 0.003 |
+| 2048 | 0.359 | 23.69 | 24.24 | 23.91 | 0.020 |
+| 2048 | 0.400 | 19.87 | 20.09 | 20.10 | 0 |
+| 4096 | 0.451 | 17.20 | 17.60 | 17.42 | 0.005 |
+| 4096 | 0.393 | 22.83 | 22.81 | 23.57 | 0 |
+
+* The finite-`n` model matches the observed maxima in every cell: the rank statistic
+  `P(obs > model)` lies between 0.46 and 0.55 with standard error 0.02 to 0.06.
+* The Gaussian Gumbel law overstates the maxima at small `n`, because `y ≤ n` and the tail is
+  sub-Gaussian. The overstatement is 12% at `n = 64` and 2% to 3% at `n ≥ 2048`. At
+  `n = 2^30` and `y ≈ 180` the finite-`n` correction is negligible.
+* No cell shows maxima above the Gumbel law: the share above its 99% point is at most 2% in every cell (expected 1%).
+  The largest single value seen is `max y = 34.8` (`n = 256`, `θ = 0.29`; `N ≈ 5·10^5`, where
+  `2 ln N = 26.3`).
+
+## 11. The first step of the odd-degree chain: linear solutions that violate the cubic one
+
+Objects: `S(a,b) = Σ_{x∈μ_n} e_p(ax + bx³)` (real, since `−1 ∈ μ_n`); `E_r = (1/p)Σ_a S(a,0)^{2r}`;
+`J_r = (1/p²)Σ_{a,b} S(a,b)^{2r}`, the `{1,3}` system count `vinoCount μ_n {1,3} r`;
+twisted energies `E_r^{(b)} = (1/p)Σ_a S(a,b)^{2r} = Σ_{linear solutions} e_p(b·Δ₃)`, where
+`Δ₃ = Σx_i³ − Σy_i³`. Since `x ↦ x³` permutes `μ_n` (n a power of two), `S(0,b) = S(b,0)`.
+Exact identities (analysis, elementary):
+
+    E_r − J_r = #{linear solutions with Δ₃ ≠ 0},     p·J_r = E_r + Σ_{b≠0} E_r^{(b)},
+    W_r := E_r − E0_r = p·(J_r − E0_r) − Σ_{b≠0} (E_r^{(b)} − E0_r).
+
+**Exact data** [C] (`s16_l08_cubic_twist.py`, two-dimensional FFT. The moment sums are
+recovered as integers with rounding distance below `2·10^-5`. Rerun this pass with a
+corrected float tolerance in the identity check, which had stopped the `n = 8` cell, and a
+new column. Commit `0a3367bf2d`). 41 fields: `n = 8` (`p ≈ 4500 … 5700`, `θ ≈ 0.24`), `16`
+(`p = 337 … 5441`), `32` (`p = 929 … 2273`), `64` (`p = 1601 … 3457`); depths up to 8, 6, 4
+and 3 respectively. Here `W2 = J − E0`.
+
+| `n` | depth | cells | `Σ W` | `Σ W2` | share of the wraparound that satisfies the cubic, `ΣW2/ΣW` |
+|---|---|---|---|---|---|
+| 16 | 3, 4 | 16 | 1.1·10^5, 4.1·10^7 | 0, 0 | 0 |
+| 16 | 5, 6 | 16 | 1.3·10^10, 3.6·10^12 | 6.0·10^5, 4.8·10^8 | 4.8·10^-5, 1.3·10^-4 |
+| 32 | 2, 3 | 12 | 7680, 8.0·10^6 | 0, 0 | 0 |
+| 32 | 4 | 12 | 8.4·10^9 | 2.5·10^6 | 3.0·10^-4 |
+| 64 | 2, 3 | 7 | 4.0·10^4, 1.8·10^8 | 0, 6.9·10^4 | 0, 3.8·10^-4 |
+
+(`n = 8`: the wraparound is zero below depth 7 and `W2 = 0` throughout.) So at least 99.96%
+of the wraparound solutions violate the cubic equation. `J_r` equals the characteristic-zero
+count up to `W2 ≤ 4.5·n^{2r}/p²`, while `W ≈ 0.9·n^{2r}/p` at `n ≥ 32`.
+
+[L] At depth two this is a theorem. `cubic_pair_classification` (in
+`_S16L08CubicTwistDepthTwo.lean`) says: in any field with `3 ≠ 0`, `a+b = c+d` and
+`a³+b³ = c³+d³` force `(c,d) = (a,b)`, `(c,d) = (b,a)`, or `a+b = 0 = c+d`. For symmetric
+`G ∌ 0` in characteristic not 2 or 3, these trivial solutions number `3|G|²−3|G| = E0_2`
+(counted on paper, not formalized). So `J_2 = E0_2` in every such field, and
+`E_2 − J_2 = W_2`. The whole depth-two excess is in the first chain step.
+
+**What bound on the mixed sum gives which saving** (analysis):
+
+1. A sup bound `M = max_{b≠0, a} |S(a,b)|` gives, by Parseval in `a`
+   (`Σ_a S(a,b)² = pn`), `J_r ≤ E_r/p + n·M^{2r−2}`. That is an upper bound on the smaller
+   count `J_r`. Since `J_r ≤ E_r` always, it says nothing about `E_r`.
+2. An upper bound on `E_r` from the chain must come through
+   `E_r = p·J_r − Σ_{b≠0} E_r^{(b)}`. With `E_r^{(b)} ≥ 0` this gives `E_r ≤ p·J_r`. That is
+   the transfer `E ≤ q^{|D'|}·J` ([L] `vinoCount_le_card_pow_mul`), and it loses a factor
+   `p`. With a pointwise lower bound `E_r^{(b)} ≥ E0_r − δ` for all `b ≠ 0`, it gives
+   `W_r ≤ p·W2_r + (p−1)·δ`. [C] The true `δ` makes the right side 20 to 5000 times `W_r`:
+   the column "pointwise loss" ranges over 20 … 1200 at `n = 16, 32, 64` with `θ ≥ 0.37`,
+   over 900 … 3700 at `n = 16`, `θ ≈ 0.33`, and is about `p` at `n = 8`. The loss grows with `p`.
+   The twisted energies fluctuate around `E0_r` with standard deviation 1% to 18% of `W_r`,
+   so only their average over `b` carries information, and that average is the identity.
+3. Hence no bound on `S(a,b)` alone gives any saving on `E_r`. What is needed is the
+   statement that the cubic twists `e_p(b·Δ₃)` cancel, on average over `b ≠ 0`, to within
+   `o(W_r/p)`. That is the identity, not a reduction of it. The first chain step moves no
+   mass: `J_r ≈ E0_r`, and the obstruction `E_r − J_r ≈ W_r` is the original problem.
+
+**Known estimates at `θ < 1/4`** (analysis; literature recalled, not re-checked this
+session). `S(a,b)` is a sparse-polynomial sum over a subgroup. Writing `x = y^t`,
+`t = (p−1)/n`, turns it into a complete sum of `a·y^t + b·y^{3t}` over `F_p^×`. Bourgain's
+Mordell-type estimate (sum-product, 2005) applies when `gcd(t, p−1)`, `gcd(3t, p−1)` and
+`gcd(2t, p−1)` are below `p^{1−ε}`. Here they are about `p^{1−θ}`, so it gives
+`|S(a,b)| ≤ n·p^{−δ}` for every fixed `θ > 0`, with `δ = δ(θ)` tiny and far from
+square-root. By item 1 this bounds only `J_r`, and with a `p^{−δ}` saving it reaches the
+Wick scale only when `2δ ≳ θ`, which `δ(θ)` does not give. Stepanov-type bounds
+(Heath-Brown–Konyagin) concern the linear sum and need `n > p^{1/4+ε}` for their best
+range. So no known estimate gives a usable bound on the first chain difference at
+`θ < 1/4`, and by items 2–3 none on the mixed sum alone could.
+
 ## Refuted routes (with the obstruction)
 
 1. Lewko's theorem as a black box for `μ_n ⊂ F_p`: hypotheses fail (prime field), and the
@@ -230,20 +520,25 @@ This agrees with the earlier in-tree no-gos and adds the exact constants.
 7. Complete-sum algebraic geometry (2609.13891) and the circle method for quadratic systems
    (2611.40098): no mechanism at `θ < 1/2`.
 8. Two-source extractor reformulation: identical to the moment method.
+9. Constant-one `DCEnergyBound` for every prime and depth: false. [L]
+   `not_dcEnergyBound_mu32_two` (`μ_32 ⊂ F_449`, depth 2, small field). [C] rates of 13% to
+   64% at `n = 256 … 4096`, `θ = 0.26 … 0.51` (section 10).
+10. The first odd-degree chain step as a source of saving: no bound on
+    `Σ_{x∈μ_n} e_p(ax+bx³)` reaches `E_r`. A sup bound controls only `J_r ≤ E_r`. Pointwise
+    lower bounds on twisted energies lose a factor 20 to `p` ([C]). Bourgain's Mordell-type
+    estimate saves only `p^{-δ}` ([A]). At depth 2 the `{1,3}` count is exactly
+    characteristic-zero ([L]), so the whole excess sits in this step.
 
 ## Ranked open leads
 
-1. Retarget the deep-rung wall to `DCEnergyBoundWithConstant` with a fixed `K > 1` (or to the
-   single consumer depth) in every downstream statement that currently asks for constant one at
-   all depths. Test: exact energies at `n = 2048, 4096` with `p` up to `2^{31}`, depths where the
-   variance is carried by rare cosets, compared with the simulated i.i.d. rate; and a direct
-   census of the top Gauss periods `max_b η_b^2/n` against the Gumbel law.
-2. The odd-degree ideal chain `𝔭_1 ⊃ 𝔭_1𝔭_3 ⊃ … ⊃ (p)`. The wraparound excess is the sum of the
-   successive differences `J_s^{D_k} - J_s^{D_{k+1}}`. A bound for the first difference (solutions
-   of the linear equation that violate the cubic one) is a two-parameter exponential-sum
-   statement about `Σ_{x ∈ μ_n} e_p(ax + bx^3)` and is the natural place where a higher-degree
-   input could enter without paying `q^{k-1}`. No estimate is known to me; untested.
-3. The unproved band `0.010 < K/n < 0.098` for ternary vectors with `K` consecutive vanishing
-   power sums. A weight-sensitive norm bound (`K log p > (n/2) log w` for symmetric difference
-   of weight `w`) would settle low-weight differences; whether this is already in the tree was
-   not checked.
+1. Retarget the wall to `DCEnergyBoundWithConstant` at a single depth (or with `K ≈ 1.1` at
+   all depths). The Lean consumers are ready: `production_nearRamanujan_of_depth89` gives
+   near-Ramanujan constant `2.05·K`, and the `2^51` ceiling tolerates `K` up to about `10^4`.
+   The open input is unchanged: a constant-`K` energy bound at `n = 2^30`, at one depth near
+   89, for the two primes. The data in section 10 support `K ≤ 1.1` only in cells far from
+   production. The next test would need `p ≥ 2^40` with `n ≥ 2^12` (128-bit products and
+   about `p/2` cosine evaluations per prime), which is beyond this box.
+2. The unproved band `0.010 < K/n < 0.098` for ternary vectors with `K` consecutive vanishing
+   power sums (section 6). Unchanged and untested here.
+3. The odd-degree chain beyond the first step: demoted. The first difference carries
+   essentially all of the excess (section 11), so later steps have nothing left to save.

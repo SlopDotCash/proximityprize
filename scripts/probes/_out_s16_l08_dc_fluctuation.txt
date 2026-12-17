@@ -477,3 +477,29 @@ r=160  P_fail=0.0000
 #   model P(K* > 1.02) = 0.00785
 #   model P(K* > 1.05) = 0.00055
 #   model P(K* > 1.10) = 0.00000
+
+# command: python3 s16_l08_dc_fluctuation.py --census --n 2048 --lo 4000000 --hi 33000000 --R 5 --jobs 4 --maxprimes 400 --mctrials 400
+# census n=2048 primes p==1 mod n in [4000000,33000000]: 400 primes, depths 1..5
+# selfcheck: E_r(p) >= E0_r for all, and E_1 = n
+# model 0: mean (p-1)E0_r, var p n (E0_2r - E0_r^2).  model 1 (refined): the l1-norm-2 vectors are
+#   never in the ideal lattice, so mean (p-1)E0_r - A_r, var p n (E0_2r - E0_r^2 - B_r).
+# predMC: violation frequency of the i.i.d. torus model (N=(p-1)/n independent samples of sum 2cos), averaged over 24 census primes at evenly spaced quantiles, 384 trials in all; the model has no second-moment constraint, so compare where varfrac is near 1
+# r | slack=1-E0/Wick | median Keff | model0: mean z, var z | model1: mean z, var z, varfrac | viol observed | predicted Gauss model0, model1 | predMC | max m_r | first violator
+r= 1 slack=0.00000 Keff=3.84e-05 | m0: mean=-0.008 var=0.000 | m1: mean=+nan var=nan varfrac=0.0000 | viol=0/400=0.0000 pred0=0.5000 pred1=nan | predMC=0.5339 | max_m_r=0.9999 ex=None
+r= 2 slack=0.00049 Keff=4.61 | m0: mean=-0.008 var=0.220 | m1: mean=-0.002 var=0.883 varfrac=0.2497 | viol=186/400=0.4650 pred0=0.4946 pred1=0.4833 | predMC=0.5130 | max_m_r=1.1067 ex=4003841
+r= 3 slack=0.00146 Keff=1.96e+05 | m0: mean=+0.008 var=0.565 | m1: mean=+0.017 var=0.940 varfrac=0.6010 | viol=180/400=0.4500 pred0=0.4921 pred1=0.4870 | predMC=0.4896 | max_m_r=1.3438 ex=4003841
+r= 4 slack=0.00293 Keff=4.25e+09 | m0: mean=+0.040 var=0.927 | m1: mean=+0.048 var=1.125 varfrac=0.8243 | viol=177/400=0.4425 pred0=0.4921 pred1=0.4897 | predMC=0.4531 | max_m_r=2.2585 ex=4003841
+r= 5 slack=0.00487 Keff=5.56e+13 | m0: mean=+0.070 var=1.376 | m1: mean=+0.075 var=1.478 varfrac=0.9312 | viol=175/400=0.4375 pred0=0.4934 pred1=0.4922 | predMC=0.4036 | max_m_r=4.5790 ex=4171777
+
+# command: python3 s16_l08_dc_fluctuation.py --census --n 4096 --lo 4000000 --hi 33000000 --R 5 --jobs 4 --maxprimes 400 --mctrials 400
+# census n=4096 primes p==1 mod n in [4000000,33000000]: 400 primes, depths 1..5
+# selfcheck: E_r(p) >= E0_r for all, and E_1 = n
+# model 0: mean (p-1)E0_r, var p n (E0_2r - E0_r^2).  model 1 (refined): the l1-norm-2 vectors are
+#   never in the ideal lattice, so mean (p-1)E0_r - A_r, var p n (E0_2r - E0_r^2 - B_r).
+# predMC: violation frequency of the i.i.d. torus model (N=(p-1)/n independent samples of sum 2cos), averaged over 24 census primes at evenly spaced quantiles, 384 trials in all; the model has no second-moment constraint, so compare where varfrac is near 1
+# r | slack=1-E0/Wick | median Keff | model0: mean z, var z | model1: mean z, var z, varfrac | viol observed | predicted Gauss model0, model1 | predMC | max m_r | first violator
+r= 1 slack=0.00000 Keff=7.65e-05 | m0: mean=-0.012 var=0.000 | m1: mean=+nan var=nan varfrac=0.0000 | viol=0/400=0.0000 pred0=0.5000 pred1=nan | predMC=0.4740 | max_m_r=0.9999 ex=None
+r= 2 slack=0.00024 Keff=36.7 | m0: mean=-0.051 var=0.280 | m1: mean=-0.081 var=1.120 varfrac=0.2498 | viol=175/400=0.4375 pred0=0.4981 pred1=0.4879 | predMC=0.4427 | max_m_r=1.1758 ex=4079617
+r= 3 slack=0.00073 Keff=6.24e+06 | m0: mean=-0.071 var=0.619 | m1: mean=-0.082 var=1.029 varfrac=0.6014 | viol=167/400=0.4175 pred0=0.4972 pred1=0.4925 | predMC=0.4271 | max_m_r=1.4992 ex=4079617
+r= 4 slack=0.00146 Keff=5.38e+11 | m0: mean=-0.063 var=0.831 | m1: mean=-0.064 var=1.008 varfrac=0.8246 | viol=153/400=0.3825 pred0=0.4972 pred1=0.4947 | predMC=0.4036 | max_m_r=2.1796 ex=4120577
+r= 5 slack=0.00244 Keff=2.81e+16 | m0: mean=-0.037 var=0.978 | m1: mean=-0.035 var=1.050 varfrac=0.9314 | viol=135/400=0.3375 pred0=0.4977 pred1=0.4963 | predMC=0.3776 | max_m_r=3.9439 ex=4005889
