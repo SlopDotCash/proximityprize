@@ -109,7 +109,7 @@ def module_of(path: str) -> str:
     if not path.endswith(".lean"):
         return path
     return ".".join(
-        part if _PLAIN_COMPONENT.match(part) and part not in _LEAN_KEYWORDS
+        part if _PLAIN_COMPONENT.match(part) and part != "_" and part not in _LEAN_KEYWORDS
         else f"«{part}»"
         for part in path[: -len(".lean")].split("/"))
 

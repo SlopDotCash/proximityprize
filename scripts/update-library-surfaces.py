@@ -63,7 +63,7 @@ def module_name(path: str) -> str:
     # the module that actually exists.
     return ".".join(
         part
-        if _PLAIN_COMPONENT.fullmatch(part) and part not in _KEYWORD_COMPONENTS
+        if _PLAIN_COMPONENT.fullmatch(part) and part != "_" and part not in _KEYWORD_COMPONENTS
         else "«" + part + "»"
         for part in Path(path).with_suffix("").parts
     )

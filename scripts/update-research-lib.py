@@ -70,7 +70,7 @@ def module_name(path: str) -> str:
     # a filename belongs to its quoted component.
     parts = Path(path).with_suffix('').parts
     return '.'.join(
-        part if _PLAIN_COMPONENT.match(part) and part not in _LEAN_KEYWORDS
+        part if _PLAIN_COMPONENT.match(part) and part != "_" and part not in _LEAN_KEYWORDS
         else f'«{part}»'
         for part in parts)
 
