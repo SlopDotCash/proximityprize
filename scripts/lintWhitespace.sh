@@ -78,6 +78,15 @@ list_lean_files() {
             break
         fi
     done < "$list_file"
+    # An ArkLib with no Lean sources (a sparse or partial checkout) made
+    # both the check and the fixer pass vacuously over an empty list,
+    # the same silent no-op the cd to the repository root prevents for
+    # a wrong working directory.
+    if [ ! -s "$list_file" ]; then
+        echo "No ArkLib/*.lean files found; cannot check whitespace." >&2
+        rm -f "$list_file"
+        return 1
+    fi
     printf '%s\n' "$list_file"
 }
 
