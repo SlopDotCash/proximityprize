@@ -373,6 +373,7 @@ import ArkLib.Research.ProximityGap.Frontier.ConstantFlagRank
 import ArkLib.Research.ProximityGap.Frontier.ConstantIndexGaussBarrier
 import ArkLib.Research.ProximityGap.Frontier.ContactBox
 import ArkLib.Research.ProximityGap.Frontier.ContactCoefficient
+import ArkLib.Research.ProximityGap.Frontier.ContactContent
 import ArkLib.Research.ProximityGap.Frontier.ContactDeficit
 import ArkLib.Research.ProximityGap.Frontier.ContactDivision
 import ArkLib.Research.ProximityGap.Frontier.ContactHankelDifference
