@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Quarter-rate MCA safety through 588,136,822 errors.**
+[Counting order-eight sites](quarter-eighth-contact.md) adds **3,400**
+safe errors at every positive width on injective grids over primes at
+least the BLS scalar prime. The first failure is at least **588,136,823**.
+Lean checks the root count and numerical implications. Exact arithmetic
+checks 12 Taylor identities, 390 signed orders and 64,360 terminal cases.
+The geometric argument remains written.
+
 **2026-12-17 · The four-hit plane cap drops to 1374 on the smooth budget band.**
 [Charging planes along a three-site line](affine-line-pencils.md) gives
 first MCA failure **29** and first list failure **31** at length 32,
