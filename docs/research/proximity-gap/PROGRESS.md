@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Five mixed relations required at combined dimension 134.**
+[Independent cuts](mixed-cut-rank.md) force product rank at most **20**
+after shortening both systems to dimension five on the smooth BLS
+half-rate predecessor. A surviving relation on one side gives several
+independent evaluations on the other. Lean verifies the abstract
+dimension inequality, 150 integer prices and the conditional case
+split. The geometric inputs are written. Exclusion of this dimension
+layer and the unrestricted threshold remain open.
+
 **2026-12-17 · A stopping rule for diagonal lifts and outer splits at sum 134.**
 [Successive projections](projected-lifts.md) give the exact dimension formula
 for the dyadic dimension-two product family at every depth. At the smooth

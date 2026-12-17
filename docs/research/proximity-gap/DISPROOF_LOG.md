@@ -1,5 +1,15 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-17 · Large degrees alone permit mixed rank 16
+
+The [mixed-cut controls](mixed-cut-rank.md#reproduction-and-scope)
+use cuspidal systems of dimensions 67 and 68 with degree excesses
+8 and 16. Even after independent generic shortening to five, each
+contains a four-dimensional consecutive block up to multiplication
+by a fixed factor. Their product spans seven dimensions, so the total
+rank is at most 16. This blocks a degree-only proof of rank 21.
+The spaces supply no marked list on a common received word.
+
 ## 2026-12-17 · The primary count runs out before the signed comparisons
 
 In the [full variation calculation](mca-full-variations.md) hold
