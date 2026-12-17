@@ -77,6 +77,7 @@ import ArkLib.Research.ProximityGap.Frontier.AffineFullPlanes
 import ArkLib.Research.ProximityGap.Frontier.AffineGeometricMcaBound
 import ArkLib.Research.ProximityGap.Frontier.AffineGradeChecks
 import ArkLib.Research.ProximityGap.Frontier.AffineGradeCount
+import ArkLib.Research.ProximityGap.Frontier.AffineGradeFiniteMap
 import ArkLib.Research.ProximityGap.Frontier.AffineGradeTaylor
 import ArkLib.Research.ProximityGap.Frontier.AffineHeadBudget
 import ArkLib.Research.ProximityGap.Frontier.AffineLinePencils
@@ -109,6 +110,10 @@ import ArkLib.Research.ProximityGap.Frontier.AffinePlaneSurplus
 import ArkLib.Research.ProximityGap.Frontier.AffinePrimitiveDirection
 import ArkLib.Research.ProximityGap.Frontier.AffineRankMoment
 import ArkLib.Research.ProximityGap.Frontier.AffineRankMomentEndpoints
+import ArkLib.Research.ProximityGap.Frontier.AffineSeparantChecks
+import ArkLib.Research.ProximityGap.Frontier.AffineSeparantCount
+import ArkLib.Research.ProximityGap.Frontier.AffineSeparantCuts
+import ArkLib.Research.ProximityGap.Frontier.AffineSeparantFlow
 import ArkLib.Research.ProximityGap.Frontier.AffineSiteChoices
 import ArkLib.Research.ProximityGap.Frontier.AffineSmallGrids
 import ArkLib.Research.ProximityGap.Frontier.AffineStrongBound07i
@@ -1556,8 +1561,13 @@ import ArkLib.Research.ProximityGap.Frontier.PoleMomentDigitRigidity
 import ArkLib.Research.ProximityGap.Frontier.PoleOverlapRefinement
 import ArkLib.Research.ProximityGap.Frontier.PolePalette
 import ArkLib.Research.ProximityGap.Frontier.PoleProductCorrection
+import ArkLib.Research.ProximityGap.Frontier.PolynomialFlowCount
+import ArkLib.Research.ProximityGap.Frontier.PolynomialFlowCuts
+import ArkLib.Research.ProximityGap.Frontier.PolynomialFlowTaylor
 import ArkLib.Research.ProximityGap.Frontier.PolynomialJetConstraintSpace
 import ArkLib.Research.ProximityGap.Frontier.PolynomialLocalOrder
+import ArkLib.Research.ProximityGap.Frontier.PolynomialODEChecks
+import ArkLib.Research.ProximityGap.Frontier.PolynomialODECount
 import ArkLib.Research.ProximityGap.Frontier.PolynomialProjectiveHessian
 import ArkLib.Research.ProximityGap.Frontier.PolynomialSectionJacobian
 import ArkLib.Research.ProximityGap.Frontier.PopulatedCubicChart
@@ -2111,6 +2121,7 @@ import ArkLib.Research.ProximityGap.Frontier.SelfConsistencyCeiling
 import ArkLib.Research.ProximityGap.Frontier.SeparableScalarDifferential
 import ArkLib.Research.ProximityGap.Frontier.SeparantLadder
 import ArkLib.Research.ProximityGap.Frontier.SeparateDegrees
+import ArkLib.Research.ProximityGap.Frontier.SeparatedDenominatorTaylor
 import ArkLib.Research.ProximityGap.Frontier.SepticHalfFailure
 import ArkLib.Research.ProximityGap.Frontier.SepticHalfGrid
 import ArkLib.Research.ProximityGap.Frontier.SepticHalfSeed
