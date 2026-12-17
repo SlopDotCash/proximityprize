@@ -6,6 +6,18 @@ The [human-review manuscript](support-rank-thresholds.tex) proves the two rank c
 
 The sponsor gives the field and smooth evaluation domain as inputs. The two designated length-$2^{30}$ primes below are repository benchmarks. The finite formula covers them, while their concrete threshold values measure how much the proof says about cryptographic parameters without running the full search.
 
+### A large-field interval for all four list rates
+
+For dyadic $n\ge 2^{130}$, $k=n/d$ with $d\in\{2,4,8,16\}$,
+prime $p\equiv 1\pmod n$ and $P=\binom n{k+1}/n$, the list
+first failure is exactly $n-k-1$ whenever
+$P\,2^{-2^{-24}n^{1/5}}\le\lfloor p/2^{128}\rfloor<P$.
+This holds for all cosets and positive widths. The
+[written argument](dyadic-boxes.md) improves the exponent from
+$1/6$ to $1/5$. Lean proves the [finite-set inequality](../../../ArkLib/Research/ProximityGap/Frontier/DyadicBoxPolarization.lean)
+that replaces the lifting of short relation matrices. These
+parameters lie outside the named length-$2^{30}$ cases.
+
 ### Two simultaneous threshold intervals at length 128
 
 The [shared-circuit count](shared-circuit-price.md) charges every

@@ -13,6 +13,15 @@ degree mean estimate, index-five block identities and cancellation
 at two fractional slopes given the local data. The full half-rate
 interval in the [review](full-prize-review.md) remains open.
 
+**2026-12-17 · Fifth-root exponent at two extra agreements.**
+[Pairing finite coefficient boxes](dyadic-boxes.md) replaces the
+large determinant used to lift short relations by a scalar norm.
+The saving in the list bound improves from an exponent of order
+$J^{1/6}$ to $J^{1/5}$ for $J=\min(n,\log_2 p)$. This enlarges
+the exact large-field interval with first failure $n-k-1$ at
+every prize rate and width. Lean proves the central product
+inequality from digit separation. The list bound is written.
+
 **2026-12-17 · At eighth rate 752,041,824 errors are MCA safe.**
 [The early degree split](mca-eighth-split.md) gives 150,000 more
 safe errors on any injective length-$2^{30}$ grid in a prime field at
