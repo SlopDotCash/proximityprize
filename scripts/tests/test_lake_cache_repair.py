@@ -128,6 +128,19 @@ class CacheRepair(unittest.TestCase):
                 json.dumps({'packages': []}), encoding="utf-8")
             self.assertEqual(repair.repair(root), [])
 
+    def test_refuses_a_manifest_listing_one_package_twice(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            packages = root / '.lake/packages'
+            packages.mkdir(parents=True)
+            (packages / 'bad').mkdir()
+            (root / 'lake-manifest.json').write_text(json.dumps({
+                'packages': [{'type': 'git', 'name': 'bad'},
+                             {'type': 'git', 'name': '\u00abbad\u00bb'}]}), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                repair.repair(root)
+            self.assertTrue((packages / 'bad').is_dir())
+
 
 if __name__ == '__main__':
     unittest.main()

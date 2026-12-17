@@ -48,6 +48,12 @@ def repair(root: Path) -> list[str]:
             name = entry['name'].removeprefix('«').removesuffix('»')
             if not name or '\x00' in name or Path(name).name != name or name in ('.', '..'):
                 raise ValueError(f'Invalid package name: {name!r}')
+            if name in git_names:
+                # The same package listed twice (once as «name», once as
+                # name, say) is a malformed manifest, not two packages:
+                # the second entry would find the path already moved and
+                # silently pass, so the duplicate never surfaces.
+                raise ValueError(f'Duplicate package name: {name!r}')
             git_names.append(name)
     packages_dir = manifest.get('packagesDir', '.lake/packages')
     parts = Path(packages_dir).parts if isinstance(packages_dir, str) else ()
