@@ -1,5 +1,10 @@
 # Recovering gradient rank with a sixth moment
 
+**Update.** Applying a [large-value estimate](dyadic-character-values.md)
+to the completed sums improves the asymptotic exponent to every
+$\beta<5/23$. The proof on this page gives explicit constants and
+does not depend on that external input.
+
 Let $n$ be dyadic, $p$ a prime with $n\mid p-1$, $k=n/d$ for
 $d\in\{2,4,8,16\}$. Work over any multiplicative coset of size $n$
 in $\mathbb F_p$, at any positive interleaving width. Write $L(t)$

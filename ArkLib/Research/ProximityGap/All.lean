@@ -527,6 +527,7 @@ import ArkLib.Research.ProximityGap.Frontier.DualShiftGrowth
 import ArkLib.Research.ProximityGap.Frontier.DyadicAntiperiodicReflection
 import ArkLib.Research.ProximityGap.Frontier.DyadicBoxPolarization
 import ArkLib.Research.ProximityGap.Frontier.DyadicCharacterCirculant
+import ArkLib.Research.ProximityGap.Frontier.DyadicCharacterExponents
 import ArkLib.Research.ProximityGap.Frontier.DyadicChordEnergy
 import ArkLib.Research.ProximityGap.Frontier.DyadicChordNorm
 import ArkLib.Research.ProximityGap.Frontier.DyadicConicPairs

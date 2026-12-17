@@ -26,6 +26,12 @@ with at most $P\,2^{-s/8}$ words when $s\ge2^{32}$ and
 $2^{52}s^{14/3}\lceil\log_2s\rceil^3\le\min(n,\log_2 p)$.
 The character estimates and final count are written.
 
+With [Chen, Gupta and Li's large-value estimate](https://arxiv.org/pdf/2507.08296v2),
+the [weighted character argument](dyadic-character-values.md)
+extends the saving to $c_\beta n^\beta$ in the exponent for
+every fixed $0<\beta<5/23$ and sufficiently large $n$. This
+uses an external theorem. Lean checks the exponent comparisons.
+
 ### Two simultaneous threshold intervals at length 128
 
 The [shared-circuit count](shared-circuit-price.md) charges every
