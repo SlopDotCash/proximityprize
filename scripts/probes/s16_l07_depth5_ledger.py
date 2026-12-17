@@ -156,4 +156,22 @@ for b, M in [(33554393, 32), (16777213, 64), (32749, 2 ** 15)]:
           f"E2<=2^{L(E2_cap):.2f} (=|S|^2*2^{L(2*M):.0f}), tau^3*tail<=2^{L(tail):.2f}, "
           f"J5>=2^{L(J5_floor_num)-L(J5_floor_den):.3f}, excess over ALLOWED 2^{L(J5_floor_num)-L(J5_floor_den)-L(ALLOWED):.3f}")
     assert over
+
+print("\n=== Part G: constant ceiling of the bilinear chain (main branch T5^4 <= C^3 n^24 T2^3) ===")
+thrCT = (4 * L(ALLOWED)) / 3 - 240          # log2 of the allowed product C*T2
+print(f"allowed C*T2 <= 2^{thrCT:.3f}")
+print(f"ceiling with T2 >= n^2 (always): C < 2^{thrCT - 60:.3f}   [Lean: C >= 2^15 always fails]")
+E2_true = 3 * n * n - 3 * n                 # char-0 value; probe s16_l07_e2_sweep shows it is attained for p >= n^3..n^4
+print(f"ceiling with T2 = 3n^2-3n (true value at prize primes, heuristically): C < 2^{thrCT - L(E2_true):.3f}")
+print(f"Lewko log-free main constant K=3 -> C=27: needs T2 < 2^{thrCT - log2(27):.3f} = n^{(thrCT - log2(27))/30:.4f}")
+print(f"  [Lean: C >= 27 and T2 >= 2^70 fails]")
+for name, e in [("HBK 5/2", 2.5), ("Schoen-Shkredov 22/9 (no log)", 22 / 9), ("Shkredov 32/13 (no log)", 32 / 13)]:
+    print(f"  T2 = n^{e:.4f}: C must be < 2^{thrCT - 30*e:.3f}")
+# logged weighted transfer from Lewko by dyadic levels: K_eff = 12 (a b)^(1/3), C = K_eff^3 = 1728 a b
+a = 84   # levels of point weights r2(c) r3(y) <= n * 2^53
+b = 114  # levels of line weights r5(x) <= n^2 * 2^53
+C_log = 1728 * a * b
+print(f"dyadically logged Lewko transfer at production: a={a}, b={b}, C = 1728ab = 2^{log2(C_log):.3f}"
+      f" -> exceeds the absolute ceiling by 2^{log2(C_log) - (thrCT - 60):.3f}")
+assert log2(C_log) > thrCT - 60
 print("all assertions passed")

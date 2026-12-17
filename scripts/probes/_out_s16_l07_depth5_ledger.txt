@@ -34,4 +34,15 @@ transfer bound >= 2^104.000 vs trivial E2 <= n^3 = 2^90: vacuous by 2^14.000
 b=33554393, M=32: |S|=2^30.0000, pairCount<=2M=2^6, E2<=2^66.00 (=|S|^2*2^6), tau^3*tail<=2^77.32, J5>=2^239.356, excess over ALLOWED 2^3.534
 b=16777213, M=64: |S|=2^30.0000, pairCount<=2M=2^7, E2<=2^67.00 (=|S|^2*2^7), tau^3*tail<=2^79.32, J5>=2^240.356, excess over ALLOWED 2^4.534
 b=32749, M=32768: |S|=2^29.9992, pairCount<=2M=2^16, E2<=2^76.00 (=|S|^2*2^16), tau^3*tail<=2^97.32, J5>=2^249.349, excess over ALLOWED 2^13.528
+
+=== Part G: constant ceiling of the bilinear chain (main branch T5^4 <= C^3 n^24 T2^3) ===
+allowed C*T2 <= 2^74.429
+ceiling with T2 >= n^2 (always): C < 2^14.429   [Lean: C >= 2^15 always fails]
+ceiling with T2 = 3n^2-3n (true value at prize primes, heuristically): C < 2^12.844
+Lewko log-free main constant K=3 -> C=27: needs T2 < 2^69.674 = n^2.3225
+  [Lean: C >= 27 and T2 >= 2^70 fails]
+  T2 = n^2.5000: C must be < 2^-0.571
+  T2 = n^2.4444: C must be < 2^1.096
+  T2 = n^2.4615: C must be < 2^0.583
+dyadically logged Lewko transfer at production: a=84, b=114, C = 1728ab = 2^23.980 -> exceeds the absolute ceiling by 2^9.551
 all assertions passed
