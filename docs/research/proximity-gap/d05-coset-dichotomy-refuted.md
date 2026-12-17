@@ -109,6 +109,52 @@ fail. (Independently, the equidistribution step Yuan-Zhu needs is already vacuou
 on `mu_n` — [`arc-folding-subgroup.md`](arc-folding-subgroup.md) — so D05(i) has no
 machinery to feed in the first place.) **[P] + [C].**
 
+## The exact capacity-radius spike: `C(n/2-1, n/4)`, and why it is non-coset
+
+The size of the R1 lists is not just `>> n` — at saturation it is **exactly**
+`C(n/2-1, n/4)`, exponential in `n`, and the extremal list is **non-coset** for a
+forced parity reason. This both strengthens R1 and pins the mechanism. Probe
+[`scripts/probes/regular_stage/capacity_spike.py`](../../../scripts/probes/regular_stage/capacity_spike.py)
+(`--cases`, PASS).
+
+Write `mu_n = {w^0, ..., w^{n-1}}` with `w` a primitive `n`-th root, `n = 2^nu`, so
+`w^{n/2} = -1` and the `n/2` antipodal pairs `{j, j+n/2}` each sum to zero. A
+received word in the Section-1 family is fixed by `e_1 = sum of the agreement set`,
+so the list size for a given `e_1` is `#{ (k+1)-subsets S of mu_n : sum(S) = e_1 }`.
+Split the pairs meeting `S` into "both" (contributes `0` to the sum, `2` to the
+size), "neither", and "singleton" (one element, contributes `± w^j`, `1` to the
+size). With `q` singleton pairs, `|S| = 2*(#both) + q = t`, and
+`sum(S) = sum over singleton pairs of ± w^j`. Because the minimal polynomial of `w`
+is `Phi_n(x) = x^{n/2} + 1`, the powers `w^0, ..., w^{n/2-1}` are `Q`-linearly
+independent, so at saturation a fixed sum determines the singleton pairs and their
+signs uniquely; the only freedom is the "both/neither" choice on the remaining
+`n/2 - q` pairs, giving `C(n/2 - q, (t-q)/2)` subsets. For `t = k+1 = n/2+1` (odd,
+since `n/2` is even) the parity forces `q` **odd**, so `q >= 1` — the extremal list
+is never the all-pairs (`q = 0`, `e_1 = 0`) coset family; it always has a lone,
+unpaired site, hence a **non-coset** agreement set (matching R1). The count is
+maximised at `q = 1`:
+```
+   L_spike(n) = C(n/2 - 1, (t-1)/2) = C(n/2 - 1, n/4).
+```
+Verified: `n = 8 -> 3`, `n = 16 -> 35` (both by FULL enumeration, equal to the
+formula and to the explicit construction), `n = 32 -> C(15,8) = 6435`,
+`n = 64 -> C(31,16) = 300 540 195` (construction class, sum-constancy verified).
+`C(n/2-1, n/4) ~ 2^{n/2} / sqrt(pi n / 8)` is exponential in `n`. **[C] (n<=16 full,
+n=32,64 construction) + [P] (the Phi_n argument).**
+
+This sits at agreement `t = k+1`, i.e. relative radius `(n-k-1)/n = 1/2 - 1/n` at
+`R = 1/2` — the list-decoding **capacity** radius `1-R`, far above the `~0.32`
+floor; it does **not** move the floor. Its content is structural: on a random
+domain the same Section-1 family gives `O(1)` at this agreement, and the generic
+capacity list bound (Brakensiek-Gopi-Makam / Alrabiah-Guruswami-Li, external) is
+`O(1/eps) = O(n)` here, whereas `mu_n` carries an **exponential** `C(n/2-1, n/4)`
+list — an exact witness that `mu_n` is catastrophically non-generic at capacity
+(consistent with no-go map H2, `q = n^{Theta(n)}` for MDS(L)). It also refines the
+in-tree probe observation (recorded in `NCoreEmptyCParametrization.lean`) that the
+`a = k+1` spike is "generic MDS, smooth approx random": the structured-list spike
+on `mu_n` is exponentially larger than the random-domain / generic value, via the
+`mu_2` (antipodal) coset relation `w^{n/2} = -1`.
+
 ## Why D05 was ill-posed, and what survives
 
 D05 tried to control an over-budget list through a *single* algebraic shape (the

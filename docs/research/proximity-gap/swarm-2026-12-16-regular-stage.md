@@ -50,7 +50,7 @@ Evidence classes: [L] Lean, [P] written proof, [C] exact computation, [H] heuris
   [`scripts/probes/regular_stage/d05_coset_dichotomy.py`](../../../scripts/probes/regular_stage/d05_coset_dichotomy.py)
   (`--cases` PASS). The real regular-stage quantity is the open `F_p` codeword-list
   bound `SubJohnsonListBound`'s `L`; the `n`-core enumeration counts supports, not
-  that list.
+  that list. The extremal over-budget list is quantified exactly: at the capacity radius (agreement `k+1`, rate 1/2) the saturated worst-case structured list on `mu_n` has size exactly `C(n/2-1, n/4)` (exponential), driven by the antipodal relation `w^{n/2}=-1`, and is non-coset by a parity argument — probe `scripts/probes/regular_stage/capacity_spike.py`. This is at radius ~1/2 (capacity), far above the ~0.32 floor, so it does not move the floor; it refines the in-tree "spike approx generic/random" observation (mu_n is exponentially larger, an exact non-genericity witness).
 
 - **[open] Target D05** (most promising next step): the coset dichotomy for the
   Yuan-Zhu subspace-design minor `F` of an over-budget list on `mu_n` — either
