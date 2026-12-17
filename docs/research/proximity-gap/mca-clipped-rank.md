@@ -241,14 +241,23 @@ G. Truncate all vectors accordingly. Use the
     W(b)=E³ + O E² + O I E/2 + O I G₁/4 + O I J₀/6.
 
 The open bound for C is $(k+4)^3 W(b)\cdot[C]$. The projection
-calculation still applies to a threefold that is not a complete
-intersection. For each triple of extra exponents the residual
-base system restricts to C with leading dimension its cubic
-intersection divided by six, by the Hilbert polynomial. Summing
-over the projected body gives the same mixed coefficient. Use ample
-approximations for boundary classes. Equivalently, first subdivide
-the projected body into small boxes and bound each restriction
-by a common ample enlargement on that box, then take Riemann limits.
+calculation also applies to any threefold C. For positive rational
+coefficients on the graph and terminal bodies, the monomial system
+on C times three free coordinates splits by the three extra exponents.
+For an interior rational cap Y the restricted base dimension in
+divisible dilations m has leading term $m^3 Y^3\cdot[C]/6$.
+Products of very ample monomial sections and all sections on the
+closure give matching bounds by the Hilbert polynomial.
+
+Add a small positive rational multiple of b to the base caps so
+all residual caps lie in a compact subset of the open chamber.
+In each sufficiently small projection box sandwich the restrictions
+between fixed rational caps just below and above all caps in the
+box, coordinatewise and still in the chamber. Take m through common
+multiples for these finitely many caps. Counting extra exponents
+and refining the boxes gives matching Riemann limits. Remove the
+perturbation by continuity. Equality of the leading polynomials
+for all positive rational coefficients gives the mixed coefficient.
 
 Use the chain of G, keeping the short tests for **all F**. Off the
 two boundaries each active order is fixed. The marked witness's

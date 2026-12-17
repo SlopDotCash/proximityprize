@@ -133,8 +133,8 @@ by the product of differences. Set
     credit_y(P) = vD + floor(α_v (L_y(P) − v(v−1)/2)).
 
 For v from 2 through 13 use $\alpha_v=\min(D/(v-1),2D/(3i_v))$ with
-$i_v=1,2,2,3,4,4,5,6,7,7,8,9$ respectively, overriding with $D/9$
-at v equal to ten and $D/8$ at v equal to nine when w is five.
+$i_v=1,2,2,3,4,4,5,6,7,7,8,9$ respectively. At $v=10$ always use
+$D/9$. At $v=9$ use $D/8$ when $w=5$.
 For larger v use $D/v$. In each case $2\alpha_v(v-1)\le n$.
 Indeed write $\Delta(P)=vD+E$ with $E\ge0$. The discriminant degree
 is at most $(v-1)(2\Delta(P)-vD)$ by its ordinary and weighted
