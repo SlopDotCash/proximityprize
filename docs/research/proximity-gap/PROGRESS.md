@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Contact gives a common Sylvester determinant.**
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/QuarterSylvesterOrders.lean)
+checks three normalized Taylor cancellations, the additional horizontal
+vanishing and ten local resultant bounds over a commutative ring.
+The mixed determinant has orders at least 12 and 18 on the two
+coefficient profiles. A general theorem charges every determinant
+term by a column sum less a row sum. The passage from a received
+line to these coefficient hypotheses remains written.
+
 **2026-12-17 · Half-rate MCA safety reaches 345,621,824 errors.**
 [Clipped factor shares](mca-clipped-rank.md) and
 [nested discriminants](mca-nested-discriminants.md) improve the written
