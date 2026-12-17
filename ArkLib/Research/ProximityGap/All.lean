@@ -1385,6 +1385,7 @@ import ArkLib.Research.ProximityGap.Frontier.PrizeConditionalPinCapstone
 import ArkLib.Research.ProximityGap.Frontier.PrizeCurvature
 import ArkLib.Research.ProximityGap.Frontier.PrizeCurves
 import ArkLib.Research.ProximityGap.Frontier.PrizeDistinctFields
+import ArkLib.Research.ProximityGap.Frontier.PrizeDualSupport
 import ArkLib.Research.ProximityGap.Frontier.PrizeEighth
 import ArkLib.Research.ProximityGap.Frontier.PrizeEquivalencePin
 import ArkLib.Research.ProximityGap.Frontier.PrizeFiberRank

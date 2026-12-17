@@ -1,5 +1,17 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Half-rate lists above the BLS budget require combined dimension at least 134.**
+At length $2^{30}$ and 549,453,955 marked agreements, the
+[common annihilator argument](pp26-secantgain.md) and the
+[dual support count](pp26-dual-support.md) exclude the last cases
+with message and complementary locator affine dimensions summing to
+133. This holds on every injective grid in characteristic zero or
+above the length, for every marking and every positive finite width.
+The calculation uses [cubic multiples](cubic-locator-quotient.md) and
+allows extra unmarked hits. Lean checks several algebraic steps.
+The geometry is written, and the finite count uses exact integer
+arithmetic. Larger dimensions remain open.
+
 **2026-12-17 · Sharp width-two loss on a scalar alphabet.**
 The [conic code](conic-generator.md) attains scalar error $q/(q+1)$
 and interleaved error one under a uniform generator with $q+1$ seeds.
