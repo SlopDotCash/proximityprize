@@ -48,15 +48,15 @@ three-family construction attains it on the subgroup.
 At 24 errors the [maximum is 107](affine-core-prices.md). This
 uses a written counting proof and a finite integer verifier.
 For budgets 631 through 1,127, [four directions at infinity](affine-direction-prices.md)
-give first MCA failure at 28 errors. For budgets 1,399 through 4,959,
-[a nine-point exclusion](four-hit-hesse-exclusion.md) with an
+give first MCA failure at 28 errors. For budgets 1,374 through 4,959,
+[plane charges along each three-site line](affine-line-pencils.md) with an
 [exact field-size sieve](hesse-budget-sieve.md) and
 [three-line rigidity](affine-four-hit-rigidity.md)
 give first MCA failure at 29 errors. First list failure occurs at 31
 errors on both intervals on every smooth 32-site coset.
-[Lean proves the complete operational statements](affine-full-plane-kernel.md)
-for budgets 705 through 1,127 on smooth cosets and 1,419 through 4,959
-on arbitrary injective grids. These proofs include every positive width.
+Lean proves the complete statements for [budgets 704 through 1,127
+on smooth cosets](affine-small-grid-exclusions.md) and [1,419 through
+4,959 on arbitrary injective grids](affine-full-plane-kernel.md). These proofs include every positive width.
 
 On sixteen sites in characteristic zero or above $2^{80}$, the
 [six-hit census](six-hit-census.md) gives exactly 21 cubics at ten
@@ -81,9 +81,21 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
 | 1/2 | 344,548,886 | 520,093,677 | 520,093,638 |
-| 1/4 | 588,133,423 | 792,723,457 | 792,723,456 |
-| 1/8 | 751,767,825 | 926,941,185 | 926,941,185 |
-| 1/16 | 860,141,825 | 1,000,341,505 | 1,000,341,505 |
+| 1/4 | 588,136,823 | 792,723,457 | 792,723,456 |
+| 1/8 | 751,799,825 | 926,941,185 | 926,941,185 |
+| 1/16 | 860,151,825 | 1,000,341,505 | 1,000,341,505 |
+
+At rate $1/8$, [sharing the determinant bound](joint-contact-budget.md)
+between exceptional sites and excess degree adds 32,000 safe errors.
+Five failed pointwise tests are covered by coefficient sections.
+The complete calculation checks 183,828 shapes. Lean proves four
+of the inequalities used in the written argument.
+
+At rate $1/16$, [retaining the last degree](sixteenth-combined-endgame.md)
+and [splitting four linear classes](linear-combined-sections.md)
+add another 10,000 safe errors on arbitrary injective grids.
+The proof uses four new proper sections, each with a complementary
+direct count, and verifies all 801,151 shapes.
 
 At rate $1/16$, [larger finite interpolation spaces and separate
 height and degree tests](sixteenth-scaled-windows.md) add another
@@ -96,6 +108,13 @@ safe errors to the [two-contact bound](quadratic-contact-rebates.md).
 This holds on all injective grids. Lean checks the terminal comparisons
 and budget subtraction. The geometry remains written and the finite
 case split uses an exact integer and rational replay.
+
+At rate $1/4$, the [order-eight contact argument](quarter-eighth-contact.md)
+adds **3,400** safe errors to the filtration estimate. When the fourth-jet
+coefficient is nonzero, its leading coefficient controls the sites of
+contact at least eight. A weaker comparison covers the zero case.
+The root count and final inequalities have Lean proofs. The geometry
+and terminal traversal remain a written argument with exact checks.
 
 At rate $1/4$, [using the filtration from degree five](quarter-filtration-extension.md)
 and separate value caps for the two contact comparisons adds 1,800
@@ -278,7 +297,7 @@ The [resultant list proof](resultant-list-floors.md), its
 [repeated elimination](recursive-resultants.md#production-certificates),
 [unrestricted source counts](unrestricted-resultant-floors.md),
 [pinned Taylor cuts](pinned-list-floors.md) and the
-[shaped cubic MCA proof](shaped-cubic-mca.md), together with the
+[shifted cubic MCA proof](shifted-cubic-mca.md), together with the
 failure witnesses below, bound both operational answers on **each**
 smooth domain of length $2^{30}$,
 at every positive width and tolerance $2^{-128}$ for primes
@@ -288,10 +307,10 @@ unresolved tests are $a$ through $b-1$.
 
 | Rate | MCA lower bound | MCA upper bound | List lower bound | List upper bound |
 |---|---:|---:|---:|---:|
-| 1/2 | 334,673,872 | 520,093,680 | 347,262,784 | 524,287,996 |
-| 1/4 | 576,696,136 | 792,723,457 | 594,075,857 | 794,820,609 |
-| 1/8 | 739,430,046 | 926,941,185 | 756,446,319 | 931,135,489 |
-| 1/16 | 848,177,291 | 1,000,341,505 | 862,745,374 | 1,002,438,657 |
+| 1/2 | 334,677,596 | 520,093,680 | 347,262,784 | 524,287,996 |
+| 1/4 | 576,699,986 | 792,723,457 | 594,075,857 | 794,820,609 |
+| 1/8 | 739,433,444 | 926,941,185 | 756,446,319 | 931,135,489 |
+| 1/16 | 848,180,423 | 1,000,341,505 | 862,745,374 | 1,002,438,657 |
 
 The list lower bounds exceed the earlier [adaptive half-rate](staircase-half-adaptive.md)
 and [coupled lower-rate](lower-rate-exchange.md) estimates even in the
@@ -312,6 +331,9 @@ rate. The two steps together add **226,215**, **264,736**, **100,914** and
 **194,135** safe errors to the positive-jet bounds in rate order.
 [Changing the supports](shaped-cubic-mca.md) adds another **458**,
 **8,825** and **15,785** at quarter, eighth and sixteenth rate.
+[Decreasing the scalar degree budget](shifted-cubic-mca.md) by one
+per top-jet derivative adds **3,724**, **3,850**, **3,398** and **3,132**
+safe errors across the four rates.
 The [padded transfer](padded-deep-mca.md) supplies the MCA failures, with
 [weighted masks at half rate](../../../ArkLib/Research/ProximityGap/Frontier/McaPoleProduction.lean).
 The list proof combines [a decreasing degree cap](staircase-lists.md),

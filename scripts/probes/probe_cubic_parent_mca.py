@@ -649,7 +649,8 @@ def check_source_text():
             assert f"| {idx}, {t}, {z} => some ({h},{i},{j},{k})" in text
 
 
-def profile(d, oldsafe, all_ranks=False):
+def checked_ranks(d, all_ranks=False):
+    """Return grade ranks, support covers and a strict block after checking every witness."""
     if all_ranks:
         from flint import nmod_mat
 
@@ -693,6 +694,13 @@ def profile(d, oldsafe, all_ranks=False):
             total += bound
         ranks.append(total)
         covers.append(previous)
+    return ranks, covers, strict
+
+
+def profile(d, oldsafe, all_ranks=False):
+    rate, A, m, w, L, fs, cs = (d[k] for k in ["rate", "A", "m", "W", "L", "fs", "cs"])
+    parents = d["parents"]
+    ranks, covers, strict = checked_ranks(d, all_ranks)
     expected = (d["H"], d["dim"], d["rank"], d["surplus"], d["charge"])
     result = evaluate(rate, A, m, w, L, fs, cs, ranks)
     assert result == expected and result[-1] <= BUDGET

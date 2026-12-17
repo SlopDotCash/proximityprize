@@ -110,7 +110,7 @@ theorem primitive {F κ : Type} [Field F] [Fintype κ] {D W m n ν H : ℕ} {L :
 
 /-- The primitive kernel gives a certificate supported on exactly the chosen
 column family, with its total degree and specialization degree bounds. -/
-theorem certificate {F κ : Type} [Field F] [Fintype κ]
+theorem certificate_with_height {F κ : Type} [Field F] [Fintype κ]
     {D W m n A k ν H : ℕ} {L : ℝ} (e : ℕ) (f : ℕ → ℕ) (cut : ℕ → ℕ → ℕ × ℕ)
       (parent : ℕ → ℕ → Option (ℕ × ℕ × ℕ × ℕ))
     (hD : 0 < D) (hkD : k ≤ D + 1)
@@ -121,7 +121,8 @@ theorem certificate {F κ : Type} [Field F] [Fintype κ]
     (hbudget : 0 < m * A)
     (hs : n * rowSlots m W e f ν H cut parent < ∑ j, (H + 1 - totalJetDegree (J j).val)) :
     ∃ cert : SymbolicReceivedCurve.Certificate A k 1 ν 2 H dom w,
-      ∀ u ∈ cert.Q.support, ∃ j, u = (J j).val := by
+      (∀ u ∈ cert.Q.support, ∃ j, u = (J j).val) ∧
+      ∀ u ∈ cert.Q.support, (cert.Q.coeff u).natDegree + totalJetDegree u ≤ H := by
   classical
   let columns := fun j => SourceColumn.ofExponent (J j).val
   have hcolumns : Function.Injective columns := by
@@ -140,7 +141,7 @@ theorem certificate {F κ : Type} [Field F] [Fintype κ]
   have hdeg : ∀ j, totalJetDegree (columns j).exponent ≤ ν := by
     simpa only [columns, SourceColumn.exponent_ofExponent] using hdegree
   have hcoeffdegree := SourceColumn.coeff_interpolant_natDegree_le columns v hvheight
-  refine ⟨⟨Q, ?_, SourceColumn.interpolant_totalJetDegree_le columns hdeg v, ?_⟩, ?_⟩
+  refine ⟨⟨Q, ?_, SourceColumn.interpolant_totalJetDegree_le columns hdeg v, ?_⟩, ?_, ?_⟩
   · intro u
     exact hcoeffdegree u
   · intro E _ ρ z
@@ -183,7 +184,41 @@ theorem certificate {F κ : Type} [Field F] [Fintype κ]
   · intro u hu
     obtain ⟨j, _, hj⟩ := Finset.mem_biUnion.mp (MvPolynomial.support_sum hu)
     exact ⟨j, by simpa [columns] using MvPolynomial.support_monomial_subset hj⟩
+  · intro u hu
+    obtain ⟨j, _, hj⟩ := Finset.mem_biUnion.mp (MvPolynomial.support_sum hu)
+    have heq : u = (J j).val := by
+      simpa [columns] using MvPolynomial.support_monomial_subset hj
+    subst u
+    have hc : Q.coeff (J j).val = v j := by
+      simpa only [columns, SourceColumn.exponent_ofExponent] using
+        SourceColumn.coeff_interpolant hcolumns v j
+    have hn : v j ≠ 0 := by
+      rw [MvPolynomial.mem_support_iff, hc] at hu
+      exact hu
+    have hlt := (Polynomial.natDegree_lt_iff_degree_lt hn).mpr
+      (Polynomial.mem_degreeLT.mp (hvdegree j))
+    rw [hc]
+    omega
+
+/-- Project out the support guarantee for callers using a uniform height. -/
+theorem certificate {F κ : Type} [Field F] [Fintype κ]
+    {D W m n A k ν H : ℕ} {L : ℝ} (e : ℕ) (f : ℕ → ℕ) (cut : ℕ → ℕ → ℕ × ℕ)
+      (parent : ℕ → ℕ → Option (ℕ × ℕ × ℕ × ℕ))
+    (hD : 0 < D) (hkD : k ≤ D + 1)
+    (dom : Fin n ↪ F) (w : Fin n → F[X]) (hw : ∀ i, (w i).natDegree ≤ 1)
+    (J : κ ↪ ↥(exponents D W L (PositiveJetSlots.positiveSet e f) hD))
+    (hdegree : ∀ j, totalJetDegree (J j).val ≤ ν)
+    (hweight : ∀ j, Finsupp.weight (differentialWeight D) (J j).val < m * A)
+    (hbudget : 0 < m * A)
+    (hs : n * rowSlots m W e f ν H cut parent < ∑ j, (H + 1 - totalJetDegree (J j).val)) :
+    ∃ cert : SymbolicReceivedCurve.Certificate A k 1 ν 2 H dom w,
+      ∀ u ∈ cert.Q.support, ∃ j, u = (J j).val := by
+  obtain ⟨cert, hsup, _⟩ := certificate_with_height e f cut parent hD hkD dom w hw J
+    hdegree hweight hbudget hs
+  exact ⟨cert, hsup⟩
+
 #print axioms primitive
+#print axioms certificate_with_height
 #print axioms certificate
 end
 end ProximityGap.CubicParentCertificate

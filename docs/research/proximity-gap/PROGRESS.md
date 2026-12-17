@@ -1,5 +1,70 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Lean reaches budget 704 on smooth 32-site grids.**
+[Small-plane exclusions](affine-small-grid-exclusions.md) extend the
+end-to-end operational interval to **704–1127**. At dimension two and
+every positive width the first failures are **28 errors for MCA** and
+**31 for lists**. Lean also checks a 138-bit endpoint prime, its order-32
+generator and both cutoffs on its subgroup. The new geometry includes
+twelve-, thirteen- and sixteen-site exclusions and a projective chart.
+The stronger written interval still starts at budget 631.
+
+**2026-12-17 · At least 159 active half-rate quotient sites in dimension 134.**
+[Counting powers of the shifted locators](shift-growth-budget.md)
+raises the minimum from 156. Only six message dimensions remain at 159.
+The minimum rises to 167, 175, 182 and 190 at surpluses five through
+eight. Lean checks shortening, the arithmetic bounds and the implication
+from two population inequalities. The polynomial and tensor arguments
+are written, with 3,281 direct matrix checks. This leaves the dimension
+case open.
+
+**2026-12-17 · A shared contact bound adds 32,000 safe errors at rate one eighth.**
+[Coefficient sections](joint-contact-budget.md) give **751,799,824**
+safe MCA errors at length $2^{30}$ and tolerance $2^{-128}$ on every
+injective grid over primes at least the BLS scalar prime and every positive
+width. Five failed pointwise tests use the same determinant to bound
+contact exceptions and excess degree. The exact replay checks 110 local
+identities, 79 rational certificates and all 183,828 shapes. Four Lean
+lemmas check the budget argument. The geometric proof is written.
+The exact first failure remains open.
+
+**2026-12-17 · Four linear classes add 10,000 safe errors at rate one sixteenth.**
+[Last-degree routing](sixteenth-combined-endgame.md) gives **860,151,824**
+safe MCA errors at length $2^{30}$ over primes at least the BLS scalar
+prime for every injective grid and positive width at tolerance $2^{-128}$.
+The new [proper sections](linear-combined-sections.md) apply only to
+the densest actual classes. The replay retains the complementary classes
+and checks all 801,151 shapes. Ten Lean lemmas cover the exponent bounds,
+finite windows and case selection. The geometric proof remains written
+and the exact first failure remains open.
+
+**2026-12-17 · Lean raises all four MCA floors by tracking scalar degree.**
+After $z$ top-jet derivatives the coefficient degree is at most $H-z$.
+[Charging that height](shifted-cubic-mca.md) adds **3,724**, **3,850**,
+**3,398** and **3,132** safe errors over the shaped cubic profiles.
+The new safe counts are **334,677,595**, **576,699,985**, **739,433,443**
+and **848,180,422** for all positive widths and injective grids over
+primes at least the BLS scalar prime. The failure witnesses are unchanged.
+
+**2026-12-17 · Quarter-rate MCA safety through 588,136,822 errors.**
+[Counting order-eight sites](quarter-eighth-contact.md) adds **3,400**
+safe errors at every positive width on injective grids over primes at
+least the BLS scalar prime. The first failure is at least **588,136,823**.
+Lean checks the root count and numerical implications. Exact arithmetic
+checks 12 Taylor identities, 390 signed orders and 64,360 terminal cases.
+The geometric argument remains written.
+
+**2026-12-17 · The four-hit plane cap drops to 1374 on the smooth budget band.**
+[Charging planes along a three-site line](affine-line-pencils.md) gives
+first MCA failure **29** and first list failure **31** at length 32,
+dimension two and every positive width for budgets **1374–4959**.
+The 25 additional budgets use the eight-point Hesse exclusion, two
+eleven-site contradictions and a partition argument at near equality.
+The exact checker covers 218,604 plane profiles. Lean proves the
+line prices, the two normalized contradictions, the active-plane bound
+and the final partition inequality. The geometric argument and finite
+classification are separate. The sharp smooth four-hit maximum remains open.
+
 **2026-12-17 · Broken pair constraints of the cubic quartet form a Reed–Solomon code.**
 [The image calculation](pp26-puncture.md) covers arbitrary punctures.
 Lean proves the direction bound for two and three directions. On 64 sites,
