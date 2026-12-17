@@ -170,3 +170,27 @@ if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "descend":
 
 if __name__ == "__main__" and len(sys.argv) == 1:
     main()
+
+
+def least_onecubic(d, rk):
+    """Least threshold under the 1d charge (s16_l30_onecubic_scan.cost): not formalised."""
+    import s16_l30_onecubic_scan as O
+    lo, hi = N // d["rate"], N
+    if O.ok(d, rk, hi) is None:
+        return None, None
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if O.ok(d, rk, mid) is not None:
+            hi = mid
+        else:
+            lo = mid
+    return hi, O.ok(d, rk, hi)
+
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "onecubic":
+    for rate, (m, W, v) in NOTE.items():
+        d = profile(rate, m, W, v)
+        A, H = least_onecubic(d, ranks(m, W, v))
+        print(f"1d charge, note profile 1/{rate} m={m} W={W} v={v}: A={A} H={H} "
+              f"safe={N - A} vs_lean={N - A - LEAN[rate]} vs_note={N - A - NOTE_SAFE[rate]}",
+              flush=True)
