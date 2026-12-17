@@ -120,15 +120,39 @@ $a_y$ for the ordinary order of Q in $(X-y,Y_0-L_y)$.
 By primitivity $0\le a_y\le\lambda$, and specialization at each
 remaining witness gives $\sum_{\rm marks}a_y\le\Delta(Q)$.
 
-For each nonempty squarefree group P of degree v, use root valuations
-at y clipped to $[0,1]$, after a local unit projective change fixing
-the center if needed to handle infinity. A reduced slope $u/(u+v')$
+For each nonempty squarefree group P of degree v, extend the order
+at y to a splitting field over the rational function field in X.
+The coefficient field here is infinite, since it contains the
+algebraic closure of the constant field. Use the centered variable
+$U=Y_0-L_y$, write $P=a\prod_i(U-r_i)$ and clip $\nu(r_i)$ to
+$x_i\in[0,1]$, assigning one to a zero root and zero to a pole.
+A reduced slope $u/(u+v')$
 strictly between zero and one occurs in packets of $u+v'$ equal
 valuations. This follows from the integral horizontal and vertical
 displacements of the Newton edge. Let $L_y(P)$ be the sum over
 ordered pairs of distinct root indices of the smaller clipped
-valuation. The order of the binary discriminant dominates $L_y(P)$
-by the product of differences. Set
+valuation.
+
+Here is why the order of the discriminant dominates $L_y(P)$ even
+when a root has a pole. Choose a constant t for which all
+$m_i=\nu(t-r_i)$ are nonpositive. Each root excludes at most one
+constant, since the difference of two distinct constants has order
+zero. All the $m_i$ are finite. Evaluation at $U=t$ gives
+$\nu(a)+\sum_i m_i\ge0$ by integrality. If $x_i>0$, then
+$x_i+m_i\le\nu(r_i)$. For $x_i=0$ the same bound follows by writing
+$r_i=t-(t-r_i)$. Hence for $i\ne j$,
+
+    ν(r_i−r_j) ≥ min(x_i+m_i,x_j+m_j) ≥ min(x_i,x_j)+m_i+m_j.
+
+Sum over ordered pairs. Each $m_i$ occurs $2v-2$ times, so the
+leading coefficient term $(2v-2)\nu(a)$ pays for the entire loss.
+The roots are distinct since the group is squarefree and its degree
+is below the characteristic. Thus the discriminant is nonzero.
+
+For example, at zero take $P=(XU-1)(U-X)(U-2X)$ in characteristic
+greater than two. The sum of the orders of the ordered differences
+is $-2$, while the leading coefficient adds four. This gives equality
+with the clipped pair sum two. Set
 
     credit_y(P) = vD + floor(α_v (L_y(P) − v(v−1)/2)).
 
@@ -299,6 +323,19 @@ proves squarefreeness under the factor conditions, multiplicity
 reconstruction, cross-pair counts and the summed credit implication.
 [Lean on the packets](../../../ArkLib/Research/ProximityGap/Frontier/McaRootPackets.lean)
 proves the split monic resultant identity, its valuation bound and
-the packet calculation. The local splitting and projective chart
-data, the actual Newton edges, global discriminant degree, signed
-determinants and geometric counts still require the written arguments.
+the packet calculation. The [split chart](../../../ArkLib/Research/ProximityGap/Frontier/McaSplitChart.lean)
+and [pole estimate](../../../ArkLib/Research/ProximityGap/Frontier/McaPoleOrders.lean)
+supply the leading coefficient correction above.
+[Layer degrees](../../../ArkLib/Research/ProximityGap/Frontier/McaLayerDiscriminant.lean)
+bound the global discriminant degree from coefficient weights.
+The [grid theorem](../../../ArkLib/Research/ProximityGap/Frontier/McaGridDiscriminant.lean)
+combines these results for actual polynomial products, given their
+weights, local splittings, normalized valuations and bounds on the
+positive root scores. It proves nonvanishing of the discriminant
+from the distinct roots. An independent [projective chart lemma](../../../ArkLib/Research/ProximityGap/Frontier/McaProjectiveShear.lean)
+provides a simultaneous shear for primitive groups, preserving
+ordinary orders. The grid theorem does not need the shear.
+
+Construction of the valued splitting fields, the actual Newton
+edges, signed determinants and geometric counts still require the
+written arguments.
