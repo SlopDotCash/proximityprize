@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Second-prime quarter-rate MCA safety through 531,621,873 errors.**
+A [cofactor witness](received-line-cofactor-quarter.md) adds **404,586** safe
+errors in Lean. A resultant supplies the missing section after all copies
+of a factor are removed. The kernel checks 8,246 allocation rows, with
+28 spare scalars in the tightest row. The smooth-domain first failure is in
+**[531,621,874, 553,648,129]** at every positive width. The written safety
+endpoint remains **4,398,127** errors higher.
+
 **2026-12-17 · A joint cap on the two highest jets forces ten dependencies.**
 For a [third-order interpolation block](third-taylor-common-parent.md)
 with 168 columns and a full support matching, Lean proves rank at most

@@ -1710,6 +1710,10 @@ import ArkLib.Research.ProximityGap.Frontier.RealizerL2NotSup
 import ArkLib.Research.ProximityGap.Frontier.ReceivedHessianCharge
 import ArkLib.Research.ProximityGap.Frontier.ReceivedJetContact
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLineChartOrder
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineCofactorPopulation
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineCofactorQuarterAnswer
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineCofactorQuarterSafety
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineCofactorSelection
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLineDiscriminantDiscount
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLineFactorHeight
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLineHeightDiscount
