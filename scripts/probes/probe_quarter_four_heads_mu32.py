@@ -4,7 +4,12 @@
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(
+        description=__doc__, allow_abbrev=False).parse_args()
+    if not __debug__:
+        raise SystemExit(
+            "probe_quarter_four_heads_mu32: run with assertions "
+            "enabled (python -O strips its verification asserts)")
 from itertools import product
 from math import comb
 
