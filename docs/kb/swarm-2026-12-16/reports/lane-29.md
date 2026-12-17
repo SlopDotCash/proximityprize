@@ -75,16 +75,36 @@ No written step of Theorem R1 was found wrong. Made explicit while formalising:
   anchor for every `j` (instead of `P_J ≤ P_2`, `j ≥ 2`); at `n = 64` this gives
   `max_j B_j ≤ 0.936 P` (worst `j = 30`) vs the survey's `0.905` (worst `j = 1`).
 
-## 3. F_p transfer (task 2): not reached unconditionally
+## 3. F_p transfer (task 2): proved for characteristic > 12^32; explicit F_p instance
 
-Lane 18's thresholds (`n = 64`: `p > 708,158,977`) come from a probe computing norms of
-all candidate concurrency polynomials; they are not Lean theorems. `r1_core` needs only
-`ILBound` (IL_c on `G`, any field), and the `n = 64` arithmetic and construction are
-field-independent, so the **only** missing input over `F_p` is IL_3 on `μ_64 ⊂ F_p`. I state
-it as lane 18's `ClassifiesTriples ζ 5` (`r1_rate_half_n64_of_classifies`,
-`closeCodewords_n64_of_classifies`). An explicit `p` bound would need either a kernel check of
-`ClassifiesTriples` for each prime (infeasible: `~10^8` triples per prime and infinitely many
-primes) or a formal norm bound for the concurrency resultants in `Z[ζ_64]`. Neither is done.
+`ArkLib/Research/ProximityGap/Frontier/_S16L29FpTransfer.lean` (all unconditional, axioms
+`[propext, Classical.choice, Quot.sound]`, no `native_decide`):
+
+* `classifies_of_charP`: every field of characteristic `p > 12^32 = 34,182,189,187,166,852,111,
+  368,841,966,125,056` with a primitive 64-th root of unity `ζ` satisfies lane 18's
+  `ClassifiesTriples ζ 5` (hence IL_3 on `μ_64`). This uses the resultant/norm argument.
+  1. Over ℤ, `Res(X^32+1, f_e) = (X^32+1)P + f_e Q`, so a root in characteristic `p` gives
+     `p | Res`.
+  2. Over ℂ, `Res = ∏_{β^32=-1} f_e(β)` and `|f_e(β)| ≤ 12`, so `|Res| ≤ 12^32 < p`.
+  3. Hence `Res = 0`: some primitive 64-th root `β ∈ ℂ` is a root, and lane 18's char-0 engine
+     classifies `e`.
+* `r1_rate_half_n64_of_charP`, `closeCodewords_n64_of_charP`: Theorem R1 at `n = 64`, rate 1/2,
+  agreement 33 (radius 31) over any such field. Every list is at most
+  `C(64,31)/64 = 27,767,032,438,524,099`, the bound is attained, and non-rational centres get
+  at most 0.94 of it.
+* `closeCodewords_n64_zmod_pBig`: the explicit instance `ZMod p`, `p = 2^99·3^10 + 1 =
+  37,426,750,146,438,358,964,489,413,787,123,713`. Primality is `pBig_prime`, a Lucas
+  certificate with witness 5. The ζ is `5^((p-1)/64)`. Both are checked by `decide +kernel` on
+  a fuel-bounded binary powmod (`bpow`, proved correct in `bpow_spec`) and take about 13 s.
+
+The proved threshold `12^32 ≈ 3.4e34` is much larger than lane 18's computed `708,158,977`.
+Reaching lane 18's exact thresholds in Lean would need one of two things:
+
+* lane 18's ℓ2/AM-GM refinement, `46^16 ≈ 4e26`, which is still far off;
+* per-prime enumeration of the twelve-term determinants. `ClassifiesTriples` quantifies over
+  `64^6 ≈ 6.9e10` exponent 6-tuples, or about `1e9` after the rotation normalisation. The
+  `n = 64` subset DP (about `1e5` bignum operations) already takes about 30 s in the kernel,
+  so this enumeration is out of reach.
 
 ## 4. Probes
 
@@ -104,5 +124,5 @@ primes) or a formal norm bound for the concurrency resultants in `Z[ζ_64]`. Nei
    proof, `e` odd gives uniform classes `C(n,e)/n` exactly by the rotation action. A bound
    `P_1 ≤ (1/2 + o(1)) P` with an explicit error suffices.
 2. All `n ≥ 64`: the same, plus a general numeric lemma replacing `numeric_n64`.
-3. F_p: formalise lane 18's norm bound, or kernel-check `ClassifiesTriples` for one explicit
-   prime `p ≡ 1 mod 64` to get a single unconditional `F_p` instance.
+3. F_p, lower threshold: formalise the `Σ c_j^2` refinement (AM-GM over the 32 conjugates,
+   which gives `46^16`). Lane 18's `7.08e8` needs exact norms and is out of kernel reach.
