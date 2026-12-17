@@ -1,6 +1,6 @@
 # Companion challenge review, 17 December 2026
 
-The [leaderboard](https://better.codes/) scores certified IRS reduction thresholds separately from the [two grand challenges](https://proximityprize.org/). The comparison below uses [promoted code c66f7f38](https://github.com/proximity-prize/proximity-prize/tree/c66f7f38e4482087458454c6c891a4582cc80cb7), the seven PRs still open through #853 plus the historical comparisons below, and SlopDotCash main through `68f5057af54c4d3907d842d8e1fa0c3a2538ae06`.
+The [leaderboard](https://better.codes/) scores certified IRS reduction thresholds separately from the [two grand challenges](https://proximityprize.org/). The comparison below uses [promoted code c66f7f38](https://github.com/proximity-prize/proximity-prize/tree/c66f7f38e4482087458454c6c891a4582cc80cb7), the seven PRs still open through #853 plus the historical comparisons below, and SlopDotCash main through `bfa78d534d27cf2487a166d2922d5c5d6bc2b000`.
 
 | Profile | Lower, maximize | Upper, minimize | Next centibit requires |
 |---|---|---|---|
@@ -278,7 +278,7 @@ The promoted [KoalaBear upper proof](https://github.com/proximity-prize/proximit
 
 ## Submission decision
 
-**No eligible improvement found** on [downstream main 68f5057a](https://github.com/SlopDotCash/proximityprize/tree/68f5057af54c4d3907d842d8e1fa0c3a2538ae06).
+**No eligible improvement found** on [downstream main bfa78d53](https://github.com/SlopDotCash/proximityprize/tree/bfa78d534d27cf2487a166d2922d5c5d6bc2b000).
 The half-rate bounds below concern first failure at length 2³⁰ over
 primes at least the BLS scalar prime. The Lean production brackets
 apply on smooth grids below 2²⁵⁶. The written arguments cover injective
@@ -290,8 +290,8 @@ verifier run was performed for this comparison.
 
 | First-failure lower bound | Lean theorem | Written proof |
 |---|---:|---:|
-| Line MCA | [339,297,732](https://github.com/SlopDotCash/proximityprize/blob/68f5057af54c4d3907d842d8e1fa0c3a2538ae06/ArkLib/Research/ProximityGap/Frontier/_S16L30OneCubicProduction.lean) | [344,781,825](https://github.com/SlopDotCash/proximityprize/blob/68f5057af54c4d3907d842d8e1fa0c3a2538ae06/docs/research/proximity-gap/mca-full-variations.md) |
-| List | [347,761,964](https://github.com/SlopDotCash/proximityprize/blob/68f5057af54c4d3907d842d8e1fa0c3a2538ae06/ArkLib/Research/ProximityGap/Frontier/WeightedBlsHalf.lean) | [351,449,267](https://github.com/SlopDotCash/proximityprize/blob/68f5057af54c4d3907d842d8e1fa0c3a2538ae06/docs/research/proximity-gap/joint-caps-half.md) |
+| Line MCA | [339,297,732](https://github.com/SlopDotCash/proximityprize/blob/bfa78d534d27cf2487a166d2922d5c5d6bc2b000/ArkLib/Research/ProximityGap/Frontier/_S16L30OneCubicProduction.lean) | [344,856,825](https://github.com/SlopDotCash/proximityprize/blob/bfa78d534d27cf2487a166d2922d5c5d6bc2b000/docs/research/proximity-gap/mca-partial-restoration.md) |
+| List | [347,761,964](https://github.com/SlopDotCash/proximityprize/blob/bfa78d534d27cf2487a166d2922d5c5d6bc2b000/ArkLib/Research/ProximityGap/Frontier/WeightedBlsHalf.lean) | [351,458,825](https://github.com/SlopDotCash/proximityprize/blob/bfa78d534d27cf2487a166d2922d5c5d6bc2b000/docs/research/proximity-gap/joint-boundary-list.md) |
 
 ### Earlier comparisons
 
