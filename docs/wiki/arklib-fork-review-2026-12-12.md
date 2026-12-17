@@ -184,6 +184,41 @@ and `ArkLib/Tests/`, with suffix `.lean`.
   already separates the additive and packing bases and retains the
   geometric block coefficient.
 
+### Second pass on 17 December
+
+The second scan at 17:45 UTC covered all 146 public forks again. Of 7,325
+heads and 684 tags, one head moved. [Ferinko’s three WHIR commits](https://github.com/NethermindEth/ArkLibFri/compare/48c4fcb027e693ffc3f2d87f2cf844824c0d0b16...20d8b00d1aa47d366829a6a5281b9de9fda4dbd3)
+changed 31 files. The [inventory](../../scripts/integration/forks-2026-12-12.json)
+records both digests including peeled tags. The four proof files at that
+tip contain three and four admissions for interactive completeness and
+soundness, respectively, and four and nine for the legacy versions. The
+extension ports use the canonical dependencies and add no admissions.
+
+- [Zook masks](../../ArkLib/Extensions/ProofSystem/Whir/Zook/Mask.lean)
+  retain the order of the right action. Swapping the power and the suffix
+  requires commutation. The [matrix-unit test](../../ArkLib/Tests/ProofSystem/Whir/Zook/Mask.lean)
+  separates the two orders. The row identity and the existence of a close
+  masked encoding hold with the original order.
+- [WHIR completeness](../../ArkLib/Extensions/ProofSystem/Whir/Spec/Interaction/Completeness.lean)
+  covers the honest protocol, including zero folds. The
+  [collision argument](../../ArkLib/Extensions/ProofSystem/Whir/Spec/Shared/Collision.lean)
+  counts at most $\binom L2(2^m-1)$ bad points for a list of size $L$
+  in $m$ variables. Both verifier interfaces use this estimate. The
+  [final-query bound](../../ArkLib/Extensions/ProofSystem/Whir/Spec/Interaction/Constraints.lean)
+  handles arbitrary codes.
+- The [protocol composition](../../ArkLib/Extensions/ProofSystem/Whir/Spec/Interaction/Soundness.lean)
+  takes the Sum-check and shift challenge bounds as inputs alongside
+  the per-round rate, decoding and MCA hypotheses. The
+  [legacy results](../../ArkLib/Extensions/ProofSystem/Whir/Spec/Legacy/ChallengeBounds.lean)
+  transport the shift bound between the two languages and discharge the
+  final query. This does not establish unconditional soundness of WHIR.
+
+Replay the [interaction](../../ArkLib/Tests/ProofSystem/Whir/Interaction.lean),
+[collision](../../ArkLib/Tests/ProofSystem/Whir/SpecCollision.lean),
+[legacy](../../ArkLib/Tests/ProofSystem/Whir/LegacyVerifiers.lean) and mask
+clients with `./scripts/lake-locked.sh test`. Their axiom checks complement
+the isolated elaboration of the changed files.
+
 ## Findings
 
 - **Already accounted for.** 27 tips were upstream ancestors, 101 matched merged PR heads,

@@ -2305,5 +2305,45 @@
     "additional_extension": {
       "ProofSystem/Sumcheck/DeterminingCodec": "bef974e0aa6a683dd35ad07795db9d5462d7dde3"
     }
+  },
+  "december_17_second_pass": {
+    "completed_at": "2026-12-17T17:45:39Z",
+    "cutoff_inclusive_utc": "2026-09-12",
+    "repositories": 146,
+    "heads": 7325,
+    "tags": 684,
+    "rows_including_peeled_tags": 8365,
+    "distinct_tip_commits": 1613,
+    "recent_tip_commits": 533,
+    "previous_rows_sha256": "39e60a8a5090a134dd9b9cb5d7e75e0ce5449356790e2c9612f20185d26dae8b",
+    "rows_sha256": "d8fc4f05ab4c543ee3c1bfbf11bc9de657b6caa4e2ec3a866c7f3c908f558b31",
+    "updated_heads": [
+      {
+        "repo": "NethermindEth/ArkLibFri",
+        "ref": "refs/heads/Ferinko/newWhir",
+        "previous": "48c4fcb027e693ffc3f2d87f2cf844824c0d0b16",
+        "head": "20d8b00d1aa47d366829a6a5281b9de9fda4dbd3"
+      }
+    ],
+    "new_commits": [
+      "3ba4a104758ab939a4ba9a2a3a2b9da9df267653",
+      "dd629c5553c7d8bce548b02d7261b70de69b8aab",
+      "20d8b00d1aa47d366829a6a5281b9de9fda4dbd3"
+    ],
+    "files_changed": 31,
+    "source_admissions": {
+      "Spec/Interaction/Completeness": 3,
+      "Spec/Interaction/Soundness": 4,
+      "Spec/Legacy/Completeness": 4,
+      "Spec/Legacy/Soundness": 9
+    },
+    "extension_root": "ArkLib/Extensions/ProofSystem/Whir",
+    "ported": [
+      "Spec/Shared",
+      "Spec/Legacy",
+      "Spec/Interaction",
+      "Zook/Mask"
+    ],
+    "verification": "See docs/wiki/arklib-fork-review-2026-12-12.md#second-pass-on-17-december"
   }
 }
