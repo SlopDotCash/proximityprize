@@ -1337,6 +1337,7 @@ import ArkLib.Research.ProximityGap.Frontier.PrimitiveIntegralSectionChart
 import ArkLib.Research.ProximityGap.Frontier.PrimitiveReceivedInterpolation
 import ArkLib.Research.ProximityGap.Frontier.PrimitiveSaturatedStar
 import ArkLib.Research.ProximityGap.Frontier.Prize407EntropyPinSynthesis
+import ArkLib.Research.ProximityGap.Frontier.PrizeCascade
 import ArkLib.Research.ProximityGap.Frontier.PrizeCeilingFermat
 import ArkLib.Research.ProximityGap.Frontier.PrizeCeilingPrimes
 import ArkLib.Research.ProximityGap.Frontier.PrizeCeilingProperPowers
@@ -1353,6 +1354,7 @@ import ArkLib.Research.ProximityGap.Frontier.PrizePigeonhole
 import ArkLib.Research.ProximityGap.Frontier.PrizeRegimeDCEnergyBridge
 import ArkLib.Research.ProximityGap.Frontier.PrizeSandwich
 import ArkLib.Research.ProximityGap.Frontier.PrizeSecants
+import ArkLib.Research.ProximityGap.Frontier.PrizeSharp
 import ArkLib.Research.ProximityGap.Frontier.PrizeSixteenth
 import ArkLib.Research.ProximityGap.Frontier.PrizeSmallLines
 import ArkLib.Research.ProximityGap.Frontier.PrizeSmallNext

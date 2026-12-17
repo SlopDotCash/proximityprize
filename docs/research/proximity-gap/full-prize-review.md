@@ -76,8 +76,14 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 |---|---:|---:|---:|
 | 1/2 | 344,548,886 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,098,623 | 792,723,457 | 792,723,456 |
-| 1/8 | 751,541,937 | 926,941,185 | 926,941,185 |
+| 1/8 | 751,741,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 859,981,825 | 1,000,341,505 | 1,000,341,505 |
+
+At rate $1/8$, [derivatives of sparse separants](pp26-cascade.md)
+give a direct count in the low-index cases. Combining that count with
+the tighter caps throughout interpolation and division adds 199,888
+safe errors for every injective grid. Lean checks parts of the proof.
+The full argument uses written geometry and an exact arithmetic certificate.
 
 At rate $1/8$, [partial summation over three rounds](pp26-eighth.md)
 uses the degree of the final factor to reduce earlier charges. It adds
