@@ -71,7 +71,7 @@ export function MiningRig() {
               minHeight: "3.6rem",
               animation: c.refuted
                 ? undefined
-                : `lock-in 6s ease-in-out ${c.delay}s infinite`,
+                : `lock-in 6s ease-in-out ${c.delay}s infinite backwards`,
             }}
           >
             {/* hash noise that fades out as the proof resolves */}
@@ -80,12 +80,12 @@ export function MiningRig() {
               style={{
                 color: "var(--noise)",
                 letterSpacing: "0.05em",
-                animation: `hash-fade 6s ease-in-out ${c.delay}s infinite`,
+                animation: `hash-fade 6s ease-in-out ${c.delay}s infinite backwards`,
               }}
             >
               <span
                 style={{
-                  animation: `scramble 0.9s steps(2) ${i * 0.13}s infinite`,
+                  animation: `scramble 0.9s steps(2) ${i * 0.13}s infinite backwards`,
                 }}
               >
                 {HASH}
@@ -97,7 +97,7 @@ export function MiningRig() {
               className="rig-proof absolute inset-0 flex items-center px-3"
               style={{
                 color: c.refuted ? "var(--no)" : "var(--ok)",
-                animation: `flip-true 6s ease-in-out ${c.delay}s infinite`,
+                animation: `flip-true 6s ease-in-out ${c.delay}s infinite backwards`,
               }}
             >
               <span className="truncate">
