@@ -1,5 +1,24 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+
+## 2026-12-17 · The coset dichotomy for the subspace-design minor on mu_n (D05) is false
+
+Target D05 proposed that an over-budget closed-ball list on `mu_n` either has a
+poly-log root concentration of the Yuan-Zhu minor (giving list `n^{O(1)}`) or has
+coset-structured agreement sets (equivalently a nonempty `n`-core). Instantiating
+the in-tree over-budget construction (all `(k+1)`-subsets of `mu_n` with a fixed
+`e_1`) exactly on `mu_n` and verifying end to end (received word + codewords,
+agreement checked) shows the largest beyond-Johnson list has **non-coset**
+agreement sets, robustly across a prime sweep to saturation (`n=16`: `L=35 >> 16`,
+all non-coset, up to `p=61441`; `n=32`: `574`; `n=64`: `504`). The rectangle
+`n`-core (`RectNCore`) is nonempty for every such list yet does not imply coset
+agreement sets, so D05(ii)'s "equivalently" is false; and the lists are `L >> n`
+and super-polynomial, beyond any single `n x n` GM-MDS / `n`-core shape, so D05(i)
+fails too. See [d05-coset-dichotomy-refuted.md](d05-coset-dichotomy-refuted.md);
+probes `scripts/probes/regular_stage/d05_coset_dichotomy.py` and `capacity_spike.py`.
+The list count on `mu_n` is governed by additive level sets of elementary symmetric
+functions, not by GM-MDS shapes; the open quantity is `SubJohnsonListBound`'s `L`.
+
 ## 2026-12-17 · Parity changes the cubic coefficient of a proper cut
 
 At body $(10,7,4,2)$, factor $(6,5,6,3)$ and auxiliary $(13,9,9,5)$,
