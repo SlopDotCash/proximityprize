@@ -31,6 +31,8 @@ class CommonWordCertificates(unittest.TestCase):
         result = self.run_script(
             "import probe_fixed_word as f\n"
             "f.product_test(8, 2, 97, [11, 7, 7])\n"
+            "f.product_test(16, 2, 65537, [79, 59, 45, 37, 35, 35])\n"
+            "f.extra_hits()\n"
             "f.interior()\n"
             "f.packed()\n"
             "import probe_common_word_inverse as t\n"
@@ -38,6 +40,10 @@ class CommonWordCertificates(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("[11, 7, 7] actual 7", result.stdout)
+        self.assertIn(
+            "extra hits: full length 15, compressed length 1 for all 70 markings",
+            result.stdout,
+        )
         self.assertIn("interior parent and children 3 1 0", result.stdout)
         self.assertIn("good, spurious projections 89 8", result.stdout)
         self.assertIn("old secants, stable count, new secants 4 8 10 10", result.stdout)

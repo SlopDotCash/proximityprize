@@ -147,6 +147,16 @@ def product_test(n, k, p, expected):
     e = n - k - 1
     u, v, _ = span_check(x, y, k, marked, p, True)
     assert len(u) == k and len(v) == e and len(marked) == comb(n, k + 1) // n
+    # Interpolate every k-subset independently of the product rule. This
+    # detects extra supports and also checks that no hit was omitted.
+    if n == 8:
+        actual = set()
+        for sites in combinations(range(n), k):
+            f = interpolate(x, y, sites, p)
+            support = tuple(i for i in range(n) if f[i] == y[i])
+            if len(support) >= k + 1:
+                actual.add(support)
+        assert actual == set(marked)
     null = cyclic(n, k, p)
     for depth, total in enumerate(expected):
         ds = projection(null, e, depth)
@@ -169,7 +179,26 @@ def product_test(n, k, p, expected):
         assert null(0, e) == len(marked)
         if k == 4:
             assert null(0, e - 1) == {8: 10, 16: 328}[n]
+        if k == 2:
+            assert null(0, e - 1) == len(marked)
     print("product", n, k, p, expected, "actual", len(marked), flush=True)
+
+
+def extra_hits():
+    """One zero message on eight hits has multiplicity 15 at A=4 and k=2."""
+    p = 97
+    x = grid(8, p)
+    y = [0] * 8
+    u = [[1] * 8, x]
+    v = [[pow(t, j, p) for t in x] for j in range(5)]
+    full = system(u, v, y, p)
+    assert [full(0, t) for t in range(7)] == [5, 9, 12, 14, 15, 15, 15]
+    assert full(0, 5) == comb(2 + (8 - 4), 2)
+    # Every four-mark choice for the same message gives a single direction.
+    for misses in combinations(range(8), 4):
+        locator = [prod(t - x[i] for i in misses) % p for t in x]
+        assert system(u, [locator], y, p)(0, 1) == 1
+    print("extra hits: full length 15, compressed length 1 for all 70 markings")
 
 
 def septics(p):
@@ -328,6 +357,7 @@ def main():
         for k in (2, 4):
             product_test(8, k, p, [11, 7, 7])
     packed()
+    extra_hits()
     shortening()
     for p in (97, 65537):
         septics(p)

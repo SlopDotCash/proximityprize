@@ -13,7 +13,8 @@ The spaces supply no marked list on a common received word.
 
 [Four and six sites](fixed-word-prolongation.md#why-independent-cuts-lose-the-word)
 give stable parent and child dimensions $(2,1,0)$ and $(3,1,0)$.
-In the latter example both child spaces are nontrivial. The projection
+In the latter example both shortened polynomial spaces are nonzero,
+but the locator cut has no nonzero stable sequence. The projection
 bound is valid on the marked list itself. Independent cuts need not
 preserve its word equations. The unlifted Pascal contraction survives.
 
