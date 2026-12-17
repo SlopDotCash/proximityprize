@@ -1668,7 +1668,9 @@ import ArkLib.Research.ProximityGap.Frontier.RootsOfUnityApproximateSubgroup
 import ArkLib.Research.ProximityGap.Frontier.SalemZygmundChaining
 import ArkLib.Research.ProximityGap.Frontier.SalemZygmundMomentAssemblyA3
 import ArkLib.Research.ProximityGap.Frontier.SameDomainListMca
+import ArkLib.Research.ProximityGap.Frontier.SaturatedBlsEighth
 import ArkLib.Research.ProximityGap.Frontier.SaturatedBlsQuarter
+import ArkLib.Research.ProximityGap.Frontier.SaturatedBlsSixteenth
 import ArkLib.Research.ProximityGap.Frontier.SaturatedCappedSource
 import ArkLib.Research.ProximityGap.Frontier.SaturatedContact
 import ArkLib.Research.ProximityGap.Frontier.SaturatedFaceLabelDistance
@@ -1819,6 +1821,7 @@ import ArkLib.Research.ProximityGap.Frontier.SharedLocatorListIncidences
 import ArkLib.Research.ProximityGap.Frontier.SharedSiteListBound
 import ArkLib.Research.ProximityGap.Frontier.SharpApolarMCA
 import ArkLib.Research.ProximityGap.Frontier.SharpMixedChain
+import ArkLib.Research.ProximityGap.Frontier.SharpSingularJet
 import ArkLib.Research.ProximityGap.Frontier.ShawFlatnessSubfieldCounterexample
 import ArkLib.Research.ProximityGap.Frontier.ShawValueBracketCenter
 import ArkLib.Research.ProximityGap.Frontier.ShawValueCapstone
@@ -2159,6 +2162,7 @@ import ArkLib.Research.ProximityGap.Frontier.UniversalObstructionOmegaBudget
 import ArkLib.Research.ProximityGap.Frontier.UniversalSignedListNorms
 import ArkLib.Research.ProximityGap.Frontier.UniversalTwoHeadBudget
 import ArkLib.Research.ProximityGap.Frontier.UnramifiedDerivationDVR
+import ArkLib.Research.ProximityGap.Frontier.UnrestrictedResultantList
 import ArkLib.Research.ProximityGap.Frontier.UnrestrictedSectionPopulation
 import ArkLib.Research.ProximityGap.Frontier.VeroneseCheapRowPolarCap
 import ArkLib.Research.ProximityGap.Frontier.VerticalHitMoment
@@ -2202,6 +2206,10 @@ import ArkLib.Research.ProximityGap.Frontier.WickMGFFromTermwise
 import ArkLib.Research.ProximityGap.Frontier.WickMomentCapability
 import ArkLib.Research.ProximityGap.Frontier.WickMonoDCSupNormPresupposition
 import ArkLib.Research.ProximityGap.Frontier.WickStepOneEnergyThreshold
+import ArkLib.Research.ProximityGap.Frontier.WideSixteenthRank0
+import ArkLib.Research.ProximityGap.Frontier.WideSixteenthRank1
+import ArkLib.Research.ProximityGap.Frontier.WideSixteenthRank2
+import ArkLib.Research.ProximityGap.Frontier.WideSixteenthRank3
 import ArkLib.Research.ProximityGap.Frontier.WindowEvalCode
 import ArkLib.Research.ProximityGap.Frontier.WindowPaddedMca
 import ArkLib.Research.ProximityGap.Frontier.WorstMonomialListTwo

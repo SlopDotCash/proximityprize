@@ -243,7 +243,8 @@ at that agreement count remains open.
 
 The [resultant list proof](resultant-list-floors.md), its
 [stabilized quarter-rate extension](mixed-resultant-quarter.md),
-[repeated elimination](recursive-resultants.md#production-certificates) and the
+[repeated elimination](recursive-resultants.md#production-certificates),
+[unrestricted source counts](unrestricted-resultant-floors.md) and the
 [four-rate MCA proof](positive-jet-covers.md), together with the
 failure witnesses below, bound both operational answers on **each**
 smooth domain of length $2^{30}$,
@@ -256,8 +257,8 @@ unresolved tests are $a$ through $b-1$.
 |---|---:|---:|---:|---:|
 | 1/2 | 334,447,657 | 520,093,680 | 346,562,532 | 524,287,996 |
 | 1/4 | 576,430,942 | 792,723,457 | 593,416,493 | 794,820,609 |
-| 1/8 | 739,320,307 | 926,941,185 | 755,056,943 | 931,135,489 |
-| 1/16 | 847,967,371 | 1,000,341,505 | 861,034,112 | 1,002,438,657 |
+| 1/8 | 739,320,307 | 926,941,185 | 755,903,577 | 931,135,489 |
+| 1/16 | 847,967,371 | 1,000,341,505 | 862,312,162 | 1,002,438,657 |
 
 The list lower bounds exceed the earlier [adaptive half-rate](staircase-half-adaptive.md)
 and [coupled lower-rate](lower-rate-exchange.md) estimates even in the

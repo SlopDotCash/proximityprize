@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Lower-rate list counts beyond the source tables.**
+[Exact counts at unrestricted degree and weight](unrestricted-resultant-floors.md)
+raise the Lean list first-failure bounds to **755,903,577** at rate
+one eighth and **862,312,162** at one sixteenth, gains of **846,634**
+and **1,278,050** errors. The proofs include every positive width and
+every smooth domain at length $2^{30}$ over primes from the BLS scalar
+prime to $2^{256}$ exclusive. A separate sharper singular-resultant
+bound is proved for an irreducible equation.
+
 **2026-12-17 · Another 4,000 safe errors at rate one sixteenth.**
 [Moving the direct degree-twenty calculation through height 459](quadratic-contact-rebates.md#complete-sixteenth-rate-instance)
 and adjusting six source heights raises the written first-failure floor
