@@ -13,6 +13,21 @@ TRIANGLES = tuple(combinations(range(4), 3))
 P = 2**64 - 2**32 + 1
 
 
+def plain_decimal(value, number):
+    """Parse a census integer in the producer's plain decimal spelling.
+
+    The affine probe prints integers with std::cout, so a census field
+    is ASCII digits with no sign, leading zero, underscore, or other
+    digit script. Bare int() would also accept spellings such as
+    '+1', '01', '1_0', and non-ASCII digits in this certificate file.
+    """
+    if (not value.isascii() or not value.isdigit()
+            or (len(value) > 1 and value[0] == '0')):
+        raise ValueError(
+            f'line {number}: non-canonical integer {value!r} in census')
+    return int(value)
+
+
 def require(condition, message):
     """Keep certificate checks active under python -O and -OO."""
     if not condition:
@@ -83,7 +98,7 @@ def verify(file):
         if not parts:
             continue
         if parts[0] == 'layout':
-            layout = tuple(map(int, parts[1:]))
+            layout = tuple(plain_decimal(v, number) for v in parts[1:])
             require(len(layout) == 6 and all(0 <= m < 2**32 for m in layout)
                     and sum(m.bit_count() for m in layout) == 28,
                     f'line {number}: invalid 32-site layout')
@@ -93,9 +108,10 @@ def verify(file):
             expected = {'cyclic': 5, 'Klein': 7}.get(parts[0])
             require(len(parts) == expected and parts[-2] == 'survivors',
                     f'line {number}: invalid case summary')
-            require(all(0 <= int(value) < 32 for value in parts[1:-2]),
+            require(all(0 <= plain_decimal(value, number) < 32
+                        for value in parts[1:-2]),
                     f'line {number}: invalid affine parameter')
-            count = int(parts[-1])
+            count = plain_decimal(parts[-1], number)
             require(count >= 0 and entries == total + count,
                     f'line {number}: survivor count does not match preceding layouts')
             total += count
@@ -116,7 +132,8 @@ def verify(file):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     allow_abbrev=False)
     parser.add_argument('census', type=Path, help='output of the affine probe with --nonfaithful')
     census = parser.parse_args().census
     try:
