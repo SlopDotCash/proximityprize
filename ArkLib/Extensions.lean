@@ -583,8 +583,10 @@ import ArkLib.Extensions.ProofSystem.Whir.Spec.Interaction.Shift
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Interaction.Soundness
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Interaction.Sumcheck
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Legacy.ChallengeBounds
+import ArkLib.Extensions.ProofSystem.Whir.Spec.Legacy.Composition
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Legacy.HonestStates
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Legacy.RoundSoundness
+import ArkLib.Extensions.ProofSystem.Whir.Spec.Legacy.SumcheckSoundness
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Legacy.VerifierCorrectness
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Lenses.OracleContext
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Lenses.OracleStatement
