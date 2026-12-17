@@ -179,7 +179,7 @@ the current formal intervals are in [the staircase bracket](staircase-lists.md).
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 351,463,668 | 524,287,967 |
+| 1/2 | 351,491,825 | 524,287,967 |
 | 1/4 | 599,662,225 | 794,820,609 |
 | 1/8 | 763,069,706 | 931,135,489 |
 | 1/16 | 869,444,372 | 1,002,438,657 |
@@ -202,11 +202,16 @@ adds another **1,683** safe errors. All 268 terminal cases pass at
 finite sum. The geometry and full replay remain separate inputs.
 [Changing the order on one grade](contact-high-sites.md) and repairing
 the low-weight and weight-twelve comparisons add **1,108** safe errors.
-This gives 722,279,157 joint agreements.
+That comparison needs 722,279,157 joint agreements.
 [Combining unit content and high contact](content-high-sites.md)
-reduces the required agreement count by another **1,000** to
-**722,278,157**. The 268 cases use one common marking. Lean checks
+independently reduces the high-sites requirement by **1,000** to
+**722,278,157**. Its 268 cases use one common marking. Lean checks
 the corrected grade-94 comparisons from the local bounds and budgets.
+
+[Retaining the grade forced by the coefficient](retained-boundary-list.md)
+lowers the requirement to **722,250,000** agreements. This adds **29,157**
+safe errors over high sites or **28,157** over the combined estimate. The full replay covers 268 cases, and an independent check
+matches all 773 entries in 54 Lean tables.
 
 Independently, [counting the sites with content order zero](content-reserve-half.md)
 adds **358** safe errors over the switching bound to reach **351,460,234**. The
