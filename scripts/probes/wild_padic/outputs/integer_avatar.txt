@@ -1,0 +1,10 @@
+# g=2 E=12 d=2
+      1 924
+    924 IDENTITY
+# g=2 E=8 d=3
+total 0
+# g=3 E=12 d=2
+      1 924
+    924 IDENTITY
+# g=3 E=8 d=3
+total 0

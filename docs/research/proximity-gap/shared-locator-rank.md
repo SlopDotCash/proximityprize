@@ -204,3 +204,17 @@ It checks (4) against small monomial enumerations and tests the
 named primes and BLS. Over $\mathbb F_{17}$ it also verifies the
 one-sided shift restriction ranks 140 on 220 columns and 175 on
 330 columns. The general results above are written proofs.
+
+## Lean
+
+[SharedLabelBound](../../../ArkLib/Research/ProximityGap/Frontier/SharedLabelBound.lean)
+proves inequality (1) with no hypothesis left. `card_le_choose` is the
+statement for two families of vectors on a finite set. The site
+selection is `exists_sites`. The count of monomials enters through
+a factorization of the diagonal test matrix over multisets of
+coordinates, `rank_prod_le`. `list_card_le_choose` applies it to
+distinct polynomials of degree below $k$ with at least $k$ marked
+hits each, on an injective grid over any field. The marked sets may
+have different sizes. `bls_dimension` gives combined dimension at
+least 131 above the BLS scalar budget. Inequalities (2) through (4)
+and the interleaved reduction remain written.

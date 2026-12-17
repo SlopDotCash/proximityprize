@@ -108,10 +108,29 @@ private theorem code_pair {L J : Type} [Field L] (dom : J ↪ L) (H f h : L[X])
     ring
   · simp only [q, D, eval_mul, eval_comp, eval_pow, eval_X, power]
 
+private def word {L J : Type} [Field L] (dom : J ↪ L) (H : L[X])
+    (w y : L) (R T : J → L) : WordStack L (Fin 2) J :=
+  ![fun x => (dom x - y) * H.eval (dom x) * (R x + w * T x),
+    fun x => H.eval (dom x) * T x]
+
 def received (w : F) : WordStack F (Fin 2) Site :=
-  ![fun x => (grid x - grid dropSite) * locator.eval (grid x) *
-        (aRow x.1 + w * bRow x.1),
-    fun x => locator.eval (grid x) * bRow x.1]
+  word grid locator w (grid dropSite) (fun x => aRow x.1) (fun x => bRow x.1)
+
+private theorem pair_difference {L J : Type} [Field L] (dom : J ↪ L) (H f h : L[X])
+    (s k : ℕ) (w y : L) (a : J → L) (power : ∀ x, dom x ^ s = a x)
+    (ha : f.natDegree ≤ 7) (hb : h.natDegree ≤ 7)
+    (hd : H.natDegree ≤ s - 2) (room : 1 + (s - 2 + 7 * s) < k)
+    (R T u v : J → L) (evf : ∀ x, R x - f.eval (a x) = u x)
+    (evh : ∀ x, T x - h.eval (a x) = v x) :
+    ∃ r ∈ ReedSolomon.code dom k, ∃ t ∈ ReedSolomon.code dom k,
+    ∀ x, word dom H w y R T 0 x - r x =
+      (dom x - y) * H.eval (dom x) * (u x + w * v x) ∧
+      word dom H w y R T 1 x - t x = H.eval (dom x) * v x := by
+  obtain ⟨r, hr, t, ht, eq⟩ := code_pair dom H f h s k w y a power ha hb hd room
+  refine ⟨r, hr, t, ht, fun x => ?_⟩
+  simp only [word, Matrix.cons_val_zero, Matrix.cons_val_one]
+  rw [(eq x).1, (eq x).2, ← evf x, ← evh x]
+  constructor <;> ring
 
 theorem difference (w : F) (i : Fin 6) :
     ∃ r ∈ ReedSolomon.code grid K, ∃ t ∈ ReedSolomon.code grid K,
@@ -119,12 +138,11 @@ theorem difference (w : F) (i : Fin 6) :
       (grid x - grid dropSite) * locator.eval (grid x) * (du i x.1 + w * dv i x.1) ∧
       received w 1 x - t x = locator.eval (grid x) * dv i x.1 := by
   have room : 1 + (S - 2 + 7 * S) < K := by decide +kernel
-  obtain ⟨r, hr, t, ht, eq⟩ := code_pair grid locator (A i) (B i) S K w (grid dropSite)
+  unfold received
+  exact pair_difference grid locator (A i) (B i) S K w (grid dropSite)
     (fun x => omega16 ^ x.1.val) grid_power (degA i) (degB i) locator_degree room
-  refine ⟨r, hr, t, ht, fun x => ?_⟩
-  rw [(eq x).1, (eq x).2, ← evalA i x.1, ← evalB i x.1]
-  simp only [received, Matrix.cons_val_zero, Matrix.cons_val_one]
-  constructor <;> ring
+    (fun x => aRow x.1) (fun x => bRow x.1) (fun x => du i x.1) (fun x => dv i x.1)
+    (fun x => evalA i x.1) (fun x => evalB i x.1)
 
 private theorem cancel {L : Type} [Field L] (a b h u v w : L) (hv : v ≠ 0) :
     (a - b) * h * (u + w * v) +

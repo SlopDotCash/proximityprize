@@ -87,6 +87,11 @@ $$
 $$
 Since $D_0\ge2a^2$, this forces **$6g>8388593a$**. Every component, including one carrying the entire bidegree, must have high geometric genus. Summing over all components gives total normalization genus at least **125099765486935**. [Cutoff and genus arithmetic](../../../ArkLib/Research/ProximityGap/Frontier/CubicApolarWitness.lean)
 
+For the saturated case $M=e+3$, the [Wronskian on the collision
+curves](apolar-saturated-wronskian.md) improves the bound to $a\ge7456542$
+and at most eleven components. It uses the inactive part of the subgroup
+to rule out a linear dependence of four powers.
+
 ## A constraint on variation in the coordinate coefficients
 
 Keep the original multiplicative coordinate $X$ on $H=\mu_n$. Let $e=n/4-1$ be odd and suppose the exceptional locator has more than $e+1$ bad parameters. Every bad fiber has the form

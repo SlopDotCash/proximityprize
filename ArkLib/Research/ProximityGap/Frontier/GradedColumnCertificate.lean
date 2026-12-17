@@ -1,13 +1,14 @@
 /-
 Copyright (c) 2026 Proximity Prize Contributors. All rights reserved.
-SPDX - License - Identifier: MIT OR Apache - 2.0
+SPDX-License-Identifier: MIT OR Apache-2.0
 -/
 import ArkLib.Research.ProximityGap.Frontier.GradedColumnRank
 import ArkLib.Research.ProximityGap.Frontier.GradedPolynomialKernel
 /-! # Symbolic MCA certificates with graded scalar-height budgets
-A row of jet grade `t` costs only `H + 1 - t` scalar coefficients. Select a
+
+A row of jet grade `t` costs only `H+1-t` scalar coefficients. Select a
 basis within each site and grade, preserving that discount. Arbitrary finite
-column restrictions are permitted, including class - dependent degree caps.
+column restrictions are permitted, including class-dependent degree caps.
 -/
 set_option autoImplicit false
 namespace ProximityGap.GradedColumnCertificate

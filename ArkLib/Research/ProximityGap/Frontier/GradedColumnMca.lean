@@ -1,11 +1,12 @@
 /-
 Copyright (c) 2026 Proximity Prize Contributors. All rights reserved.
-SPDX - License - Identifier: MIT OR Apache - 2.0
+SPDX-License-Identifier: MIT OR Apache-2.0
 -/
 import ArkLib.Research.ProximityGap.Frontier.GradedColumnCertificate
 /-! # Production MCA from graded row and column heights
-Local jet rows of grade `t` impose only `H + 1 - t` equations after selecting
-an origin - rank - bounded row basis in each grade. All scalar counts and
+
+Local jet rows of grade `t` impose only `H+1-t` equations after selecting
+an origin-rank-bounded row basis in each grade. All scalar counts and
 exception charges below are checked by the Lean kernel.
 -/
 set_option autoImplicit false

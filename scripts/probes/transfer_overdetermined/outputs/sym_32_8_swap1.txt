@@ -1,0 +1,5 @@
+# n=32 d=8 stratum=swap1 A-orbit reps: 116
+# triples examined: 7349760; candidates: 11
+ACC p=97 ng=2 T=((0, 1, 3, 6, 15, 18, 27, 30), (4, 7, 11, 14, 16, 21, 24, 25), (8, 9, 12, 17, 19, 22, 26, 29))
+# primes: 97:1
+# largest accident prime in stratum: 97

@@ -1,5 +1,76 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-17 · Arbitrary injective 32-site grids can exceed 1128 four-hit labels
+
+An [elliptic configuration](four-hit-elliptic-obstruction.md) gives 1136
+distinct finite nonjoint labels in dimension two on an explicitly
+constructed grid over the degree-eight extension of the field with
+65537 elements. Each witness has exactly four hits. This rules out a
+1128 upper bound based solely on injectivity and the corresponding
+448-ordinary-plane lower bound. The smooth-grid question remains open.
+
+## 2026-12-17 · A polynomial bound p > n^C does not exclude production-shape accidents for C <= 2.65
+
+On $\mu_{32}\subset\mathbb F_{9697}$ the triple $A=\{0,2,6,16,26,30\}$,
+$B=\{1,3,7,15,22,28\}$, $C=\{4,10,17,25,29,31\}$ (exponents of $g=2741$)
+has linearly dependent locators, but is not a characteristic-zero pencil.
+Its degree is $6=n/4-2$, the production shape. The reflection $x\mapsto-x$
+fixes $A$ and exchanges $B$ and $C$, which halves the number of
+conditions. Any transfer hypothesis of the form "$p>n^C$ implies the
+characteristic-zero classification" is false for $C\le\log 9697/\log 32=2.65$
+(previously 2.03). Complete lists over all primes for every symmetric
+stratum are in [the accident census](split-pencil-accident-census.md);
+`scripts/probes/transfer_overdetermined/verify_certs.py` checks the triple.
+
+
+## 2026-12-17 · The coset dichotomy for the subspace-design minor on mu_n (D05) is false
+
+Target D05 proposed that an over-budget closed-ball list on `mu_n` either has a
+poly-log root concentration of the Yuan-Zhu minor (giving list `n^{O(1)}`) or has
+coset-structured agreement sets (equivalently a nonempty `n`-core). Instantiating
+the in-tree over-budget construction (all `(k+1)`-subsets of `mu_n` with a fixed
+`e_1`) exactly on `mu_n` and verifying end to end (received word + codewords,
+agreement checked) shows the largest beyond-Johnson list has **non-coset**
+agreement sets, robustly across a prime sweep to saturation (`n=16`: `L=35 >> 16`,
+all non-coset, up to `p=61441`; `n=32`: `574`; `n=64`: `504`). The rectangle
+`n`-core (`RectNCore`) is nonempty for every such list yet does not imply coset
+agreement sets, so D05(ii)'s "equivalently" is false; and the lists are `L >> n`
+and super-polynomial, beyond any single `n x n` GM-MDS / `n`-core shape, so D05(i)
+fails too. See [d05-coset-dichotomy-refuted.md](d05-coset-dichotomy-refuted.md);
+probes `scripts/probes/regular_stage/d05_coset_dichotomy.py` and `capacity_spike.py`.
+The list count on `mu_n` is governed by additive level sets of elementary symmetric
+functions, not by GM-MDS shapes; the open quantity is `SubJohnsonListBound`'s `L`.
+
+## 2026-12-17 · Parity changes the cubic coefficient of a proper cut
+
+At body $(10,7,4,2)$, factor $(6,5,6,3)$ and auxiliary $(13,9,9,5)$,
+the third difference with step six of the four-term lattice count is
+2,322,000. The continuous Hessian predicts only 2,301,480. The
+[exact count](retained-cascade.md) shows that two odd shifts can
+expose the degree-three parity term. Enlarging the auxiliary cap to
+the next even integer for pricing suffices.
+
+## 2026-12-17 · A normalized pair count need not count distinct neighbors
+
+On $x=z^2+1$, $y=1+z(z^2-1)$ over $\mathbb F_{17}$, the two parameters
+$z=1,-1$ give distinct branches above the same point of $\mu_8^2$.
+Both coordinate maps are unramified there. An orbit estimate using
+one neighbor per normalized point would need an extra injectivity
+hypothesis. The [weighted estimate](apolar-orbit-weights.md) instead
+charges repeated pairs to the arithmetic genus defect. The example
+refutes the general counting step alone and has no asserted MCA family.
+
+## 2026-12-17 · Four residual roots need not give five conditions per step
+
+The [denominator multiplicity bound](pp26-bundles.md) gives
+$\dim W_a(U_2,V_j)\le(j-4a)_+$ in its high-degree case.
+[Two sparse series](pp26-anchorcurve.md) satisfy the degree and
+growth assumptions of that example, yet at $(a,j)=(2,13)$ the
+dimension is four, above the proposed bound of three. Every
+nonconstant rational pencil grows by at least three on the locator
+space. Any stronger argument must use additional information such as
+the connection between messages and marked agreements.
+
 ## 2026-12-17 · Dropping arbitrary coefficient heights invalidates the pivot count
 
 For first jets at order three with cap one, allowing only $H^2$ at

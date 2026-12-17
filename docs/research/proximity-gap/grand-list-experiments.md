@@ -179,10 +179,22 @@ the current formal intervals are in [the staircase bracket](staircase-lists.md).
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 351,392,825 | 524,287,967 |
-| 1/4 | 599,661,025 | 794,820,609 |
-| 1/8 | 763,069,667 | 931,135,489 |
+| 1/2 | 351,443,842 | 524,287,967 |
+| 1/4 | 599,662,225 | 794,820,609 |
+| 1/8 | 763,069,706 | 931,135,489 |
 | 1/16 | 869,444,372 | 1,002,438,657 |
+
+At rates $1/8$ and $1/16$ the [boundary of the retained graph](pp26-terminal.md)
+gives smaller populations at 310,672,158 and 204,297,453 agreements.
+At eighth rate [a signed cubic cut](pp26-signedeighth.md) adds 39 safe
+errors. It checks the two positive-slot degrees left by the previous
+cuts. The full argument uses written geometry and exact arithmetic.
+
+At quarter rate [a grade exclusion on each degree interval](pp26-sharp.md)
+adds 1,200 safe errors on every injective grid. The two grade losses use
+opposite ends of the interval. Lean verifies the local inequalities.
+The rank argument and the total charge are written and checked by exact
+arithmetic.
 
 The [signed total-degree cap](pp26-curves.md) improves the quarter-rate
 floor by 54 errors on every injective grid. The proof charges the
@@ -212,7 +224,10 @@ preserve the component and its Taylor tail vanishes, the coefficient
 image has a cheap slice at the variable Taylor centre.
 At 722,000,000 agreements [unequal powers of two factors](residual-synthesis.md)
 reduce an overflow to one irreducible equation with 268 possible degree triples.
-The [68-case proof](combined-722350.md) now works at
+[Contact-dependent orders and marked full fibres](combined-722298.md)
+cover all 268 triples at 722,297,983 agreements. This gives 51,017 more
+safe errors. The exact checks include all grade and last-degree choices
+at weight eleven. The [previous 68-case proof](combined-722350.md) works at
 [722,349,000 agreements](combined-722349.md) by changing the weighted
 source at degree 28 and checking 296 retained patterns at weight twelve. Joint tests on grade and height control two hard
 coefficient patterns in [degree 26](degree-26-half.md) and

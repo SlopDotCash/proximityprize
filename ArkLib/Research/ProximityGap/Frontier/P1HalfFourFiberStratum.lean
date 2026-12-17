@@ -161,6 +161,21 @@ theorem loc_natDegree (dom : I ↪ F) (S : Finset I) : (loc dom S).natDegree = S
   rw [natDegree_prod_of_monic _ _ fun x _ => monic_X_sub_C (dom x)]
   simp
 
+private theorem injective_four {α : Type*} (v : Fin 4 → α)
+    (d01 : v 0 ≠ v 1) (d02 : v 0 ≠ v 2) (d03 : v 0 ≠ v 3)
+    (d12 : v 1 ≠ v 2) (d13 : v 1 ≠ v 3) (d23 : v 2 ≠ v 3) :
+    Function.Injective v := by
+  intro i j hij
+  fin_cases i <;> fin_cases j <;>
+    first
+    | rfl
+    | (exfalso
+       first
+       | exact d01 hij | exact d02 hij | exact d03 hij
+       | exact d12 hij | exact d13 hij | exact d23 hij
+       | exact d01 hij.symm | exact d02 hij.symm | exact d03 hij.symm
+       | exact d12 hij.symm | exact d13 hij.symm | exact d23 hij.symm)
+
 set_option maxHeartbeats 800000 in
 /-- **The four-fiber stratum at `268,435,458` errors.** Four pairwise disjoint sets of
 `268,435,455` coordinates whose locators lie in one pencil give a received pair with at least
@@ -326,16 +341,7 @@ theorem over_budget_of_four_fiber_pencil (dom : I ↪ F) (hn : Fintype.card I = 
       have : (β * γ - α * δ) * ((L 0).eval (dom x) * (L 1).eval (dom x)) = 0 := by
         linear_combination h
       exact mul_ne_zero hdet (mul_ne_zero n0 n1) this
-    intro i j hij
-    fin_cases i <;> fin_cases j <;>
-      first
-      | rfl
-      | (exfalso
-         first
-         | exact d01 hij | exact d02 hij | exact d03 hij
-         | exact d12 hij | exact d13 hij | exact d23 hij
-         | exact d01 hij.symm | exact d02 hij.symm | exact d03 hij.symm
-         | exact d12 hij.symm | exact d13 hij.symm | exact d23 hij.symm)
+    exact injective_four _ d01 d02 d03 d12 d13 d23
   -- the allocation: every fiber coordinate is assigned to a head outside its own fiber
   let choice : I → Option (Fin 4) := fun x =>
     if x ∈ S 0 then some 1 else if x ∈ S 1 ∨ x ∈ S 2 ∨ x ∈ S 3 then some 0 else none

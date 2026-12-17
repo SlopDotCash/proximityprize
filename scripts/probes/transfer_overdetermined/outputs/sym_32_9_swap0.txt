@@ -1,0 +1,4 @@
+# n=32 d=9 stratum=swap0 A-orbit reps: 189
+# triples examined: 2661120; candidates: 176
+# primes: 
+# largest accident prime in stratum: None

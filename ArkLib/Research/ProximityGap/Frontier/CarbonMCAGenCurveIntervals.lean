@@ -816,6 +816,33 @@ private theorem prizeDimension_8192 :
       prizeDimension (ι := Fin (2 ^ 30)) 3 = 2 ^ 17 * 512 := by
   refine ⟨?_, ?_, ?_⟩ <;> rw [prizeDimension, Fintype.card_fin] <;> rfl
 
+-- Keep the family of predicates abstract during case analysis. The kernel
+-- never has to compare the concrete code predicates by reducing their grids.
+private theorem wide_cases (P : Fin 4 → ℝ≥0 → Prop)
+    (base : ∀ j, P j (FineGridProductionMcaIntervals.safeRadius j))
+    (h₁ : P 1 (safeRadius8192Wide 1)) (h₃ : P 3 (safeRadius8192Wide 3)) (j : Fin 4) :
+    P j (safeRadius8192Wide j) := by
+  have h₀ : safeRadius8192Wide 0 = FineGridProductionMcaIntervals.safeRadius 0 := by
+    norm_num [safeRadius8192Wide, FineGridProductionMcaIntervals.safeRadius]
+  have h₂ : safeRadius8192Wide 2 = FineGridProductionMcaIntervals.safeRadius 2 := by
+    norm_num [safeRadius8192Wide, FineGridProductionMcaIntervals.safeRadius]
+  have hz : P 0 (safeRadius8192Wide 0) := h₀.symm ▸ base 0
+  have ht : P 2 (safeRadius8192Wide 2) := h₂.symm ▸ base 2
+  fin_cases j
+  · exact hz
+  · exact h₁
+  · exact ht
+  · exact h₃
+
+private theorem interleave_slot {n p : ℕ} [NeZero n] [Fact p.Prime] [SampleableType (ZMod p)]
+    (dom : Fin n ↪ ZMod p) (k width : ℕ) [NeZero width] (d : ℝ≥0)
+    (h : mcaError (AffineLineGenerator (ZMod p)) (ReedSolomon.code dom k) (d : ℝ) ≤
+      ENNReal.ofReal (1 / (2 : ℝ) ^ 128)) :
+    epsMCA (F := ZMod p) ((ReedSolomon.code dom k : Set (Fin n → ZMod p)) ^⋈ (Fin width)) d
+       ≤ ((prizeThreshold : ℝ≥0) : ℝ≥0∞) := by
+  rw [epsMCA_interleaved_eq, epsMCA_eq_mcaError, ← threshold_eq_prize]
+  exact h
+
 set_option maxRecDepth 8192 in
 /-- **Sharper `BudgetWindow` two-sided intervals at `n = 2 ^ 30` (`N = 8192` lower endpoints).**
 Sharper than `FineGridProductionMcaIntervals.endpoints` at rates `1/4` and `1/16`.
@@ -837,28 +864,22 @@ theorem budgetWindow_8192_endpoints
     _ ≤ lowerBudget * 2 ^ 128 := by decide
     _ ≤ p := (Nat.le_div_iff_mul_le (by decide)).mp hlo
   have h := rates_8192_wide (b := 2 ^ 17) (by decide) hp52 dom
-  rcases j with ⟨_ | _ | _ | _ | _, hj⟩
-  · exact (FineGridProductionMcaIntervals.endpoints dom hw 0 width).1
-  · change epsMCA (F := ZMod p)
-        ((ReedSolomon.code dom (prizeDimension (ι := Fin (2 ^ 30)) 1) :
-          Set (Fin (2 ^ 30) → ZMod p)) ^⋈ (Fin width))
-        (safeRadius8192Wide 1) ≤ _
-    rw [epsMCA_interleaved_eq, epsMCA_eq_mcaError, ← threshold_eq_prize]
+  refine wide_cases (fun i d =>
+    epsMCA (F := ZMod p) ((ReedSolomon.code dom (prizeDimension (ι := Fin (2 ^ 30)) i) :
+      Set (Fin (2 ^ 30) → ZMod p)) ^⋈ (Fin width)) d ≤ ((prizeThreshold : ℝ≥0) : ℝ≥0∞))
+    (fun i => (FineGridProductionMcaIntervals.endpoints dom hw i width).1) ?_ ?_ j
+  · rw [prizeDimension_8192.2.1]
+    apply interleave_slot
     have hrad : ((safeRadius8192Wide 1 : ℝ≥0) : ℝ) = 4349 / 8192 := by
       norm_num [safeRadius8192Wide]
-    rw [hrad, prizeDimension_8192.2.1]
+    rw [hrad]
     exact h.1
-  · exact (FineGridProductionMcaIntervals.endpoints dom hw 2 width).1
-  · change epsMCA (F := ZMod p)
-        ((ReedSolomon.code dom (prizeDimension (ι := Fin (2 ^ 30)) 3) :
-          Set (Fin (2 ^ 30) → ZMod p)) ^⋈ (Fin width))
-        (safeRadius8192Wide 3) ≤ _
-    rw [epsMCA_interleaved_eq, epsMCA_eq_mcaError, ← threshold_eq_prize]
+  · rw [prizeDimension_8192.2.2]
+    apply interleave_slot
     have hrad : ((safeRadius8192Wide 3 : ℝ≥0) : ℝ) = 6403 / 8192 := by
       norm_num [safeRadius8192Wide]
-    rw [hrad, prizeDimension_8192.2.2]
+    rw [hrad]
     exact h.2
-  · omega
 
 private theorem endpoints_8192_p55
     {p : ℕ} [Fact p.Prime] (dom : Fin (2 ^ 30) ↪ ZMod p) [ReedSolomon.Smooth dom]

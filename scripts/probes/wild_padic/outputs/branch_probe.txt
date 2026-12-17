@@ -1,0 +1,8 @@
+(n, d, p) = (64, 11, 193): deg D = 20 (2d - 2 = 20), deg gcd(D, D') = 0, e_0 = 1, e_infinity = 1, Hurwitz dimension 2d - 5 = 17
+(n, d, p) = (64, 11, 257): deg D = 20 (2d - 2 = 20), deg gcd(D, D') = 0, e_0 = 1, e_infinity = 1, Hurwitz dimension 2d - 5 = 17
+(n, d, p) = (64, 11, 449): deg D = 20 (2d - 2 = 20), deg gcd(D, D') = 0, e_0 = 1, e_infinity = 1, Hurwitz dimension 2d - 5 = 17
+(n, d, p) = (64, 14, 193): deg D = 26 (2d - 2 = 26), deg gcd(D, D') = 0, e_0 = 1, e_infinity = 1, Hurwitz dimension 2d - 5 = 23
+(n, d, p) = (32, 7, 193): deg D = 12 (2d - 2 = 12), deg gcd(D, D') = 0, e_0 = 1, e_infinity = 1, Hurwitz dimension 2d - 5 = 9
+(n, d, p) = (32, 7, 257): deg D = 12 (2d - 2 = 12), deg gcd(D, D') = 0, e_0 = 1, e_infinity = 1, Hurwitz dimension 2d - 5 = 9
+(n, d, p) = (32, 7, 353): deg D = 12 (2d - 2 = 12), deg gcd(D, D') = 0, e_0 = 1, e_infinity = 1, Hurwitz dimension 2d - 5 = 9
+(n, d, p) = (32, 6, 97): deg D = 10 (2d - 2 = 10), deg gcd(D, D') = 0, e_0 = 1, e_infinity = 1, Hurwitz dimension 2d - 5 = 7

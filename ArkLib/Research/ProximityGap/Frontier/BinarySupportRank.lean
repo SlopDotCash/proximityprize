@@ -36,7 +36,7 @@ theorem bound (read : I → Bool → V →ₗ[K] W) (row : X → V) (label : X �
     T.card ≤ 2 ^ r * L := by
   classical
   induction r using Nat.strong_induction_on generalizing T P with
-  | h r ih =>
+  | ind r ih =>
     by_cases split : ∃ i, ∀ b, ∃ x ∈ T, read i b (row x) ≠ 0
     · obtain ⟨i, both⟩ := split
       let child (b : Bool) := T.filter fun x => label x i = b
