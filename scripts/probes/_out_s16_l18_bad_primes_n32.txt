@@ -1,0 +1,30 @@
+n = 32: marked triples 2548665, char-0 concurrent 4410
+max sum c_j^2 over nonzero D: 46; histogram of sum c_j^2: {2: 7104, 4: 108804, 6: 84288, 8: 476574, 10: 151080, 12: 488856, 14: 171672, 16: 611916, 18: 115176, 20: 160380, 22: 29016, 24: 106248, 26: 12048, 28: 16560, 30: 432, 32: 753, 34: 144, 36: 2064, 38: 216, 40: 312, 42: 528, 44: 12, 46: 72}
+max |N(D)| = 6044831973376  (12^(n/2) = 184884258895036416, (max l2)^(n/4) = 20047612231936)
+distinct nonzero norms: 521  [14s]
+odd primes p != 1 mod 32 dividing some nonzero norm (accidents over F_(p^f)): 68; largest [14431, 15551, 15679, 24767, 25343, 71359, 72767, 94079]
+primes p = 1 mod 32 dividing some nonzero norm (accidental triples exist): 69  [14s]
+  smallest: [97, 193, 257, 353, 449, 577, 641, 673, 769, 929, 1153, 1217, 1249, 1409, 1601, 1697, 1889, 2017, 2081, 2113, 2273, 2593, 2657, 2689, 2753, 3041, 3137, 3169, 3329, 3361, 3457, 3617, 4129, 4289, 4481, 4513, 4993, 5153, 5281, 5569]
+  largest: [15649, 16193, 17729, 18049, 19489, 23873, 30113, 32257, 32993, 47681, 138497, 156353]
+  IL fails at p = 97: constant 9, histogram {2: 32, 3: 288, 4: 1704, 5: 3400, 6: 3360, 7: 3276, 8: 672, 9: 288}
+  IL fails at p = 193: constant 7, histogram {2: 1312, 3: 3660, 4: 4704, 5: 2840, 6: 420, 7: 84}
+  IL fails at p = 257: constant 6, histogram {2: 2736, 3: 4404, 4: 3840, 5: 1560, 6: 480}
+  IL fails at p = 353: constant 6, histogram {2: 4264, 3: 5136, 4: 2280, 5: 1280, 6: 60}
+  IL fails at p = 449: constant 5, histogram {2: 5492, 3: 5136, 4: 1992, 5: 400}
+  IL fails at p = 577: constant 6, histogram {2: 6560, 3: 4752, 4: 1008, 5: 640, 6: 60}
+  IL fails at p = 641: constant 5, histogram {2: 6996, 3: 4968, 4: 816, 5: 240}
+  IL fails at p = 673: constant 4, histogram {2: 7188, 3: 5352, 4: 480}
+  IL fails at p = 769: constant 5, histogram {2: 7756, 3: 4632, 4: 552, 5: 80}
+  IL fails at p = 1153: constant 5, histogram {2: 8740, 3: 3744, 4: 456, 5: 80}
+  IL fails at p = 1217: constant 5, histogram {2: 8964, 3: 3672, 4: 264, 5: 120}
+  IL fails at p = 1249: constant 5, histogram {2: 8692, 3: 3744, 4: 504, 5: 80}
+  IL fails at p = 1409: constant 5, histogram {2: 8536, 3: 4212, 4: 192, 5: 80}
+  IL fails at p = 1697: constant 5, histogram {2: 8908, 3: 3720, 4: 312, 5: 80}
+  IL fails at p = 2081: constant 4, histogram {2: 9372, 3: 3264, 4: 384}
+  IL fails at p = 2113: constant 5, histogram {2: 9836, 3: 3144, 5: 40}
+  IL fails at p = 3457: constant 4, histogram {2: 10092, 3: 2856, 4: 72}
+  IL fails at p = 7937: constant 4, histogram {2: 10236, 3: 2760, 4: 24}
+  IL fails at p = 8161: constant 4, histogram {2: 10284, 3: 2688, 4: 48}
+  IL fails at p = 32257: constant 4, histogram {2: 10404, 3: 2568, 4: 48}
+IL_3 fails at 20 of the 69 bad primes; largest failing prime: 32257  [16s]
+all failing primes: [(97, 9), (193, 7), (257, 6), (353, 6), (449, 5), (577, 6), (641, 5), (673, 4), (769, 5), (1153, 5), (1217, 5), (1249, 5), (1409, 5), (1697, 5), (2081, 4), (2113, 5), (3457, 4), (7937, 4), (8161, 4), (32257, 4)]
