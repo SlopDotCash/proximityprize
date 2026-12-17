@@ -643,7 +643,9 @@ def check_signature(entry: Entry, output: str) -> list[str]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser()
+    # allow_abbrev=False: --man/--time/--dry must not be silently accepted
+    # as --manifest/--timeout/--dry-run (same guard as module_times.py).
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
 
     def positive_timeout(value: str) -> int:
