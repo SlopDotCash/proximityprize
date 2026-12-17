@@ -6,6 +6,7 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.Ring.Nat
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.Pi
+import Mathlib.Data.Finset.Prod
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Tactic.Linarith
 
@@ -168,15 +169,47 @@ theorem evalList_unique {D : X ↪ K} {k t : ℕ} {u : X → W → K}
   subst c
   exact ⟨rfl, sub_right_injective eq⟩
 
-/-- The half-rate list at the joint caps threshold satisfies the
+/-- The half-rate list at the coupled boundary threshold satisfies the
 unique-difference condition with room to spare. -/
 theorem half_rate_unique {D : X ↪ K} {t : ℕ} {u : X → W → K}
-    (odd : (2 : K) ≠ 0) (size : Fintype.card X = 2^30) (hits : 722292558 ≤ t)
+    (odd : (2 : K) ≠ 0) (size : Fintype.card X = 2^30) (hits : 722283000 ≤ t)
     {a b c d : X → W → K}
     (ha : a ∈ evalList D (2^29) u t) (hb : b ∈ evalList D (2^29) u t)
     (hc : c ∈ evalList D (2^29) u t) (hd : d ∈ evalList D (2^29) u t)
     (nonzero : a ≠ b) (eq : a - b = c - d) : a = c ∧ b = d := by
   exact evalList_unique odd (by rw [size]; omega) ha hb hc hd nonzero eq
+
+/-- If different translates of a common palette contribute members of
+the list, no two translates can contribute the same ordered pair of
+distinct palette elements. This charges even two-member classes. -/
+theorem evalList_palette {C : Type*} [Fintype C]
+    {D : X ↪ K} {k t : ℕ} {u : X → W → K}
+    (odd : (2 : K) ≠ 0) (gap : Fintype.card X + 2 * (k-1) < 3*t)
+    (base : C ↪ (X → W → K)) (P : Finset (X → W → K))
+    (S : C → Finset (X → W → K)) (sub : ∀ i, S i ⊆ P)
+    (inside : ∀ i, ∀ a ∈ S i, base i + a ∈ evalList D k u t) :
+    ∑ i, (S i).card * ((S i).card - 1) ≤ P.card * (P.card - 1) := by
+  have dis : (↑(univ : Finset C) : Set C).PairwiseDisjoint (fun i => (S i).offDiag) := by
+    intro i _ j _ hne
+    apply disjoint_left.mpr
+    intro z hz hw
+    obtain ⟨hi, hi', ne⟩ := mem_offDiag.mp hz
+    obtain ⟨hj, hj', _⟩ := mem_offDiag.mp hw
+    have eq : base i + z.1 - (base i + z.2) = base j + z.1 - (base j + z.2) := by
+      rw [add_sub_add_left_eq_sub, add_sub_add_left_eq_sub]
+    have pair := evalList_unique odd gap (inside i _ hi) (inside i _ hi')
+      (inside j _ hj) (inside j _ hj') (fun e => ne (add_left_cancel e)) eq
+    exact hne (base.injective (add_right_cancel pair.1))
+  have cover : (univ.biUnion fun i => (S i).offDiag) ⊆ P.offDiag := by
+    intro z hz
+    obtain ⟨i, _, hi⟩ := mem_biUnion.mp hz
+    obtain ⟨ha, hb, ne⟩ := mem_offDiag.mp hi
+    exact mem_offDiag.mpr ⟨sub i ha, sub i hb, ne⟩
+  have bound := card_le_card cover
+  rw [card_biUnion dis] at bound
+  simpa only [offDiag_card, Nat.mul_sub, Nat.mul_one] using bound
+
+#print axioms evalList_palette
 
 #print axioms half_rate_unique
 #print axioms evalList_unique

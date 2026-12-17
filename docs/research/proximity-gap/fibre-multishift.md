@@ -348,7 +348,9 @@ The [Lean theorem](../../../ArkLib/Research/ProximityGap/Frontier/ListSidon.lean
 `evalList_unique` proves the next statement even for arbitrary finite
 interleavings. The proof counts agreements of whole symbols, then uses
 a differing coordinate to bound the number of common roots. The
-specialization `half_rate_unique` covers the joint caps threshold.
+specialization `half_rate_unique` covers the lower [coupled boundary
+threshold](joint-boundary-list.md) of 722,283,000 hits as well. The
+numerical multishift bounds in §6 use the older, higher threshold.
 
 **Sidon property of the full list.** On any injective grid in odd
 characteristic, if $3a>n+2(k-1)$ then each nonzero polynomial difference
@@ -393,6 +395,16 @@ polynomial. This gives one simultaneous budget for pairs and triples,
 with each size-two class costing two units and each size-three class
 costing six. The same reduction applies to **any restricted inventory**
 of possible differences, without the binomial union bound.
+
+The Lean corollary `evalList_palette` also works without a root count.
+Suppose distinct translates of one finite set of words $P$ contribute
+subsets of sizes $L_i$ to the list. Any ordered pair of distinct elements
+of $P$ can occur together in at most one of these translates. Otherwise
+its nonzero difference repeats. Thus $\sum_i L_i(L_i-1)\le |P|(|P|-1)$.
+This controls the number of two- and three-member classes when the
+collection of allowed quotient words is small. The theorem imposes no
+bound on the size of that collection.
+
 Furthermore each triple within a class gives linearly independent
 $H,G$ from one anchor. The number $z$ of their common quotient roots
 satisfies

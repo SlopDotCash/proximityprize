@@ -7,6 +7,14 @@ when they agree on all coefficients **outside** residue $r$ modulo $m$.
 For $m=2$ and $r=0$ this fixes the odd part. A class has the form
 $F(X)+X^rQ(X^m)$ with $\deg Q<k/m$.
 
+At **722,283,000 hits**, the [coupled boundary threshold](joint-boundary-list.md),
+the [Lean theorem `atBoundary`](../../../ArkLib/Research/ProximityGap/Frontier/FibreClassCounts.lean)
+bounds the number of classes of size at least 10, 11, 13 and 16 by
+**17, 5, 4 and 1** respectively. The forced shift agreements are
+768,395,815, 784,885,460, 792,344,166 and 809,907,499. Use the same
+parameters $t,q$ as in the next table. No geometric hypothesis from the
+written list argument is needed for these class counts.
+
 At the [joint caps threshold](joint-caps-half.md) of **722,292,558 hits**
 on one word, the [Lean theorem `atJointCaps`](../../../ArkLib/Research/ProximityGap/Frontier/FibreClassCounts.lean)
 gives the following bounds for each fixed $(m,r)$. The last two columns
@@ -34,7 +42,7 @@ The table bounds how often many messages can share the same fixed
 coefficients. It leaves two quantities uncontrolled here, the size of a
 possible exceptional class and the number of classes with at most nine
 members. In particular the table gives no increase to the [written safe
-radius](joint-caps-half.md). The [multishift argument](fibre-multishift.md)
+radius](joint-boundary-list.md). The [multishift argument](fibre-multishift.md)
 gives more information for classes of four or more candidates, while
 the [unique difference theorem](../../../ArkLib/Research/ProximityGap/Frontier/ListSidon.lean)
 also applies across classes and to interleaved words.
@@ -136,7 +144,7 @@ $$
 $$
 For ten candidates at 722,350,000 hits, (2) gives $s\ge768786648$. Taking $q=11,t=16$
 violates (3) by 59,920,896. The [integral count](../../../ArkLib/Research/ProximityGap/Frontier/FibrePackingIntegral.lean)
-and [both sets of certificates](../../../ArkLib/Research/ProximityGap/Frontier/FibreClassCounts.lean)
+and [three sets of certificates](../../../ArkLib/Research/ProximityGap/Frontier/FibreClassCounts.lean)
 check the tables over the natural numbers. The Lean inputs expose the
 grid as an injection on a product of fibres, an injection of quotient
 labels, and a permutation acting by multiplication by $\tau$. On a

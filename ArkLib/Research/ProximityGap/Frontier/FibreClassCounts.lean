@@ -102,6 +102,22 @@ theorem atJointCaps {a : ℕ} (ha : 722292558 ≤ a) :
     ⟨809958475,1,12,42,72,evenCharge 6,evenCharge 12,
       lt_of_lt_of_le (by decide) (up 12 16),by decide⟩⟩
 
+/-- At the coupled boundary threshold, the corresponding class sizes
+10, 11, 13 and 16 occur at most 17, 5, 4 and 1 times respectively. -/
+theorem atBoundary {a : ℕ} (ha : 722283000 ≤ a) :
+    Excludes (2^30) a 10 18 ∧ Excludes (2^30) a 11 6 ∧
+    Excludes (2^30) a 13 5 ∧ Excludes (2^30) a 16 2 := by
+  have up (d L : ℕ) := Nat.mul_le_mul_left (4*d*L) ha
+  exact ⟨⟨768395815,12,7,16,24,oddCharge 3,evenCharge 7,
+      lt_of_lt_of_le (by decide) (up 7 10),by decide⟩,
+    ⟨784885460,4,8,20,32,evenCharge 4,evenCharge 8,
+      lt_of_lt_of_le (by decide) (up 8 11),by decide⟩,
+    ⟨792344166,3,10,30,50,evenCharge 5,evenCharge 10,
+      lt_of_lt_of_le (by decide) (up 10 13),by decide⟩,
+    ⟨809907499,1,12,42,72,evenCharge 6,evenCharge 12,
+      lt_of_lt_of_le (by decide) (up 12 16),by decide⟩⟩
+
+#print axioms atBoundary
 #print axioms atJointCaps
 #print axioms Excludes.bound
 #print axioms atMark
