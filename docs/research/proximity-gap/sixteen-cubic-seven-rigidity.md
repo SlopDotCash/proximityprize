@@ -303,6 +303,37 @@ existing global case analysis. The global result remains 29≤M₈≤67 in
 the previously stated field range; no new exact sponsor budget interval
 is asserted here.
 
+## Why characteristic three needs separate treatment
+
+[Lean proves an exact local maximum of eight](../../../ArkLib/Research/ProximityGap/Frontier/SixteenCubicCharacteristicThree.lean)
+on the eight distinct eighth roots of unity in characteristic three.
+The word is $w(x)=x^5$. The complete list at five or more agreements is
+indexed by the eight sites $a$ and consists of the cubics
+
+$$
+D_a(X)=a^2X^3-a^3X^2-a^4X-a^5.
+$$
+
+In characteristic three a single factorization works for all eight choices,
+
+$$
+(X^3+a^2X-a^3)(X^5-D_a(X))=X^8-a^8.
+$$
+
+Every site is a root of at least one factor. The first has at most three
+roots and the second at most five. Thus each decoder hits exactly five
+sites. The coefficients of degrees three and two recover $a^2$ and $a^3$,
+so the eight nonzero parameters give different polynomials.
+
+To see that the list is complete, the theorem `eight_upper` works on
+**any eight distinct points over any field**. Mark five hits per decoder.
+Two distinct cubics share at most three marked hits, so their complementary
+triples meet in at most one point. At each site the triples through it
+use disjoint pairs of the other seven points. There are at most three
+such triples per site, hence at most $8·3/3=8$ decoders. Lean combines
+the two directions in `exact_list`. This proves a local list obstruction.
+The global count of projective bad labels is a different question.
+
 ## 5. Replay and proof boundary
 
 Run from the checkout root:

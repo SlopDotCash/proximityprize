@@ -157,6 +157,10 @@ def inventory() -> dict:
             '.c', '.h', '.cpp', '.cc', '.cxx', '.hpp', '.hh', '.hxx',
             '.js', '.mjs', '.cjs', '.jsx', '.ts', '.mts', '.cts', '.tsx',
             '.css', '.html', '.csv', '.patch', '.sty',
+            # The tracked PARI/GP probes load one another with
+            # read(...); without .gp those references counted for
+            # nothing and the loaded probe read as unreferenced.
+            '.gp',
         }:
             continue
         if source.startswith('docs/kb/_generated/'):
