@@ -28,13 +28,26 @@ operational rank search. Two exact calculations recover 29 labels for
 the sixteen-site cubic example. Both methods still have exponential
 cost at the production parameters.
 
+**2026-12-17 · The 32-site smooth Lean interval starts at budget 635.**
+[Mixed incidences](affine-mixed-envelope-07i.md) bound the number of
+five-site or larger full nonjoint planes by 635 for arbitrary injective
+grids in characteristic zero or above seven. On smooth grids with
+budgets 635 through 1,127 this gives exact first failures of **28 for
+MCA and 31 for lists** in dimension two at every positive width.
+The kernel also verifies the left endpoint on a subgroup over the
+prime $81299 \cdot 2^{121}+1$. Budgets 631 through 634 retain written
+proofs.
+
 **2026-12-17 · Half-rate MCA safety through 344,781,824 errors.**
 The [full Taylor variation](mca-full-variations.md) increases the
 written first-failure floor by **212,631** for every injective grid
 of length $2^{30}$, positive width and prime at least the BLS scalar
 prime. The [verifier](../../../scripts/probes/probe_mca_full_variations.py)
 tests 12 auxiliary orders, 41,820 signed comparisons and 1,269
-allocations. Lean proves restoration at arbitrary points and checks
+allocations. Lean now proves [Taylor order at an actual marked
+message](../../../ArkLib/Research/ProximityGap/Frontier/McaJetContact.lean)
+from chart divisibility and the weight cutoff. This includes the
+scalar variation and restoration at singular points. Lean checks
 the budget given the rank and geometric inputs.
 
 **2026-12-17 · The written half-rate list floor is now 351,458,825.**

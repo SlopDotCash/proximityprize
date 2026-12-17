@@ -19,7 +19,7 @@ namespace ProximityGap.McaTaylorRestoration
 open Polynomial
 open MvPolynomial (pderiv)
 
-variable {K σ : Type*} [Field K]
+variable {K σ : Type*} [CommRing K]
 
 /-- Taylor expansion at a with an independent direction for every coordinate. -/
 noncomputable def expand (a : σ → K) :
@@ -84,8 +84,8 @@ theorem one_partial (a : σ → K) (i : σ) {f : MvPolynomial σ K} {n : ℕ}
 
 /-- Replacing a single factor costs at most one order on the whole
 product. No regularity is required of the factor at the point. -/
-theorem replace_one (a : σ → K) (j : σ) {f g : MvPolynomial σ K} {n : ℕ}
-    (hf : f ≠ 0) (h : X ^ (n+1) ∣ expand a (f*g)) :
+theorem replace_one [IsDomain K] (a : σ → K) (j : σ) {f g : MvPolynomial σ K} {n : ℕ}
+    (hf : f ≠ 0) (h : X ^ (n + 1) ∣ expand a (f * g)) :
     X ^ n ∣ expand a (pderiv j f * g) := by
   by_cases hg : g = 0
   · simp [hg]
@@ -103,8 +103,8 @@ theorem replace_one (a : σ → K) (j : σ) {f g : MvPolynomial σ K} {n : ℕ}
 
 /-- Starting with a common power f^i, remove it and restore the support
 by multiplying the quotient by the same power of a partial of f. -/
-theorem restore (a : σ → K) (j : σ) {f g : MvPolynomial σ K} (hf : f ≠ 0)
-    (i μ : ℕ) (h : X ^ (μ+i) ∣ expand a (f^i*g)) :
+theorem restore [IsDomain K] (a : σ → K) (j : σ) {f g : MvPolynomial σ K} (hf : f ≠ 0)
+    (i μ : ℕ) (h : X ^ (μ + i) ∣ expand a (f ^ i * g)) :
     X ^ μ ∣ expand a ((pderiv j f)^i*g) := by
   induction i generalizing g with
   | zero => simpa using h
@@ -119,8 +119,8 @@ theorem restore (a : σ → K) (j : σ) {f g : MvPolynomial σ K} (hf : f ≠ 0)
 loses only j powers at a site, even if it also contains scalar letters. -/
 theorem contact_zero {F : Type*} [Field F] (sites : Finset F) {b : F[X]}
     {j r μ D m : ℕ} (hj : j ≤ r) (hr : r < μ) (hD : D ≤ sites.card)
-    (hit : ∀ x ∈ sites, (X - C x)^m ∣ b * (X - C x)^j)
-    (bound : b.natDegree + j*D + (μ-1)*(sites.card-D) < m*sites.card) :
+    (hit : ∀ x ∈ sites, (X - C x) ^ m ∣ b * (X - C x) ^ j)
+    (bound : b.natDegree + j * D + (μ - 1) * (sites.card - D) < m * sites.card) :
     b = 0 := by
   by_contra hb
   have hsum : ∑ _x ∈ sites, m ≤ ∑ x ∈ sites, (b.rootMultiplicity x + j) := by
@@ -139,15 +139,15 @@ theorem contact_zero {F : Type*} [Field F] (sites : Finset F) {b : F[X]}
 
 /-- Given the leading coefficient supplied by the triangular chart
 in each possible first nonzero layer, the restored section has full
-Taylor order μ. The coefficient field K may contain the site variable. -/
-theorem restore_from_contact {F : Type*} [Field F] (sites : Finset F)
+Taylor order μ. The coefficient domain K may contain the site variable. -/
+theorem restore_from_contact [IsDomain K] {F : Type*} [Field F] (sites : Finset F)
     (a : σ → K) (j : σ) {f g : MvPolynomial σ K} (hf : f ≠ 0)
     (i μ D m : ℕ) (hD : D ≤ sites.card)
-    (chart : ∀ r < μ+i, (∀ t < r, (expand a (f^i*g)).coeff t = 0) →
-      (expand a (f^i*g)).coeff r ≠ 0 →
+    (chart : ∀ r < μ + i, (∀ t < r, (expand a (f ^ i * g)).coeff t = 0) →
+      (expand a (f ^ i * g)).coeff r ≠ 0 →
       ∃ (b : F[X]) (l : ℕ), b ≠ 0 ∧ l ≤ r ∧
-        b.natDegree + l*D + (μ+i-1)*(sites.card-D) < m*sites.card ∧
-        ∀ x ∈ sites, (X - C x)^m ∣ b * (X - C x)^l) :
+        b.natDegree + l * D + (μ + i - 1) * (sites.card - D) < m * sites.card ∧
+        ∀ x ∈ sites, (X - C x) ^ m ∣ b * (X - C x) ^ l) :
     X ^ μ ∣ expand a ((pderiv j f)^i*g) := by
   apply restore a j hf i μ
   apply X_pow_dvd_iff.mpr

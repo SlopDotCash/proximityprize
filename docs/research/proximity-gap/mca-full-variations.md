@@ -105,6 +105,17 @@ root orders gives
 
 This also proves the assertion for a constant initial layer.
 
+The [Lean coefficient calculation](../../../ArkLib/Research/ProximityGap/Frontier/McaTriangularLayer.lean)
+uses a single weight instead of the two successive comparisons.
+Give the displacements of Z and the four jets weights 0, 1, 2, 3, 4.
+Every off-diagonal choice strictly decreases this weight. Keep the
+direction variables independent when taking the highest coefficient
+in a new weight parameter. Even if two terms tie, their direction
+monomials are different, so either coefficient can be extracted.
+The [chart identity](../../../ArkLib/Research/ProximityGap/Frontier/McaFreeChart.lean)
+uses $E_0+\varepsilon U_3$ for the new error coordinate. Its
+$T^4$ term cancels the excess from the last jet exactly.
+
 ## 3. A proper section even on intersecting factors
 
 Let F be the squarefree product of any nonempty collection of pending
@@ -407,8 +418,12 @@ with fixed parameters. The primary surplus becomes negative 24
 agreements below A. The most restrictive signed margin becomes
 negative 402 agreements below A. Neither gives a failure witness.
 
-Lean proves [contact and restoration](../../../ArkLib/Research/ProximityGap/Frontier/McaTaylorRestoration.lean)
-given the triangular coefficient bounds, and checks the
+Lean proves [full Taylor order and restoration at a polynomial message](../../../ArkLib/Research/ProximityGap/Frontier/McaJetContact.lean)
+in `order_at_message` and `restore_at_message`. The hypotheses are
+the degree and weight bounds, marked hits and free-chart divisibility.
+The proofs include the [coefficient weight estimate](../../../ArkLib/Research/ProximityGap/Frontier/McaTaylorWeight.lean)
+and [restoration at singular points](../../../ArkLib/Research/ProximityGap/Frontier/McaTaylorRestoration.lean).
+Lean also checks the
 [dimensions and budget](../../../ArkLib/Research/ProximityGap/Frontier/McaFullVariationBudget.lean)
 with each price rounded up separately. The latter uses the slightly
 larger cap $153558061\cdot10^{30}$. The chart ranks, geometric

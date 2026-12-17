@@ -55,12 +55,12 @@ give first MCA failure at 28 errors. For budgets 1,371 through 4,959,
 [three-line rigidity](affine-four-hit-rigidity.md)
 give first MCA failure at 29 errors. First list failure occurs at 31
 errors on both intervals on every smooth 32-site coset.
-Lean proves the complete statements for [budgets 672 through 1,127
-on smooth cosets](affine-pencil-kernel.md), [1,413 through 4,959 on
+Lean proves the complete statements for [budgets 635 through 1,127
+on smooth cosets](affine-mixed-envelope-07i.md), [1,413 through 4,959 on
 injective grids in odd characteristic](affine-odd-kernel.md), and
 [1,419 through 4,959 on arbitrary injective grids](affine-full-plane-kernel.md).
 A smooth 32-site coset automatically has odd characteristic. Budgets
-631 through 671 and 1,371 through 1,412 still use the written geometry.
+631 through 634 and 1,371 through 1,412 still use the written geometry.
 The [sixteen-site dimension-two theorem](sixteen-affine-kernel.md) gives
 first failures 12 for MCA and 14 for lists at budgets 74 through 115
 on smooth cosets. These proofs include every positive width.
@@ -97,8 +97,9 @@ adds 212,631 safe errors. A derivative restores all but one order per
 division even at singular points. The resulting multiplicity reduces
 the cost of a proper intersection. The [replay](../../../scripts/probes/probe_mca_full_variations.py)
 checks 41,820 local comparisons and 1,269 allocations.
-Lean checks the [restoration lemma](../../../ArkLib/Research/ProximityGap/Frontier/McaTaylorRestoration.lean)
-and [numerical implications](../../../ArkLib/Research/ProximityGap/Frontier/McaFullVariationBudget.lean).
+Lean derives [full order and restoration](../../../ArkLib/Research/ProximityGap/Frontier/McaJetContact.lean)
+from marked agreements, degree bounds and chart divisibility. It also checks the
+[numerical implications](../../../ArkLib/Research/ProximityGap/Frontier/McaFullVariationBudget.lean).
 The reduction from MCA to these inputs remains written.
 
 At half rate [using the whole primary interpolation space](mca-moving-primary.md)
