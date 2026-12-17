@@ -22,6 +22,12 @@ have separate primality and order certificates.
 
 ### Exact small-budget results
 
+At length 32 and rate $1/8$, [five cubics](pp26-small.md) first fit
+in a ball at **21 errors** in characteristic zero or above $2^{104}$.
+The budget-four result holds at every positive width. A written
+transfer and an exhaustive computation give the upper list bound
+at 20 errors. The lower example uses integral cyclotomic identities.
+
 At dimension two, [successive pair deletion](affine-pair-deletion.md)
 determines the exact smooth MCA threshold through budget 47 at length
 16 and through budget 135 at length 32. At the latter length the
