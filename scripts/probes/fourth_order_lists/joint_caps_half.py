@@ -5,7 +5,6 @@ Lean theorem. No optimizer or external report is needed for verification.
 """
 import argparse
 import json
-import resource
 from fractions import Fraction as F
 from functools import cache
 from math import ceil
@@ -205,7 +204,8 @@ def low_part(A):
 
 
 def part(name):
-    resource.setrlimit(resource.RLIMIT_AS,(4*1024**3,4*1024**3))
+    from .worker_limit import cap_address_space
+    cap_address_space(4)
     require(__debug__, "Run without -O")
     if name == 25:
         return degree25(HITS)
