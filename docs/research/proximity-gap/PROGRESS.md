@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Total intersection dimension along a finite orbit.**
+[Invariant subspaces](pp26-torus.md) give a sharp algebraic proof
+of the dyadic ratio count, including intersection multiplicities.
+Lean checks the general criterion over any field. It gives a bound
+for monomial modulations on a fixed punctured support, even over
+split prime fields. A finite-field example shows why the rational
+constant fails for unrestricted subspaces. The threshold is unchanged.
+
 **2026-12-17 · Characteristic dependence on sixteen sites.**
 [Minor norms and six-core ratios](sixteen-cubic-rank-ideals.md)
 replace a height test with finite exceptional sets. The local cubic cap

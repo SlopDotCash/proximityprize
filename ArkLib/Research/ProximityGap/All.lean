@@ -1731,6 +1731,7 @@ import ArkLib.Research.ProximityGap.Frontier.PrizeSmallLines
 import ArkLib.Research.ProximityGap.Frontier.PrizeSmallNext
 import ArkLib.Research.ProximityGap.Frontier.PrizeSquares
 import ArkLib.Research.ProximityGap.Frontier.PrizeStability
+import ArkLib.Research.ProximityGap.Frontier.PrizeTorus
 import ArkLib.Research.ProximityGap.Frontier.ProductCaps
 import ArkLib.Research.ProximityGap.Frontier.ProductCircuitTransfer
 import ArkLib.Research.ProximityGap.Frontier.ProductContactBudget03g
