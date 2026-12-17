@@ -2179,6 +2179,8 @@ import ArkLib.Research.ProximityGap.Frontier.ThirdOrderCappedLists
 import ArkLib.Research.ProximityGap.Frontier.ThirdOrderLineProjection
 import ArkLib.Research.ProximityGap.Frontier.ThirdOrderOriginBlocks
 import ArkLib.Research.ProximityGap.Frontier.ThirdOrderTieredLists
+import ArkLib.Research.ProximityGap.Frontier.ThirdTaylorParent
+import ArkLib.Research.ProximityGap.Frontier.ThirdTaylorParentBand
 import ArkLib.Research.ProximityGap.Frontier.ThirdTriangularRank
 import ArkLib.Research.ProximityGap.Frontier.ThirteenSeptics
 import ArkLib.Research.ProximityGap.Frontier.ThirtyTwoAffineOperational

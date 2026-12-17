@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · A joint cap on the two highest jets forces ten dependencies.**
+For a [third-order interpolation block](third-taylor-common-parent.md)
+with 168 columns and a full support matching, Lean proves rank at most
+**158** over every field. Exact elimination gives rank 156 over the
+rationals and six test fields. This leaves two dimensions between the
+universal upper bound and the tested ranks. The production cutoffs
+are unchanged.
+
 **2026-12-17 · Sixteenth-rate MCA safety through 860,141,824 errors.**
 [Separate height and degree tests](sixteenth-scaled-windows.md) allow
 larger finite interpolation spaces while retaining a common upper charge.
