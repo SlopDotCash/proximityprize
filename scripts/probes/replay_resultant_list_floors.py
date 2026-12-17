@@ -73,13 +73,28 @@ ROWS = [
         "budget": 8670056356973716426663665517057192959,
         "floor": 861034112,
     },
+    {
+        "den": 4,
+        "k": 268435456,
+        "A": 480364814,
+        "m": 202,
+        "W": 162,
+        "V": 360,
+        "c": 54,
+        "rank": 1313168454,
+        "source": 1410003893493556991,
+        "Z": 36089452,
+        "T": 7792893423,
+        "budget": 150927865424543030515865119686180957374,
+        "floor": 593377011,
+    },
 ]
 
 
 def replay(r):
     k, A, m, w, v, c = [r[z] for z in ("k", "A", "m", "W", "V", "c")]
     assert k == N // r["den"] and 4 <= k <= A <= N
-    assert c == w // 3 and 0 < c and 2 * c * v < N and v <= 320 and w + 1 < 216
+    assert c == w // 3 and 0 < c and 2 * c * v < N and w + 1 < 216
     assert m * (A - 1) > (k - 1) * v
     rank = source = z = t_sum = 0
     counts = [0] * (v + 1)
@@ -94,6 +109,8 @@ def replay(r):
         counts[x] += 1
     for t in range(1, v + 1):
         counts[t] += counts[t - 1]
+    # The capped count stabilizes for t >= w, including t beyond the old evaluator range.
+    assert all(q == counts[min(t, w)] for t, q in enumerate(counts))
     other_source = sum(q * (m * A - (k - 1) * t) for t, q in enumerate(counts))
     assert rank == rank_closed(m, w, w, v) == r["rank"]
     assert source == other_source == m * A * z - (k - 1) * t_sum == r["source"]
@@ -173,7 +190,7 @@ def main():
     for r in ROWS:
         replay(r)
     algebraic_controls()
-    print("All four fixed certificates and algebraic controls: PASS")
+    print("All fixed certificates and algebraic controls: PASS")
 
 
 if __name__ == "__main__":

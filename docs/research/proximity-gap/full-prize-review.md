@@ -224,7 +224,8 @@ at that agreement count remains open.
 
 ### Specific domain bounds
 
-The [resultant list proof](resultant-list-floors.md) and the
+The [resultant list proof](resultant-list-floors.md), its
+[stabilized quarter-rate extension](mixed-resultant-quarter.md) and the
 [four-rate MCA proof](positive-jet-covers.md), together with the
 failure witnesses below, bound both operational answers on **each**
 smooth domain of length $2^{30}$,
@@ -236,7 +237,7 @@ unresolved tests are $a$ through $b-1$.
 | Rate | MCA lower bound | MCA upper bound | List lower bound | List upper bound |
 |---|---:|---:|---:|---:|
 | 1/2 | 334,447,657 | 520,093,680 | 346,557,504 | 524,287,996 |
-| 1/4 | 576,430,942 | 792,723,457 | 593,120,906 | 794,820,609 |
+| 1/4 | 576,430,942 | 792,723,457 | 593,377,011 | 794,820,609 |
 | 1/8 | 739,320,307 | 926,941,185 | 755,056,943 | 931,135,489 |
 | 1/16 | 847,967,371 | 1,000,341,505 | 861,034,112 | 1,002,438,657 |
 

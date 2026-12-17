@@ -9,6 +9,16 @@ the only remaining locator component degrees in the parameter are
 $5$ and $2+3$. The first failing error for budgets 16 and 17 remains
 in $\{15,16\}$.
 
+**2026-12-17 · A higher degree at quarter rate.**
+[Stabilization of the source count](mixed-resultant-quarter.md) admits
+jet degree 360 and raises the Lean list first-failure lower bound by
+**256,105** to **593,377,011**. The closed safe radius holds on every
+injective grid over primes at least the BLS scalar prime. A separate
+[all-order proof](all-order-resultant-counting.md) counts singular
+solutions at one lower derivative order and includes the case of an
+inactive highest derivative. The mixed elimination lemma allows a second
+independent equation when one is available.
+
 **2026-12-17 · Local choices in over-budget line families.**
 [Counting triples of labels](affine-site-choices.md) forces more than
 two local affine functions on at least **536,870,916** sites at rate
