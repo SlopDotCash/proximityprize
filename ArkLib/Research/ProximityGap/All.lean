@@ -1342,7 +1342,10 @@ import ArkLib.Research.ProximityGap.Frontier.PrizeEighth
 import ArkLib.Research.ProximityGap.Frontier.PrizeEquivalencePin
 import ArkLib.Research.ProximityGap.Frontier.PrizeFieldCeiling
 import ArkLib.Research.ProximityGap.Frontier.PrizeFloorFromCrossStep
+import ArkLib.Research.ProximityGap.Frontier.PrizeGaloisRank
 import ArkLib.Research.ProximityGap.Frontier.PrizeInstancePaleySpectrum
+import ArkLib.Research.ProximityGap.Frontier.PrizeLiftJets
+import ArkLib.Research.ProximityGap.Frontier.PrizePigeonhole
 import ArkLib.Research.ProximityGap.Frontier.PrizeRegimeDCEnergyBridge
 import ArkLib.Research.ProximityGap.Frontier.PrizeSandwich
 import ArkLib.Research.ProximityGap.Frontier.PrizeSecants
