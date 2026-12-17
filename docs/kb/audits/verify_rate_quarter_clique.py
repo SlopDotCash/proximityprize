@@ -5,6 +5,15 @@ import argparse
 
 if __name__ == "__main__":
     argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+if not __debug__:
+    # Every certificate check below is an assert, and -O/-OO strip asserts:
+    # an optimized run would print the success verdict (including
+    # not_all_five_collinear) without checking primality, agreement,
+    # overlaps, ranks, or collinearity at all. Refuse instead of
+    # certifying unchecked.
+    raise SystemExit(
+        "verify_rate_quarter_clique: refusing to run with assertions "
+        "disabled (-O/-OO); the certificate checks are asserts")
 import json,itertools,math
 from pathlib import Path
 d=json.loads(Path(__file__).with_name('probe-retention-rate-quarter-witnesses-2026-09-06.json').read_text())['five_clique'];p=d['field'];assert all(p%i for i in range(2,math.isqrt(p)+1))
