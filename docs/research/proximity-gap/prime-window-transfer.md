@@ -412,3 +412,36 @@ Schanuel (ordinary and p-adic), Mumford–Tate, odd zeta and Leopoldt /
 Gross–Kuz’min results. We found no deduction from these statements that
 controls intersections of the required finite-field syndrome spaces
 or forces cancellation for the specified quadratic character.
+
+## The December 14 additions and a uniform rank check
+
+The [four additions](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/history.md#december-14-2026)
+suggest a different check for the arithmetic in this repository. The
+opening integer-matrix example in
+[Simultaneous adelic comparison and arithmetic tensor geometry](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Simultaneous-adelic-comparison-and-arithmetic-tensor-geometry-December-14-2026/paper.pdf)
+tracks how a fixed matrix loses rank at different primes through its
+Smith factors. For the [branch moment matrix](log-derivative-hankel.md#two-determinant-identities)
+we can determine those factors exactly, using just elementary integer
+row and column operations.
+
+Multiply row and column $i$ of the central-binomial moment matrix by
+$4^i$. Its new entries are $\binom{2(i+j)}{i+j}$. The Laurent
+factorization is now $U\,\mathrm{diag}(1,2,\ldots,2)U^T$ with
+$U_{ij}=\binom{2i}{i-j}$ for $j\le i$. The triangular integer matrix $U$
+has unit diagonal, so both factors $U$ and $U^T$ are unimodular. These
+are the Smith factors. Thus no odd prime causes rank loss, and the
+rank modulo two is exactly one for positive size. In the rank-one
+update the extra integer $2m-1$ comes from the sum of the weights.
+This accounts for every possible odd-prime loss in the linear coefficient,
+without extrapolating the elimination tests to larger fields. It still
+takes a transverse branch and a sufficiently low denominator degree to
+turn the calculation into a list bound.
+
+Sections 10 and 14 of the tensor paper treat windows and multiplication
+with specified input laws. Choosing supports for many decoders of one
+word does not supply independent, uniformly distributed inputs of that
+kind. The other additions on spectral heights, Beal's equation and
+powerful progressions concern algebraic points or integer factorizations.
+Their valuation and height hypotheses have no automatic counterpart for
+residues modulo a single prime. We used none of these as assumptions for
+a Lean endpoint.
