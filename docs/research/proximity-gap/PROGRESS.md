@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · First MCA failure at 28 errors for budgets 672–1,127.**
+On smooth 32-site domains in dimension two, [repeated line
+incidences](affine-four-core-defect.md) give 135 more exact budgets.
+The only two local counts that escape the new price would realize all
+six permutations of a three-point set by affine maps in characteristic
+different from three. Lean checks the global sum. An exact verifier
+tests 82,041 profiles and reconstructs all 1,128 nonjoint witnesses at
+budget 672. List decoding first fails at 31 errors throughout.
+
 **2026-12-17 · Another 221 exact length-32 budgets.**
 At dimension two on a smooth 32-site coset, budgets 1,413 through
 4,959 first fail at 29 MCA errors and 31 list errors at every positive

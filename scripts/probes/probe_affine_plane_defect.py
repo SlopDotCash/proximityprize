@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Exact certificate for affine-plane-defect.md; Python standard library only."""
+"""Exact 32-site certificates for affine-plane-defect.md and affine-four-core-defect.md."""
 
 import argparse
 from collections import Counter
 from itertools import combinations
-from math import comb, isqrt
+from math import comb, gcd, isqrt
 from random import Random
 
 
@@ -104,6 +104,20 @@ def geometry_control(name, points, p):
                 other != line and bool(other & line) and other <= s for other in triples
             )
             require(2 * neighbors <= 3 * h, name + ": three matching bound")
+    four_lines = [line for line in lines if len(line) == 4]
+    four_E = sum(bool(a & b) for a, b in combinations(four_lines, 2))
+    four_R = sum(len(s) == 5 and any(line <= s for line in four_lines) for s in rich)
+    five_rich = [s for s in rich if len(s) >= 5]
+    require(
+        2 * four_R + 3 * four_E <= 56 * len(four_lines),
+        name + ": four-core direction collapse",
+    )
+    require(
+        39 * (8 * len(five_rich) - T - 2 * four_R) + 113 * four_E <= 0,
+        name + ": five-rich charge",
+    )
+    require(len(five_rich) <= 705, name + ": five-rich cap")
+    pencil_control(points, four_lines, five_rich, lines, name)
     local_edges = 0
     for support in rich:
         local_lines = [line for line in lines if line <= support]
@@ -112,6 +126,10 @@ def geometry_control(name, points, p):
         local_T = comb(len(support), 3) - sum(
             comb(len(line), 3) for line in local_lines
         )
+        if len(support) >= 7:
+            local_four = [line for line in local_lines if len(line) == 4]
+            E4 = sum(bool(a & b) for a, b in combinations(local_four, 2))
+            require(39 * (local_T - 8) >= 113 * E4, name + ": local four-core surplus")
         if len(support) >= 5:
             require(27 * (local_T - 4) >= 34 * local_E, name + ": local surplus")
         local_edges += local_E
@@ -136,11 +154,13 @@ def prime_check(p):
     require(p >= 2 and all(p % d for d in range(2, isqrt(p) + 1)), "prime check failed")
 
 
-def full_circuit_witness():
-    p = 998244353
-    prime_check(p)
+def full_circuit_witness(p=998244353, base=3):
+    if p == 998244353:
+        prime_check(p)
+    else:
+        two_power_prime_certificate(p, base, 80)
     require(p > comb(comb(32, 3), 2), "field below generic existence bound")
-    b = pow(3, (p - 1) // 32, p)
+    b = pow(base, (p - 1) // 32, p)
     require(pow(b, 32, p) == 1 and pow(b, 16, p) != 1, "not an order-32 root")
     xs = [pow(b, j, p) for j in range(32)]
     rng = Random(2026121708)
@@ -271,6 +291,236 @@ def local_slack_certificate():
         print("local field control", p, "triples", T, "edges", E)
 
 
+def balanced_pairs(w, total):
+    a, b = divmod(total, w)
+    return (w - b) * comb(a, 2) + b * comb(a + 1, 2)
+
+
+def pencil_certificate():
+    # Check every admissible union size, retaining unrealizable profiles.
+    failures = set()
+    states = 0
+    for x in range(7, 33):
+        for D in range(4, x):
+            r = x - D
+            if D == 4:
+                upper = x * ((x - 1) // 3) // 4
+            else:
+                upper = (D * (r // 3) + r * min((x - 1) // 3, (r - 1) // 2)) // 4
+            for l_count in range(2, upper + 1):
+                if D == 4:
+                    T = comb(x, 3) - comb(x, 2) // 3 - 2 * l_count
+                else:
+                    T = comb(x, 3) - comb(D, 3) - min(D, r + 1) * comb(r, 2) // 3
+                for w in range(7, min(4 * l_count, x) + 1):
+                    if 4 * l_count > w * ((w - 1) // 3):
+                        continue
+                    if balanced_pairs(w, 4 * l_count) > comb(l_count, 2):
+                        continue
+                    states += 1
+                    if T - 8 + 2 * l_count * (x - 4) < 13 * (4 * l_count - w):
+                        failures.add((x, D, l_count, w))
+    require(failures == {(13, 4, 12, 13), (13, 4, 13, 13)}, "pencil exceptions")
+    require(balanced_pairs(13, 48) == comb(12, 2), "twelve-line equality")
+    # In the 12-line case every line meets the 11 others, hence has
+    # exactly one degree-three site and three degree-four sites.
+    require(
+        [j for j in range(5) if 2 * j + 3 * (4 - j) == 11] == [1], "pencil structure"
+    )
+    # A smooth coset in characteristic three needs 8 | extension degree.
+    require([j for j in range(1, 9) if pow(3, j, 32) == 1] == [8], "order of three")
+    require(3**80 < 672 * 2**128 < 1128 * 2**128 < 3**88, "field-size exclusion")
+    require((comb(32, 3) + 13 * 32) // 8 == 672, "pencil cap")
+    require(comb(32, 2) <= 672 and 672 * 2**128 > 1271288, "list and field bounds")
+    print(
+        "pencil certificate:", states, "states; two excluded profiles", sorted(failures)
+    )
+
+
+def pencil_control(points, four_lines, rich, lines, name):
+    # Direct geometry test over the small odd primes used in the seven controls.
+    total_excess = 0
+    cost = 0
+    for s in rich:
+        cores = [k for k in four_lines if k <= s]
+        deg = Counter(i for k in cores for i in k)
+        excess = sum(v - 1 for v in deg.values())
+        require(excess == 4 * len(cores) - len(deg), name + ": union identity")
+        total_excess += excess
+        charge = len(cores) * (len(s) - 4) if len(s) >= 6 else 0
+        cost += charge
+        special = int(len(s) == 5 and bool(cores))
+        triples = comb(len(s), 3) - sum(comb(len(k), 3) for k in lines if k <= s)
+        require(
+            8 + 13 * excess <= triples + 2 * special + 2 * charge,
+            name + ": pencil price",
+        )
+    exceptional = sum(len(s) == 5 and any(k <= s for k in four_lines) for s in rich)
+    require(cost + exceptional == 28 * len(four_lines), name + ": exact exterior usage")
+    require(
+        4 * len(four_lines) <= len(points) + total_excess, name + ": pencil covering"
+    )
+    require(len(rich) <= 672, name + ": five-agreement cap")
+
+
+def five_hit_certificate():
+    require(39 * (3 * 78 - 8) == 113 * 78, "large four-core edge threshold")
+    require(39 * (comb(23, 2) - 8) >= 113 * 77, "large four-core support threshold")
+    small_count = large_count = 0
+    for x in range(7, 24):
+        m = (x - 1) // 3
+        L = x * m // 4
+        if x in (7, 8):
+            L = min(L, 2)
+        T = comb(x, 3) - comb(x, 2) // 3 - 2 * L
+        E = min(comb(L, 2), 2 * L * (m - 1))
+        require(39 * (T - 8) >= 113 * E, "maximum-four local state")
+        small_count += 1
+        for D in range(5, x):
+            r = x - D
+            T = comb(x, 3) - comb(D, 3) - min(D, r + 1) * comb(r, 2) // 3
+            E = D * comb(r // 3, 2) + r * comb(min((x - 1) // 3, (r - 1) // 2), 2)
+            require(39 * (T - 8) >= 113 * E, "large-core four-line state")
+            large_count += 1
+    records = []
+    for L in range(comb(32, 2) // 6 + 1):
+        a, b = divmod(4 * L, 32)
+        E = (32 - b) * comb(a, 2) + b * comb(a + 1, 2)
+        R = (56 * L - 3 * E) // 2
+        if R >= 0:
+            records.append(((39 * (4960 - 4 * L + 2 * R) - 113 * E) // 312, L, E, R))
+    top = max(row[0] for row in records)
+    require(
+        top == 705 and [row[1] for row in records if row[0] == top] == [24],
+        "five-hit bound",
+    )
+    print(
+        "five-hit certificate:",
+        small_count,
+        "maximum-four states,",
+        large_count,
+        "large-core states,",
+        len(records),
+        "global populations; cap 705 at L=24",
+    )
+    # PG(2,3) attains the local surplus coefficient 113/39.
+    points = []
+    for a in range(3):
+        for b in range(3):
+            for c in range(3):
+                v = (a, b, c)
+                if any(v) and next(t for t in v if t) == 1:
+                    points.append(v)
+
+    def det(a, b, c):
+        return (
+            a[0] * (b[1] * c[2] - b[2] * c[1])
+            - a[1] * (b[0] * c[2] - b[2] * c[0])
+            + a[2] * (b[0] * c[1] - b[1] * c[0])
+        ) % 3
+
+    lines = {
+        frozenset(
+            k for k in range(len(points)) if det(points[i], points[j], points[k]) == 0
+        )
+        for i, j in combinations(range(len(points)), 2)
+    }
+    E = sum(bool(a & b) for a, b in combinations(lines, 2))
+    T = comb(len(points), 3) - sum(comb(len(line), 3) for line in lines)
+    require(
+        len(points) == 13
+        and len(lines) == 13
+        and all(len(line) == 4 for line in lines),
+        "PG(2,3) lines",
+    )
+    require((T, E) == (234, 78) and 39 * (T - 8) == 113 * E, "PG(2,3) surplus equality")
+    print("PG(2,3) equality control: 13 points, 13 four-lines, T=234, E=78")
+
+
+def four_hit_product_witness(p=998244353, base=3):
+    if p != 998244353:
+        two_power_prime_certificate(p, base, 80)
+    z = pow(base, (p - 1) // 32, p)
+    xs = [pow(z, j, p) for j in range(32)]
+    hist = Counter(sum(S) % 32 for S in combinations(range(32), 4))
+    require(hist[2] == 1128 and max(hist.values()) == 1128, "four-product census")
+    words = []
+    for S in combinations(range(32), 4):
+        if sum(S) % 32 != 2:
+            continue
+        poly = [1]
+        for i in S:
+            root = xs[i]
+            nxt = [0] * (len(poly) + 1)
+            for j, c in enumerate(poly):
+                nxt[j] = (nxt[j] - root * c) % p
+                nxt[j + 1] = (nxt[j + 1] + c) % p
+            poly = nxt
+        require(poly[0] == xs[2] and poly[4] == 1, "common locator constant")
+        f = tuple(-poly[j] % p for j in range(1, 4))
+        words.append((S, f))
+
+    def ev(f, b):
+        return (f[0] + b * (f[1] + b * f[2])) % p
+
+    anchor = None
+    for b in range(2, 102):
+        if b not in xs and len({ev(f, b) for _, f in words}) == 1128:
+            anchor = b
+            break
+    require(anchor is not None, "bounded anchor search failed")
+    b = anchor
+    v = [pow((x - b) % p, -1, p) for x in xs]
+    u = [(pow(x, 4, p) + xs[2]) * pow(x, -1, p) * vv % p for x, vv in zip(xs, v)]
+    labels = set()
+    for S, f in words:
+        label = -ev(f, b) % p
+        labels.add(label)
+        # The divided difference of f is f[1]+f[2]*(X+b).
+        for i in S:
+            decoder = (f[1] + f[2] * (xs[i] + b)) % p
+            require((u[i] + label * v[i]) % p == decoder, "four-hit fold")
+        i, j, k = S[:3]
+        slope = (v[j] - v[i]) * pow((xs[j] - xs[i]) % p, -1, p) % p
+        require(
+            (v[k] - v[i] - slope * (xs[k] - xs[i])) % p != 0, "four-hit nonjointness"
+        )
+    require(len(labels) == 1128, "product-label collisions")
+    require(32 + 2 * comb(1128, 2) == 1271288, "uniform anchor field condition")
+    print("four-hit product witness: 1128 finite labels; field", p, "anchor", b)
+
+
+def two_power_prime_certificate(p, a, power):
+    factor = 1 << power
+    require(
+        p > 2 and (p - 1) % factor == 0 and factor * factor > p,
+        "prime-certificate size",
+    )
+    require(pow(a, p - 1, p) == 1, "prime-certificate full power")
+    require(gcd(pow(a, (p - 1) // 2, p) - 1, p) == 1, "prime-certificate half power")
+    # For every prime divisor ell of p, ord_ell(a) has the full two-part
+    # of p-1, hence ell >= factor+1 > sqrt(p). Thus p is prime.
+    z = pow(a, (p - 1) // 32, p)
+    require(pow(z, 32, p) == 1 and pow(z, 16, p) == p - 1, "certificate subgroup order")
+    return z
+
+
+def literal_fields():
+    entries = [
+        (672, 63, 17, 228669750570870723609714371915786244587521),
+        (705, 3, 7, 239899068679261620368456557083284113195009),
+        (1413, 25, 3, 480818984459286079096893810666817850441729),
+    ]
+    for B, j, a, p in entries:
+        require(p == (B * 2**48 + j) * 2**80 + 1, "literal field mismatch")
+        require(p // 2**128 == B and p < 2**256, "literal field budget")
+        z = two_power_prime_certificate(p, a, 80)
+        print("certified field budget", B, "prime", p, "order-32 root", z)
+    four_hit_product_witness(entries[0][3], entries[0][2])
+    four_hit_product_witness(entries[1][3], entries[1][2])
+    full_circuit_witness(entries[2][3], entries[2][2])
+
+
 def main():
     argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
     bound, records = integer_bound(32)
@@ -307,6 +557,9 @@ def main():
     )
     require(len(records) == len(candidates) == 166, "line range")
     local_slack_certificate()
+    five_hit_certificate()
+    pencil_certificate()
+    four_hit_product_witness()
     p = 65537
     rng = Random(8032)
     controls = [
@@ -340,9 +593,35 @@ def main():
     controls.append(
         ("planar grid", [(a + 4 * b, a, b) for b in range(8) for a in range(4)])
     )
+    cube = [
+        (a + 3 * b + 9 * c, b, c) for c in range(3) for b in range(3) for a in range(3)
+    ]
+    cube += [(i, rng.randrange(p), rng.randrange(p)) for i in range(27, 32)]
+    controls.append(("cube with five free sites", cube))
+    controls.append(
+        (
+            "four-by-four-by-two grid",
+            [
+                (a + 4 * b + 16 * c, b, c)
+                for c in range(2)
+                for b in range(4)
+                for a in range(4)
+            ],
+        )
+    )
+    for small in (37, 97):
+        geometry_control(
+            "cube modulo " + str(small),
+            [(x, u % small, v % small) for x, u, v in cube],
+            small,
+        )
     for name, points in controls:
         geometry_control(name, points, p)
     full_circuit_witness()
+    literal_fields()
+    print(
+        "smooth budgets 672..1127: last MCA good count 27, first bad 28; list first bad 31"
+    )
     for B in range(1413, 4960):
         require(bound <= B < comb(32, 3), "budget comparison")
         require(comb(32, 2) <= B < 2**128 * B, "list endpoint comparison")

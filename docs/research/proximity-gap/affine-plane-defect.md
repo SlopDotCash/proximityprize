@@ -363,7 +363,9 @@ anchor, and a planar grid. It checks (1)--(4) and the exterior-plane
 partition directly, including unselected planes and mixed supports.
 Finally it constructs and independently interpolates all **4960**
 nonjoint triple witnesses on `mu_32` in `F_998244353`, with deterministic
-seed `2026121708`. The bounded search succeeds on its first attempt.
+seed `2026121708`. The bounded search succeeds on its first attempt. The [five-agreement
+companion proof](affine-four-core-defect.md) adds three explicit primes,
+including a budget-1413 example, and further geometric controls.
 
 The geometric argument and hyperplane-avoidance proof establish the
 uniform assertions. The finite controls are regression checks, not a

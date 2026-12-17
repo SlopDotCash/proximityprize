@@ -215,7 +215,8 @@ these two tests alone.
 | 32 | 4 | 13,221 to 28,335 | 39,979 to 201,375 |
 | 32 | 2 | 807 to 1,127 | 1,634 to 4,959 |
 
-The [full-plane argument](affine-plane-defect.md) extends the last
+The [four-site line bound](affine-four-core-defect.md) extends the
+last entry of the left column down to 672. The [full-plane argument](affine-plane-defect.md) extends the last
 entry of the right column down to 1,413 for every smooth 32-site domain.
 The table retains the values from the shared-circuit calculation alone.
 
