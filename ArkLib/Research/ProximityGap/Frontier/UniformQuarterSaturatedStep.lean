@@ -444,25 +444,25 @@ theorem production_extended_endpoint :
 /-! ## Smooth domains: the characteristic in the saturated window -/
 
 private theorem sat_even_lift {x m ν w : ℕ} (hx : 1 < x) (ho : ¬2 ∣ x) (hm : m ≠ 0)
-    (hev : Even m) (hd : 2 ^ ν ∣ x ^ m - 1) (hw : padicValNat 2 m + w ≤ ν) :
+    (hev : Even m) (hd : 2 ^ ν ∣ x ^ m - 1) (hw : multiplicity 2 m + w ≤ ν) :
     2 ^ w ∣ x - 1 ∨ 2 ^ w ∣ x + 1 := by
   have hn : x ^ m - 1 ≠ 0 := by
     have := Nat.one_lt_pow hm hx
     omega
-  have hbig := (Nat.pow_dvd_iff_le_padicValNat (by decide : 2 ≠ 1) hn).mp hd
-  have hLTE := padicValNat.pow_two_sub_one hx ho hm hev
+  have hbig := (Nat.pow_dvd_iff_le_multiplicity (by decide : 2 ≠ 1) hn).mp hd
+  have hLTE := Nat.multiplicity_pow_two_sub_one hx ho hm hev
   have hm1 : x - 1 ≠ 0 := by omega
   have hs1 : x + 1 ≠ 0 := by omega
-  have hlow : padicValNat 2 (x - 1) ≤ 1 ∨ padicValNat 2 (x + 1) ≤ 1 := by
+  have hlow : multiplicity 2 (x - 1) ≤ 1 ∨ multiplicity 2 (x + 1) ≤ 1 := by
     by_contra! h
-    have h1 := (Nat.pow_dvd_iff_le_padicValNat (by decide : 2 ≠ 1) hm1).mpr h.1
-    have h2 := (Nat.pow_dvd_iff_le_padicValNat (by decide : 2 ≠ 1) hs1).mpr h.2
+    have h1 := (Nat.pow_dvd_iff_le_multiplicity (by decide : 2 ≠ 1) hm1).mpr h.1
+    have h2 := (Nat.pow_dvd_iff_le_multiplicity (by decide : 2 ≠ 1) hs1).mpr h.2
     change 4 ∣ x - 1 at h1
     change 4 ∣ x + 1 at h2
     omega
   rcases hlow with h | h
-  · exact Or.inr ((Nat.pow_dvd_iff_le_padicValNat (by decide : 2 ≠ 1) hs1).mpr (by omega))
-  · exact Or.inl ((Nat.pow_dvd_iff_le_padicValNat (by decide : 2 ≠ 1) hm1).mpr (by omega))
+  · exact Or.inr ((Nat.pow_dvd_iff_le_multiplicity (by decide : 2 ≠ 1) hs1).mpr (by omega))
+  · exact Or.inl ((Nat.pow_dvd_iff_le_multiplicity (by decide : 2 ≠ 1) hm1).mpr (by omega))
 
 private theorem sat_odd_lift {x m ν : ℕ} (hx : 1 ≤ x) (ho : Odd x) (hm : Odd m)
     (hd : 2 ^ ν ∣ x ^ m - 1) : 2 ^ ν ∣ x - 1 := by
@@ -545,10 +545,10 @@ theorem saturated_characteristic {p e ν : ℕ} (hp : p.Prime) (he : 0 < e) (hν
   interval_cases e
   · omega
   · -- `e = 2`: `2^(ν-1)` divides `p ∓ 1`.
-    have hv : padicValNat 2 2 ≤ 1 := by
+    have hv : multiplicity 2 2 ≤ 1 := by
       by_contra! hh
       exact (by decide : ¬2 ^ 2 ∣ 2)
-        ((Nat.pow_dvd_iff_le_padicValNat (by decide) (by decide)).mpr hh)
+        ((Nat.pow_dvd_iff_le_multiplicity (by decide) (by decide)).mpr hh)
     have hlift := sat_even_lift (m := 2) (w := ν - 1) (by omega : 1 < p) ho (by decide) ⟨1, rfl⟩
       hd (by omega)
     have hν1 : 126 ≤ ν := by omega
@@ -578,10 +578,10 @@ theorem saturated_characteristic {p e ν : ℕ} (hp : p.Prime) (he : 0 < e) (hν
       | (norm_num at hl; done)
       | norm_num at hu
   · -- `e = 4`: `2^(ν-2)` divides `p ∓ 1`.
-    have hv : padicValNat 2 4 ≤ 2 := by
+    have hv : multiplicity 2 4 ≤ 2 := by
       by_contra! hh
       exact (by decide : ¬2 ^ 3 ∣ 4)
-        ((Nat.pow_dvd_iff_le_padicValNat (by decide) (by decide)).mpr hh)
+        ((Nat.pow_dvd_iff_le_multiplicity (by decide) (by decide)).mpr hh)
     have hlift := sat_even_lift (m := 4) (w := ν - 2) (by omega : 1 < p) ho (by decide) ⟨2, rfl⟩
       hd (by omega)
     have hν1 : 42 ≤ ν := by omega

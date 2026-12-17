@@ -90,11 +90,11 @@ theorem cyclo_noRelation [CharZero K] {n : ℕ} (hn : 0 < n) {ζ : K}
   -- coefficient extraction: `coeff p (i:ℕ) = g i`
   have hcoeff : ∀ i : Fin N, p.coeff (i : ℕ) = g i := by
     intro i
-    rw [hp, Polynomial.finset_sum_coeff]
+    rw [hp, Polynomial.finsetSum_coeff]
     rw [Finset.sum_eq_single i]
     · simp
     · intro b _ hb
-      rw [Polynomial.coeff_monomial, if_neg]
+      rw [Polynomial.coeff_monomial_apply, if_neg]
       exact fun h => hb (Fin.ext h)
     · intro h; exact absurd (Finset.mem_univ i) h
   -- `p = 0` via the minimal-polynomial degree bound
@@ -158,7 +158,7 @@ theorem code_codeSubset {N : ℕ} (c : Fin N → Fin 3) :
       · have : j = k := Fin.natAdd_injective N N hk
         rw [this]; exact hck
     · intro h; exact Or.inr ⟨j, rfl, h⟩
-  unfold code
+  unfold Round3SubgroupSumsetDirect.code
   by_cases hcast : (Fin.castAdd N j) ∈ codeSubset c <;>
     by_cases hnat : (Fin.natAdd N j) ∈ codeSubset c <;>
     simp only [hcast, hnat, if_true, if_false]

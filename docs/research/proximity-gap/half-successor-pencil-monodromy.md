@@ -4,7 +4,7 @@ Put $n=2^{30}$, $h=n/4$ and $D=h-1$. A received pair exceeding the first prime's
 
 There is also a restriction on the other adjacent odd degree at either prime. Every degree-**268,435,457** rational function with three complete simple fibers on $H$ is indecomposable and has natural alternating or symmetric geometric monodromy.
 
-The two lower-degree pencils also satisfy a joint restriction. A section-height argument rules out simultaneous decomposition, forcing at least one of them to have natural alternating or symmetric monodromy on all **268,435,455** sheets. [Joint pencil height](half-successor-joint-pencil-height.md)
+The two lower-degree pencils also satisfy a joint restriction. A section-height argument rules out simultaneous decomposition, forcing at least one of them to have natural alternating or symmetric monodromy on all **268,435,455** sheets. [Joint pencil height](half-successor-joint-pencil-height.md) The later [logarithmic tangent argument](half-successor-log-tangent.md) uses the private unit sites of the companion and excludes both proper outer degrees for **each** required triangle pencil. The single-pencil argument below applies even without a companion.
 
 ## Off-diagonal components and intermediate fields
 

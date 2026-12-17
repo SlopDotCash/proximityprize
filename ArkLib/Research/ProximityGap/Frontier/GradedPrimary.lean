@@ -18,8 +18,8 @@ namespace ProximityGap.GradedPrimary
 open TelescopingQuotient
 
 /-- All charges are scaled by 288 times the fourth power of the agreement count. -/
-def check (n A l v W L jets moment rank auxRank auxJets auxMoment auxWeight loss
-    ceiling : Nat) : Bool :=
+def checkWithMargins (n A l v W L jets moment rank auxRank auxJets auxMoment auxWeight loss
+    ceiling first contact slack auxDegree : Nat) : Bool :=
   let k := n / 16
   let D := k - 1
   let x := k * n
@@ -34,18 +34,24 @@ def check (n A l v W L jets moment rank auxRank auxJets auxMoment auxWeight loss
   let t := W / l - 9
   let a := 2 * (s - 1)
   let f := 2 * t - 7
-  let deletion := f ^ 2 * (12 * f * (s * 10600 + 24754 * t) + (36 * a - 25 * f) * t * 10600)
+  let deletion := f ^ 2 * (12 * f * (s * 10600 + auxDegree * t) + (36 * a - 25 * f) * t * 10600)
   let total := primary + deletion * x ^ 3 * A + 9 * 317129 * x ^ 4
   let scale := 288 * A ^ 4
-  decide (n - A + 1 = 866089155 ∧ 6 ≤ k ∧ k < A ∧ A < n ∧ W ≤ v ∧ T ≤ V ∧
+  decide (0 < contact ∧ 0 < slack ∧ n - A + 1 = first ∧
+    6 ≤ k ∧ k < A ∧ A < n ∧ W ≤ v ∧ T ≤ V ∧
     V = 261 ∧ T = 113 ∧ l ^ 3 ≤ 108 * (l - 3) ^ 2 ∧ n < bls ∧
     D * v < L ∧ L * jets > D * moment + n * rank + L ∧
-    2850 * A = L + (l - 1) * (A - D) + 58799759 ∧
-    8000 * A / D = 24754 ∧ 24754 ≤ 24758 ∧ auxWeight ≤ 10600 * auxJets ∧
+    2850 * A = L + (l - 1) * (A - D) + contact ∧
+    8000 * A / D = auxDegree ∧ auxDegree ≤ 24758 ∧ auxWeight ≤ 10600 * auxJets ∧
     8000 * A * auxJets + auxWeight =
-      D * auxMoment + n * auxRank + loss + 217376769846637506286 ∧
+      D * auxMoment + n * auxRank + loss + slack ∧
     s = 115 ∧ t = 47 ∧ f ≤ a ∧
     (ceiling - 1) * scale < total ∧ total ≤ ceiling * scale ∧ ceiling < bls)
+
+def check (n A l v W L jets moment rank auxRank auxJets auxMoment auxWeight loss
+    ceiling : Nat) : Bool :=
+  checkWithMargins n A l v W L jets moment rank auxRank auxJets auxMoment auxWeight loss
+    ceiling 866089155 58799759 217376769846637506286 24754
 
 theorem rate_16 :
     check (2 ^ 30) 207652670 66 8642 3734 582615962286

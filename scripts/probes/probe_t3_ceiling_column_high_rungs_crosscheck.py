@@ -38,6 +38,11 @@ theorem in ``n`` or ``p``, not ``t >= 4``, not a global maximum, not the product
 not ``delta*``, not the prize.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_t3_ceiling_column_high_rungs_crosscheck.py")
+
 import hashlib
 import time
 from itertools import combinations

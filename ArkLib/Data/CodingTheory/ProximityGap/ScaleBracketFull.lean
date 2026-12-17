@@ -500,7 +500,7 @@ private theorem coefficientDifferencePolynomial_coeffW {K : Type*} [CommRing K]
     (k : ℕ) (c c' : Fin k → K) (j : Fin k) :
     (coefficientDifferencePolynomial k c c').coeff (j : ℕ) = c j - c' j := by
   unfold coefficientDifferencePolynomial
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   have hterm : ∀ i : Fin k,
       (Polynomial.C (c i - c' i) * Polynomial.X ^ (i : ℕ)).coeff (j : ℕ)
         = if j = i then c i - c' i else 0 := by
@@ -518,7 +518,7 @@ private theorem coefficientDifferencePolynomial_evalW {K : Type*} [CommRing K]
     (coefficientDifferencePolynomial k c c').eval z =
       (∑ i, c i * z ^ (i : ℕ)) - ∑ i, c' i * z ^ (i : ℕ) := by
   unfold coefficientDifferencePolynomial
-  rw [Polynomial.eval_finset_sum, ← Finset.sum_sub_distrib]
+  rw [Polynomial.eval_finsetSum, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun i _ => ?_
   simp [sub_mul]
 

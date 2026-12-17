@@ -6,6 +6,12 @@ For G=<g> of order n, the nonzero class weights of
 are the fiber multiplicities of phi_2(u)=(2-u)^n.  This probe checks phi_2 is
 injective at each recorded cell and recomputes the exact A_5,A_6 integers.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 from pathlib import Path
 import sys
 

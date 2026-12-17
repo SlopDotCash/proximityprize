@@ -40,6 +40,11 @@ smooth domains ``mu_n`` in prime fields -- no ``t >= 4``, no global maximum, no 
 regime, no ``delta*``, no prize statement.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import hashlib
 import time
 from itertools import combinations

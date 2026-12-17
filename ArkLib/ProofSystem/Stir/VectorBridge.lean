@@ -327,9 +327,8 @@ to the Reed-Solomon code (the vector-payload mirror of the function-level block 
 output statement is the pending shift challenge). -/
 noncomputable def stirRound3VectorOutputRel (φ : ι ↪ F) (deg : ℕ) (δ : ℝ≥0) :
     Set ((F × ∀ i, VOStmt ι F i) × Unit) :=
-  fun ⟨⟨_, oracle⟩, _⟩ =>
-    Code.relDistFromCode (unpackFiniteFunction ι (oracle ())) (ReedSolomon.code φ deg)
-      ≤ (δ : ENNReal)
+  {x | Code.relDistFromCode (unpackFiniteFunction ι (x.1.2 ())) (ReedSolomon.code φ deg)
+    ≤ (δ : ENNReal)}
 
 /-- Membership transfer for the vectorised 3-slot block, stated in the tuple form the
 completeness legs consume: the honest packed fold output satisfies the vector output relation
@@ -351,8 +350,7 @@ theorem stirRound3VectorOutputRel_of_inputRel (φ : ι ↪ F) (deg : ℕ) (δ : 
 forwarded oracle is `δ`-close to the Reed-Solomon code; the statement is the fold challenge. -/
 noncomputable def stirInitVectorOutputRel (φ : ι ↪ F) (deg : ℕ) (δ : ℝ≥0) :
     Set ((F × ∀ i, OStmt ι F i) × Unit) :=
-  fun ⟨⟨_, oracle⟩, _⟩ =>
-    Code.relDistFromCode (oracle ()) (ReedSolomon.code φ deg) ≤ (δ : ENNReal)
+  {x | Code.relDistFromCode (x.1.2 ()) (ReedSolomon.code φ deg) ≤ (δ : ENNReal)}
 
 omit [Fintype F] [SampleableType F] [DecidableEq ι] [Nonempty ι] in
 /-- Membership transfer for the vectorised initial block (the oracle is forwarded unchanged,
@@ -375,9 +373,8 @@ theorem unpack_stirFinalVector_message (f : ι → F) :
 `(pending randomness, repetition challenge)` pair. -/
 noncomputable def stirFinalVectorOutputRel (φ : ι ↪ F) (deg : ℕ) (δ : ℝ≥0) :
     Set (((F × F) × ∀ i, VOStmt ι F i) × Unit) :=
-  fun ⟨⟨_, oracle⟩, _⟩ =>
-    Code.relDistFromCode (unpackFiniteFunction ι (oracle ())) (ReedSolomon.code φ deg)
-      ≤ (δ : ENNReal)
+  {x | Code.relDistFromCode (unpackFiniteFunction ι (x.1.2 ())) (ReedSolomon.code φ deg)
+    ≤ (δ : ENNReal)}
 
 omit [Fintype F] [SampleableType F] [DecidableEq ι] [Nonempty ι] in
 /-- Membership transfer for the vectorised final block, in tuple form: the honest packed

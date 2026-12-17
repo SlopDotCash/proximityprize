@@ -1,5 +1,11 @@
 """Verify quarter- and eighth-rate lists with two split fibers and a third common zero fiber."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_third_fiber_lists.py")
+
+
 from collections import Counter, defaultdict
 from itertools import combinations
 from math import prod

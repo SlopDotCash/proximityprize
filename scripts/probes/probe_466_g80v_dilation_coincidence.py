@@ -1,3 +1,8 @@
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import math
 def order(a,p):
     o=1; x=a%p

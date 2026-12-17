@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Count the possible antipodal quadratic factors in a degree-seven quartet on μ32."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
+
 from itertools import combinations
 
 from probe_many_head_locator_attack import require

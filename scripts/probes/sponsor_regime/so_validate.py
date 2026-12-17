@@ -1,3 +1,8 @@
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from so_opt import *
 from hdcore import blockBudget2, blockBudget_d, sourceBudget2
 import time

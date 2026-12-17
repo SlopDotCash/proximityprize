@@ -27,16 +27,38 @@ def predicted(n, p, m, canonA, c):
 
 
 def main():
+    # Refuse a run that compares nothing: no file printed only the
+    # production numbers, exit 0; a missing file tracebacked in
+    # open(); and a file without n=/p= or histogram lines
+    # tracebacked on a None regex match / missing "hist PL:" field.
+    if len(sys.argv) < 2:
+        sys.exit("usage: pl_heuristic.py pl_<n>_<p>.txt [...]")
     for f in sys.argv[1:]:
-        txt = open(f).read()
-        n = int(re.search(r"n=(\d+)", txt).group(1))
-        p = int(re.search(r"p=(\d+)", txt).group(1))
+        try:
+            with open(f, encoding="utf-8") as source:
+                txt = source.read()
+        except (OSError, UnicodeError) as error:
+            sys.exit(f"cannot read {f}: {error}")
+        _n = re.search(r"n=(\d+)", txt)
+        _p = re.search(r"p=(\d+)", txt)
+        if _n is None or _p is None:
+            sys.exit(f"{f}: no n=/p= header to compare against the model")
+        n = int(_n.group(1))
+        p = int(_p.group(1))
+        if not any(re.match(r"m=(\d+) canonA=(\d+) PLmax=(\d+)", line)
+                   for line in txt.splitlines()):
+            sys.exit(f"{f}: no histogram lines to compare against the model")
         for line in txt.splitlines():
             mm = re.match(r"m=(\d+) canonA=(\d+) PLmax=(\d+)", line)
             if not mm:
                 continue
             m, canonA = int(mm.group(1)), int(mm.group(2))
-            hist = [int(x) for x in line.split("hist PL:")[1].split("|")[0].split()]
+            if "hist PL:" not in line:
+                sys.exit(f"{f}: histogram line without a 'hist PL:' field: {line!r}")
+            try:
+                hist = [int(x) for x in line.split("hist PL:")[1].split("|")[0].split()]
+            except ValueError:
+                sys.exit(f"{f}: malformed histogram counts: {line!r}")
             rows = []
             for c in range(3, max(len(hist), 3) + 2):
                 obs = hist[c - 1] if c - 1 < len(hist) else 0

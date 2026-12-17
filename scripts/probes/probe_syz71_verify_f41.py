@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Verify the F_41 mu_20 linear-middle witness and extract cofactors."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from probe_syz71_linear_middle_slot import (
     gf_rank,
     mu_domain,

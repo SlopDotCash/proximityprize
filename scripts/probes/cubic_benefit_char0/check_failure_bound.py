@@ -6,6 +6,12 @@ in S_i; sigma: i -> (1 + n/2) i, tau: i -> (1 + n/2) i + n/2.
 class of the n = 16 census and of the n = 32, m = 5, r >= 13 run.  Also reports tightness.
 usage: python3 check_failure_bound.py
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: check_failure_bound.py")
+
 import collections
 from cb_lib import primitive_nth_root
 from post import process

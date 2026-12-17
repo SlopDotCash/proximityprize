@@ -1,3 +1,8 @@
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: indep_p1_rank.py")
 from fractions import Fraction as F
 n = 2**30; d = n//8 - 1; R = F(d, n)
 s = F(273, 800); t = -((-273*n)//800)

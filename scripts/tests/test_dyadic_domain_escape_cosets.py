@@ -9,7 +9,9 @@ import contextlib
 import io
 from pathlib import Path
 import runpy
+import sys
 import unittest
+from unittest.mock import patch
 
 PROBE = (Path(__file__).resolve().parents[1] / 'probes'
          / 'probe_rate_quarter_p1_dyadic_domain_escape.py')
@@ -17,7 +19,7 @@ PROBE = (Path(__file__).resolve().parents[1] / 'probes'
 
 def run_probe():
     buf = io.StringIO()
-    with contextlib.redirect_stdout(buf):
+    with patch.object(sys, "argv", [str(PROBE)]), contextlib.redirect_stdout(buf):
         globs = runpy.run_path(str(PROBE), run_name='__main__')
     return globs, buf.getvalue()
 

@@ -46,10 +46,14 @@ from itertools import combinations
 
 if len(sys.argv) > 2:
     raise SystemExit("usage: probe_order32_weight13_spectrum.py [LIMIT]")
-LIMIT = int(sys.argv[1]) if len(sys.argv) > 1 else 200_000
-if LIMIT < 33:
+try:
+    LIMIT = int(sys.argv[1]) if len(sys.argv) > 1 else 200_000
+except ValueError:
     raise SystemExit(
-        f"LIMIT must be at least 33 (the first prime = 1 mod 32), got {LIMIT}: "
+        "usage: probe_order32_weight13_spectrum.py [LIMIT]") from None
+if LIMIT < 97:
+    raise SystemExit(
+        f"LIMIT must be at least 97 (the first prime = 1 mod 32), got {LIMIT}: "
         "a smaller limit makes the census empty")
 
 

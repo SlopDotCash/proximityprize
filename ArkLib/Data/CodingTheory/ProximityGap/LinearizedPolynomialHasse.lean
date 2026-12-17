@@ -159,7 +159,7 @@ theorem eval_linearizedPoly_add (p : ℕ) [Fact p.Prime] [CharP R p]
     (linearizedPoly p c s).eval (x + y)
       = (linearizedPoly p c s).eval x + (linearizedPoly p c s).eval y := by
   unfold linearizedPoly
-  simp only [eval_finset_sum, eval_mul, eval_C, eval_pow, eval_X]
+  simp only [eval_finsetSum, eval_mul, eval_C, eval_pow, eval_X]
   rw [← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl (fun i _ => ?_)
   rw [add_pow_char_pow, mul_add]
@@ -168,7 +168,7 @@ theorem eval_linearizedPoly_add (p : ℕ) [Fact p.Prime] [CharP R p]
 theorem eval_linearizedPoly_zero (p : ℕ) [Fact p.Prime] (c : ℕ → R) (s : Finset ℕ) :
     (linearizedPoly p c s).eval 0 = 0 := by
   unfold linearizedPoly
-  simp only [eval_finset_sum, eval_mul, eval_C, eval_pow, eval_X]
+  simp only [eval_finsetSum, eval_mul, eval_C, eval_pow, eval_X]
   refine Finset.sum_eq_zero (fun i _ => ?_)
   rw [zero_pow (pow_ne_zero i (Nat.Prime.ne_zero (Fact.out))), mul_zero]
 

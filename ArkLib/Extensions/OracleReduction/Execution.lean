@@ -409,10 +409,7 @@ lemma liftM_optionT_lift_eq_monadLift_liftM (mx : OracleComp oSpec α) :
       OptionT (OracleComp (oSpec + [pSpec.Challenge]ₒ)) α) =
       (monadLift (liftM mx : OracleComp (oSpec + [pSpec.Challenge]ₒ) α) :
         OptionT (OracleComp (oSpec + [pSpec.Challenge]ₒ)) α) := by
-  rw [liftM_OptionT_eq]
-  change
-    (simulateQ (fun t => (liftM (OracleSpec.query t) :
-        OracleComp (oSpec + [pSpec.Challenge]ₒ) _)) (OptionT.lift mx).run) =
+  change liftComp (OptionT.lift mx).run (oSpec + [pSpec.Challenge]ₒ) =
       (monadLift (liftM mx : OracleComp (oSpec + [pSpec.Challenge]ₒ) α) :
         OptionT (OracleComp (oSpec + [pSpec.Challenge]ₒ)) α).run
   rw [show OptionT.lift mx = OptionT.mk (some <$> mx) by
@@ -426,14 +423,7 @@ lemma liftM_optionT_lift_eq_monadLift_liftM (mx : OracleComp oSpec α) :
           (n := OracleComp (oSpec + [pSpec.Challenge]ₒ))
           (liftM mx : OracleComp (oSpec + [pSpec.Challenge]ₒ) α)]
   rw [monadLift_eq_self]
-  change simulateQ (fun t => (liftM (OracleSpec.query t) :
-      OracleComp (oSpec + [pSpec.Challenge]ₒ) _))
-    (some <$> mx) = some <$> (liftM mx : OracleComp (oSpec + [pSpec.Challenge]ₒ) α)
-  rw [simulateQ_map]
-  rw [show simulateQ (fun t => (liftM (OracleSpec.query t) :
-        OracleComp (oSpec + [pSpec.Challenge]ₒ) _))
-      mx = liftComp mx (oSpec + [pSpec.Challenge]ₒ) by rfl]
-  rw [liftComp_eq_liftM]
+  exact liftComp_map _ _ _
 
 /-- Directly lifting an `OracleComp` into `OptionT` over an extended oracle spec agrees with
 first lifting the computation into the larger oracle spec and then into `OptionT`. -/

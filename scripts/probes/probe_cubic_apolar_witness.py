@@ -1,5 +1,10 @@
 """Check every finite scalar of an RS(64,32) cubic-locator MCA example over F73."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_cubic_apolar_witness.py")
+
 P = 73
 N, K, E = 64, 32, 15
 L = 6

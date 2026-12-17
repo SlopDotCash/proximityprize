@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: ArkLib Contributors
+Authors: Chung Thai Nguyen, Quang Dao, Alexander Hicks
 -/
 module
 
@@ -22,6 +22,7 @@ commutative ring with no zero divisors.
 
 noncomputable section
 namespace RingSwitching.Packing.ProductSumcheck.Round
+open Sumcheck.Structured (Multiplier)
 open OracleSpec OracleComp ProtocolSpec Polynomial MvPolynomial Probability ProbabilityTheory
 open scoped NNReal ENNReal
 variable {P C Context : Type} [CommRing P] [CommRing C] [Algebra P C] {m : ℕ}

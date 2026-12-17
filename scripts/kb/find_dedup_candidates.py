@@ -26,8 +26,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
-from collections import defaultdict
+import unicodedata
+from collections import Counter, defaultdict
+from urllib.parse import quote
 from pathlib import Path
 
 from common import (
@@ -57,11 +60,55 @@ TRIVIAL_NAMES = frozenset({
     "isUnit", "isEmpty", "isSubsingleton", "isFinite",
 })
 
-DOC_WORD_RE = re.compile(r"[A-Za-z][A-Za-z0-9_-]+")
+# Unicode letters, not just ASCII: a Greek/accented docstring yielded no
+# words at all, so near-duplicate detection was blind to it.
+DOC_WORD_RE = re.compile(r"[^\W\d_][\w-]+")
 
 
 def _doc_words(doc: str) -> set[str]:
-    return {w.lower() for w in DOC_WORD_RE.findall(doc) if len(w) >= 4}
+    normalized = (
+        unicodedata.normalize("NFC", doc)
+        .casefold()
+        .replace("-", " ")
+        .replace("_", " ")
+    )
+    return {w for w in DOC_WORD_RE.findall(normalized) if len(w) >= 4}
+
+
+def _file_link(fpath: str, line: object) -> str:
+    """Markdown link to a declaration site, URL-quoting the path.
+
+    A path containing a space or `)` otherwise breaks the link
+    destination, so the report bullet points nowhere (or at the
+    wrong target) for exactly the files a reviewer needs to open.
+    """
+
+    # The link text needs its own escaping: a `]` in the path would
+    # end the text early however well-quoted the destination is.
+    # A line break in the path (the destination is already
+    # percent-quoted) would split the report bullet across lines.
+    text = (fpath.replace("\\", "\\\\").replace("[", "\\[")
+            .replace("]", "\\]").replace("\r", "\\r").replace("\n", "\\n"))
+    return f"[{text}:{line}](../../../{quote(fpath, safe='/')}#L{line})"
+
+
+def _code_span(text: str) -> str:
+    """A Markdown code span for ``text``, however many backticks it holds.
+
+    A quoted Lean name may contain a backtick (``«foo`bar»``); wrapping
+    it in single backticks broke out of the span. The fence is one
+    backtick longer than the longest run inside, per CommonMark.
+    """
+    # A quoted Lean name may contain a line break (``«foo\nbar»``);
+    # left literal it splits the heading or bullet it sits in, so
+    # spell it out. Every other character is shown as-is.
+    text = text.replace("\r", "\\r").replace("\n", "\\n")
+    longest = max((len(run) for run in re.findall(r"`+", text)), default=0)
+    fence = "`" * (longest + 1)
+    pad = " " if (text.startswith("`") or text.endswith("`")
+                  or (text.startswith(" ") and text.endswith(" ")
+                      and text.strip())) else ""
+    return f"{fence}{pad}{text}{pad}{fence}"
 
 
 def _doc_excerpt(doc: str) -> str:
@@ -70,9 +117,13 @@ def _doc_excerpt(doc: str) -> str:
     Docstrings are normally multi-line; embedding the raw first 100
     chars breaks the bullet across lines, so the continuation reads as
     stray report text (and can inject headings/list items of its own).
-    Collapse whitespace first, then truncate.
+    Collapse whitespace first, then truncate. Markdown-significant
+    characters are escaped: the excerpt is quoted text, so a
+    docstring containing `[click](url)` or `**bold**` must not
+    render as a live link or emphasis in the generated report.
     """
-    return " ".join(doc.split())[:100].rstrip()
+    excerpt = " ".join(doc.split())[:100].rstrip()
+    return re.sub(r"([\\`*_\[\]<>|~])", r"\\\1", excerpt)
 
 
 def _jaccard(a: set[str], b: set[str]) -> float:
@@ -132,22 +183,44 @@ def render_short_name_report(groups: dict[str, list[dict]], min_group: int) -> l
     )
     lines.append("")
     for short, ds in candidates:
-        lines.append(f"### `{short}` ({len(ds)} declarations, "
+        lines.append(f"### {_code_span(short)} ({len(ds)} declarations, "
                      f"{len({d['file'] for d in ds})} files)")
         lines.append("")
         for d in sorted(ds, key=lambda x: (x["file"], x["line"])):
-            doc = _doc_excerpt(d["doc"]).replace("|", "\\|")
+            doc = _doc_excerpt(d["doc"])
             lines.append(
-                f"- `{d['kind']} {d['name']}` "
-                f"[{d['file']}:{d['line']}](../../../{d['file']}#L{d['line']}) "
+                f"- {_code_span(d['kind'] + ' ' + d['name'])} "
+                f"{_file_link(d['file'], d['line'])} "
                 f"— {doc or '(no docstring)'}"
             )
         lines.append("")
     return lines
 
 
+def check_doc_threshold(threshold: float) -> float:
+    """Return ``threshold`` if it is a finite Jaccard threshold in (0, 1].
+
+    The prefix-filter bucketing is exact only in that range; a threshold
+    of 0 or below would require comparing every pair (including disjoint
+    docstrings), and ``nan``/``inf`` cannot size a prefix.
+    """
+    if not (math.isfinite(threshold) and 0 < threshold <= 1):
+        raise ValueError(
+            f"doc threshold must be a finite number in (0, 1], got `{threshold}`")
+    return threshold
+
+
+def _doc_threshold_arg(text: str) -> float:
+    """Argparse type for ``--doc-threshold``."""
+    try:
+        return check_doc_threshold(float(text))
+    except ValueError as err:
+        raise argparse.ArgumentTypeError(str(err)) from err
+
+
 def render_doc_similarity_report(data: dict, threshold: float) -> list[str]:
     """Pairs of cross-file declarations with high docstring Jaccard similarity."""
+    check_doc_threshold(threshold)
     decls: list[dict] = []
     for fpath, entry in data["files"].items():
         for d in entry["declarations"]:
@@ -162,12 +235,22 @@ def render_doc_similarity_report(data: dict, threshold: float) -> list[str]:
             d2["_words"] = words
             decls.append(d2)
 
-    # Bucket by sorted word-prefix to avoid the n^2 explosion across the
-    # whole library.
+    # Bucket by word-prefix to avoid the n^2 explosion across the whole
+    # library. Anchoring only on the three longest words silently missed
+    # pairs whose longest words differ: two 95-word docstrings sharing
+    # 92 words (Jaccard 0.94) were never compared. Prefix filtering is
+    # exact instead: order words globally (rarest first, so buckets stay
+    # small) and anchor each decl on its first
+    # ``n - ceil(threshold * n) + 1`` words -- Jaccard >= threshold
+    # implies an overlap of at least ``threshold * n`` words, which
+    # forces those prefixes to intersect.
+    frequencies = Counter(word for d in decls for word in d["_words"])
     buckets: dict[str, list[dict]] = defaultdict(list)
     for d in decls:
-        # Anchor each decl in 3 buckets keyed by the longest words present.
-        anchors = sorted(d["_words"], key=lambda w: (-len(w), w))[:3]
+        ordered = sorted(d["_words"], key=lambda w: (frequencies[w], w))
+        prefix = len(ordered) - math.ceil(
+            threshold * len(ordered) - 1e-9) + 1
+        anchors = ordered[:max(1, prefix)]
         for a in anchors:
             buckets[a].append(d)
 
@@ -224,10 +307,10 @@ def render_doc_similarity_report(data: dict, threshold: float) -> list[str]:
     lines.append("")
     for s, a, b in hits[:DOC_SIMILARITY_CAP]:
         lines.append(
-            f"- **{s:.2f}** `{a['name']}` "
-            f"[{a['file']}:{a['line']}](../../../{a['file']}#L{a['line']}) "
-            f"vs `{b['name']}` "
-            f"[{b['file']}:{b['line']}](../../../{b['file']}#L{b['line']})"
+            f"- **{s:.2f}** {_code_span(a['name'])} "
+            f"{_file_link(a['file'], a['line'])} "
+            f"vs {_code_span(b['name'])} "
+            f"{_file_link(b['file'], b['line'])}"
         )
         lines.append(f"    - a: {_doc_excerpt(a['doc'])}")
         lines.append(f"    - b: {_doc_excerpt(b['doc'])}")
@@ -238,10 +321,63 @@ def render_doc_similarity_report(data: dict, threshold: float) -> list[str]:
 def render_stats(data: dict) -> list[str]:
     lines = ["## Stats", ""]
     for root, s in data["stats"].items():
-        lines.append(f"- `{root}` — {s['files']} files, {s['declarations']} declarations")
+        lines.append(f"- {_code_span(root)} — {s['files']} files, {s['declarations']} declarations")
     lines.append("")
     return lines
 
+
+
+def _validate_catalog(data: object) -> None:
+    """Reject a malformed declaration catalog with a named error.
+
+    Indexing straight into the payload crashed with a bare
+    ``KeyError``/``AttributeError`` on a truncated or wrong-shaped
+    catalog, naming neither the problem nor the remedy.
+    """
+    def fail(problem: str) -> None:
+        raise ValueError(
+            f"malformed declaration catalog: {problem}; "
+            "regenerate it with extract_declarations.py")
+
+    def check_text(value: str, where: str) -> None:
+        try:
+            value.encode("utf-8")
+        except UnicodeEncodeError:
+            fail(f"{where} is not valid UTF-8 text")
+
+    if not isinstance(data, dict):
+        fail("top level is not a JSON object")
+    files = data.get("files")
+    stats = data.get("stats")
+    if not isinstance(files, dict):
+        fail("missing `files` object")
+    if not isinstance(stats, dict):
+        fail("missing `stats` object")
+    for root, root_stats in stats.items():
+        check_text(root, f"stats root {root!r}")
+        if not isinstance(root_stats, dict) or not all(
+            isinstance(root_stats.get(field), int)
+            and not isinstance(root_stats.get(field), bool)
+            and root_stats.get(field) >= 0
+            for field in ("files", "declarations")
+        ):
+            fail(f"stats for {root!r} lack file/declaration counts")
+    for fpath, entry in files.items():
+        check_text(fpath, f"file path {fpath!r}")
+        if not isinstance(entry, dict) or not isinstance(
+            entry.get("declarations"), list
+        ):
+            fail(f"{fpath!r} lacks a `declarations` list")
+        for decl in entry["declarations"]:
+            if not isinstance(decl, dict) or not all(
+                isinstance(decl.get(field), str)
+                for field in ("short_name", "name", "kind", "namespace", "doc")
+            ) or not isinstance(decl.get("line"), int) or isinstance(
+                decl.get("line"), bool
+            ) or decl.get("line") < 1:
+                fail(f"declaration in {fpath!r} lacks catalog fields")
+            for field in ("short_name", "name", "kind", "namespace", "doc"):
+                check_text(decl[field], f"declaration {field} in {fpath!r}")
 
 def build_report(
     data: dict,
@@ -254,6 +390,10 @@ def build_report(
     Deterministic given ``data`` (which is itself deterministic), so it is
     safe to freshness-check the committed report against a fresh extraction.
     """
+    _validate_catalog(data)
+    check_doc_threshold(doc_threshold)
+    if min_group < 1:
+        raise ValueError(f"min_group must be at least 1, got {min_group!r}")
     groups = collect_groups(data)
     lines: list[str] = []
     lines.append("# ArkLib dedup-candidate report")
@@ -271,19 +411,29 @@ def build_report(
     return "\n".join(lines)
 
 
+def _min_group_arg(value: str) -> int:
+    min_group = int(value)
+    if min_group < 1:
+        raise argparse.ArgumentTypeError(
+            f"min group must be at least 1, got {value!r}")
+    return min_group
+
+
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments."""
-    p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    p = argparse.ArgumentParser(
+        description=__doc__.split("\n\n")[0], allow_abbrev=False)
     p.add_argument("--in", dest="inp", type=Path, default=DEFAULT_DECLARATIONS_JSON,
                    help="Catalog JSON from extract_declarations.py "
                         "(default: docs/kb/_generated/declarations.json)")
     p.add_argument("--out", type=Path, default=DEFAULT_DEDUP_REPORT,
                    help="Markdown report path "
                         "(default: docs/kb/_generated/dedup-report.md)")
-    p.add_argument("--min-group", type=int, default=DEFAULT_MIN_GROUP,
+    p.add_argument("--min-group", type=_min_group_arg, default=DEFAULT_MIN_GROUP,
                    help=f"Minimum group size to report (default {DEFAULT_MIN_GROUP})")
-    p.add_argument("--doc-threshold", type=float, default=DEFAULT_DOC_THRESHOLD,
-                   help=f"Jaccard similarity threshold (default {DEFAULT_DOC_THRESHOLD})")
+    p.add_argument("--doc-threshold", type=_doc_threshold_arg, default=DEFAULT_DOC_THRESHOLD,
+                   help="Jaccard similarity threshold in (0, 1] "
+                        f"(default {DEFAULT_DOC_THRESHOLD})")
     return p.parse_args()
 
 
@@ -300,14 +450,33 @@ def main() -> int:
     args = parse_args()
     inp = args.inp if args.inp.is_absolute() else REPO_ROOT / args.inp
     out = args.out if args.out.is_absolute() else REPO_ROOT / args.out
-    if inp.resolve() == out.resolve():
+    try:
+        target = out.resolve()
+        same = inp.resolve() == target or (inp.is_file() and out.is_file() and inp.samefile(out))
+        if out.is_symlink() or (out.exists() and (
+                not out.is_file() or out.stat().st_nlink > 1)):
+            raise SystemExit(f"Refusing to write dedup report to a linked or non-file path: {out}")
+        if target.suffix.casefold() == ".lean" or target.is_relative_to(REPO_ROOT / "ArkLib"):
+            raise SystemExit(f"Refusing to write dedup report over Lean sources: {out}")
+    except (OSError, RuntimeError) as error:
+        raise SystemExit(f"Cannot check dedup paths {inp}, {out}: {error}") from error
+    if same:
         # Writing the markdown report over the catalog it was built from
         # destroys the input; the next run then fails on invalid JSON.
         raise SystemExit(f"Refusing to write dedup report over its input: {inp}")
-    data = json.loads(inp.read_text(encoding="utf-8"))
-    report = build_report(data, min_group=args.min_group, doc_threshold=args.doc_threshold)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(report + "\n", encoding="utf-8")
+    try:
+        data = json.loads(inp.read_text(encoding="utf-8"))
+        report = build_report(data, min_group=args.min_group, doc_threshold=args.doc_threshold)
+    except (OSError, ValueError, RecursionError) as error:
+        raise SystemExit(f"Invalid declaration catalog {inp}: {error}") from error
+    try:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(report + "\n", encoding="utf-8")
+    except OSError as error:
+        # An existing directory as --out (or a regular file squatting
+        # on a parent component) is a named refusal, not a traceback
+        # after the report has been built.
+        raise SystemExit(f"Cannot write dedup report to {out}: {error}") from error
     print(f"Wrote {display_path(out)}")
     return 0
 

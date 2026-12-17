@@ -76,10 +76,10 @@ theorem mass (dom : I ↪ F) (k : ℕ) (δ : ℝ≥0) (core : S → Finset I) (s
     · exact hsize i
     · intro x hx
       obtain ⟨hu, hw⟩ := hcore i x hx
-      simp [rows, first, row, hu, hw, eval_finset_sum]
+      simp [rows, first, row, hu, hw, eval_finsetSum]
     · change (first i + C (∑ j, l j * key i j) * r i).eval (dom (site i)) =
         (∑ j, l j * u j (site i)) + (∑ j, l j * key i j) * w (site i)
-      simp only [first, eval_add, eval_mul, eval_C, eval_finset_sum, sum_mul, ← sum_add_distrib]
+      simp only [first, eval_add, eval_mul, eval_C, eval_finsetSum, sum_mul, ← sum_add_distrib]
       apply sum_congr rfl
       intro j _
       linear_combination l j * hkey i j

@@ -196,7 +196,7 @@ theorem bivariate_root_of_close {k dX dZ e : ℕ} [NeZero k] {α : ι ↪ F} {y 
   -- `R` vanishes on the `≥ n − e` agreement coordinates
   have hroot : ∀ i, y i = p.eval (α i) → R.eval (α i) = 0 := by
     intro i hi
-    rw [hR, eval_finset_sum, ← hint i]
+    rw [hR, eval_finsetSum, ← hint i]
     exact Finset.sum_congr rfl fun j _ => by rw [eval_mul, eval_pow, hi]
   have hag_card : Fintype.card ι - e
       ≤ (Finset.univ.filter (fun i => y i = p.eval (α i))).card := by
@@ -240,7 +240,7 @@ theorem sudan_list_size {k dX dZ e : ℕ} [NeZero k] {α : ι ↪ F} {y : ι →
     ∑ j : Fin (dZ + 1), Polynomial.C (Q j) * Polynomial.X ^ (j : ℕ) with hQbar
   have hcoeff : ∀ j₀ : Fin (dZ + 1), Qbar.coeff (j₀ : ℕ) = Q j₀ := by
     intro j₀
-    rw [hQbar, Polynomial.finset_sum_coeff, Finset.sum_eq_single j₀]
+    rw [hQbar, Polynomial.finsetSum_coeff, Finset.sum_eq_single j₀]
     · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_pos rfl, mul_one]
     · intro j _ hjne
       rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_neg, mul_zero]
@@ -263,7 +263,7 @@ theorem sudan_list_size {k dX dZ e : ℕ} [NeZero k] {α : ι ↪ F} {y : ι →
           omega
   have heval : ∀ p, Polynomial.eval p Qbar = ∑ j : Fin (dZ + 1), Q j * p ^ (j : ℕ) := by
     intro p
-    rw [hQbar, Polynomial.eval_finset_sum]
+    rw [hQbar, Polynomial.eval_finsetSum]
     exact Finset.sum_congr rfl fun j _ => by
       rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
   -- every close codeword is a `Y`-root of `Qbar`

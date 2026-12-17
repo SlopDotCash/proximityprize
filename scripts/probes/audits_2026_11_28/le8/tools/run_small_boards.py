@@ -1,3 +1,9 @@
+
+import sys as _sys
+
+if len(_sys.argv) < 2 or (__name__ == "__main__" and len(_sys.argv) > 2):
+    _sys.exit("usage: run_small_boards.py PROBE_DIR")
+
 import sys
 from pathlib import Path
 from subprocess import run

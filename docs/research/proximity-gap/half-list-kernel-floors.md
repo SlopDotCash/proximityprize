@@ -65,16 +65,16 @@ The criterion scales as m ≲ L⁴, and L grows linearly in the error excess. A 
 - A secondary equation not divisible by g. This is `exists_quotient_contact_interpolant`.
 - A resultant bound on the common solutions.
 
-Four inputs are not yet in Lean.
+Four inputs were named. Inputs (a) and (c) are now KERNEL-CHECKED in [`HalfListSecondaryStep`](../../../ArkLib/Research/ProximityGap/Frontier/HalfListSecondaryStep.lean) (2026-12-16), together with the secondary step they feed: `group_card_le_of_secondary_surplus` bounds the group of an irreducible factor by the resultant count as soon as the quotient-contact surplus inequality holds at the exact contact orders `contactOrderAt` of the factor. The basic rows of input (b) and their combination are KERNEL-CHECKED in [`HalfListOrderRows`](../../../ArkLib/Research/ProximityGap/Frontier/HalfListOrderRows.lean) (2026-12-17). The passage from the mean order to the surplus inequality, the refined rows for derivative degree 1 and input (d) remain.
 
-- **(a) Exact contact orders.** The secondary interpolant needs the exact local contact order of g at every site. These exist, because the unscaled local substitution Y0 ↦ y + TY + TE used by `HasExactLocalContactOrder` is injective (after E ↦ E − Y the images are T, TE and Y). No Lean theorem states this yet; `DrdosResultantDescent.normalizedLocalSubstitution_injective` covers only the normalized map Y0 ↦ y + TY + T²E.
-- **(b) Mean-order inequalities.** These are the site-cost rows. The basic ones are:
-  - o_x ≤ wdeg g/w + v at every site;
+- **(a) Exact contact orders** (KERNEL-CHECKED, `unscaledLocalSubstitution_injective`, `hasExactLocalContactOrder_contactOrderAt`, `satisfiesLocalConstraints_iff_le_contactOrderAt`). Over an integral domain the unscaled local substitution is injective, because the normalized substitution factors through it. Every nonzero equation therefore has a unique exact local contact order at every point, equal to the largest order of local constraints it satisfies there.
+- **(b) Mean-order inequalities** (basic rows KERNEL-CHECKED, `contactOrderAt_le_of_irreducible`, `group_contact_budget`, `sum_occupancy_sq_le'`, `mean_contactOrder_le`). These are the site-cost rows. The basic ones are:
+  - o_x ≤ deg_{Y₀} g + v ≤ wdeg g/w + v at every site;
   - the separant of g vanishes to order at least o_x − 1 at every hit (now KERNEL-CHECKED, item 6);
   - the occupancy second moment of the group.
 
-  They combine into E o ≤ 1 + (wdeg g − w + 1)/t + (wdeg g/w + v)σ/(2s). The first and third rows and the combination remain to be formalised.
-- **(c) Resultant bridge.** The secondary equation and g are elements of `DifferentialPolynomial F 1`. The resultant theorems are stated for nested polynomial rings, so a bridge between the representations is needed.
+  They combine into E o ≤ 1 + (wdeg g − w + 1)/t + (wdeg g/w + v)σ/(2s). Lean proves it in the form |G| t Σ_x (o_x − 1) ≤ n |G| (wdeg g − w + 1) + (K/2) n √(n(|G|² w + |G| n) − (|G| t)²) with K = deg_{Y₀} g + v − 1. This bounds the mean order only. The surplus hypothesis of `group_card_le_of_secondary_surplus` sums a function of the individual orders, so a convexity step is still needed between the two.
+- **(c) Resultant bridge** (KERNEL-CHECKED, `contactEquiv`, `evalContact_toContact`, `natDegree_toContact`, `contactWDeg_toContact_le`, `card_common_solutions_le`). The ring isomorphism from `DifferentialPolynomial F 1` to the nested ring F[X][Y₀][Y₁] carries specialization, derivative degree and weighted degree. An irreducible g of derivative degree v ≥ 1 and an equation Q not divisible by g, of derivative degree at most s and weighted degree at most W, have at most (vW + s(wdeg g − v(w − 1)))/w common polynomial solutions.
 - **(d) Certificates.** Finite comparisons over intervals of weights need closed forms for `exactRankD1` and `exactDimD1` at secondary orders in the thousands, where `decide` is too slow.
 
 For derivative degree 1 the ordinary estimate in (b) does not suffice. Near Johnson it fails for normalised weight from the light threshold s + 1/2 up to about 3 (COMPUTED heuristic, `secondary_continuous.py`, variance neglected). That range needs the refined content, coefficient-derivative and plane-intersection rows of [the coefficient-derivatives note](half-list-coefficient-derivatives.md). The plane-intersection row needs (c) and the multiplicity sums above.

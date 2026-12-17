@@ -16,6 +16,12 @@ Checks, for dyadic toy instances (n = 8,16,32,64; p = 1 mod n, beta ~ 4):
        "distinct-values + L2 mass" lower bound max^2 >= (p-n)/m  (= Parseval floor; distinctness adds
        no archimedean gain -- honest negative).
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_g95_cyclic_dictionary.py")
+
 import math, cmath
 from fractions import Fraction
 

@@ -16,8 +16,8 @@ This file discharges the named projection hypothesis `hProj` consumed by
 def SumcheckLensProjComplete : Prop :=
   ∀ (stmtIn : StmtAfterOuter F n M params × (∀ i, OStmtAfterOuter F n M params i)) (witIn : Unit),
     (stmtIn, witIn) ∈ midRelation F n M params →
-    ((logupSumcheckContextLens.{0} F n M params).stmt.proj stmtIn,
-      (logupSumcheckContextLens.{0} F n M params).wit.proj (stmtIn, witIn))
+    ((logupSumcheckContextLens F n M params).stmt.proj stmtIn,
+      (logupSumcheckContextLens F n M params).wit.proj (stmtIn, witIn))
       ∈ innerSumcheckRelIn F n M params
 ```
 
@@ -85,8 +85,8 @@ respectively. Hence the membership is definitionally `logupSumcheckRelationInput
 theorem lensProj_mem_innerRel_iff_relationInput
     (stmtIn : StmtAfterOuter F n M params × (∀ i, OStmtAfterOuter F n M params i))
     (witIn : Unit) :
-    (((logupSumcheckContextLens.{0} F n M params).stmt.proj stmtIn,
-        (logupSumcheckContextLens.{0} F n M params).wit.proj (stmtIn, witIn))
+    (((logupSumcheckContextLens F n M params).stmt.proj stmtIn,
+        (logupSumcheckContextLens F n M params).wit.proj (stmtIn, witIn))
         ∈ innerSumcheckRelIn F n M params)
       ↔
     logupSumcheckRelationInput F n M params (Fact.out : (-1 : F) ≠ 1) stmtIn.1 stmtIn.2 :=

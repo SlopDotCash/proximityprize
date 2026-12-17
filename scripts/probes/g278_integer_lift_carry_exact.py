@@ -12,6 +12,12 @@ All totals are independently cross-checked against a modular subset-sum computat
 The largest possible total in the cells below is < 2^64, asserted before every dot product.
 """
 from __future__ import annotations
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 from math import comb, floor, ceil
 from collections import defaultdict
 import numpy as np

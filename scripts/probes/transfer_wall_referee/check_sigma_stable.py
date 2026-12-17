@@ -6,6 +6,11 @@ symmetric on the even class).
 Also re-derives the referee lemma E_{d/2} = 0 on reflection-symmetric even configurations on
 random examples (exact, in Z[zeta_64]).
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import random
 from rt_lib import Cyc, is_pencil_exps, char0_dependent
 

@@ -212,6 +212,9 @@ DEEP_ROWS = (
 
 if __name__ == '__main__':
     import sys
+    if not set(sys.argv[1:]) <= {'--deep'}:
+        print('usage: probe_tangent_head_ladder.py [--deep]', file=sys.stderr)
+        raise SystemExit(2)
     rows = ROWS
     if '--deep' in sys.argv:
         rows = tuple(sorted(ROWS+DEEP_ROWS))

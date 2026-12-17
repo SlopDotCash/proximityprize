@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Check exact anchored moment matrices against actual projective four-set counts."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from fractions import Fraction
 from functools import cache

@@ -1,5 +1,11 @@
 """Compare closed-form family thresholds (dhcl.families) with the exact LP thresholds
 (conjecture.lp_family_threshold / T31_threshold) over a grid of budgets at n = 2^30."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: closed_vs_lp.py")
+
 import sys
 from conjecture import lp_family_threshold, T31_threshold
 from dhcl import families

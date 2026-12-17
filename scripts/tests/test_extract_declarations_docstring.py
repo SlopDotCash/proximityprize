@@ -46,6 +46,32 @@ class DocstringSameLine(unittest.TestCase):
             [("foo", "def", "a /- b -/ c"), ("bar", "def", "")],
         )
 
+    def test_docstring_body_starting_with_slash_keeps_its_text(self):
+        # /--/ does not close the docstring: the body starts after /--,
+        # so the / is body text and the docstring ends at the real -/.
+        # The old scan closed it at the marker dash plus that slash and
+        # catalogued the declaration with doc "/".
+        self.assertEqual(
+            decls("/--/foo -/ def foo := 1\n"),
+            [("foo", "def", "/foo")],
+        )
+        self.assertEqual(
+            decls("/--/foo\nbar -/ def foo := 1\n"),
+            [("foo", "def", "/foo bar")],
+        )
+
+    def test_nested_opener_consumes_just_the_block_delimiter(self):
+        # Lean.Parser.finishCommentBlock consumes /- at nested depth,
+        # so the next -/ in /--/ closes that inner block.
+        self.assertEqual(
+            decls("/-- a /--/ b -/ def foo := 1\n"),
+            [("foo", "def", "a /--/ b")],
+        )
+        self.assertEqual(
+            decls("/-- a\n /--/ b -/ def foo := 1\n"),
+            [("foo", "def", "a /--/ b")],
+        )
+
     def test_docstring_on_own_line_still_attaches(self):
         self.assertEqual(
             decls("/-- doc -/\ndef foo := 1\n"),

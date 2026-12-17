@@ -258,6 +258,8 @@ def brute_all(M, anchors, t):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) < 2 or (sys.argv[1] == "check" and len(sys.argv) != 2) or (sys.argv[1] != "check" and not 4 <= len(sys.argv) <= 6):
+        sys.exit("usage: mu4_anchor_dp.py check | S T ANCHORS [LO [HI]]")
     if sys.argv[1] == "check":
         for s in (4, 5, 6, 7):
             M = 1 << s
@@ -275,14 +277,19 @@ if __name__ == "__main__":
                 print("ok", M, t, anchors, dict(hist), flush=True)
         print("dp == brute force on small cases")
     else:
-        s = int(sys.argv[1])
-        t = int(sys.argv[2])
-        anchors = tuple(int(x) for x in sys.argv[3].split(','))
+        try:
+            s = int(sys.argv[1])
+            t = int(sys.argv[2])
+            anchors = tuple(int(x) for x in sys.argv[3].split(','))
+            lo = int(sys.argv[4]) if len(sys.argv) > 4 else 0
+            hi = int(sys.argv[5]) if len(sys.argv) > 5 else 2 * s
+        except ValueError:
+            sys.exit("usage: mu4_anchor_dp.py check | S T ANCHORS [LO [HI]]")
+        if s < 0 or t < 0:
+            sys.exit("usage: mu4_anchor_dp.py check | S T ANCHORS [LO [HI]]")
         M = 1 << s
         print(f"M={M} t={t} anchors(alpha)={anchors}: C(M-4,t)=2^{log2(comb(M - 4, t)):.2f}")
         best = (0, None)
-        lo = int(sys.argv[4]) if len(sys.argv) > 4 else 0
-        hi = int(sys.argv[5]) if len(sys.argv) > 5 else 2 * s
         for c in range(lo, hi):
             tgt = (c,) * len(anchors)
             v = make_dp(M, anchors, t, tgt)

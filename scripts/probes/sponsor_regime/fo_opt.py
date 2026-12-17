@@ -240,7 +240,11 @@ def verify_mca(k, A, m, M, mu, h, B):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 2:
+        sys.exit("usage: fo_opt.py [limit]")
     mode = sys.argv[1] if len(sys.argv) > 1 else "limit"
+    if mode != "limit":
+        sys.exit(f"unknown mode {mode!r}: expected limit")
     if mode == "limit":
         # convergence of the unconstrained first-order list threshold to a_1(R)
         for (den, k) in RATES:

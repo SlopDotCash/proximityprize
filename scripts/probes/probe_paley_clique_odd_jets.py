@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exact change-of-coordinate and resultant checks for the Paley clique odd jets."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from math import comb, factorial, isqrt
 
 import sympy as sp

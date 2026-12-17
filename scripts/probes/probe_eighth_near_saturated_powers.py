@@ -9,6 +9,11 @@ Verifies:
 4. Both branches (direct H and exact-saturated nonscalar-antipode quotient H^2) of the
    one-power companion degree floor B >= 7,479,697.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from math import gcd
 
 N = 2**30

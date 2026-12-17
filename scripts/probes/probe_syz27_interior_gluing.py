@@ -22,6 +22,12 @@ to find the honest generation law:  which (D, yield) regime forces d = 0?
 
 Reuses the exact dual-code linear algebra of probe_syz25/26.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_syz27_interior_gluing.py")
+
 import itertools, random
 
 def rref_rank_nullbasis(rows, ncols, p):

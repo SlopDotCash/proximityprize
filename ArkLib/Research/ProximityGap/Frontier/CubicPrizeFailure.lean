@@ -17,6 +17,7 @@ namespace ProximityGap.CubicPrizeFailure
 open Code Finset
 open scoped NNReal ENNReal
 
+set_option maxRecDepth 4096 in
 private theorem budget_lt {q s : ℕ} (h : q / 2 ^ 128 < s) :
     ((prizeThreshold : ℝ≥0) : ℝ≥0∞) * q < ((s : ℕ∞) : ℝ≥0∞) := by
   have hε : (prizeThreshold : ℝ≥0) = 1 / 2 ^ 128 := by norm_num [prizeThreshold]

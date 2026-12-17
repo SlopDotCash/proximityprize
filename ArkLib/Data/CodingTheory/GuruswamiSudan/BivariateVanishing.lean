@@ -80,7 +80,7 @@ variable [CommRing F]
 @[simp] lemma innerTaylorCoeff_smul (c : F) (Q : Polynomial (Polynomial F)) (b : F) (j : ℕ) :
     innerTaylorCoeff (c • Q) b j = c • innerTaylorCoeff Q b j := by
   -- `taylor (C b)` is `F`-linear via the scalar tower `F → F[X] → F[X][Y]`.
-  rw [innerTaylorCoeff, innerTaylorCoeff, LinearMap.map_smul_of_tower, coeff_smul]
+  rw [innerTaylorCoeff, innerTaylorCoeff, LinearMap.map_smul_of_tower, AddMonoidAlgebra.coeff_smul_apply]
 
 @[simp] lemma innerTaylorCoeff_zero (b : F) (j : ℕ) :
     innerTaylorCoeff (0 : Polynomial (Polynomial F)) b j = 0 := by

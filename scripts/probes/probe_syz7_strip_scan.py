@@ -35,6 +35,12 @@ Deterministic, exact modular arithmetic.  Reuses the fully-verified harness of
 Run:  python3 scripts/probes/probe_syz7_strip_scan.py
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_syz7_strip_scan.py")
+
+
 import math
 import os
 import random

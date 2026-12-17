@@ -14,6 +14,12 @@ accident at n=64, p=17318209>64^4, formalized in G173.  Therefore `p>n^4` is alr
 a false threshold, and zero depth-4 samples cannot be extrapolated to all primitive
 lengths or to the certified production primes.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import defaultdict
 from itertools import combinations
 from math import comb, log

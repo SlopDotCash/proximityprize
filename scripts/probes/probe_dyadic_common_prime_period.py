@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
 """Check common Fermat factors against the sparse-subgroup condition (python-flint)."""
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 from flint import fmpz
 
 

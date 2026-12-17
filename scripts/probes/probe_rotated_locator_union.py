@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Verify the quarter- and eighth-rate list witnesses on both named primes."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_rotated_locator_union.py")
+
+
 from collections import Counter
 from itertools import combinations
 from pathlib import Path
@@ -19,13 +25,23 @@ PRIMES = (
 SOURCE = Path(__file__).with_suffix(".cpp")
 
 
-def overlaps(executable, order, reserved, size, root, palettes):
+def overlaps(executable, order, reserved, size, root, palettes, *, incident=None):
     request = [f"{order} {reserved} {size} {root}"]
     for a, palette in enumerate(palettes):
         for vector, exponent in palette:
             request.append(" ".join(map(str, (a, exponent, *vector))))
-    output = run([executable], input="\n".join(request) + "\n", text=True, stdout=PIPE, check=True)
+    command = [executable] if incident is None else [executable, '--incidences']
+    output = run(command, input="\n".join(request) + "\n", text=True, stdout=PIPE, check=True)
     rows = [tuple(map(int, line.split())) for line in output.stdout.splitlines()]
+    if incident is not None:
+        n = reserved * (reserved - 1) // 2
+        for a, e, count, *v in rows[n:]:
+            key = (tuple(v), e, a)
+            require(key not in incident, "duplicate incidence row")
+            incident[key] = count
+        keys = {(v, e, a) for a, row in enumerate(palettes) for v, e in row}
+        require(set(incident) == keys, "incomplete incidence census")
+        rows = rows[:n]
     result = {(a, b): count for a, b, count in rows}
     require(len(rows) == len(result) and set(result) == set(combinations(range(reserved), 2)),
             "incomplete pair census")
@@ -59,8 +75,13 @@ def check_small_board(executable, order, reserved, size, *, expand=False):
         represented = [{i for i, key in enumerate(row) if key in palette}
                        for row, palette in zip(modes, palettes, strict=True)]
         actual = {(a, b): len(represented[a] & represented[b]) for a, b in combinations(range(reserved), 2)}
-        require(overlaps(executable, order, reserved, size, root, palettes) == actual,
-                "cycle count disagrees with explicit subsets")
+        incident = {}
+        require(overlaps(executable, order, reserved, size, root, palettes,
+                         incident=incident) == actual, "cycle count disagrees with explicit subsets")
+        for (v, e, a), count in incident.items():
+            direct = sum(i in other for i in represented[a] if modes[a][i] == (v, e)
+                         for b, other in enumerate(represented) if a != b)
+            require(count == direct, "incorrect incidence at signed mode")
         if expand and scheme == 2:
             check_polynomials(order, reserved, size, root, sets, modes, palettes, represented)
     print(f"Order {order}, {reserved} anchors: checked three full pair censuses on {len(sets)} root sets.")

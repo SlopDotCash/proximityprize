@@ -11,6 +11,12 @@ All weights are integers. No FFT/floating point enters a sign decision. The comp
 scan through conductor 128 is extended to all conductors by a support/totient inequality.
 """
 from __future__ import annotations
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: g282_carry_fourier_normal_probe.py")
+
 import importlib.util
 from pathlib import Path
 from math import gcd

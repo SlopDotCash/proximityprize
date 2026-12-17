@@ -450,7 +450,7 @@ theorem exists_collision_vanisher {t B D : ℕ} (hD : 1 ≤ D) (hB : 1 ≤ B)
               * condPoly (p := p) (D := D) (B := B) t c n i) := by
             rw [key_identity]
     have hev := congrArg (Polynomial.eval x) hpoly
-    simp only [eval_mul, eval_pow, eval_sub, eval_X, eval_C, eval_finset_sum] at hev
+    simp only [eval_mul, eval_pow, eval_sub, eval_X, eval_C, eval_finsetSum] at hev
     have hRHS : ∀ i : Fin D × Fin B × Fin B,
         (lam i) * (x ^ (t * (i.2.1 : ℕ)) * (x - c) ^ (t * (i.2.2 : ℕ))
             * (condPoly (p := p) (D := D) (B := B) t c n i).eval x)
@@ -462,7 +462,7 @@ theorem exists_collision_vanisher {t B D : ℕ} (hD : 1 ≤ D) (hB : 1 ≤ B)
         * (condPoly (p := p) (D := D) (B := B) t c n i).eval x) = 0 := by
       calc ∑ i, (lam i) * (condPoly (p := p) (D := D) (B := B) t c n i).eval x
           = (∑ i, lam i • condPoly (p := p) (D := D) (B := B) t c n i).eval x := by
-            rw [eval_finset_sum]
+            rw [eval_finsetSum]
             exact Finset.sum_congr rfl fun i _ => by
               rw [smul_eq_C_mul, eval_mul, eval_C]
         _ = (0 : (ZMod p)[X]).eval x := by rw [hQzero n hn]

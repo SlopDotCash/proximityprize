@@ -3,6 +3,12 @@
 
 See docs/research/proximity-gap/new-quotient.md. Standard library only.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: new_quotient.py")
+
 from collections import Counter, defaultdict
 from functools import cache
 from itertools import product

@@ -85,13 +85,47 @@ def census(p: int, n: int) -> dict[str, int]:
     }
 
 
+def is_prime(p: int) -> bool:
+    if p < 2:
+        return False
+    d = 2
+    while d * d <= p:
+        if p % d == 0:
+            return False
+        d += 1 if d == 2 else 2
+    return True
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--cell", action="append", default=[], help="n,p (repeatable)")
     args = parser.parse_args()
-    cells = args.cell or ["8,97", "16,257", "16,1153", "32,1153"]
-    for cell in cells:
-        n, p = map(int, cell.split(","))
+    raw = args.cell or ["8,97", "16,257", "16,1153", "32,1153"]
+    # Validate every cell before any census: the census is over the
+    # dyadic subgroup mu_n in F_p, but a non-dyadic or trivial n, a
+    # composite p, and repeats were accepted, and malformed cells
+    # trace-backed after earlier cells printed.
+    cells = []
+    for cell in raw:
+        parts = cell.split(",")
+        try:
+            n, p = (int(parts[0]), int(parts[1])) \
+                if len(parts) == 2 else (None, None)
+        except ValueError:
+            n, p = None, None
+        if n is None:
+            parser.error(f"--cell must be an n,p pair, got {cell!r}")
+        if n < 8 or n & (n - 1):
+            parser.error(f"--cell n must be a power of two at least 8, "
+                         f"got {n}")
+        if not is_prime(p):
+            parser.error(f"--cell p must be prime, got {p}")
+        if (p - 1) % n:
+            parser.error(f"--cell n must divide p - 1, got n={n} p={p}")
+        if (n, p) in cells:
+            parser.error(f"--cell {cell} repeats an earlier cell")
+        cells.append((n, p))
+    for n, p in cells:
         row = census(p, n)
         ratio = row["orbits"] / row["crude_unordered_orbit_bound"] if row["crude_unordered_orbit_bound"] else 0
         print(f"n={n} p={p} " + " ".join(f"{k}={v}" for k, v in row.items()) + f" ratio={ratio:.12g}")

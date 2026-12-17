@@ -4,6 +4,12 @@
 A global Cartesian exceptional budget at density D cannot force every fixed row to be controlled
 unless D < 1/m: one complete row has m bad points out of m^2.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 from math import log2
 
 def sponsor(name, log2p, log2m, log2D):

@@ -42,6 +42,12 @@ matches a selected profile only when n - 3a == t, as in the primary n=14 case.
 All counts are finite-field sampled lift statistics for these stacks; none is a global
 maximum or a refutation of any published theorem or prize instance.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_syz52_witness_lift.py")
+
 import itertools, random, sys, os
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

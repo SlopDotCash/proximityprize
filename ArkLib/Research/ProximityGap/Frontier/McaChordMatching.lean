@@ -28,7 +28,7 @@ theorem packing [DecidableEq S] (tag : I → S) (cube : S → Finset A) (cap : �
       cap * (cube i).card) (pos : 0 < Fintype.card A) :
     Fintype.card I ≤ cap := by
   classical
-  letI := Fintype.ofFinite S
+  let _ := Fintype.ofFinite S
   let pieces := univ.sigma cube
   have inj : Set.InjOn Sigma.snd (pieces : Set (Σ _ : S, A)) := by
     rintro ⟨i,x⟩ hi ⟨j,y⟩ hj h

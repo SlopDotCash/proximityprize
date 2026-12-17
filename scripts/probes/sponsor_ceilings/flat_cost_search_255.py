@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Flat depth-2 family (rate 1/2, level 256): choose the slot set D as a cost ball with
 saddle-point costs per block-pair triple, count N(D) and |D| exactly, report the gain g."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import sys
 from math import log2, floor
 from itertools import product

@@ -23,6 +23,11 @@ small cancellation ratio |sum C_s|/sum|C_s|, stable in proper p~n^4 cells,
 keeps the lane alive and identifies which support sizes must be coupled.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import defaultdict
 from itertools import product
 

@@ -4,6 +4,12 @@
      is the average of the other two (claimed 28 of 748);
  (b) transfer-identities pullback claim (64,11,257) -> (256,44,257) with generator 3 (3^4 = 81).
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: misc_checks.py")
+
 from itertools import combinations
 from rt_lib import is_prime, element_of_order, from_roots, Cyc, char0_dependent, pencil_alpha, is_pencil_exps
 

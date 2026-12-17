@@ -294,7 +294,7 @@ theorem biMult_and_pureY_of_unit_factor {R : Type*} [CommRing R] [IsDomain R]
   have hbi : ∀ n < m, ∀ p q, p + q = n → shiftCoeff x₀ y₀ A₁ p q = 0 := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro hn p q hpq
       have h0 := hmult p q (by omega)
       rw [hcoeff_mul] at h0

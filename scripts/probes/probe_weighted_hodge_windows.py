@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Exact component and joint-core budgets for three production MCA windows."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_weighted_hodge_windows.py")
 from dataclasses import dataclass
 from fractions import Fraction
 from itertools import combinations_with_replacement

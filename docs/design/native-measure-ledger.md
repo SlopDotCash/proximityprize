@@ -137,7 +137,7 @@ both use the proof-only count.
 | `OracleReduction/Composition/Sequential/GuardedCompleteness.append_completeness_of_guarded_prover_factorization` | 27 | 41 | 23 | Resolved: same call-site refactor. |
 | `OracleReduction/Composition/Sequential/GuardedCompleteness.prEvent_guarded_map` | 6 | 20 | 4 | Resolved: `OptionT.prEvent_bind_guard`. |
 | `OracleReduction/Security/RbrGame.prEvent_optionT_simulateQ_addLift_getChallenge_first_bind_le_convex` | 22 | 33 | 29 | **R1** (+5): `prEvent_bind_le_prEvent_add_mul_prEvent_not` is the honest subprobability form and leaves `Pr{¬p}`; `1 - Pr{p}` is recovered from `prEvent_add_prEvent_not` and uniform-sampler losslessness under a proof-local discrete space (R4). **R2** (+2): a `change` exposes the `OptionT.lift` prefix so `OptionT.prEvent_lift` applies. |
-| `Interaction/Oracle/Composition.run_preserves_measure` | 13 | 23 | 13 | Resolved by the upstream generic AE bind-event law (VCVio #771). |
+| `Interactive/Oracle/Composition.run_preserves_measure` | 13 | 23 | 13 | Resolved by the upstream generic AE bind-event law (VCVio #771). |
 | `ArkLib/Tests/.../SharedStateCounterexample.first_perfectCompleteness` | 5 | 15 | 4 | Resolved: native lift/map simplification. |
 | `ArkLib/Tests/.../SharedStateCounterexample.second_perfectCompleteness` | 5 | 14 | 4 | Resolved: same. |
 | `OracleReduction/Composition/Sequential/GuardedCompleteness.completeness_iff_of_guarded_verifier` | 24 | 32 | 24 | Resolved: one normal form instead of duplicated directions. |
@@ -291,13 +291,15 @@ per-range binders such as `[∀ t, Fintype (spec.Range t)]`, and
   (Classical.decEq F)` in `SchwartzZippelCounting`, the local instance in `FullAgreement`, the
   `Fintype.fieldOfDomain` argument in `Probability/Instances`, and the `Finset.image` instances in
   the statements of `Probability/Combinatorial`.
-- The four D3 `OracleComp.support_nonempty` sites now use the default instance path;
-  `retiredsweep` accepts it (verified).
+  The v4.36 update uses the integral-domain bounds from [VCVio #929](https://github.com/Verified-zkEVM/VCVio/pull/929) directly. The ArkLib Schwartz–Zippel module and its two explicit instances have been removed.
+- The D3 `OracleComp.support_nonempty` applications passed `retiredsweep` with the default instance.
+  In v4.36, pure-verifier witness validity uses this lemma directly and no longer needs an
+  acceptance premise to exhibit an initial seed.
 - `GCXK25.linear_mca_relevant_pairs_card_le` is back to `[Fintype F']`, which its statement's
   `linear_mca_relevant_pairs` requires; the D2 `Finite` generalization of that private lemma is
   reverted.
 - ArkLib's instances concluding the retired classes are removed: `[v]ₒ.DecidableEq/Fintype/
-  Inhabited` in `OracleInterface`, the `srChallengeOracle`/`fsChallengeOracle` instances in
+  Inhabited` in `OracleInterface`, the `srVerifierMessageOracle`/`fsVerifierMessageOracle` instances in
   `ProtocolSpec/Basic`, and the bundled QueryRound instances in `BatchedFri/Security`, which now
   provide per-range `Inhabited`/`Fintype` and build the empty message spec's
   `UniformAnswerMeasure` from `queryRoundMessage_domain_false`.

@@ -1,3 +1,6 @@
+import sys
+if len(sys.argv) > 1:
+    sys.exit('usage: test_nomin.py')
 from lean_prices import level_price, log_deriv_price, polar_extra_price, guard, sub
 from residual_model import N
 def level_nomin(low, s, a, n, d, t, W, m, b):

@@ -12,6 +12,11 @@ The probe:
 """
 from __future__ import annotations
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 from collections import Counter, defaultdict
 from itertools import combinations
 from math import comb

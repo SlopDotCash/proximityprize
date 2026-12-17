@@ -1039,8 +1039,8 @@ theorem hasseDerivX_coeff (i1 : ℕ) (q : F[X][X][Y]) (n : ℕ) :
   classical
   unfold hasseDerivX
   rw [Polynomial.coeff_sum, Polynomial.sum_def, Finset.sum_eq_single n]
-  · rw [Polynomial.coeff_monomial]; simp
-  · intro b _ hbn; rw [Polynomial.coeff_monomial]; simp [hbn]
+  · rw [Polynomial.coeff_monomial_apply]; simp
+  · intro b _ hbn; rw [Polynomial.coeff_monomial_apply]; simp [hbn]
   · intro hn; rw [Polynomial.notMem_support_iff] at hn; simp [hn]
 
 set_option linter.unusedSectionVars false in

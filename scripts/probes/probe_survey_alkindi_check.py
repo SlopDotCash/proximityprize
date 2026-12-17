@@ -1,3 +1,9 @@
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 # Sanity check of the (reconstructed) Al Kindi list construction on a multiplicative subgroup.
 # n = h*s, code dimension kappa = m*h, claim: some word has >= C(s-1, m+1)/s codewords at agreement kappa + 2h - 1.
 import itertools

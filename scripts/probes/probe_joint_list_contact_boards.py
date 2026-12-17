@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Exact cubic-primary certificates combining adaptive and exterior contact bounds."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_joint_list_contact_boards.py")
+
 from fractions import Fraction as F
 from math import isqrt
 

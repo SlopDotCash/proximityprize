@@ -55,17 +55,17 @@ statement `stmtIn`, transcript `transcript`, challenge `challenge`, and intermed
 `witMid`, the per-round knowledge-flip event
 
 ```
-¬ kSF i.castSucc stmtIn transcript (extractor.extractMid …) ∧ kSF i.succ stmtIn (transcript.concat …) witMid
+¬ kSF i.castSucc stmtIn transcript (extractor.extractMid …) ∧
+  kSF i.succ stmtIn (transcript.concat …) witMid
 ```
 
 is `False`.  Indeed, by transcript-independence the first conjunct is `¬ P stmtIn` and the second is
 `P stmtIn`, whose conjunction is a contradiction.
 
-This is exactly the shape of the `hFlipImp` hypothesis of
-`Sumcheck.Spec.SingleRound.Simple.oracleVerifier_hKnowFlip_of_flipImpossible` (and of the generic
-`rbrKnowledgeFlipProb_*_of_flipImpossible`), and it is the abstract form of the `hn hy` one-liner that
-closes the `Unit`-only `oracleVerifier_rbrKnowledgeSoundness`.  No prover, witness, or probability is
-involved. -/
+This supplies the `hFlipImp` premise of
+`Sumcheck.Spec.SingleRound.Simple.oracleVerifier_hKnowFlip_of_flipImpossible`
+and the generic `rbrKnowledgeFlipProb_*_of_flipImpossible` bounds. The argument
+uses only transcript independence. -/
 theorem flipImpossible_of_transcriptIndep
     (kSF : verifier.KnowledgeStateFunction init impl relIn relOut extractor)
     (hIndep : TranscriptIndependent kSF)
@@ -78,14 +78,14 @@ theorem flipImpossible_of_transcriptIndep
   obtain ⟨P, hP⟩ := hIndep
   rintro ⟨hNot, hYes⟩
   -- Both conjuncts collapse to `P stmtIn` by transcript-independence: contradiction.
-  exact hNot ((hP _ stmtIn transcript _).mpr ((hP _ stmtIn (transcript.concat challenge) witMid).mp hYes))
+  exact hNot ((hP _ stmtIn transcript _).mpr
+    ((hP _ stmtIn (transcript.concat challenge) witMid).mp hYes))
 
 omit [∀ i, SampleableType (pSpec.Challenge i)] in
 /-- **The `hFlipImp` family, for every round, from transcript-independence.**
 
-Packaging `flipImpossible_of_transcriptIndep` as the universally-quantified flip-impossibility family
-in exactly the shape required by the generic
-`rbrKnowledgeFlipProb_eq_zero_of_flipImpossible` / `..._le_of_flipImpossible`. -/
+This packages `flipImpossible_of_transcriptIndep` for use with
+`rbrKnowledgeFlipProb_eq_zero_of_flipImpossible` and `..._le_of_flipImpossible`. -/
 theorem flipImpossible_family_of_transcriptIndep
     (kSF : verifier.KnowledgeStateFunction init impl relIn relOut extractor)
     (hIndep : TranscriptIndependent kSF) :

@@ -7,6 +7,8 @@ Authors: Quang Dao, Chung Thai Nguyen
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.Backtrack
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.Lookahead
 
+open LegacyDuplex
+
 /-!
 # Trace Transformations for Duplex-Sponge Fiat-Shamir
 
@@ -41,7 +43,7 @@ open Backtrack Lookahead DSTraceStorage
 variable {ι : Type} {oSpec : OracleSpec ι} {StmtIn : Type} [DecidableEq StmtIn]
   {n : ℕ} {pSpec : ProtocolSpec n}
   {U : Type} [SpongeUnit U] [SpongeSize] [DecidableEq U]
-  [codec : Codec pSpec U]
+  [codec : LegacyCodec pSpec U]
   [∀ i, Fintype (pSpec.Message i)]
   {δ : Nat}
 

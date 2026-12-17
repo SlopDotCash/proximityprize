@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Count independently representable locator signatures and check the distance bounds."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_mu512_joint_failure.py")
+
+
 from collections import defaultdict
 from functools import lru_cache
 from itertools import product

@@ -18,7 +18,8 @@ entries = {e["name"]: e for e in report["declarations"]}
 prefix = "RetiredProbabilityTestFixtures.Retired."
 for name in ["oldDistribution", "retiredInType", "retiredOnlyInBody", "privateOldDistribution"]:
     assert prefix + name in entries, name
-json.dump({"retired": list(entries)}, open(sys.argv[2], "w"))
+json.dump({"retired": [{"name": e["name"], "module": e["module"]}
+                       for e in report["declarations"]]}, open(sys.argv[2], "w"))
 PYTHON
 # Even a baseline covering every reported declaration cannot weaken strict mode.
 if ./scripts/lake-locked.sh exe retiredsweep --root RetiredProbabilityTestFixtures.Retired --require-empty \
@@ -26,6 +27,37 @@ if ./scripts/lake-locked.sh exe retiredsweep --root RetiredProbabilityTestFixtur
   echo "ERROR: baseline bypassed native probability retirement" >&2
   exit 1
 fi
+./scripts/lake-locked.sh exe retiredsweep \
+    --root RetiredProbabilityTestFixtures.PrivateA \
+    --root RetiredProbabilityTestFixtures.PrivateB \
+    --out "$fixture_tmp/private.json" >"$fixture_tmp/private.log" 2>&1
+uv run --no-project --python 3.12 python - "$fixture_tmp/private.json" \
+    "$fixture_tmp/private-partial.json" "$fixture_tmp/private-full.json" <<'PYTHON'
+import json
+import sys
+report = json.load(open(sys.argv[1]))
+decls = report["declarations"]
+assert len(decls) == 2, decls
+assert len({d["name"] for d in decls}) == 1, decls
+assert len({d["module"] for d in decls}) == 2, decls
+entries = [{"name": d["name"], "module": d["module"]} for d in decls]
+json.dump({"retired": entries[:1]}, open(sys.argv[2], "w"))
+json.dump({"retired": entries}, open(sys.argv[3], "w"))
+PYTHON
+if ./scripts/lake-locked.sh exe retiredsweep \
+    --root RetiredProbabilityTestFixtures.PrivateA \
+    --root RetiredProbabilityTestFixtures.PrivateB \
+    --check --baseline "$fixture_tmp/private-partial.json" \
+    >"$fixture_tmp/private-partial.log" 2>&1; then
+  echo "ERROR: baseline covering one private helper covered the second" >&2
+  exit 1
+fi
+grep -Fq "RetiredProbabilityTestFixtures.PrivateB:" "$fixture_tmp/private-partial.log" || \
+  grep -Fq "RetiredProbabilityTestFixtures.PrivateA:" "$fixture_tmp/private-partial.log"
+./scripts/lake-locked.sh exe retiredsweep \
+    --root RetiredProbabilityTestFixtures.PrivateA \
+    --root RetiredProbabilityTestFixtures.PrivateB \
+    --check --baseline "$fixture_tmp/private-full.json"
 # A malformed baseline must not be silently replaced: that would let
 # --update-baseline grow the ledger past the refuse-to-grow check above.
 printf '{"retired": "oops-not-an-array"}\n' > "$fixture_tmp/malformed.json"

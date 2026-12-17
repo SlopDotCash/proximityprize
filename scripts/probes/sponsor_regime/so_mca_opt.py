@@ -1,6 +1,12 @@
 """Order-d stratified MCA optimum (StratifiedSecondOrderProduction.exact_of_degree_charges) at
 n = 2^30: count = H + C * sum_{t=1}^v t^(d+1), C >= max_{r<=d} stageUnit(r,n,k,L,A,H),
 H >= n r0 v/(N - n r0), certificate n r0 < N.  Float screening, exact verification."""
+
+import sys as _sys
+
+if __name__ == "__main__" and (len(_sys.argv) != 5):
+    _sys.exit("usage: so_mca_opt.py D LOGB DENS MLIST")
+
 import sys
 import numpy as np
 from fractions import Fraction as Fr

@@ -32,7 +32,8 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-from lean_lexer import ID_REST
+from forbidden_tokens import canonical_name
+from lean_lexer import COMP, ID_REST
 
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 DEFAULT_MANIFEST = Path(__file__).resolve().parent / "proximity_prize_cleanroom_targets.txt"
@@ -42,8 +43,15 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 # primes, so take the shortest same-line name before the closing quote. A quoted
 # axiom component may itself contain "]" or "," (e.g. «custom]axiom»,
 # «custom,axiom»); stopping or splitting there would hide or invent axioms.
-DEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' depends on axioms: \[((?:«[^»]*»|[^\]])*)\]")
-NODEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' does not depend on any axioms")
+# Lean wraps long reports (as scripts/axiom_audit.py already handles): the
+# break can fall inside `depends on axioms:` or before the `[`, so the tokens
+# are joined by arbitrary whitespace, not single spaces. Matching only the
+# unwrapped spelling dropped a wrapped report entirely and failed the audit
+# with "no axiom report produced" for a declaration Lean had reported on.
+DEP_RE = re.compile(
+    r"(?<!\S)'([^\n]+?)'\s+depends\s+on\s+axioms\s*:\s*\[((?:«[^»]*»|[^\]])*)\]")
+NODEP_RE = re.compile(
+    r"(?<!\S)'([^\n]+?)'\s+does\s+not\s+depend\s+on\s+any\s+axioms")
 
 
 def split_axiom_list(text: str) -> set[str]:
@@ -87,7 +95,24 @@ def parse_manifest(path: Path) -> list[Entry]:
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
-        parts = line.split()
+        parts = []
+        current = []
+        quoted = False
+        for char in line:
+            if char == "\u00ab":
+                quoted = True
+            elif char == "\u00bb":
+                quoted = False
+            if char.isspace() and not quoted:
+                if current:
+                    parts.append("".join(current))
+                    current = []
+            else:
+                current.append(char)
+        if quoted:
+            raise ValueError(f"{path}:{idx}: unterminated quoted component")
+        if current:
+            parts.append("".join(current))
         if len(parts) < 4:
             raise ValueError(f"{path}:{idx}: expected at least 4 fields")
         status, module, decl, conclusion, *extra = parts
@@ -127,9 +152,26 @@ def missing_local_modules(entries: list[Entry], root: Path = REPO_ROOT) -> list[
     """Catch moved repository modules before a dry run claims a valid manifest."""
     failures: list[str] = []
     for module in sorted({entry.module for entry in entries if entry.status == "active"}):
-        parts = module.split(".")
-        if parts[0] in {"ArkLib", "Research"}:
-            source = root.joinpath(*parts).with_suffix(".lean")
+        canonical = _canonical_name(module)
+        parts = []
+        index = 0
+        while index < len(canonical):
+            if canonical[index] == "«":
+                end = canonical.find("»", index + 1)
+                if end < 0:
+                    parts = canonical.split(".")
+                    break
+                parts.append(canonical[index + 1:end])
+                index = end + 1
+            else:
+                end = canonical.find(".", index)
+                end = len(canonical) if end < 0 else end
+                parts.append(canonical[index:end])
+                index = end
+            if index < len(canonical) and canonical[index] == ".":
+                index += 1
+        if parts and parts[0] in {"ArkLib", "Research"}:
+            source = root.joinpath(*parts[:-1], parts[-1] + ".lean")
             if not source.is_file():
                 failures.append(f"active module {module}: source file does not exist")
     return failures
@@ -152,23 +194,45 @@ def run_lean(src: str, timeout: int) -> tuple[int, str]:
         tmp.unlink(missing_ok=True)
 
 
+def _canonical_name(name: str) -> str:
+    return canonical_name(name).removeprefix("_root_.")
+
+
+def _name_regex(name: str) -> str:
+    """Regex for `name` that matches each component with or without guillemets.
+
+    `_canonical_name` drops redundant guillemets, but Lean prints a keyword
+    component quoted (`Ns.«sorry»`, `«with»`), so the canonical spelling alone
+    would not match the printed name.
+    """
+    parts = []
+    for component in re.findall(COMP, _canonical_name(name)):
+        escaped = re.escape(component)
+        parts.append(escaped if component.startswith("«")
+                     else f"(?:«{escaped}»|{escaped})")
+    return r"\.".join(parts)
+
+
 def parse_axioms(output: str) -> dict[str, set[str]]:
     reported: dict[str, set[str]] = {}
     for match in DEP_RE.finditer(output):
-        axioms = split_axiom_list(match.group(2))
+        axioms = {_canonical_name(axiom)
+                  for axiom in split_axiom_list(match.group(2))}
         # Retain every observed dependency when imported diagnostics repeat a
         # report; a clean line must not overwrite a forbidden dependency.
-        reported.setdefault(match.group(1), set()).update(axioms)
+        reported.setdefault(_canonical_name(match.group(1)), set()).update(axioms)
     for match in NODEP_RE.finditer(output):
-        reported.setdefault(match.group(1), set())
+        reported.setdefault(_canonical_name(match.group(1)), set())
     return reported
 
 
-def quoted_text_mask(text: str) -> str:
+def quoted_text_mask(text: str, keep_identifiers: bool = False) -> str:
     """Blank quoted identifier and string contents, preserving character offsets.
 
     Lean prints strings, character literals and guillemet identifiers in signatures.
     Their contents do not carry binder delimiters; identifier primes remain live.
+    With `keep_identifiers`, guillemet identifiers are kept so they can be matched
+    as names; string and character literals are still blanked.
     """
     chars = list(text)
     index = 0
@@ -177,6 +241,8 @@ def quoted_text_mask(text: str) -> str:
         if text[index] == "«":
             end = text.find("»", index + 1)
             index = len(text) if end < 0 else end + 1
+            if keep_identifiers:
+                continue
         elif text[index] == "'" and (
             index == 0 or not (text[index - 1].isalnum() or text[index - 1] in "_'")
         ):
@@ -282,8 +348,10 @@ def in_conclusion_position(live: str, position: int) -> bool:
     value, a binder default, a named argument, or a structure-instance field)
     is likewise not a conclusion: the token is used there, not proved. For
     example `True ∧ (P → True)` and `∀ (h : P), True` do not certify `P`. Nor
-    do a disjunction or a relation mentioning `P`, such as `True ∨ P` or the
-    tautology `P ↔ P`.
+    do a disjunction, a sum or a relation mentioning `P`, such as `True ∨ P`,
+    `True ⊕ P` or the tautology `P ↔ P`.
+    Nor does an occurrence under a head that is inhabited
+    without `P` (`Decidable P`, `Option P`, `List P`, `Array P`).
     """
     brackets = {"(": ")", "{": "}", "[": "]", "⦃": "⦄", "⟨": "⟩"}
     owner: list[int] = []
@@ -303,6 +371,12 @@ def in_conclusion_position(live: str, position: int) -> bool:
 
     group, anchor = owner[position], position
     while True:
+        if re.search(
+            r"(?<![\w'.])(?:_root_\.)?(?:Decidable|Option|List|Array)"
+            r"(?:\.\{[^}]*\})?\s*$",
+            live[:anchor],
+        ):
+            return False
         direct = [index for index, gid in enumerate(owner) if gid == group]
         if any(index > anchor and live.startswith("→", index) for index in direct):
             return False
@@ -314,7 +388,7 @@ def in_conclusion_position(live: str, position: int) -> bool:
         end = min((index for index in direct if index > anchor
                    and live[index] == ","), default=len(live))
         scope = [index for index in direct if start < index < end]
-        if any(live[index] in "∨↔" for index in scope):
+        if any(live[index] in "∨↔⊕" for index in scope):
             return False
         # An odd number of negations applying to this occurrence proves the
         # opposite of the prize predicate (`¬ P`, `True ∧ ¬ P`,
@@ -377,18 +451,88 @@ def in_conclusion_position(live: str, position: int) -> bool:
         group, anchor = parent[group], group
 
 
-# `¬True` / `Not True` is `False` spelled differently: a hypothesis of that
-# type is exactly as vacuous, in binder, premise and forall positions alike.
-_VACUOUS_TYPE = r"(?:False|¬\s*True|Not\s+True)"
-FALSE_BINDER_RE = re.compile(
-    r"[\(\{\[⦃]\s*(?:[^\s:()\{\}\[\]⦃⦄]+\s+)*:\s*" + _VACUOUS_TYPE
-    + r"\s*[\)\}\]⦄]"
-)
-FALSE_FORALL_RE = re.compile(
-    r"∀\s*(?:\([^)]*:\s*" + _VACUOUS_TYPE + r"\s*\)|[^\s:,()]+(?:\s+[^\s:,()]+)*\s*:\s*"
-    + _VACUOUS_TYPE + r")\s*,"
-)
-_VACUOUS_PREMISE_RE = re.compile(r"^\(*\s*" + _VACUOUS_TYPE + r"\s*\)*$")
+# `¬True` / `Not True` is `False` spelled differently, and `Empty` / `PEmpty`
+# / `Fin 0` are empty types: a hypothesis of any of these types is exactly as
+# vacuous, in binder, premise and forall positions alike.
+_VACUOUS_TYPE = r"(?:False|¬\s*True|Not\s+True|Empty|PEmpty|Fin\s+0)"
+_VACUOUS_TYPE_RE = re.compile(_VACUOUS_TYPE)
+
+
+def _is_vacuous_type(text: str) -> bool:
+    """Whether a hypothesis type is uninhabited by construction.
+
+    A conjunction or product with a vacuous conjunct/factor
+    (``False ∧ True``, ``Q ∧ ¬True``, ``Empty × Nat``) is the same
+    laundering as the bare vacuous type. A top-level comma, arrow,
+    disjunction or iff changes the meaning
+    (``∀ x : Empty, True ∧ False`` is true, ``False ∨ True`` is
+    inhabited), so those shapes are never judged vacuous here.
+    """
+    text = text.strip()
+    if _VACUOUS_TYPE_RE.fullmatch(text):
+        return True
+    if text.startswith("(") and text.endswith(")"):
+        depth = 0
+        for index, char in enumerate(quoted_text_mask(text)):
+            if char == "(":
+                depth += 1
+            elif char == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+        if index == len(text) - 1:
+            return _is_vacuous_type(text[1:-1])
+    # Lean binds = and ≠ more tightly than ∧ and ×. In particular
+    # n = 0 ∧ False has a vacuous second conjunct. Grouped equalities
+    # such as (False ∧ True) = False have no top-level conjunction.
+    if any(top_level_positions(text, token)
+           for token in (",", "→", "↔")):
+        return False
+    for token in ("⊕", "∨"):
+        separators = top_level_positions(text, token)
+        if separators:
+            bounds = [-1, *separators, len(text)]
+            return all(_is_vacuous_type(text[bounds[i] + 1:bounds[i + 1]])
+                       for i in range(len(bounds) - 1))
+    separators = sorted(top_level_positions(text, "∧")
+                        + top_level_positions(text, "×"))
+    if not separators:
+        return False
+    bounds = [-1, *separators, len(text)]
+    return any(_is_vacuous_type(text[bounds[i] + 1:bounds[i + 1]])
+               for i in range(len(bounds) - 1))
+
+
+def _vacuous_binders(text: str) -> bool:
+    """Inspect complete declaration or forall binders, never a nested argument."""
+    brackets = {"(": ")", "{": "}", "[": "]", "⦃": "⦄"}
+    index = 0
+    while index < len(text):
+        if text[index].isspace():
+            index += 1
+            continue
+        if text[index] == ",":
+            break
+        if text[index] not in brackets:
+            # Bare forall binder, including multiple names sharing a type.
+            rest = text[index:]
+            commas = top_level_positions(rest, ",")
+            segment = rest[:commas[0]] if commas else rest
+            colons = top_level_positions(segment, ":")
+            return bool(colons) and _is_vacuous_type(segment[colons[0] + 1:])
+        start, depth = index, 1
+        index += 1
+        while index < len(text) and depth:
+            if text[index] in brackets:
+                depth += 1
+            elif text[index] in brackets.values():
+                depth -= 1
+            index += 1
+        content = text[start + 1:index - 1]
+        colons = top_level_positions(content, ":")
+        if _is_vacuous_type(content[colons[0] + 1:] if colons else content):
+            return True
+    return False
 
 
 def false_hypothesis(live_signature: str, boundary: int, conclusion_start: int) -> bool:
@@ -399,21 +543,33 @@ def false_hypothesis(live_signature: str, boundary: int, conclusion_start: int) 
     declaration. A binder whose type merely mentions False, such as
     ``(h : False → True)``, is not a False hypothesis and stays allowed.
     """
-    if FALSE_BINDER_RE.search(live_signature[:boundary]):
-        return True
-    if FALSE_FORALL_RE.search(live_signature[boundary:conclusion_start]):
-        return True
     colons = top_level_positions(live_signature, ":")
     if not colons:
         return False
+    if _vacuous_binders(live_signature[:colons[0]]):
+        return True
+    result = live_signature[boundary:conclusion_start]
+    if any(_vacuous_binders(result[m.end():]) for m in re.finditer("∀", result)):
+        return True
     premises = live_signature[colons[0] + 1:boundary]
     arrows = top_level_positions(premises, "→")
     starts = [0] + [arrow + 1 for arrow in arrows]
     ends = arrows + [len(premises)]
-    return any(
-        _VACUOUS_PREMISE_RE.match(premises[start:end].strip())
-        for start, end in zip(starts, ends[:-1] if arrows else [])
-    )
+    for start, end in zip(starts, ends[:-1]):
+        premise = premises[start:end].strip()
+        # Lean can print P → ∀ (n : Nat), Q n → R n. Both the binder
+        # and Q n are assumptions. A quantified type in parentheses,
+        # e.g. (∀ n : Empty, False) → R, is itself the assumption.
+        while premise.startswith("∀"):
+            commas = top_level_positions(premise, ",")
+            if not commas:
+                break
+            if _vacuous_binders(premise[1:commas[0]]):
+                return True
+            premise = premise[commas[0] + 1:].lstrip()
+        if _is_vacuous_type(premise):
+            return True
+    return False
 
 
 def token_pattern(token: str) -> re.Pattern[str]:
@@ -422,13 +578,17 @@ def token_pattern(token: str) -> re.Pattern[str]:
     The probe prints full names and the manifest pins the intended constants.
     A dot is part of a name: neither `Other.P` nor `P.Other` certifies `P`.
     """
-    return re.compile(rf"(?<![.{ID_REST}]){re.escape(token)}(?![.{ID_REST}])")
+    return re.compile(
+        rf"(?<![.«{ID_REST}]){_name_regex(token)}(?![.»{ID_REST}])")
 
 
 def check_signature(entry: Entry, output: str) -> list[str]:
     pattern = re.compile(
-        rf"(?m)^{re.escape(entry.decl)}(?![.{ID_REST}])\s*(.*?)"
-        rf"(?=\n'[^']+' (?:depends|does not)|\Z)",
+        rf"(?m)^{_name_regex(entry.decl)}(?![.{ID_REST}])\s*(.*?)"
+        # The report terminating the signature may itself be wrapped
+        # (and a primed name prints as `'foo''`), so allow arbitrary
+        # whitespace before `depends` / `does not`.
+        rf"(?=\n'[^\n]+?'\s+(?:depends|does\s+not)|\Z)",
         re.S,
     )
     match = pattern.search(output)
@@ -440,11 +600,13 @@ def check_signature(entry: Entry, output: str) -> list[str]:
     if boundary is None:
         return [f"{entry.decl}: no declaration result type found in #check signature"]
     live_signature = quoted_text_mask(signature)
+    # Same offsets as `live_signature`, but guillemet names stay matchable.
+    name_signature = quoted_text_mask(signature, keep_identifiers=True)
     live_result = live_signature[boundary:]
     conclusion_match = next(
         (
             found
-            for found in token_pattern(entry.conclusion).finditer(live_signature, boundary)
+            for found in token_pattern(entry.conclusion).finditer(name_signature, boundary)
             if in_conclusion_position(live_result, found.start() - boundary)
         ),
         None,
@@ -455,14 +617,13 @@ def check_signature(entry: Entry, output: str) -> list[str]:
             "conclusion position of the result type"
         ]
 
-    prefix = live_signature[:boundary]
     before_predicate = live_signature[:conclusion_match.start()]
     failures: list[str] = []
     if false_hypothesis(live_signature, boundary, conclusion_match.start()):
         failures.append(
             f"{entry.decl}: conclusion follows from a False hypothesis"
         )
-    if token_pattern(entry.conclusion).search(prefix):
+    if token_pattern(entry.conclusion).search(name_signature[:boundary]):
         failures.append(
             f"{entry.decl}: conclusion token {entry.conclusion!r} appears in hypotheses"
         )
@@ -476,7 +637,7 @@ def check_signature(entry: Entry, output: str) -> list[str]:
             )
 
     for token in entry.extra_forbidden:
-        if token_pattern(token).search(before_predicate):
+        if token_pattern(token).search(name_signature[:conclusion_match.start()]):
             failures.append(f"{entry.decl}: forbidden manifest token {token!r} in hypotheses")
     return failures
 
@@ -484,7 +645,14 @@ def check_signature(entry: Entry, output: str) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
-    parser.add_argument("--timeout", type=int, default=1800)
+
+    def positive_timeout(value: str) -> int:
+        timeout = int(value)
+        if timeout <= 0:
+            raise argparse.ArgumentTypeError("timeout must be positive")
+        return timeout
+
+    parser.add_argument("--timeout", type=positive_timeout, default=1800)
     parser.add_argument(
         "--dry-run",
         action="store_true",
@@ -518,7 +686,14 @@ def main() -> int:
         print("clean-room audit: no active entries", file=sys.stderr)
         return 1
 
-    rc, output = run_lean(build_probe(active), args.timeout)
+    try:
+        rc, output = run_lean(build_probe(active), args.timeout)
+    except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+        # A missing lake executable, non-UTF-8 output, or a probe timeout
+        # is a clean audit failure naming the cause, not a traceback.
+        print(f"clean-room audit: cannot run lake env lean: {error}",
+              file=sys.stderr)
+        return 1
     if rc != 0:
         print(output[:4000], file=sys.stderr)
         print("clean-room audit: Lean probe failed", file=sys.stderr)
@@ -527,10 +702,10 @@ def main() -> int:
     reported = parse_axioms(output)
     failures: list[str] = []
     for entry in active:
-        if entry.decl not in reported:
+        if _canonical_name(entry.decl) not in reported:
             failures.append(f"{entry.decl}: no axiom report produced")
         else:
-            extra_axioms = reported[entry.decl] - ALLOWED_AXIOMS
+            extra_axioms = reported[_canonical_name(entry.decl)] - ALLOWED_AXIOMS
             if extra_axioms:
                 failures.append(f"{entry.decl}: forbidden axioms {sorted(extra_axioms)}")
         failures.extend(check_signature(entry, output))
@@ -541,7 +716,7 @@ def main() -> int:
         return 1
 
     for entry in active:
-        axioms = sorted(reported.get(entry.decl, set())) or ["<none>"]
+        axioms = sorted(reported.get(_canonical_name(entry.decl), set())) or ["<none>"]
         print(f"OK {entry.decl}: axioms={axioms}, conclusion={entry.conclusion}")
     if pending:
         print(f"clean-room audit: skipped {len(pending)} pending future target(s)")

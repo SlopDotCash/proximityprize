@@ -36,6 +36,12 @@ Tests per metric:
   * lone-spike countermodel: field with one atom at s = sqrt(2 n ln m), rest 0.
 Also: spacing-law check max_j (b_j^2 - b_{j-1}^2)/n on the Hermite ramp.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_g94_jacobi_cocycle_metric.py")
+
 import numpy as np, math, sys
 
 rng = np.random.default_rng(4660094)

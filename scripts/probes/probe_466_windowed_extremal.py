@@ -470,11 +470,19 @@ def run_setting(n, k, q, a_list, interior_as, rng, cfg):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--stage', choices=['n8', 'n16', 'all'], default='all')
-    ap.add_argument('--q16', type=int, default=65537,
+    ap.add_argument('--q16', type=int, default=None,
                     help='prime for the n16 stage (default 65537 = Fermat; use generic '
                          'primes 65617 (v2=4) / 65633 (v2=5) for the structured-prime '
                          'replication check)')
     args = ap.parse_args()
+    if args.stage == 'n8' and args.q16 is not None:
+        ap.error('--q16 only applies to the n16 stage; '
+                 'it would be ignored under --stage n8')
+    q16 = 65537 if args.q16 is None else args.q16
+    if args.stage in ('n16', 'all') and not (
+            q16 % 16 == 1 and q16 >= 16 ** 4 - 1 and is_prime(q16)):
+        ap.error(f'--q16 must be a prime == 1 (mod 16) and >= {16 ** 4 - 1}, '
+                 f'got {q16}')
     rng = np.random.default_rng(46605)
     allv = {}
 
@@ -495,8 +503,7 @@ def main():
                                            rng=rng, cfg=cfg)
 
     if args.stage in ('n16', 'all'):
-        n, k, q = 16, 4, args.q16
-        assert q % n == 1 and q >= n ** 4 - 1 and is_prime(q)
+        n, k, q = 16, 4, q16
         pairs_all = list(itertools.combinations(range(16), 2))
         sel = [pairs_all[int(i)] for i in
                np.random.default_rng(7).choice(len(pairs_all), size=20, replace=False)]

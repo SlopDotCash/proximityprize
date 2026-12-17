@@ -8,6 +8,8 @@ import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.Hyb23Bricks
 import ArkLib.OracleReduction.Security.OracleDistribution
 import ArkLib.ToVCVio.UniformFamilyComap
 
+open LegacyDuplex
+
 /-!
 # H23-7: the Claim 5.23 table coupling — uniform `f`-table comaps to a uniform `e`-table
 
@@ -47,7 +49,7 @@ open TraceTransform ProverTransform
 
 variable {StmtIn : Type} {n : ℕ} {pSpec : ProtocolSpec n}
   {U : Type} [SpongeUnit U] [SpongeSize] [DecidableEq U]
-  [codec : Codec pSpec U]
+  [codec : LegacyCodec pSpec U]
   [∀ i, Fintype (pSpec.Message i)]
   {δ : Nat} {Salt : Type} [SaltCodec U δ Salt]
 
@@ -55,7 +57,7 @@ variable {StmtIn : Type} {n : ℕ} {pSpec : ProtocolSpec n}
 encoded message prefix parses under `φ⁻¹`. These are exactly the keys reachable behind the
 simulator's codec-image guard (H23-2). -/
 def DecodeSuccessKey (StmtIn : Type) {n : ℕ} (pSpec : ProtocolSpec n) (U : Type)
-    [SpongeUnit U] [SpongeSize] [DecidableEq U] [Codec pSpec U]
+    [SpongeUnit U] [SpongeSize] [DecidableEq U] [LegacyCodec pSpec U]
     [∀ i, Fintype (pSpec.Message i)] (δ : ℕ) : Type :=
   {q : (eSpec (U := U) StmtIn pSpec δ).Domain //
     (hybEncodedMessagesBefore? (pSpec := pSpec) (U := U) q.1 q.2.2.2).isSome}

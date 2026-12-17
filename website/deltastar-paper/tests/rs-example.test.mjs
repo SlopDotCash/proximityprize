@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { encode, ORIGINAL, example } from '../lib/rs-example.ts';
+import { DOMAIN, encode, ORIGINAL, example } from '../lib/rs-example.ts';
 
 // Independently reproduced in Python using sum(a_i*x**i) mod 17 over all 17**4 polynomials.
 test('exact finite-field example and exhaustive list counts', () => {
@@ -30,5 +30,16 @@ test('encode reduces every coefficient into F_17', () => {
   }
   for (const invalid of [[1.5, 0, 0, 0], [NaN, 0, 0, 0], [Infinity, 0, 0, 0]]) {
     assert.throws(() => encode(invalid), RangeError);
+  }
+});
+
+test('Horner evaluation agrees with exact integer arithmetic near 2^53', () => {
+  const big = Number.MAX_SAFE_INTEGER;
+  for (const coefficients of [[1, big, 2, 3], [-big, 5], [big, big, big, big], [big - 1, -big, 2]]) {
+    const expected = DOMAIN.map((x) => {
+      const y = coefficients.reduce((sum, a, i) => sum + BigInt(a) * BigInt(x) ** BigInt(i), 0n);
+      return Number(((y % 17n) + 17n) % 17n);
+    });
+    assert.deepEqual(encode(coefficients), expected);
   }
 });

@@ -1,3 +1,9 @@
+
+import sys as _sys
+
+if len(_sys.argv) < 2 or (__name__ == "__main__" and len(_sys.argv) > 2):
+    _sys.exit("usage: small_board64.py PROBE_DIR")
+
 # Driver: validate the repository's C++ pair counter at the production quotient order 64, 4 anchors,
 # with small subset sizes where explicit enumeration is feasible.
 import sys

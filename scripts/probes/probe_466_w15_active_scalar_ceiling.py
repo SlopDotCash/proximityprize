@@ -20,6 +20,11 @@ ceiling:
 Deterministic (seeded).  Exit 0 iff Q1's 3-block construction verifies at (11,10,2,6).
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import itertools
 import sys
 

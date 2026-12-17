@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Half-rate allocation with tangent denominators bounded on the surface Gauss graph."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from probe_tangent_head_windows import BUDGET, N, surplus
 
 ERRORS = 312_250_000

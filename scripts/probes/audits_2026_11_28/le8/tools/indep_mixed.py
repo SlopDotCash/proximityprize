@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Independent recomputation of the mixed-pair counts (146, 106, 85) and the discarded
 all-twos incidence bounds (87,840 / 87,952) of staggered-locator-anchors.md."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: indep_mixed.py")
+
 import sys
 sys.path.insert(0, '/tmp/claude-1000/-home-shaw-Work-proximityprize/9f99de5c-9ef9-41ce-a1ab-8576d47d5ad2/scratchpad/audit/le8/tools')
 from collections import defaultdict, Counter

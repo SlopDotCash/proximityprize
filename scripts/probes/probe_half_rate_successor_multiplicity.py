@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Check the finite inequalities in the half-rate successor multiplicity argument."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 from fractions import Fraction
 
 

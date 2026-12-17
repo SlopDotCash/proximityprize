@@ -2,6 +2,12 @@
 """Monte Carlo estimate of the exact union deficit sum_T (1 - 1/z(T)) * (incidences) for the
 ten-fibre eighth-rate witness, sampling T uniformly from each selected mode (exact sampler built
 from a 7-node top / 8-block decomposition). Independent of the repository's C++ pair counter."""
+
+import sys as _sys
+
+if __name__ == "__main__" and (len(_sys.argv) != 3):
+    _sys.exit("usage: mc_union.py WHICH NS")
+
 import sys, time
 import numpy as np
 from collections import defaultdict

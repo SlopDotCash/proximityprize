@@ -22,6 +22,12 @@ PAR- is not termwise sign-definite).  The sign DISAGREEMENT between W1 and W2 ex
 only for sepProd and carries no packet meaning.  Nothing here certifies the sign of
 any ADDITIVE-character mode; that census is the float probe oc_g224_mode_signs.py.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: oc_g224_witness_exact.py")
+
 import math,json,os,tempfile
 from collections import Counter
 

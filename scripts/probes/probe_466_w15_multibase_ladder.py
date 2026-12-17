@@ -31,6 +31,11 @@ every subset is too.
 Deterministic (seeded).  Exit 0 iff no violation of the candidate ceiling is found.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import itertools
 import sys
 

@@ -248,7 +248,7 @@ theorem coeffFn_smul (dom : Fin n ↪ F) (k : ℕ) (s : Finset (Fin n)) (c : F)
     (W : F[X]) :
     coeffFn dom k s (C c * W) = c * coeffFn dom k s W := by
   rw [coeffFn, coeffFn, show C c * W = c • W from by rw [smul_eq_C_mul],
-    smul_modByMonic, coeff_smul, smul_eq_mul]
+    smul_modByMonic, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
 
 /-- The functional commutes with finite sums. -/
 theorem coeffFn_finset_sum (dom : Fin n ↪ F) (k : ℕ) (s : Finset (Fin n))

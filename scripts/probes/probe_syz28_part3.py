@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """SYZ28 part 3: (a) analyze the single classification mismatch; (b) mca-filtered lift test."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_syz28_part3.py")
+
 import itertools, random
 from probe_syz28_d3_coplanar_crack import (rref_rank_nullbasis, dual_basis_cached, A_C_basis,
     deficiency, sum_excess)

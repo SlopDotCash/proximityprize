@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Check the sparse surface polar and the residual degree allocation at half rate."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from math import comb
 from probe_tangent_head_windows import BUDGET, N, surplus
 

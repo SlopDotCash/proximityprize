@@ -14,6 +14,12 @@ The script tests the lemma and records how often sigma(b) = b.  A rotation by ze
 by zeta^c; sigma(zeta^c b) = (-1)^c zeta^c sigma(b).
 usage: python3 check_onefull_sigma.py
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: check_onefull_sigma.py")
+
 import collections
 from fractions import Fraction
 from cb_lib import primitive_nth_root

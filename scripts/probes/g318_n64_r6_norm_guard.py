@@ -25,6 +25,12 @@ certificate, not a production n=2^30 theorem.
 """
 from __future__ import annotations
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: g318_n64_r6_norm_guard.py")
+
+
 from math import comb
 from pathlib import Path
 from tempfile import gettempdir

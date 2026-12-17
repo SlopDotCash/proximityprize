@@ -3,6 +3,12 @@
 sorry / admit / axiom / native_decide / ofReduceBool / implemented_by / extern / unsafe.
 Usage: closure_check.py ROOT Module.Name [Module.Name ...]
 """
+
+import sys as _sys
+
+if len(_sys.argv) < 2:
+    _sys.exit("usage: closure_check.py ROOT [START...]")
+
 import sys, re, os
 root = sys.argv[1]
 starts = sys.argv[2:]

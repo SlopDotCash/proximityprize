@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Check the saturated-neighbor and three-fiber counts at the first eighth-rate test."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 from itertools import combinations, product
 from math import ceil, comb, floor, prod

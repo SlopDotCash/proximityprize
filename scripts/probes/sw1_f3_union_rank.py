@@ -36,6 +36,12 @@ swept for n in {8,16,32}, k = n/2, t in the strip (k < t < 3n/4) and at t = 3n/4
 """
 from __future__ import annotations
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: sw1_f3_union_rank.py")
+
+
 import random
 import sys
 from itertools import combinations

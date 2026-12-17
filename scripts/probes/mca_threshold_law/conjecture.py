@@ -18,6 +18,12 @@ LP families (exact rational LP, head_lp.py), each at the largest admissible dyad
   L6   six cyclic Lagrange cubics on mu_8 (ratio 3/8 * 2^-a)
   L10  ten secants on five vertices of mu_8 (ratio 1/8 * 2^-a)
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: conjecture.py")
+
 from math import comb
 from functools import lru_cache
 from head_lp import first_failure_fast as first_failure, collinear_site, noncollinear_site_abstract

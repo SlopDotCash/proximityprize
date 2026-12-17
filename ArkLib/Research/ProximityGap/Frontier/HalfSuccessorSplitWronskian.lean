@@ -610,7 +610,7 @@ theorem card_mod_two_eq_fixed_of_involution {α : Type*} [DecidableEq α] (S : F
   classical
   -- Induct on `S.card` by peeling off either a fixed point or a 2-cycle `{x, τ x}`.
   induction hn : S.card using Nat.strong_induction_on generalizing S with
-  | h k ih =>
+  | ind k ih =>
     rcases S.eq_empty_or_nonempty with rfl | ⟨x, hx⟩
     · simp [← hn]
     · by_cases hfix : τ x = x

@@ -18,6 +18,12 @@ the note to the fourth digit):
     rho=1/8 : sigma*=0.553, 0.90244, delta=0.68094             (Johnson 0.64645)
     rho=1/16: sigma*=0.661, 0.87243, delta=0.78189             (Johnson 0.75000)
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 # rank/m^3 -> IR(beta,sigma) = int_0^1 dx int_0^{min(beta, x+sigma)} dy  min( min(1-x, y), min(x,y) - max(0, y-sigma) )
 # dim/(w m^3) -> IQ(beta,sigma) = int_0^beta min(y,sigma) (beta - y) dy
 # threshold: rho * IQ = IR  (rho = w/n).  Solve for beta, minimize over sigma.  Report A/sqrt(n w) = beta*sqrt(rho).

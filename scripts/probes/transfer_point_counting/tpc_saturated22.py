@@ -12,6 +12,12 @@ Method: prescribe the root pairs at 4 values of x (pair at x = 1 normalised to c
 rotating y), solve the 8 linear conditions on the 9 coefficients, check the remaining x.
 Usage: python3 tpc_saturated22.py N p
 """
+
+import sys as _sys
+
+if __name__ == "__main__" and (len(_sys.argv) != 3):
+    _sys.exit("usage: tpc_saturated22.py N P")
+
 import itertools
 import sys
 

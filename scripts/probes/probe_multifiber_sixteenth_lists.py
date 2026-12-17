@@ -4,6 +4,12 @@ Run with python3 -O scripts/probes/probe_multifiber_sixteenth_lists.py.
 The production census uses integer polynomial arithmetic on four small trees.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_multifiber_sixteenth_lists.py")
+
+
 from collections import Counter, defaultdict
 from functools import lru_cache
 from itertools import combinations

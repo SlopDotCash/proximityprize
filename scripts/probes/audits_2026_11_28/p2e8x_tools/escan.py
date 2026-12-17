@@ -3,6 +3,8 @@
 (comments and strings stripped). Usage: escan.py ROOT Module [Module ...]
 env LIST=1 prints module list."""
 import os, re, sys
+if len(sys.argv) < 3:
+    sys.exit("usage: escan.py ROOT Module [Module ...]")
 root = sys.argv[1]
 mods = sys.argv[2:]
 imp_re = re.compile(r'^\s*(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?([A-Za-z0-9_.«»]+)', re.M)
@@ -30,8 +32,26 @@ def strip_comments(s):
     return ''.join(out)
 def path_of(m):
     p = os.path.join(root, *m.split('.')) + '.lean'
-    return p if os.path.exists(p) else None
+    if not os.path.isfile(p):
+        return None
+    base = os.path.realpath(root)
+    if os.path.commonpath([base, os.path.realpath(p)]) != base:
+        sys.exit(f"module outside ROOT: {m}")
+    return p
+# Refuse a scan that cannot see anything: no modules, a missing root,
+# or a target module with no file all printed "total hits: 0" and
+# exited 0, indistinguishable from a clean audit.  Imported modules
+# may still be external; only the named targets must exist.  A target
+# with empty or dot-dot segments would also escape ROOT.
+if not os.path.isdir(root):
+    sys.exit(f"ROOT is not a directory: {root}")
+for m in mods:
+    if not re.fullmatch(r'[A-Za-z0-9_«»]+(\.[A-Za-z0-9_«»]+)*', m):
+        sys.exit(f"invalid module name: {m!r}")
+    if path_of(m) is None:
+        sys.exit(f"target module not found under ROOT: {m}")
 seen = {}
+texts = {}
 stack = list(mods)
 ext = set()
 while stack:
@@ -41,7 +61,11 @@ while stack:
     if p is None:
         ext.add(m); seen[m] = None; continue
     seen[m] = p
-    txt = strip_comments(open(p, encoding='utf-8').read())
+    try:
+        with open(p, encoding="utf-8") as source:
+            txt = texts[m] = strip_comments(source.read())
+    except (OSError, UnicodeError) as error:
+        sys.exit(f"cannot read {p}: {error}")
     for im in imp_re.findall(txt):
         stack.append(im)
 internal = {m: p for m, p in seen.items() if p}
@@ -49,7 +73,7 @@ print(f"internal modules: {len(internal)}; external: {len(ext)} pkgs {sorted(set
 tok = re.compile(r'\b(sorry|admit|native_decide|sorryAx|ofReduceBool|trustCompiler|implemented_by|extern|skipKernelTC)\b|^\s*(?:@\[[^\]]*\]\s*)?(?:noncomputable\s+|private\s+|protected\s+)*axiom\b|\bunsafe\s+def\b|^\s*opaque\b|set_option\s+debug', re.M)
 hits = 0
 for m, p in sorted(internal.items()):
-    txt = strip_comments(open(p, encoding='utf-8').read())
+    txt = texts[m]
     lines = txt.splitlines()
     for lm in tok.finditer(txt):
         line = txt.count('\n', 0, lm.start()) + 1

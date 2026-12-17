@@ -37,7 +37,7 @@ theorem prod_X_sub_C_univ_eq_pow_card_sub :
     monic_X_pow_sub (by rw [degree_X]; exact_mod_cast h1)
   have hsplits : Splits (X ^ Fintype.card F - X : F[X]) := by
     rw [splits_iff_card_roots, FiniteField.roots_X_pow_card_sub_X,
-      FiniteField.X_pow_card_sub_X_natDegree_eq _ h1, ← Finset.card_def, Finset.card_univ]
+      Polynomial.natDegree_X_pow_sub_X h1, ← Finset.card_def, Finset.card_univ]
   have hprod := hsplits.eq_prod_roots_of_monic hmonic
   rw [FiniteField.roots_X_pow_card_sub_X] at hprod
   rw [hprod]

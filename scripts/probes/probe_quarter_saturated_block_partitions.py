@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Test the minor relation for six consecutive balanced strata on the second prime."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from functools import lru_cache
 from itertools import combinations, permutations, product
 from math import comb, prod

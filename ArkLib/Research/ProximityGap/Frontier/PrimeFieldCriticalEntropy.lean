@@ -96,6 +96,7 @@ theorem two_finite {n k : ℕ} (big : 2^128≤k+1) (h : k+1<n)
   · exact radius_one E (by omega) (by simpa only [mul_comm] using
       (size (Nat.mul_pos (by decide : 0<2^128) apos)).1.le)
 
+set_option maxRecDepth 4096 in
 /-- The fields at opposite sides of the finite budget have identical limiting
 normalized logarithms, but for every pair of embeddings their operational
 radii exhibit the two different limits at any interior limiting rate. -/

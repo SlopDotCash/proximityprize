@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Check the sharp four-site example and the finite-field counting certificates."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
+
 from math import comb
 
 P1 = 365375409332725729550921208179070755120141565953

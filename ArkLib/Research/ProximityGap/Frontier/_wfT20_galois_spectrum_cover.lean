@@ -114,7 +114,7 @@ valuation is `v₂(1) = 0`. Modelling `ν(p) = padicValNat 2 (ord(p mod n))`, th
 theorem twoPart_frobenius_eq_one (ordp : ℕ) (hord : ordp = 1) :
     2 ^ (padicValNat 2 ordp) = 1 := by
   subst hord
-  simp [padicValNat_one_right]
+  simp [Nat.padicValNat_def]
 
 /-! ## Part 2 — the threshold `ν(p) ≥ log₂ log(p/n)` defines the EMPTY prize-prime set -/
 
@@ -126,7 +126,7 @@ theorem prize_primes_meeting_threshold_is_empty
     (ordp : ℕ) (hord : ordp = 1) (T : ℕ) (hT : 1 ≤ T) :
     ¬ (T ≤ padicValNat 2 ordp) := by
   subst hord
-  simp only [padicValNat_one_right]
+  simp only [Nat.padicValNat_def, multiplicity_one_right]
   omega
 
 /-- **Quantitative form at the prize scale.** With `T = 6` (the value forced at `n = 2^30`, since

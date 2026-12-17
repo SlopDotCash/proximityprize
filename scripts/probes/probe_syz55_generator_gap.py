@@ -45,6 +45,12 @@ SCOPE CAVEATS (do not cite (2) as an exhaustive census):
     convention (|T| = n - 3a), see `probe_syz52_witness_lift.py`.
   * None of this is a bad-scalar or prize counterexample, nor a proof of the large-field floor.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_syz55_generator_gap.py")
+
 import itertools, random, sys, os, collections
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

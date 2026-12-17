@@ -12,13 +12,14 @@ import argparse
 from collections import defaultdict
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
 
 from extract_downstream_extensions import (
-    DECL_KINDS, MODIFIERS, lexical_mask, normalize_command, normalize_name,
-    parse_commands,
+    DECL_KINDS, MODIFIERS, lexical_mask, name_components, normalize_command,
+    normalize_name, parse_commands,
 )
 
 
@@ -96,7 +97,7 @@ def public_declarations(source: str) -> list[dict]:
         if command.kind == "namespace":
             # `_root_` after `namespace` is a literal component (see
             # parse_commands); only declaration names escape via `_root_.`.
-            parts = (command.name or "").split(".")
+            parts = name_components(command.name)
             frame = False if command.private else visibility[-1][2] or is_public
             visibility.extend(("namespace", normalize_name(part), frame)
                               for part in parts)
@@ -106,7 +107,7 @@ def public_declarations(source: str) -> list[dict]:
             # so `end Baz` / `end Bar` each pop one visibility frame.
             visibility.extend(
                 ("section", normalize_name(part), frame)
-                for part in (command.name or "").split("."))
+                for part in name_components(command.name))
         elif command.kind == "mutual":
             # A `mutual ... end` block is a scope of its own; its bare `end`
             # must pop this frame, not the enclosing namespace/section.
@@ -128,7 +129,7 @@ def public_declarations(source: str) -> list[dict]:
 def audit(root: Path = ROOT, limit: int = 50) -> dict:
     paths = subprocess.check_output(
         ["git", "ls-files", "-z", "--", *SOURCE_ROOTS], cwd=root,
-    ).decode().split("\0")
+    ).decode(errors="surrogateescape").split("\0")
     owners = defaultdict(list)
     failures = []
     inventory = hashlib.sha256()
@@ -147,7 +148,8 @@ def audit(root: Path = ROOT, limit: int = 50) -> dict:
             continue
         source = file.read_bytes()
         source_count += 1
-        inventory.update(path.encode() + b"\0" + hashlib.sha256(source).digest())
+        inventory.update(path.encode(errors="surrogateescape") + b"\0"
+                         + hashlib.sha256(source).digest())
         try:
             records = public_declarations(source.decode())
         except (ValueError, UnicodeError) as error:
@@ -182,13 +184,54 @@ def main() -> int:
     args = parser.parse_args()
     if args.limit < 1:
         parser.error("--limit must be positive")
+    if args.output:
+        # Refuse before auditing: writing the report over a tracked
+        # Lean source destroys the file the audit just read, and a
+        # missing parent directory tracebacked only after the audit.
+        try:
+            resolved = args.output.resolve()
+            if (resolved.suffix.casefold() == ".lean"
+                    or any(resolved.is_relative_to((ROOT / root).resolve())
+                           for root in SOURCE_ROOTS)):
+                parser.error(f"--output must not overwrite a source file: {args.output}")
+            if not args.output.parent.is_dir():
+                parser.error(f"--output parent is not a directory: {args.output}")
+            if args.output.is_symlink() or (resolved.exists() and (
+                    not resolved.is_file() or resolved.stat().st_nlink > 1)):
+                parser.error(f"--output must be a regular file without aliases: {args.output}")
+            # The .lean/ArkLib check above only protects Lean sources:
+            # --output could still name any other tracked file (this
+            # script itself, lakefile.toml, a tracked JSON manifest)
+            # and the report would overwrite it after the audit. Refuse
+            # every tracked in-repo target except the documented
+            # snapshot this audit exists to refresh; new/untracked and
+            # out-of-repo outputs stay allowed.
+            root = ROOT.resolve()
+            snapshot = root / "scripts/integration/public-declaration-audit.json"
+            if resolved.is_relative_to(root) and resolved != snapshot:
+                relative = resolved.relative_to(root).as_posix()
+                tracked = subprocess.run(
+                    ["git", "ls-files", "--error-unmatch", "--", relative],
+                    cwd=ROOT, capture_output=True, check=False)
+                if tracked.returncode == 0:
+                    parser.error(
+                        f"--output must not overwrite a tracked file: {args.output}")
+                if tracked.returncode != 1:
+                    raise OSError(
+                        "cannot tell whether --output is tracked: "
+                        + tracked.stderr.decode(errors="replace").strip())
+            if not (os.access(resolved, os.W_OK) if resolved.exists()
+                    else os.access(resolved.parent, os.W_OK | os.X_OK)):
+                parser.error(f"--output is not writable: {args.output}")
+        except (OSError, RuntimeError) as error:
+            parser.error(f"invalid --output {args.output}: {error}")
     report = audit(limit=args.limit)
     if args.output:
-        args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+        args.output.write_text(json.dumps(report, ensure_ascii=True, indent=2) + "\n")
     print(f"Public declaration audit: {report['public_named_records']} records; "
           f"{report['duplicate_names']} repeated names; {report['parse_failure_count']} parse failures")
     if not args.output:
-        print(json.dumps(report, ensure_ascii=False, indent=2))
+        print(json.dumps(report, ensure_ascii=True, indent=2))
     return int(bool(report["duplicate_names"] or report["parse_failure_count"]))
 
 

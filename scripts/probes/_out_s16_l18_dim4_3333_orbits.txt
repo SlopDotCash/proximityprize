@@ -1,0 +1,9 @@
+# s16_l18_dim4_3333_orbits.py on the marked outputs of s16_l18_dim4_3333.c
+n = 16: 7500 marked quadruples outside the common-product class
+  class dep: 1680 marked quadruples, 72 with a dihedral symmetry, 23 orbits under x -> u x + c (u odd); stabiliser sizes {1: 13, 2: 8, 4: 2}; marked quadruples inside mu_(n/2): 0
+  class ab: 60 marked quadruples, 12 with a dihedral symmetry, 2 orbits under x -> u x + c (u odd); stabiliser sizes {2: 1, 8: 1}; marked quadruples inside mu_(n/2): 0
+  class abcd: 5760 marked quadruples, 48 with a dihedral symmetry, 69 orbits under x -> u x + c (u odd); stabiliser sizes {1: 51, 2: 18}; marked quadruples inside mu_(n/2): 0
+n = 32: 4527972 marked quadruples outside the common-product class
+  class dep: 1275120 marked quadruples, 792 with a dihedral symmetry, 7320 orbits under x -> u x + c (u odd); stabiliser sizes {1: 5973, 2: 1327, 4: 18, 8: 2}; marked quadruples inside mu_(n/2): 1680
+  class ab: 24948 marked quadruples, 180 with a dihedral symmetry, 208 orbits under x -> u x + c (u odd); stabiliser sizes {1: 65, 2: 119, 4: 20, 8: 3, 16: 1}; marked quadruples inside mu_(n/2): 60
+  class abcd: 3227904 marked quadruples, 480 with a dihedral symmetry, 18494 orbits under x -> u x + c (u odd); stabiliser sizes {1: 15170, 2: 3244, 4: 80}; marked quadruples inside mu_(n/2): 5760

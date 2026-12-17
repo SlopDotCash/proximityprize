@@ -11,6 +11,11 @@ pair {64, 192} contributes 192 only.  Checks on random members:
       parity of #{j in T : j >= 128} and the d-vector lists, for each sibling block pair, all
       internal sibling differences (non-forced) of both blocks and the root difference.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import random
 
 p = 12289

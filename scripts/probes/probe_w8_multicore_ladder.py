@@ -30,6 +30,11 @@ Parts:
      3*(e+1) >= n + 2m, attained at e = 357913941 (m = 1).
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import itertools
 import random
 

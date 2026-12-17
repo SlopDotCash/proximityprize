@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Test literal fresh-site witnesses and report the production error ceilings."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_many_head_locator_attack.py")
+
+
 from random import Random
 
 

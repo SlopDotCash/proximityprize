@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Exact identities over Q[n] modulo the degree-ten determinant factor."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from math import comb
 
 import sympy as sp

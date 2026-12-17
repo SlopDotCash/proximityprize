@@ -74,6 +74,8 @@ def next_error(w, prims, comps, hdiv):
 
 
 if __name__ == '__main__':
+    if sys.argv[1:] not in ([], ['--next']):
+        sys.exit('usage: final_windows.py [--next]')
     if len(sys.argv) > 1 and sys.argv[1] == '--next':
         for w, hdiv, chk in ((QUARTER, 48, check_window),
                              (HALF_ANCHORED, 256, check_window_anchored)):

@@ -10,6 +10,8 @@ Columns: partition support with b1+2b2+3b3 <= W, total jet degree t <= v, x + D 
 D large and L = D (v+1) so that x ranges freely up to the block limit (x < m + something).
 """
 import sys, itertools
+if __name__ == "__main__" and len(sys.argv) > 1:
+    sys.exit("usage: exact_block_rank.py")
 from math import factorial
 from collections import defaultdict
 from fo4core import blockBudget
@@ -84,7 +86,7 @@ def exact_rank(m, W, v):
         total += rank_mod(list(rowidx), cols, entries)
     return total
 
-print("command: python3 " + " ".join([__import__("os").path.basename(sys.argv[0])] + sys.argv[1:]))
+print("command: python3 exact_block_rank.py")
 print("rank_p = rank modulo the prime 2^61-1, block by block; rank_p <= rank over Q <= blockBudget")
 for (m, W, v) in [(4, 3, 4), (6, 4, 6), (8, 5, 8), (10, 6, 10)]:
     er = exact_rank(m, W, v)

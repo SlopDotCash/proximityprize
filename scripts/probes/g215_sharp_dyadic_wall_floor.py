@@ -21,6 +21,12 @@ Certificate checks raise explicitly, so they stay active under ``python -O`` /
 ``PYTHONOPTIMIZE``.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
+
 
 def require(condition, detail):
     """Certificate checks must survive python -O and PYTHONOPTIMIZE."""

@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Verify the quarter-rate outsider bounds and local charges."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from itertools import combinations, product
 from math import comb
 

@@ -160,7 +160,7 @@ theorem block_bound {m : ℕ} (S : Fin m → Finset I) (w t s a L : ℕ) (ha : a
     · exact fun i hi => (mem_filter.mp hi).2
     · intro i hi
       have hpartition := card_union_add_card_inter (S i ∩ R) (S i ∩ Rᶜ)
-      have hu : (S i ∩ R) ∪ (S i ∩ Rᶜ) = S i := by ext; simp; tauto
+      have hu : (S i ∩ R) ∪ (S i ∩ Rᶜ) = S i := by ext; simp
       have hd : (S i ∩ R) ∩ (S i ∩ Rᶜ) = ∅ := by ext; simp; tauto
       rw [hu, hd, card_empty, ht i] at hpartition
       have ha' : (S i ∩ R).card = a := (mem_filter.mp hi).2

@@ -222,7 +222,7 @@ theorem fiber_count {F : Type*} [Field F] [DecidableEq F] {g : F} {s m : ℕ}
   have fiber_le : ∀ a : F, (H.filter (fun x => x ^ m = a)).card ≤ m := by
     intro a
     have hp : (X ^ m - C a : F[X]) ≠ 0 := X_pow_sub_C_ne_zero (by omega) a
-    have hdeg : (X ^ m - C a : F[X]).natDegree = m := natDegree_X_pow_sub_C
+    have hdeg : (X ^ m - C a : F[X]).natDegree = m := natDegree_X_pow_sub_C a
     have hsub : H.filter (fun x => x ^ m = a) ⊆ (X ^ m - C a : F[X]).roots.toFinset := by
       intro x hx
       rw [Finset.mem_filter] at hx

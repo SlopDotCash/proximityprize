@@ -9,6 +9,11 @@
 Like the Lean module, part 2 is arithmetic on the numbers that the written Wronskian /
 adjunction argument produces; it does not construct or test any pencil, cover or MCA event.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import math
 import random
 from fractions import Fraction

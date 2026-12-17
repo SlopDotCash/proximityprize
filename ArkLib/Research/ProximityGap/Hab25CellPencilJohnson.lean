@@ -211,7 +211,8 @@ theorem cell_improvement_of_pinning_package [Fintype F₀] [DecidableEq F₀]
     obtain ⟨d, hdP⟩ := hdec z hz
     have hcap : AffineCaptured domain k δ u z (v₀', v₁') :=
       d.affineCaptured (by rw [hdP]; exact hpencil z hz)
-    exact affineCaptured_improve hd0 hd1 hcap
+    exact affineCaptured_improve (domain := domain) (k := k) (δ := δ)
+      (u := u) (γ := z) (ab := (v₀', v₁')) hd0 hd1 hcap
   · exact Or.inl (le_trans (by omega) hT)
 
 /-- **The section link**: cell divisibility + irreducibility + the surface divisibility

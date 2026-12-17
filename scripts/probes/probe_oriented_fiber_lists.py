@@ -22,6 +22,12 @@ interleaving width. The output bounds first failure from above.
 Run with python3 scripts/probes/probe_oriented_fiber_lists.py.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_oriented_fiber_lists.py")
+
+
 from functools import lru_cache
 from itertools import combinations, product
 from math import prod

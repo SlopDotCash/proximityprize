@@ -1,5 +1,11 @@
 """Fast pass over penc output: canonical classes, ramification, case, Galois-transport set T,
 primes containing nu_+ (no norms).  Prints classes with T != {1,-1} in full."""
+
+import sys as _sys
+
+if len(_sys.argv) < 5 or (__name__ == "__main__" and len(_sys.argv) > 5):
+    _sys.exit("usage: analyze_T.py N D P FN")
+
 import sys
 from collections import Counter
 from common import *

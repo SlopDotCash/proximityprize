@@ -30,6 +30,12 @@ reduces V to lowest terms and checks:
 All arithmetic is exact in F_p.  Checks are explicit calls, so the script
 also runs under `python3 -O`.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import random
 
 P = 10007

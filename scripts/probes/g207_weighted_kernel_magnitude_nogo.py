@@ -7,6 +7,12 @@ statements are compiled out by `python -O` / `-OO`, so a broken cell would
 otherwise print wrong constants with exit 0. The headline inequalities and
 injectivity flags are likewise required, not merely printed.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 import math
 from fractions import Fraction
 

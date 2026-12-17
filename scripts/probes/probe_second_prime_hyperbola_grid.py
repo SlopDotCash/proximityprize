@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Check the six hyperbola heads, their nine equality fibers and the half-rate count."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from itertools import combinations
 from math import comb
 

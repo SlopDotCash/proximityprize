@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Exact section and head counts at half rate on the second production prime."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 from math import isqrt
 

@@ -247,9 +247,7 @@ private theorem oddSet_nonempty_of_not_allEven {n : ℕ} {a : Fin n → F}
       Odd (Finset.univ.filter fun i : Fin n => a i = u).card).Nonempty := by
   unfold IsAllEvenTuple at hna
   push Not at hna
-  obtain ⟨u, hu⟩ := hna
-  have hodd : Odd (Finset.univ.filter fun i : Fin n => a i = u).card :=
-    Nat.not_even_iff_odd.mp hu
+  obtain ⟨u, hodd⟩ := hna
   have hpos : 0 < (Finset.univ.filter fun i : Fin n => a i = u).card := by
     rcases hodd with ⟨k, hk⟩; omega
   obtain ⟨i, hi⟩ := Finset.card_pos.mp hpos

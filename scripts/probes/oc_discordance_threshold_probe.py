@@ -19,6 +19,12 @@ We compute rho_r = A_r / sqrt(centeredW * centeredR_r) for every prime and
 tabulate min(|rho5|,|rho6|) split by concordant/discordant.
 """
 from __future__ import annotations
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: oc_discordance_threshold_probe.py")
+
 import math, numpy as np
 
 def factor(n):

@@ -22,7 +22,14 @@ class MetadataError(ValueError):
 
 
 def _optional_string(value: str | None) -> str | None:
-    return value if value else None
+    # A whitespace-only value (a blank CI variable padded with spaces) is
+    # the absent spelling too: keeping " " as a cache key or image name
+    # recorded an attribution value no writer produces and the report
+    # renders as a blank. Surrounding whitespace is likewise never part
+    # of these values, so strip it rather than recording it.
+    if not value:
+        return None
+    return value.strip() or None
 
 
 def _optional_sha(value: str | None, field: str) -> str | None:
@@ -37,7 +44,8 @@ def _optional_sha(value: str | None, field: str) -> str | None:
 
 
 def _parse_optional_bool(value: str | None) -> bool | None:
-    if not value:
+    value = _optional_string(value)
+    if value is None:
         return None
     lowered = value.lower()
     if lowered == "true":
@@ -58,6 +66,11 @@ def _positive_int(value: str | int | None, field: str, *, optional: bool = False
     # handlers.
     if isinstance(value, bool) or isinstance(value, float):
         raise MetadataError(f"{field} must be a positive integer")
+    # `int()` also accepts spellings no writer here produces -- underscore
+    # separators (`1_000`), a leading `+`, surrounding whitespace, and
+    # non-ASCII decimal digits -- silently rewriting the recorded value.
+    if isinstance(value, str) and not re.fullmatch(r"[0-9]+", value):
+        raise MetadataError(f"{field} must be a positive integer")
     try:
         parsed = int(value)  # type: ignore[arg-type]
     except (TypeError, ValueError, OverflowError) as error:
@@ -70,7 +83,10 @@ def _positive_int(value: str | int | None, field: str, *, optional: bool = False
 def _string(value: Any, field: str, *, optional: bool = False) -> str | None:
     if value is None and optional:
         return None
-    if not isinstance(value, str) or not value:
+    # Whitespace-only is empty for these fields: " " as the event, ref or
+    # runner OS passed validation and rendered as a blank attribution,
+    # and a padded value (" push") is a spelling no writer produces.
+    if not isinstance(value, str) or not value or value != value.strip():
         raise MetadataError(f"{field} must be a non-empty string")
     return value
 
@@ -94,7 +110,13 @@ def _require_keys(mapping: dict[str, Any], section: str, keys: tuple[str, ...]) 
 
 
 def _checkout_sha() -> str:
-    supplied = os.environ.get("BUILD_TIMING_CHECKOUT_SHA")
+    # A whitespace-only value is the absent spelling too (see
+    # _optional_string): the empty string already falls back to
+    # `git rev-parse HEAD`, but " " was truthy, so it suppressed the
+    # fallback and _optional_sha then normalised it to None -- the
+    # artifact lost its checkout attribution to a blank CI variable
+    # instead of recording the commit that was actually checked out.
+    supplied = _optional_string(os.environ.get("BUILD_TIMING_CHECKOUT_SHA"))
     if supplied:
         return supplied
     return subprocess.run(
@@ -176,9 +198,12 @@ def validate_metadata(value: Any) -> dict[str, Any]:
     run["id"] = _positive_int(run.get("id"), "run.id")
     run["attempt"] = _positive_int(run.get("attempt"), "run.attempt")
     _string(run.get("event"), "run.event")
-    _optional_sha(git.get("head_sha"), "git.head_sha")
-    _optional_sha(git.get("checkout_sha"), "git.checkout_sha")
-    _optional_sha(git.get("base_sha"), "git.base_sha")
+    # Assign the normalised value: an empty-string SHA is the absent
+    # spelling _optional_sha maps to None, and discarding the result let
+    # "" pass validation still carrying a value no writer produces.
+    git["head_sha"] = _optional_sha(git.get("head_sha"), "git.head_sha")
+    git["checkout_sha"] = _optional_sha(git.get("checkout_sha"), "git.checkout_sha")
+    git["base_sha"] = _optional_sha(git.get("base_sha"), "git.base_sha")
     _string(git.get("ref"), "git.ref")
 
     manifest_hash = _string(
@@ -203,19 +228,55 @@ def validate_metadata(value: Any) -> dict[str, Any]:
     return root
 
 
+def _no_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Build a JSON object, rejecting duplicate keys instead of keeping the last.
+
+    Plain `json.loads` keeps the last duplicate silently, so an artifact
+    carrying two `schema_version` or `git.head_sha` values validated (and
+    was attributed by the report) as whichever happened to come last.
+    The writer never emits duplicates; `scripts/kb/check_generated.py`
+    and the downstream-import remap reject them the same way.
+    """
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise MetadataError(f"duplicate key {key!r} in timing metadata")
+        result[key] = value
+    return result
+
+
 def load_metadata(path: pathlib.Path) -> dict[str, Any]:
     try:
-        value = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        value = json.loads(path.read_text(encoding="utf-8"),
+                           object_pairs_hook=_no_duplicate_keys)
+    except (OSError, UnicodeDecodeError, ValueError, RecursionError) as error:
         # A non-UTF-8 artifact is malformed metadata like a JSON syntax
         # error: the report catches MetadataError to print its attribution
-        # note, so a raw UnicodeDecodeError would crash it instead.
+        # note, so a raw UnicodeDecodeError would crash it instead. Deeply
+        # nested JSON likewise raises RecursionError from the decoder, not
+        # JSONDecodeError, and an integer over the digit limit raises plain
+        # ValueError; both must take the same malformed-artifact path.
         raise MetadataError(f"cannot read timing metadata: {error}") from error
     return validate_metadata(value)
 
 
 def write_metadata(path: pathlib.Path) -> None:
     metadata = build_metadata()
+    # Refuse an output that is not a plain file of its own: a FIFO blocks
+    # write_text forever, a symlink or hard link writes through to some
+    # other file, and the manifest path itself would replace
+    # lake-manifest.json with the metadata that merely hashes it. A Lean
+    # source is a plain unlinked file, so it needs its own refusal: the
+    # metadata JSON would overwrite the source it merely times.
+    manifest_path = pathlib.Path(
+        os.environ.get("BUILD_TIMING_MANIFEST", "lake-manifest.json"))
+    if path.suffix.casefold() == ".lean" or path.is_symlink() or (
+            path.exists() and (
+                not path.is_file() or path.stat().st_nlink > 1
+                or (manifest_path.exists()
+                    and path.samefile(manifest_path)))):
+        raise MetadataError(
+            f"timing metadata output must be a separate regular file: {path}")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 

@@ -5,7 +5,12 @@ Usage: inv_anchored_search.py n k r restarts seed"""
 import sys, random
 import numpy as np
 from inv_census_lib import Census
-n, k, r, restarts, seed = map(int, sys.argv[1:6])
+if len(sys.argv) != 6:
+    sys.exit("usage: inv_anchored_search.py n k r restarts seed")
+try:
+    n, k, r, restarts, seed = map(int, sys.argv[1:6])
+except ValueError:
+    sys.exit("usage: inv_anchored_search.py n k r restarts seed")
 C = Census(n, k); P = C.p; t = k + r
 rng = random.Random(seed)
 # product centres for every product value; keep the class-maximising one(s)

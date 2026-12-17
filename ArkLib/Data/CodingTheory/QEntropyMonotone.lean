@@ -9,7 +9,7 @@ import ArkLib.Data.CodingTheory.Basic.Entropy
 /-!
 # Monotonicity of the q-ary entropy `qEntropy` below capacity
 
-The canonical entropy module owns strict monotonicity, positivity and the bound by one.
+The canonical entropy module owns monotonicity, positivity and the bound by one.
 This downstream module derives non-strict comparisons and floor-radius estimates from those
 facts. In particular, replacing a radius by `⌊δ * n⌋ / n` cannot increase entropy below
 capacity. The canonical `qEntropy_le_one` applies on all of `[0, 1]`, so no separate
@@ -21,11 +21,6 @@ namespace CodingTheory
 open Real
 
 variable {q : ℕ}
-
-/-- **`qEntropy q` is monotone on `[0, 1 − 1/q]`** (non-strict corollary). -/
-theorem qEntropy_monotoneOn (hq : 2 ≤ q) :
-    MonotoneOn (qEntropy q) (Set.Icc 0 (1 - 1 / (q : ℝ))) :=
-  (qEntropy_strictMonoOn hq).monotoneOn
 
 /-- **`qEntropy` comparison below capacity.** For `0 ≤ x ≤ y ≤ 1 − 1/q`, `H_q(x) ≤ H_q(y)`. -/
 theorem qEntropy_le_qEntropy_of_le (hq : 2 ≤ q) {x y : ℝ}

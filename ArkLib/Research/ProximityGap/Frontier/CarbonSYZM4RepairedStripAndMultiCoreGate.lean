@@ -453,7 +453,7 @@ theorem finrank_multiCoreGlued_quotient_le {F : Type} [Field F] [DecidableEq F]
     have hp_all : ∀ (n : ℕ) (hn : n < D + 1), p_of w ⟨n, hn⟩ = p_of w 0 := by
       intro n
       induction n using Nat.strong_induction_on with
-      | h n ih =>
+      | ind n ih =>
         intro hn
         rcases n with _ | j'
         · rfl

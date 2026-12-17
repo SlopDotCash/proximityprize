@@ -56,7 +56,7 @@ theorem card_le_of_subset_biUnion_roots {F : Type} [Field F] [DecidableEq F]
 `∑ j : Fin L, C (a j) * X ^ (j : ℕ)` is `a k`. -/
 private lemma coeff_eFamily {F : Type} [Semiring F] {L : ℕ} (a : Fin L → F) (k : Fin L) :
     (∑ j : Fin L, Polynomial.C (a j) * Polynomial.X ^ (j : ℕ)).coeff (k : ℕ) = a k := by
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   rw [Finset.sum_eq_single k]
   · simp [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]
   · intro b _ hbk
@@ -91,7 +91,7 @@ theorem card_le_of_eFamily {F : Type} [Field F] [DecidableEq F] [Fintype F]
     obtain ⟨k, hk⟩ := hi
     intro habs
     apply hk
-    have h := congrArg (fun p => Polynomial.coeff p (k : ℕ)) habs
+    have h := congrArg (fun p => AddMonoidAlgebra.coeff p (k : ℕ)) habs
     simp only [Polynomial.coeff_zero] at h
     rw [coeff_eFamily (fun j => e j i) k] at h
     exact h
@@ -99,7 +99,7 @@ theorem card_le_of_eFamily {F : Type} [Field F] [DecidableEq F] [Fintype F]
     intro γ hγ
     obtain ⟨i, hik, hsum⟩ := hG γ hγ
     refine ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hik⟩, ?_⟩
-    rw [Polynomial.IsRoot, Polynomial.eval_finset_sum, ← hsum]
+    rw [Polynomial.IsRoot, Polynomial.eval_finsetSum, ← hsum]
     exact Finset.sum_congr rfl (fun j _ => by
       rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]; ring)
 

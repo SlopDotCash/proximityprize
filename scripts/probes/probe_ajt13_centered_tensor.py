@@ -20,6 +20,11 @@ have no certified error bounds and are separate from the exact rational cells.
 
 from __future__ import annotations
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import cmath
 from fractions import Fraction
 from math import comb, pi, sqrt, log

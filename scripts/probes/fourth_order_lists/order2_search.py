@@ -5,7 +5,10 @@ Prints, for each m, the best W and the least A, the list bound, and the kernel b
 sum_{t<=v} (W+m-t)_+.
 Usage: order2_search.py RATE BUDGET MODE M1,M2,... [WFRAC_LO WFRAC_HI]
 """
-import sys, time
+import sys
+if __name__ == "__main__" and len(sys.argv) not in (5, 6, 7):
+    sys.exit("usage: order2_search.py RATE BUDGET MODE M1,M2,... [WFRAC_LO WFRAC_HI]")
+import time
 from fractions import Fraction as Fr
 from fo4core import n, BUDGETS, tsub, Prefix, block_rows, dsip, common, tiered
 
@@ -27,11 +30,19 @@ def least_A2(k, m, W, B, P, vmax, mode):
     return best
 
 if __name__ == "__main__":
+    try:
+        den = int(sys.argv[1]); bkey = sys.argv[2]; mode = sys.argv[3]
+        ms = [int(x) for x in sys.argv[4].split(',')]
+        wlo = float(sys.argv[5]) if len(sys.argv) > 5 else 0.30
+        whi = float(sys.argv[6]) if len(sys.argv) > 6 else 0.60
+        if (den not in (2, 4, 8, 16) or bkey not in BUDGETS
+                or mode not in ("common", "tiered") or any(m < 1 for m in ms)
+                or not (0 <= wlo <= whi < float("inf"))
+                or any(int(whi * m) < max(1, int(wlo * m)) for m in ms)):
+            raise ValueError
+    except (ValueError, OverflowError):
+        sys.exit("usage: order2_search.py RATE BUDGET MODE M1,M2,... [WFRAC_LO WFRAC_HI]")
     print("command: python3 " + " ".join([__import__("os").path.basename(sys.argv[0])] + sys.argv[1:]))
-    den = int(sys.argv[1]); bkey = sys.argv[2]; mode = sys.argv[3]
-    ms = [int(x) for x in sys.argv[4].split(',')]
-    wlo = float(sys.argv[5]) if len(sys.argv) > 5 else 0.30
-    whi = float(sys.argv[6]) if len(sys.argv) > 6 else 0.60
     k = n // den; B = BUDGETS[bkey]
     afrac = {2: 0.70, 4: 0.48, 8: 0.33, 16: 0.23}[den]
     for m in ms:

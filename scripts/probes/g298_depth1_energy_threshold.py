@@ -26,6 +26,12 @@ Reproduces, with pure integer arithmetic (no floats in the load-bearing checks):
 
 Hard SystemExit(1) on any violation.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 import itertools
 import sys
 

@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Adaptive and exterior-word certificates for four named low-rate budgets."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_low_rate_named_adaptive_cofactors.py")
+
+
 from fractions import Fraction as F
 
 from probe_joint_list_contact_boards import adaptive_interval, linear

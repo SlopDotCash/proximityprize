@@ -70,7 +70,7 @@ lemma gapPoly_natDegree_le {L : ℕ} (d : Fin L → ι₀ → F₀) (x : ι₀) 
 lemma gapPoly_coeff {L : ℕ} (d : Fin L → ι₀ → F₀) (x : ι₀) (j₀ : Fin L) :
     (gapPoly d x).coeff (j₀ : ℕ) = d j₀ x := by
   unfold gapPoly
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   rw [Finset.sum_eq_single j₀]
   · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_pos rfl, mul_one]
   · intro j _ hne
@@ -91,7 +91,7 @@ lemma gapPoly_ne_zero {L : ℕ} {d : Fin L → ι₀ → F₀} {x : ι₀}
 lemma gapPoly_eval {L : ℕ} (d : Fin L → ι₀ → F₀) (x : ι₀) (z : F₀) :
     (gapPoly d x).eval z = curveGap d z x := by
   unfold gapPoly curveGap
-  rw [Polynomial.eval_finset_sum]
+  rw [Polynomial.eval_finsetSum]
   exact Finset.sum_congr rfl fun j _ => by
     rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X,
       mul_comm]
@@ -187,7 +187,7 @@ theorem curveCaptured_improve {L : ℕ} {domain : ι₀ ↪ F₀} {k : ℕ} {δ 
   · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, ⟨j₀, sub_ne_zero_of_ne hj₀⟩⟩
   · -- the fold agreement at `x` makes the gap vanish
     have h := hagree x hxS
-    rw [Polynomial.eval_finset_sum] at h
+    rw [Polynomial.eval_finsetSum] at h
     unfold curveGap
     have hexp : ∀ j : Fin L,
         γ ^ (j : ℕ) * ((a j).eval (domain x) - u j x) =

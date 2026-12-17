@@ -79,7 +79,7 @@ theorem pencil_unique_of_large_agreement
   have hD0 : D = 0 := eq_zero_of_eval_zero_on_card_gt (lt_of_le_of_lt hdegD hA) hDeval
   -- Read off the `X^b` coefficient: `α - α' = 0`.
   have hα : α = α' := by
-    have h := congrArg (fun p => Polynomial.coeff p b) hD0
+    have h := congrArg (fun p => AddMonoidAlgebra.coeff p b) hD0
     rw [hD] at h
     simp only [coeff_sub, coeff_C_mul, coeff_X_pow,
       coeff_eq_zero_of_natDegree_lt hgdeg, coeff_zero, if_true, mul_one, sub_zero] at h

@@ -12,12 +12,23 @@ import os
 import sys
 
 here = os.path.dirname(os.path.abspath(__file__))
-pmin = int(sys.argv[1]) if len(sys.argv) > 1 else 577
+# Extra arguments were silently dropped and a non-numeric pmin
+# tracebacked; refuse both before reading the census.
+if len(sys.argv) > 2:
+    sys.exit("usage: accident_symmetry.py [pmin]")
+try:
+    pmin = int(sys.argv[1]) if len(sys.argv) > 1 else 577
+except ValueError:
+    sys.exit(f"pmin must be an integer, got {sys.argv[1]!r}")
 n = 32
 rows = []
 _census = os.path.join(here, "census_32_6.jsonl")
 _opener = (lambda: open(_census)) if os.path.exists(_census) else (lambda: __import__("gzip").open(_census + ".gz", "rt"))
-for line in _opener():
+try:
+    _lines = _opener()
+except OSError as error:
+    sys.exit(f"cannot read census {_census}: {error}")
+for line in _lines:
     r = json.loads(line)
     if r["p"] < pmin:
         continue

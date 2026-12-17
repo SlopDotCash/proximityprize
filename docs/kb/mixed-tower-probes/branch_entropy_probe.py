@@ -1,3 +1,7 @@
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(allow_abbrev=False).parse_args()
 import itertools, random, math
 # n=16 domain mu_16 in F_97; k=3 (29791 codewords); deep lists at agreement a = k+t
 p=97; n=16

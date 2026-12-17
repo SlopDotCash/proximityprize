@@ -138,7 +138,8 @@ theorem descend (T : Finset F) (hT : ∀ z ∈ T, -z ∈ T) (hc : Even T.card)
       _ = ∏ z ∈ T, ((-1 : F[X]) * (X - C (-z))) := by
         apply prod_congr rfl
         intro z _
-        simp [sub_comp] <;> ring
+        simp [sub_comp]
+        ring
       _ = _ := by
         rw [prod_mul_distrib, prod_const, hc.neg_one_pow, one_mul]
         exact prod_bij' (fun z _ => -z) (fun z _ => -z)

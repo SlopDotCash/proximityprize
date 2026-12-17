@@ -22,6 +22,12 @@ This is still a finite toy-order audit, not a production n=2^30 theorem.
 """
 from __future__ import annotations
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: g317_n64_r5_targeted_audit.py")
+
+
 from collections import defaultdict
 from math import comb
 from pathlib import Path

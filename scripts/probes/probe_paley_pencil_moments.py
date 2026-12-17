@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exact checks for projective binary forms and their pencils, degrees one to three."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import product
 from math import prod
 

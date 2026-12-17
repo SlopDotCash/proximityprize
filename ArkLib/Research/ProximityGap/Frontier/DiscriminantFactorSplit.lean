@@ -277,7 +277,8 @@ theorem discr_degreeX_le {K : Type*} [Field K] (F : K[X][X][X]) {d W : ℕ}
     Bivariate.degreeX F.discr ≤
       (2 * F.natDegree - 2) * W - F.natDegree * (F.natDegree - 1) * d := by
   rw [← natDegree_swap_eq_degreeX]
-  refine discr_natDegree_map_ringHom Bivariate.swap.toRingHom Bivariate.swap.injective F d W hb ?_
+  refine discr_natDegree_map_ringHom (R := K[X]) (S := K[X])
+    Bivariate.swap.toRingHom Bivariate.swap.injective F d W hb ?_
   intro j hj
   change (Bivariate.swap (F.coeff j)).natDegree + d * j ≤ W
   rw [natDegree_swap_eq_degreeX]
@@ -1183,7 +1184,8 @@ private lemma dvr_ramificationIdx_eq_one_of_monic_unit_discr
   have he_eq : e = w.asIdeal.ramificationIdx R₀ :=
     (Ideal.IsDedekindDomain.ramificationIdx_eq_normalizedFactors_count _ _ hm_map_ne).symm
   have he_pos : 0 < e := he_eq ▸ Ideal.ramificationIdx_pos_of_isDedekindDomain w.asIdeal hm_map_ne
-  have hdiff_dvd := pow_sub_one_dvd_differentIdeal_aux R₀ KF E w.asIdeal he_pos.ne' hm0 ⟨I, hfac⟩
+  have hdiff_dvd := pow_sub_one_dvd_differentIdeal_aux R₀ KF E w.asIdeal
+    (e := e) hm0 ⟨I, hfac⟩
   rw [hdiff_top] at hdiff_dvd
   refine ⟨hw_lies, ?_⟩
   rw [← he_eq]
@@ -1555,6 +1557,7 @@ private lemma localBase_maximalIdeal_eq_span [IsNoetherianRing R] {p : R[X]} (hp
   simp only [divisor, Ideal.map_span, Set.image_singleton]
   rfl
 
+set_option maxHeartbeats 600000 in
 private lemma branch_uniformizer_pow [IsNoetherianRing R]
     {K : Type*} [Field K] [Algebra K R]
     (F : R[X][X]) [Fact (Irreducible (F.map (genericCoeffs (R := R) (L := L))))]

@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Alexander Hicks, Aleph
+Authors: Alexander Hicks
 -/
 module
 
@@ -24,6 +24,8 @@ The witness construction, collision bounds, and initial incidence estimates live
 ## References
 
 - [BCGM25] Bafna, Choudhary, Guruswami, and Mardia. Theorem 8.2 and Definition 8.1.
+
+Parts of this file were produced with Aleph (Logical Intelligence).
 -/
 
 @[expose] public section
@@ -238,7 +240,7 @@ private theorem powers_middle_bound_nonneg (n q k : ℕ) (δmin η : ℝ)
   positivity
 
 private theorem powers_power_difference_pos_of_module_code
-    {ι : Type} [Fintype ι] [Nonempty ι]
+    {ι : Type} [Fintype ι]
     {F : Type} [Semiring F]
     {A : Type} [AddCommMonoid A] [Module F A] [DecidableEq A]
     (C : ModuleCode ι F A) (k : ℕ) (δmin η : NNReal)
@@ -627,9 +629,7 @@ private theorem powers_select_compatible_anchors
     calc
       ((Finset.univ.filter P).card : ℝ) =
           ∑ ys : Fin (k + 2) → S, if P ys then (1 : ℝ) else 0 := by
-        simpa using
-          (Finset.natCast_card_filter (R := ℝ) P
-            (Finset.univ : Finset (Fin (k + 2) → S)))
+        simp
       _ = ∑ xs : Fin (k + 1) → S,
             ∑ x : S, if P (Fin.snoc xs x) then (1 : ℝ) else 0 :=
         powers_sum_over_snoc (S := S) (k + 1)
@@ -1076,7 +1076,7 @@ private theorem linear_mca_error_powers_bad_seed_card_le
   exact hfin
 
 private theorem univariate_powers_generator_code_eq_rs
-    {F : Type} [Field F] [Fintype F] (k : ℕ) :
+    {F : Type} [Field F] (k : ℕ) :
     LinearCode.fromColGenMat (CoreDefinitions.M_G (CoreDefinitions.univariatePowersGenerator F k)) =
       ReedSolomon.code (Function.Embedding.refl F) (k + 1) := by
   simpa [CoreDefinitions.M_G, CoreDefinitions.univariatePowersGenerator,

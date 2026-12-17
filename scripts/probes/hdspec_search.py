@@ -639,25 +639,66 @@ def trend(rate_denom, d, ms, nexp=18, rounds=300):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("cmd", choices=["selftest", "scan", "trend", "paramtrend", "param2"])
-    ap.add_argument("--rate", type=int, default=2)
-    ap.add_argument("--d", type=int, default=6)
-    ap.add_argument("--m", type=int, default=64)
-    ap.add_argument("--ms", type=str, default="32,48,64,96")
-    ap.add_argument("--nexp", type=int, default=18)
-    ap.add_argument("--rounds", type=int, default=400)
+    # Defaults stay None until after the per-command check below, so an
+    # explicitly passed option is distinguishable from an omitted one.
+    ap.add_argument("--rate", type=int, default=None)
+    ap.add_argument("--d", type=int, default=None)
+    ap.add_argument("--m", type=int, default=None)
+    ap.add_argument("--ms", type=str, default=None)
+    ap.add_argument("--nexp", type=int, default=None)
+    ap.add_argument("--rounds", type=int, default=None)
     args = ap.parse_args()
+    # Refuse options the chosen command never reads instead of silently
+    # dropping them: `scan --ms 999` used to run the scan and exit 0
+    # while --ms (read only by trend/paramtrend) was ignored, and
+    # `selftest --d 99` passed the selftest untouched.
+    used = {
+        "selftest": (),
+        "scan": ("rate", "d", "m", "nexp", "rounds"),
+        "trend": ("rate", "d", "ms", "nexp", "rounds"),
+        "paramtrend": ("rate", "d", "ms", "nexp"),
+        "param2": ("rate", "d", "m", "nexp"),
+    }[args.cmd]
+    for name in ("rate", "d", "m", "ms", "nexp", "rounds"):
+        if name not in used and getattr(args, name) is not None:
+            ap.error(f"--{name} does not apply to {args.cmd}")
+    if args.rate is None:
+        args.rate = 2
+    if args.d is None:
+        args.d = 6
+    if args.m is None:
+        args.m = 64
+    if args.ms is None:
+        args.ms = "32,48,64,96"
+    if args.nexp is None:
+        args.nexp = 18
+    if args.rounds is None:
+        args.rounds = 400
     if args.d < 1:
         ap.error("--d must be positive (derivative order)")
     if args.rate < 2 or args.rate & (args.rate - 1):
         ap.error("--rate must be a power of two >= 2 so k = n/rate is exact")
     if args.m < 1:
         ap.error("--m must be positive")
-    if any(int(x) < 1 for x in args.ms.split(",")):
+    try:
+        ms = [int(x) for x in args.ms.split(",")]
+    except ValueError:
+        ap.error("--ms must be a comma-separated list of integers")
+    if any(m < 1 for m in ms):
         ap.error("--ms entries must be positive")
+    if len(set(ms)) != len(ms):
+        ap.error("--ms entries must not repeat")
     if args.nexp < 1 or (1 << args.nexp) // args.rate < 2:
         ap.error("--nexp must give n = 2^nexp with k = n/rate >= 2")
+    # The evaluator needs m <= k-1; above that it died on its assert
+    # (and a duplicate --ms entry repeated the whole scan).
+    w = (1 << args.nexp) // args.rate - 1
+    if args.cmd in ("scan", "param2") and args.m > w:
+        ap.error(f"--m must be at most k-1 = {w} for --nexp {args.nexp}")
+    if args.cmd in ("trend", "paramtrend") and any(m > w for m in ms):
+        ap.error(f"--ms entries must be at most k-1 = {w} for --nexp {args.nexp}")
     if args.rounds < 0:
         ap.error("--rounds must be non-negative")
     if args.cmd == "selftest":
@@ -671,11 +712,11 @@ if __name__ == "__main__":
         k = n // args.rate
         s = math.sqrt(n * (k - 1))
         out = []
-        for m in [int(x) for x in args.ms.split(",")]:
+        for m in ms:
             A, _ = paramscan(args.rate, args.d, m, nexp=args.nexp)
             out.append((m, A))
         print("== paramtrend d=%d " % args.d + "  ".join(
             f"m{m}:{A}({A / s:.5f})" for m, A in out), flush=True)
     else:
-        trend(args.rate, args.d, [int(x) for x in args.ms.split(",")],
+        trend(args.rate, args.d, ms,
               nexp=args.nexp, rounds=args.rounds)

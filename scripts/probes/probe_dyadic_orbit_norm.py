@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
 """Check weighted vanisher-ratio transfer on the named quotient grids."""
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import json
 from fractions import Fraction
 from itertools import combinations

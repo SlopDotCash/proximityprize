@@ -30,6 +30,11 @@ Deterministic, exact index arithmetic, complex128 with unit-modulus character
 values built from exact rational angles; tolerance 1e-8 relative.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import cmath, math, sys
 
 def primitive_root(p):

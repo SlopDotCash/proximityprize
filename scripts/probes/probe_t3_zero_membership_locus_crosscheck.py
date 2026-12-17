@@ -38,6 +38,11 @@ global maxima, about the production regime ``n = 2^30 / 2^32``, about ``delta*``
 prize.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import hashlib
 import random
 from math import comb, isqrt

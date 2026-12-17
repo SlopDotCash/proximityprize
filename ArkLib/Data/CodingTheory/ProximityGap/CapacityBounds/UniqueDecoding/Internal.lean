@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Alexander Hicks, Aleph
+Authors: Alexander Hicks
 -/
 module
 
@@ -11,7 +11,10 @@ public import Mathlib.Algebra.Order.Floor.Div
 -- `simp` must reduce `Polynomial.instAdd`, whose body mathlib does not expose.
 import all Mathlib.Algebra.Polynomial.Basic
 
-/-! Internal BCHKS25 interpolation and collision-counting machinery. -/
+/-! Internal BCHKS25 interpolation and collision-counting machinery.
+
+Parts of this file were produced with Aleph (Logical Intelligence).
+-/
 
 @[expose] public section
 
@@ -502,8 +505,7 @@ private theorem bchks_interpolant_pair_vertical_identity {ι K : Type}
         Polynomial.Bivariate.evalX (domain i) AB.1 := by
   dsimp
   intro i
-  apply Polynomial.ext
-  intro s
+  ext s : 2
   by_cases hs : s < dz + 1
   · let sf : Fin (dz + 1) := ⟨s, hs⟩
     have hzero := bchks_constraint_map_eq_zero_of_mem_ker domain u ax bx dz ab hab i sf
@@ -581,8 +583,7 @@ private theorem bchks_interpolant_pair_fst_ne_zero
     apply bchks_poly_of_matrix_injective dz (ax + 1)
     change (bchks_interpolant_pair ax bx dz ab).1 = bchks_poly_of_matrix dz (ax + 1) 0
     rw [hA]
-    apply Polynomial.ext
-    intro s
+    ext s : 2
     rw [bchks_poly_of_matrix_coeff]
     split_ifs with hs
     · change 0 = Polynomial.ofFn (ax + 1) (0 : Fin (ax + 1) → K)

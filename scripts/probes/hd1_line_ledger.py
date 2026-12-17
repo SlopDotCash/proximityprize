@@ -32,6 +32,12 @@ its own argument.
 
 Run: python3 scripts/probes/hd1_line_ledger.py
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: hd1_line_ledger.py")
+
 import math
 import sys
 import os

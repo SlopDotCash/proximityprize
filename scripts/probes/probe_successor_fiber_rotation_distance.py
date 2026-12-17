@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Check prime-field Fourier minors, four-step losses, and an order-four matrix entry."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_successor_fiber_rotation_distance.py")
 from itertools import permutations, product
 
 

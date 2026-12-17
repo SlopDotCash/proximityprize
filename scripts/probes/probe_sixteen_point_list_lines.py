@@ -1,5 +1,10 @@
 """Exact first nonunique lists on two smooth boards over extensions of F_17."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from itertools import combinations
 from math import comb, prod

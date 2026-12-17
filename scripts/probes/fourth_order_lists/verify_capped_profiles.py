@@ -12,6 +12,11 @@ For every profile (k, A, m, W, v, c) this recomputes, with Python integers only:
 and prints the literals in the order used by the Lean file.
 Usage: verify_capped_profiles.py
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import sys
 from fractions import Fraction as Fr
 from capcore import (n, B_BLS, tsub, fastBelow3, countBelow3, capBelow3, fastCap3, capBlock,

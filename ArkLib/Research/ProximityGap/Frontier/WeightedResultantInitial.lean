@@ -46,7 +46,7 @@ theorem determinant_coeff [Fintype I] [DecidableEq I] (M : Matrix I I K[X]) (T :
   classical
   rw [Matrix.det_apply, Matrix.det_apply, finsetSum_coeff]
   refine Finset.sum_congr rfl fun σ _ => ?_
-  rw [coeff_smul]
+  rw [AddMonoidAlgebra.coeff_smul_apply]
   congr 1
   by_cases hz : ∃ j, M (σ j) j = 0
   · obtain ⟨j, hj⟩ := hz
@@ -277,6 +277,7 @@ theorem cubic_polar_degree (P : K[X][X]) (f : K[X]) (c : K) (W d : ℕ)
       exact (polar_coeff_top _ _ c W d j hd hW (hbound j hj) (hP (j+1))).symm) hsep
   omega
 
+set_option maxRecDepth 4096 in
 /-- At any old coordinate where the leading coefficient, constant coefficient
 and discriminant are nonzero, every ordinary polar in the new chart attains
 the full coordinate degree. These three tests can be supplied directly to

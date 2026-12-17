@@ -785,6 +785,7 @@ noncomputable def oracleImpl
   QueryImpl
     ([]ₒ + ([Spec.FinalOracleStatement s ω]ₒ + [(Spec.QueryRound.pSpec l (ω := ω)).Message]ₒ))
     (OracleComp [(Spec.QueryRound.pSpec (ω := ω) l).Message]ₒ) := by
+  constructor
   intro q
   rcases q with i | q
   · exact PEmpty.elim i

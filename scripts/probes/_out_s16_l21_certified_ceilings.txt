@@ -1,0 +1,117 @@
+Lane 21: CERTIFIED first-failure ceilings for RS[F_{p^e}, mu_n, k] with mu_n inside F_p, and the
+## KoalaBear^6 n=2^21 (ABF26 Sec 6.4 sanity)  rate 1/2  k=1048576  log2|F|=185.93  B=floor(|F|/2^128)=2^57.93
+   (B)  list,  Elias:                 981,106 (margin at t: +6.35 nats, at t-1: -15.3)
+   (A1) MCA,   CS25 Thm 3:            981,112 (margin at t: +4.41 nats, at t-1: -17.2)
+   (A2) MCA,   pole+averaging:        981,105 (margin at t: +6.22 nats, at t-1: -15.4)  [label-separation k*C(B+1,2) < |F|-n: True]
+## (3*2^30+1)^5 n=2^30  rate 1/2  k=536870912  log2|F|=157.92  B=floor(|F|/2^128)=2^29.92
+   (B)  list,  Elias:             502,973,390 (margin at t: +16.3 nats, at t-1: -5.7)
+   (A1) MCA,   CS25 Thm 3:        502,974,251 (margin at t: +11.1 nats, at t-1: -10.9)
+   (A2) MCA,   pole+averaging:    502,973,389 (margin at t: +16.2 nats, at t-1: -5.83)  [label-separation k*C(B+1,2) < |F|-n: True]
+## (3*2^30+1)^5 n=2^30  rate 1/4  k=268435456  log2|F|=157.92  B=floor(|F|/2^128)=2^29.92
+   (B)  list,  Elias:             776,367,361 (margin at t: +3.19 nats, at t-1: -17.7)
+   (A1) MCA,   CS25 Thm 3:        776,368,174 (margin at t: +7.14 nats, at t-1: -13.8)
+   (A2) MCA,   pole+averaging:    776,367,360 (margin at t: +4.15 nats, at t-1: -16.8)  [label-separation k*C(B+1,2) < |F|-n: True]
+## (3*2^30+1)^5 n=2^30  rate 1/8  k=134217728  log2|F|=157.92  B=floor(|F|/2^128)=2^29.92
+   (B)  list,  Elias:             919,326,371 (margin at t: +19.5 nats, at t-1: -0.615)
+   (A1) MCA,   CS25 Thm 3:        919,327,035 (margin at t: +11.8 nats, at t-1: -8.3)
+   (A2) MCA,   pole+averaging:    919,326,369 (margin at t: +1.17 nats, at t-1: -18.9)  [label-separation k*C(B+1,2) < |F|-n: True]
+## (3*2^30+1)^5 n=2^30  rate 1/16  k=67108864  log2|F|=157.92  B=floor(|F|/2^128)=2^29.92
+   (B)  list,  Elias:             993,614,487 (margin at t: +12.6 nats, at t-1: -6.79)
+   (A1) MCA,   CS25 Thm 3:        993,615,004 (margin at t: +3.37 nats, at t-1: -16)
+   (A2) MCA,   pole+averaging:    993,614,486 (margin at t: +15.1 nats, at t-1: -4.27)  [label-separation k*C(B+1,2) < |F|-n: True]
+## (3*2^30+1)^6 n=2^30  rate 1/2  k=536870912  log2|F|=189.51  B=floor(|F|/2^128)=2^61.51
+   (B)  list,  Elias:             502,973,391 (margin at t: +16.4 nats, at t-1: -5.57)
+   (A1) MCA,   CS25 Thm 3:        502,974,252 (margin at t: +11.3 nats, at t-1: -10.7)
+   (A2) MCA,   pole+averaging:    502,973,390 (margin at t: +16.3 nats, at t-1: -5.7)  [label-separation k*C(B+1,2) < |F|-n: True]
+## (3*2^30+1)^6 n=2^30  rate 1/4  k=268435456  log2|F|=189.51  B=floor(|F|/2^128)=2^61.51
+   (B)  list,  Elias:             776,367,362 (margin at t: +2.23 nats, at t-1: -18.7)
+   (A1) MCA,   CS25 Thm 3:        776,368,175 (margin at t: +6.18 nats, at t-1: -14.8)
+   (A2) MCA,   pole+averaging:    776,367,361 (margin at t: +3.19 nats, at t-1: -17.7)  [label-separation k*C(B+1,2) < |F|-n: True]
+## (3*2^30+1)^6 n=2^30  rate 1/8  k=134217728  log2|F|=189.51  B=floor(|F|/2^128)=2^61.51
+   (B)  list,  Elias:             919,326,372 (margin at t: +17.7 nats, at t-1: -2.4)
+   (A1) MCA,   CS25 Thm 3:        919,327,036 (margin at t: +10 nats, at t-1: -10.1)
+   (A2) MCA,   pole+averaging:    919,326,371 (margin at t: +19.5 nats, at t-1: -0.615)  [label-separation k*C(B+1,2) < |F|-n: True]
+## (3*2^30+1)^6 n=2^30  rate 1/16  k=67108864  log2|F|=189.51  B=floor(|F|/2^128)=2^61.51
+   (B)  list,  Elias:             993,614,488 (margin at t: +10.1 nats, at t-1: -9.31)
+   (A1) MCA,   CS25 Thm 3:        993,615,005 (margin at t: +0.852 nats, at t-1: -18.5)
+   (A2) MCA,   pole+averaging:    993,614,487 (margin at t: +12.6 nats, at t-1: -6.79)  [label-separation k*C(B+1,2) < |F|-n: True]
+## (3*2^30+1)^7 n=2^30  rate 1/2  k=536870912  log2|F|=221.09  B=floor(|F|/2^128)=2^93.09
+   (B)  list,  Elias:             502,973,392 (margin at t: +16.6 nats, at t-1: -5.45)
+   (A1) MCA,   CS25 Thm 3:        502,974,253 (margin at t: +11.4 nats, at t-1: -10.6)
+   (A2) MCA,   pole+averaging:    502,973,391 (margin at t: +16.4 nats, at t-1: -5.57)  [label-separation k*C(B+1,2) < |F|-n: True]
+## (3*2^30+1)^7 n=2^30  rate 1/4  k=268435456  log2|F|=221.09  B=floor(|F|/2^128)=2^93.09
+   (B)  list,  Elias:             776,367,363 (margin at t: +1.27 nats, at t-1: -19.7)
+   (A1) MCA,   CS25 Thm 3:        776,368,176 (margin at t: +5.22 nats, at t-1: -15.7)
+   (A2) MCA,   pole+averaging:    776,367,362 (margin at t: +2.23 nats, at t-1: -18.7)  [label-separation k*C(B+1,2) < |F|-n: True]
+## (3*2^30+1)^7 n=2^30  rate 1/8  k=134217728  log2|F|=221.09  B=floor(|F|/2^128)=2^93.09
+   (B)  list,  Elias:             919,326,373 (margin at t: +15.9 nats, at t-1: -4.18)
+   (A1) MCA,   CS25 Thm 3:        919,327,037 (margin at t: +8.24 nats, at t-1: -11.9)
+   (A2) MCA,   pole+averaging:    919,326,372 (margin at t: +17.7 nats, at t-1: -2.4)  [label-separation k*C(B+1,2) < |F|-n: True]
+## (3*2^30+1)^7 n=2^30  rate 1/16  k=67108864  log2|F|=221.09  B=floor(|F|/2^128)=2^93.09
+   (B)  list,  Elias:             993,614,489 (margin at t: +7.55 nats, at t-1: -11.8)
+   (A1) MCA,   CS25 Thm 3:        993,615,007 (margin at t: +17.7 nats, at t-1: -1.67)
+   (A2) MCA,   pole+averaging:    993,614,488 (margin at t: +10.1 nats, at t-1: -9.31)  [label-separation k*C(B+1,2) < |F|-n: True]
+## Goldilocks^3 n=2^30  rate 1/2  k=536870912  log2|F|=192.00  B=floor(|F|/2^128)=2^64.00
+   (B)  list,  Elias:             520,105,502 (margin at t: +40.4 nats, at t-1: -4)
+   (A1) MCA,   CS25 Thm 3:        520,105,504 (margin at t: +40.5 nats, at t-1: -3.89)
+   (A2) MCA,   pole+averaging:    520,105,501 (margin at t: +40.4 nats, at t-1: -4.06)  [label-separation k*C(B+1,2) < |F|-n: True]
+## Goldilocks^3 n=2^30  rate 1/4  k=268435456  log2|F|=192.00  B=floor(|F|/2^128)=2^64.00
+   (B)  list,  Elias:             791,360,784 (margin at t: +13.5 nats, at t-1: -29.8)
+   (A1) MCA,   CS25 Thm 3:        791,360,786 (margin at t: +11.4 nats, at t-1: -31.9)
+   (A2) MCA,   pole+averaging:    791,360,783 (margin at t: +14.6 nats, at t-1: -28.8)  [label-separation k*C(B+1,2) < |F|-n: True]
+## Goldilocks^3 n=2^30  rate 1/8  k=134217728  log2|F|=192.00  B=floor(|F|/2^128)=2^64.00
+   (B)  list,  Elias:             929,995,157 (margin at t: +10.4 nats, at t-1: -32.1)
+   (A1) MCA,   CS25 Thm 3:        929,995,159 (margin at t: +6.68 nats, at t-1: -35.8)
+   (A2) MCA,   pole+averaging:    929,995,156 (margin at t: +12.3 nats, at t-1: -30.2)  [label-separation k*C(B+1,2) < |F|-n: True]
+## Goldilocks^3 n=2^30  rate 1/16  k=67108864  log2|F|=192.00  B=floor(|F|/2^128)=2^64.00
+   (B)  list,  Elias:           1,000,613,003 (margin at t: +20.5 nats, at t-1: -21.2)
+   (A1) MCA,   CS25 Thm 3:      1,000,613,005 (margin at t: +15.3 nats, at t-1: -26.4)
+   (A2) MCA,   pole+averaging:  1,000,613,002 (margin at t: +23.2 nats, at t-1: -18.6)  [label-separation k*C(B+1,2) < |F|-n: True]
+## Goldilocks^4 n=2^30  rate 1/2  k=536870912  log2|F|=256.00  B=floor(|F|/2^128)=2^128.00
+   (B)  list,  Elias:             520,105,503 (margin at t: +40.5 nats, at t-1: -3.93)
+   (A1) MCA,   CS25 Thm 3:        520,105,505 (margin at t: +40.6 nats, at t-1: -3.82)
+   (A2) MCA,   pole+averaging:    520,105,502 (margin at t: +40.4 nats, at t-1: -4)  [label-separation k*C(B+1,2) < |F|-n: False]
+## Goldilocks^4 n=2^30  rate 1/4  k=268435456  log2|F|=256.00  B=floor(|F|/2^128)=2^128.00
+   (B)  list,  Elias:             791,360,785 (margin at t: +12.5 nats, at t-1: -30.8)
+   (A1) MCA,   CS25 Thm 3:        791,360,787 (margin at t: +10.4 nats, at t-1: -32.9)
+   (A2) MCA,   pole+averaging:    791,360,784 (margin at t: +13.5 nats, at t-1: -29.8)  [label-separation k*C(B+1,2) < |F|-n: False]
+## Goldilocks^4 n=2^30  rate 1/8  k=134217728  log2|F|=256.00  B=floor(|F|/2^128)=2^128.00
+   (B)  list,  Elias:             929,995,158 (margin at t: +8.55 nats, at t-1: -33.9)
+   (A1) MCA,   CS25 Thm 3:        929,995,160 (margin at t: +4.81 nats, at t-1: -37.7)
+   (A2) MCA,   pole+averaging:    929,995,157 (margin at t: +10.4 nats, at t-1: -32.1)  [label-separation k*C(B+1,2) < |F|-n: False]
+## Goldilocks^4 n=2^30  rate 1/16  k=67108864  log2|F|=256.00  B=floor(|F|/2^128)=2^128.00
+   (B)  list,  Elias:           1,000,613,004 (margin at t: +17.9 nats, at t-1: -23.8)
+   (A1) MCA,   CS25 Thm 3:      1,000,613,006 (margin at t: +12.7 nats, at t-1: -29)
+   (A2) MCA,   pole+averaging:  1,000,613,003 (margin at t: +20.5 nats, at t-1: -21.2)  [label-separation k*C(B+1,2) < |F|-n: False]
+## BabyBear^8 n=2^27  rate 1/2  k=67108864  log2|F|=247.26  B=floor(|F|/2^128)=2^119.26
+   (B)  list,  Elias:              62,779,269 (margin at t: +7.32 nats, at t-1: -14.2)
+   (A1) MCA,   CS25 Thm 3:         62,779,412 (margin at t: +20.1 nats, at t-1: -1.44)
+   (A2) MCA,   pole+averaging:     62,779,268 (margin at t: +7.19 nats, at t-1: -14.4)  [label-separation k*C(B+1,2) < |F|-n: False]
+## BabyBear^8 n=2^27  rate 1/4  k=33554432  log2|F|=247.26  B=floor(|F|/2^128)=2^119.26
+   (B)  list,  Elias:              96,962,847 (margin at t: +5.83 nats, at t-1: -14.6)
+   (A1) MCA,   CS25 Thm 3:         96,962,982 (margin at t: +5.64 nats, at t-1: -14.8)
+   (A2) MCA,   pole+averaging:     96,962,846 (margin at t: +6.78 nats, at t-1: -13.7)  [label-separation k*C(B+1,2) < |F|-n: False]
+## BabyBear^8 n=2^27  rate 1/8  k=16777216  log2|F|=247.26  B=floor(|F|/2^128)=2^119.26
+   (B)  list,  Elias:             114,855,385 (margin at t: +8.8 nats, at t-1: -10.8)
+   (A1) MCA,   CS25 Thm 3:        114,855,496 (margin at t: +2.87 nats, at t-1: -16.8)
+   (A2) MCA,   pole+averaging:    114,855,384 (margin at t: +10.6 nats, at t-1: -9.06)  [label-separation k*C(B+1,2) < |F|-n: False]
+## BabyBear^8 n=2^27  rate 1/16  k=8388608  log2|F|=247.26  B=floor(|F|/2^128)=2^119.26
+   (B)  list,  Elias:             124,161,364 (margin at t: +6.86 nats, at t-1: -12)
+   (A1) MCA,   CS25 Thm 3:        124,161,452 (margin at t: +11.5 nats, at t-1: -7.45)
+   (A2) MCA,   pole+averaging:    124,161,363 (margin at t: +9.37 nats, at t-1: -9.54)  [label-separation k*C(B+1,2) < |F|-n: False]
+## KoalaBear^8 n=2^24  rate 1/2  k=8388608  log2|F|=247.91  B=floor(|F|/2^128)=2^119.91
+   (B)  list,  Elias:               7,848,833 (margin at t: +16.3 nats, at t-1: -5.33)
+   (A1) MCA,   CS25 Thm 3:          7,848,853 (margin at t: +0.546 nats, at t-1: -21.1)
+   (A2) MCA,   pole+averaging:      7,848,832 (margin at t: +16.2 nats, at t-1: -5.45)  [label-separation k*C(B+1,2) < |F|-n: False]
+## KoalaBear^8 n=2^24  rate 1/4  k=4194304  log2|F|=247.91  B=floor(|F|/2^128)=2^119.91
+   (B)  list,  Elias:              12,121,638 (margin at t: +8.95 nats, at t-1: -11.6)
+   (A1) MCA,   CS25 Thm 3:         12,121,658 (margin at t: +8.66 nats, at t-1: -11.9)
+   (A2) MCA,   pole+averaging:     12,121,637 (margin at t: +9.91 nats, at t-1: -10.6)  [label-separation k*C(B+1,2) < |F|-n: False]
+## KoalaBear^8 n=2^24  rate 1/8  k=2097152  log2|F|=247.91  B=floor(|F|/2^128)=2^119.91
+   (B)  list,  Elias:              14,357,858 (margin at t: +16.9 nats, at t-1: -2.76)
+   (A1) MCA,   CS25 Thm 3:         14,357,875 (margin at t: +11.1 nats, at t-1: -8.62)
+   (A2) MCA,   pole+averaging:     14,357,857 (margin at t: +18.7 nats, at t-1: -0.977)  [label-separation k*C(B+1,2) < |F|-n: False]
+## KoalaBear^8 n=2^24  rate 1/16  k=1048576  log2|F|=247.91  B=floor(|F|/2^128)=2^119.91
+   (B)  list,  Elias:              15,520,798 (margin at t: +3.25 nats, at t-1: -15.7)
+   (A1) MCA,   CS25 Thm 3:         15,520,813 (margin at t: +10.9 nats, at t-1: -8.08)
+   (A2) MCA,   pole+averaging:     15,520,797 (margin at t: +5.77 nats, at t-1: -13.2)  [label-separation k*C(B+1,2) < |F|-n: False]

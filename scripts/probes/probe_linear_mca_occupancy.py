@@ -4,6 +4,12 @@
 The coefficient inequalities are those of the uniform first-order list proofs.
 Here the variance allowance is fixed independently of any list size.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as F
 from math import ceil, floor
 

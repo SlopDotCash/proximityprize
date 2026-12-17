@@ -87,7 +87,7 @@ theorem continueFromTo_entry_eq
         subst hke
         unfold continueFromTo at hout
         rw [Fin.induction_succ] at hout
-        simp only [dif_pos rfl, support_pure, Set.mem_singleton_iff] at hout
+        rw [dite_eq_left (Eq.refl mj.succ), support_pure, Set.mem_singleton_iff] at hout
         subst hout
         intro i
         rfl

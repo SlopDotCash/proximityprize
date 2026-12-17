@@ -1,0 +1,103 @@
+
+== Part A: characteristic-0 fibres on mu_16, w <= 16, windows [1, 2, 3, 4, 7]
+  t=1 (cosets of mu_2): fibres=24056  mismatches with C(P,Fu)=0  max zero-class fibre=70  max nonzero-class fibre=35
+  t=2 (cosets of mu_4): fibres=64124  mismatches with C(P,Fu)=0  max zero-class fibre=6  max nonzero-class fibre=3
+  t=3 (cosets of mu_4): fibres=64124  mismatches with C(P,Fu)=0  max zero-class fibre=6  max nonzero-class fibre=3
+  t=4 (cosets of mu_8): fibres=65534  mismatches with C(P,Fu)=0  max zero-class fibre=2  max nonzero-class fibre=1
+  t=7 (cosets of mu_8): fibres=65534  mismatches with C(P,Fu)=0  max zero-class fibre=2  max nonzero-class fibre=1
+
+== Part A: characteristic-0 fibres on mu_32, w <= 5, windows [1, 2, 3]
+  t=1 (cosets of mu_2): fibres=178914  mismatches with C(P,Fu)=0  max zero-class fibre=120  max nonzero-class fibre=105
+  t=2 (cosets of mu_4): fibres=242625  mismatches with C(P,Fu)=0  max zero-class fibre=8  max nonzero-class fibre=7
+  t=3 (cosets of mu_4): fibres=242625  mismatches with C(P,Fu)=0  max zero-class fibre=8  max nonzero-class fibre=7
+
+== Part B: window-1 accident primes on mu_16, exchange weight v <= 8
+  v<=1: normalised vectors (this v)=       15  distinct |N|=      4  accident primes so far=     0  last accident prime P*=None  max|N|=256  AM-GM ceiling (4v)^(n/4)=256
+  v<=2: normalised vectors (this v)=      546  distinct |N|=     23  accident primes so far=     5  last accident prime P*=337  max|N|=4096  AM-GM ceiling (4v)^(n/4)=4096  log P*/log ceiling=0.700
+  v<=3: normalised vectors (this v)=     5236  distinct |N|=     92  accident primes so far=    34  last accident prime P*=4049  max|N|=20736  AM-GM ceiling (4v)^(n/4)=20736  log P*/log ceiling=0.836
+  v<=4: normalised vectors (this v)=    19224  distinct |N|=    245  accident primes so far=   101  last accident prime P*=15761  max|N|=50176  AM-GM ceiling (4v)^(n/4)=65536  log P*/log ceiling=0.872
+  v<=5: normalised vectors (this v)=    29904  distinct |N|=    384  accident primes so far=   194  last accident prime P*=43793  max|N|=135424  AM-GM ceiling (4v)^(n/4)=160000  log P*/log ceiling=0.892
+  v<=6: normalised vectors (this v)=    19040  distinct |N|=    285  accident primes so far=   261  last accident prime P*=104593  max|N|=295424  AM-GM ceiling (4v)^(n/4)=331776  log P*/log ceiling=0.909
+  v<=7: normalised vectors (this v)=     4032  distinct |N|=     63  accident primes so far=   274  last accident prime P*=205553  max|N|=614656  AM-GM ceiling (4v)^(n/4)=614656  log P*/log ceiling=0.918
+  v<=8: normalised vectors (this v)=      128  distinct |N|=      2  accident primes so far=   274  last accident prime P*=205553  max|N|=614656  AM-GM ceiling (4v)^(n/4)=1048576  log P*/log ceiling=0.882
+
+  brute-force F_p cross-check on mu_16 (exchange weight <= 4):
+    primes = 1 mod 16 below 40000: 521; accident primes among them: 101; first accident-free: [2753, 3169, 3313, 3329, 3889, 4289]
+    p=17    brute accident=True  norm prediction=True
+    p=97    brute accident=True  norm prediction=True
+    p=113   brute accident=True  norm prediction=True
+    p=193   brute accident=True  norm prediction=True
+    p=241   brute accident=True  norm prediction=True
+    p=257   brute accident=True  norm prediction=True
+    p=10369 brute accident=True  norm prediction=True
+    p=14321 brute accident=True  norm prediction=True
+    p=15569 brute accident=True  norm prediction=True
+    p=15761 brute accident=True  norm prediction=True
+    p=2753  brute accident=False norm prediction=False
+    p=3169  brute accident=False norm prediction=False
+    p=3313  brute accident=False norm prediction=False
+    p=3329  brute accident=False norm prediction=False
+    p=3889  brute accident=False norm prediction=False
+    p=4289  brute accident=False norm prediction=False
+    p=4337  brute accident=False norm prediction=False
+    p=4561  brute accident=False norm prediction=False
+    p=39841 brute accident=False norm prediction=False
+    p=39857 brute accident=False norm prediction=False
+    p=39937 brute accident=False norm prediction=False
+    p=39953 brute accident=False norm prediction=False
+  cross-check agrees: True
+
+== Part B2: window-{1,3} accident primes (two forced primes) on mu_16, exchange weight v <= 8
+  v<=1: accident primes so far=    0  last P*=None  two-prime ceiling (4v)^(n/8)=16
+  v<=2: accident primes so far=    0  last P*=None  two-prime ceiling (4v)^(n/8)=64
+  v<=3: accident primes so far=    1  last P*=17  two-prime ceiling (4v)^(n/8)=144  log P*/log ceiling=0.570
+  v<=4: accident primes so far=    2  last P*=113  two-prime ceiling (4v)^(n/8)=256  log P*/log ceiling=0.853
+  v<=5: accident primes so far=    3  last P*=113  two-prime ceiling (4v)^(n/8)=400  log P*/log ceiling=0.789
+  v<=6: accident primes so far=    3  last P*=113  two-prime ceiling (4v)^(n/8)=576  log P*/log ceiling=0.744
+  v<=7: accident primes so far=    3  last P*=113  two-prime ceiling (4v)^(n/8)=784  log P*/log ceiling=0.709
+  v<=8: accident primes so far=    3  last P*=113  two-prime ceiling (4v)^(n/8)=1024  log P*/log ceiling=0.682
+
+== Part B: window-1 accident primes on mu_32, exchange weight v <= 3
+  v<=1: normalised vectors (this v)=       31  distinct |N|=      5  accident primes so far=     0  last accident prime P*=None  max|N|=65536  AM-GM ceiling (4v)^(n/4)=65536
+  v<=2: normalised vectors (this v)=     4930  distinct |N|=     89  accident primes so far=    36  last accident prime P*=194977  max|N|=16777216  AM-GM ceiling (4v)^(n/4)=16777216  log P*/log ceiling=0.732
+  v<=3: normalised vectors (this v)=   227556  distinct |N|=   1970  accident primes so far=  1009  last accident prime P*=14394433  max|N|=429981696  AM-GM ceiling (4v)^(n/4)=429981696  log P*/log ceiling=0.829
+
+== Part B2: window-{1,3} accident primes (two forced primes) on mu_32, exchange weight v <= 3
+  v<=1: accident primes so far=    0  last P*=None  two-prime ceiling (4v)^(n/8)=256
+  v<=2: accident primes so far=    0  last P*=None  two-prime ceiling (4v)^(n/8)=4096
+  v<=3: accident primes so far=    3  last P*=257  two-prime ceiling (4v)^(n/8)=20736  log P*/log ceiling=0.558
+
+== Part B: window-1 accident primes on mu_64, exchange weight v <= 2
+  v<=1: normalised vectors (this v)=       63  distinct |N|=      6  accident primes so far=     0  last accident prime P*=None  max|N|=4294967296  AM-GM ceiling (4v)^(n/4)=4294967296
+  v<=2: normalised vectors (this v)=    41602  distinct |N|=    368  accident primes so far=   187  last accident prime P*=76293591169  max|N|=281474976710656  AM-GM ceiling (4v)^(n/4)=281474976710656  log P*/log ceiling=0.753
+
+== Part B2: window-{1,3} accident primes (two forced primes) on mu_64, exchange weight v <= 2
+  v<=1: accident primes so far=    0  last P*=None  two-prime ceiling (4v)^(n/8)=65536
+  v<=2: accident primes so far=    0  last P*=None  two-prime ceiling (4v)^(n/8)=16777216
+
+== Part C: provable accident-free range (Parseval + AM-GM, one forced prime)
+   a nonzero beta in Z[zeta_n] of coefficient energy E lying in z primes above p
+   forces p^z <= E^(n/4); so no accident when E^(n/4) < p^z.
+  p >= 2^158:
+    level n=2^4  = 16    z=1: E<2^40   z=2: E<2^79   z=4: E<2^158
+    level n=2^5  = 32    z=1: E<=881743   z=2: E<2^40   z=4: E<2^79
+    level n=2^6  = 64    z=1: E<=939   z=2: E<=881743   z=4: E<2^40
+    level n=2^7  = 128   z=1: E<=30   z=2: E<=939   z=4: E<=881743
+    level n=2^8  = 256   z=1: E<=5   z=2: E<=30   z=4: E<=939
+    level n=2^9  = 512   z=1: E<=2   z=2: E<=5   z=4: E<=30
+    level n=2^10 = 1024  z=1: E<=1   z=2: E<=2   z=4: E<=5
+    level n=2^11 = 2048  z=1: E<=1   z=2: E<=1   z=4: E<=2
+    level n=2^12 = 4096  z=1: E<=1   z=2: E<=1   z=4: E<=1
+  p >= 2^255:
+    level n=2^4  = 16    z=1: E<2^64   z=2: E<2^128   z=4: E<2^255
+    level n=2^5  = 32    z=1: E<2^32   z=2: E<2^64   z=4: E<2^128
+    level n=2^6  = 64    z=1: E<=62757   z=2: E<2^32   z=4: E<2^64
+    level n=2^7  = 128   z=1: E<=250   z=2: E<=62757   z=4: E<2^32
+    level n=2^8  = 256   z=1: E<=15   z=2: E<=250   z=4: E<=62757
+    level n=2^9  = 512   z=1: E<=3   z=2: E<=15   z=4: E<=250
+    level n=2^10 = 1024  z=1: E<=1   z=2: E<=3   z=4: E<=15
+    level n=2^11 = 2048  z=1: E<=1   z=2: E<=1   z=4: E<=3
+    level n=2^12 = 4096  z=1: E<=1   z=2: E<=1   z=4: E<=1
+  at n = 2^30 the exponent n/4 = 2^28: E^(2^28) < p^z needs z > 2^28 log2(E)/bits,
+    p ~ 2^158: energy 4 already needs z >= 3397918 forced primes (a window of that many odd frequencies).
+    p ~ 2^255: energy 4 already needs z >= 2105377 forced primes (a window of that many odd frequencies).

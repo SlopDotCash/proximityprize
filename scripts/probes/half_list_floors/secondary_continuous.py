@@ -8,6 +8,11 @@ v*(1/2 - eta + eta^2) + (eta - eta^2/2)*E[o]  (from S(w,h) ~ [a^3-(a-h)^3]/12, C
 For each factor weight D we report whether some eta in (0, 2s) makes the gain exceed the cost.
 This is the reason the light-factor lemma (D <= s + 1/2) and the ordinary secondary leave a gap for
 v = 1 near Johnson.  Exact rational endpoints are not claimed: this is a COMPUTED heuristic map."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: secondary_continuous.py")
 import math
 def margin(D, v, s, eta):
     Eo = 1 + (D - 0.5)/s

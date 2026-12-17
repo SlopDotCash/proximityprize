@@ -9,6 +9,10 @@ one.  The genuine subgroup H8 refutes that property: five of its six ratios are
 nonintegral.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from fractions import Fraction
 from itertools import combinations
 

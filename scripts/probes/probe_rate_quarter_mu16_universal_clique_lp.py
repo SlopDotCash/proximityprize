@@ -229,31 +229,78 @@ def optimize_exact(parts, tag):
     }
 
 
+def _parse_args(argv):
+    """Return (worker_clique, use_all, start, stop) or exit 2 on bad input."""
+    usage = ("usage: probe_rate_quarter_mu16_universal_clique_lp.py "
+             "[--all] [--start N] [--stop N]")
+    worker = None
+    use_all = False
+    start = 0
+    stop = None
+    i = 0
+    while i < len(argv):
+        arg = argv[i]
+        if arg == "--all":
+            use_all = True
+        elif arg in ("--start", "--stop", "--worker"):
+            if i + 1 >= len(argv):
+                print(f"{arg} needs a value\n{usage}", file=sys.stderr)
+                raise SystemExit(2)
+            value = argv[i + 1]
+            i += 1
+            if arg == "--worker":
+                try:
+                    worker = tuple(int(v) for v in value.split(",") if v)
+                except ValueError:
+                    print(f"--worker needs comma-separated integers\n{usage}",
+                          file=sys.stderr)
+                    raise SystemExit(2)
+            else:
+                try:
+                    number = int(value)
+                except ValueError:
+                    print(f"{arg} needs an integer\n{usage}", file=sys.stderr)
+                    raise SystemExit(2)
+                if arg == "--start":
+                    start = number
+                else:
+                    stop = number
+        else:
+            print(f"unknown argument: {arg}\n{usage}", file=sys.stderr)
+            raise SystemExit(2)
+        i += 1
+    if worker is None and (start < 0 or (stop is not None and stop <= start)):
+        print(f"empty clique slice [{start}, {stop})\n{usage}",
+              file=sys.stderr)
+        raise SystemExit(2)
+    return worker, use_all, start, stop
+
+
 def main() -> None:
+    worker, use_all, start, stop = _parse_args(sys.argv[1:])
     records = sorted(set.intersection(*(census(p) for p in PRIMES)))
     data = {p: prime_data(p, records) for p in PRIMES}
     adjacency, edge_roots = compatibility_graph(records, data)
     maximal = maximal_cliques(adjacency)
     every = all_cliques(adjacency)
-    if "--worker" in sys.argv[1:]:
-        position = sys.argv.index("--worker")
-        clique = tuple(int(v) for v in sys.argv[position + 1].split(",") if v)
-        parts = partitions_for_clique(clique, records, data)
+    if worker is not None:
+        parts = partitions_for_clique(worker, records, data)
         optimum, ledger = optimize_exact(parts, "_worker")
         print((str(optimum), {key: str(value) for key, value in ledger.items()}))
         return
-    use_all = "--all" in sys.argv[1:]
     selected = [
         clique
         for clique in (every if use_all else maximal)
         if len(clique) >= 2
     ]
     original_selected_count = len(selected)
-    start = int(sys.argv[sys.argv.index("--start") + 1]) \
-        if "--start" in sys.argv[1:] else 0
-    stop = int(sys.argv[sys.argv.index("--stop") + 1]) \
-        if "--stop" in sys.argv[1:] else original_selected_count
+    if stop is None:
+        stop = original_selected_count
     selected = selected[start:stop]
+    if not selected:
+        print(f"empty clique slice [{start}, {stop}) of "
+              f"{original_selected_count} selected cliques", file=sys.stderr)
+        raise SystemExit(2)
 
     results = []
     for index, clique in enumerate(selected):

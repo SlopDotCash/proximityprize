@@ -112,7 +112,7 @@ def polynomial_control(m, degree, roots, labels, selected, represented):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--workers', type=int, choices=(1, 2, 3), default=2)
     parser.add_argument('--controls-only', action='store_true')
     args = parser.parse_args()

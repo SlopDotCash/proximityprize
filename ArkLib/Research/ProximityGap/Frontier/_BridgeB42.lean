@@ -99,6 +99,7 @@ The number of FFT-recursion halving steps from `m` (`m ≠ 0`) down to its odd c
 each step halves `m` and `k`, stops at odd `m`." -/
 theorem descentDepth_eq_padicValNat {m : ℕ} (hm : m ≠ 0) :
     descentDepth m = padicValNat 2 m := by
+  rw [Nat.padicValNat_def]
   induction m using Nat.strong_induction_on with
   | _ m ih =>
     rcases Nat.even_or_odd m with he | ho
@@ -113,12 +114,12 @@ theorem descentDepth_eq_padicValNat {m : ℕ} (hm : m ≠ 0) :
       rw [descentDepth_even hpos ⟨c, hc⟩, hdiv, ih c hlt hcpos]
       -- padicValNat 2 m = padicValNat 2 (c*2) = padicValNat 2 c + 1
       have h2 : m = c * 2 := by omega
-      rw [h2, padicValNat.mul hcpos (by norm_num), padicValNat.self (by norm_num)]
+      rw [h2, Nat.multiplicity_mul hcpos (by norm_num), Nat.multiplicity_self (by norm_num)]
     · rw [descentDepth_odd ho]
       rw [Nat.odd_iff] at ho
       have : ¬ (2 ∣ m) := by omega
       symm
-      rw [padicValNat.eq_zero_iff]
+      rw [Nat.multiplicity_eq_zero_iff]
       exact Or.inr (Or.inr this)
 
 end ArkLib.ProximityGap.BridgeB42

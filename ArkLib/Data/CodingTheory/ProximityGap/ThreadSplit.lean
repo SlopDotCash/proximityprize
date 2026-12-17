@@ -24,7 +24,7 @@ thread-by-thread: writing `e = r + p·e'` (`r < p`), every thread sum
   is the monic binomial `X^p − ζ^p`.  Degree pinch: `≤ p` because `ζ` is a root of
   the binomial; `≥ p` by the totient tower bound
   `p·φ(m) = φ(p·m) = [ℚ(ζ):ℚ] ≤ [ℚ⟮ζ^p⟯⟮ζ⟯:ℚ] = φ(m)·[ℚ⟮ζ^p⟯⟮ζ⟯:ℚ⟮ζ^p⟯]`
-  (`Nat.totient_mul_of_prime_of_dvd` — this is where `p² ∣ n` is load-bearing —
+  (`Nat.totient_mul_of_dvd` — this is where `p² ∣ n` is load-bearing —
   plus `Module.finrank_mul_finrank`); then monic divisor of matching degree
   (`eq_of_monic_of_dvd_of_natDegree_le`), the `CRTPacketMinpoly` pattern at the
   NON-coprime tower step the coprime brick cannot reach.
@@ -133,7 +133,7 @@ theorem minpoly_adjoin_pow_prime_eq_binomial
   have hdeg_ge : p ≤ (minpoly ℚ⟮ζ ^ p⟯ ζ).natDegree := by
     have hmul : m.totient * p ≤ m.totient * finrank ℚ⟮ζ ^ p⟯ ℚ⟮ζ ^ p⟯⟮ζ⟯ := by
       calc m.totient * p = p * m.totient := Nat.mul_comm _ _
-        _ = (p * m).totient := (Nat.totient_mul_of_prime_of_dvd hp hpm).symm
+        _ = (p * m).totient := (Nat.totient_mul_of_dvd hpm).symm
         _ = finrank ℚ ℚ⟮ζ⟯ := hrkZ.symm
         _ ≤ finrank ℚ ℚ⟮ζ ^ p⟯⟮ζ⟯ := hle
         _ = finrank ℚ ℚ⟮ζ ^ p⟯ * finrank ℚ⟮ζ ^ p⟯ ℚ⟮ζ ^ p⟯⟮ζ⟯ := htower.symm

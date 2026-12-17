@@ -26,6 +26,12 @@ This probe reproduces the exact minimal m=5 witness the Lean file kernel-checks,
 structural rank-two independence, plus a bounded-support ("prize-thin") stress showing sparse
 kernels still realize all four quadrants. Exact integer arithmetic, no FFT, no floats.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 from fractions import Fraction
 import itertools
 import random

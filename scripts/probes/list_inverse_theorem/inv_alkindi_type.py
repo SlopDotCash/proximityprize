@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Apolar type of the reserved (Al Kindi) family R(s) and the pullback U(s) on mu_16 (h = 2)."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from itertools import combinations
 from collections import Counter
 from inv_census_lib import Census

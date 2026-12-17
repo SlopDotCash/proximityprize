@@ -103,7 +103,7 @@ the per-split-prime annihilation count. -/
 theorem dvd_prod_iff_exists_dvd {ι : Type*} (s : Finset ι) (f : ι → ℤ) {p : ℤ} (hp : Prime p) :
     p ∣ (∏ k ∈ s, f k) ↔ ∃ k ∈ s, p ∣ f k := by
   classical
-  exact hp.dvd_finset_prod_iff f
+  exact hp.dvd_finsetProd_iff f
 
 /-- **`v_p` is additive over a product (Stickelberger shape).** For a prime `p` and a finite product
 of integers, the `p`-adic (extended `ℕ∞`) valuation of the product is the SUM of the per-factor

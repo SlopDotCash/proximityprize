@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Check the group-order and parabolic-index sieves for the two odd split pencils."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 from fractions import Fraction
 from math import ceil, comb, isqrt, prod
 

@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Count all bad challenges for every monomial pair on 64 points at 23 agreements."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from itertools import combinations
 from math import gcd

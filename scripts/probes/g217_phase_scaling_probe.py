@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 # G217 companion: m-scaling of phase coherence + argument histogram.
 #
 # The main probe (g217_phase_alignment_probe.py) shows R_coh -> 1/sqrt(#modes) at the

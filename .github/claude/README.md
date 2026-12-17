@@ -6,6 +6,11 @@ reopened, updated, or ready-for-review pull request (and on demand via
 
 ## Outcomes
 
+If GitHub refuses the diff, returns an empty diff, or the PR exceeds
+400,000 diff bytes or 3,000 changed files, the workflow applies
+`needs-human-review`. It skips both model calls and takes no action to
+merge the PR, close it or block the author.
+
 | Verdict | Action (deterministic workflow steps, not the model) |
 |---|---|
 | `malicious` | Close the PR, label `flagged-malicious`, comment, and block the author org-wide (requires `PR_TRIAGE_ADMIN_TOKEN`; otherwise warns for a manual ban). |

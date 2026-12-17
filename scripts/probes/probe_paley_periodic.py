@@ -7,6 +7,11 @@ columns, including zeros and the point at infinity. No symbolic identities from
 the proof are used to compute the determinants.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations, product
 from math import comb
 from random import Random

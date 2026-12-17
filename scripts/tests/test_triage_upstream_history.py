@@ -14,7 +14,10 @@ class TriageUpstreamHistory(unittest.TestCase):
         # Both merge gates run the protected-path grep fail-closed
         # (`grep_rc=0; grep -Eq '...' ... || grep_rc=$?`); extract every
         # such pattern, one per verdict path.
-        patterns = re.findall(r"grep -Eq '([^']+)'", text)
+        patterns = re.findall(
+            r"""grep -Eq '([^']+)' "\$WORKDIR/changed_files\.txt" \|\| grep_rc=\$\?""",
+            text,
+        )
         self.assertEqual(len(patterns), 2)
         for pattern in patterns:
             for path in (

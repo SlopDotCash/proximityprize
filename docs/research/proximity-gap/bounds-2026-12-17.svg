@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="542" viewBox="0 0 980 542" role="img" aria-labelledby="title desc">
+<title id="title">Safe errors gained and error counts still open at the four prize rates</title>
+<desc id="desc">The green bar starts at finite Johnson and ends at the written safety bound. Hatching marks the remaining interval. The diamond is the first-order limit. The black line marks the known failure. Exact counts appear in the accompanying table.</desc>
+<defs><pattern id="gap" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#f1e6d3"/><path d="M0,7L7,0" stroke="#d8bf98" stroke-width="1.5"/></pattern></defs>
+<rect width="980" height="542" fill="#faf9f4"/>
+<g fill="#15363a" font-family="system-ui, sans-serif" font-size="15">
+<text x="26" y="39" font-size="27" fill="#15363a" font-weight="600" text-anchor="start">Errors beyond finite Johnson</text>
+<text x="953" y="36" font-size="14" fill="#15363a" font-weight="400" text-anchor="end">Written bounds  /  17 Dec 2026</text>
+<rect x="27.00" y="63" width="19.00" height="13" fill="#006f5f"/>
+<text x="56" y="75" font-size="15" fill="#15363a" font-weight="400" text-anchor="start">Additional safe errors</text>
+<rect x="258.00" y="63" width="19.00" height="13" fill="url(#gap)"/>
+<text x="287" y="75" font-size="15" fill="#15363a" font-weight="400" text-anchor="start">Unresolved counts</text>
+<path d="M504.00 62l7 7-7 7-7-7z" fill="#514380" stroke="#faf9f4" stroke-width="1.5"/>
+<text x="522" y="75" font-size="15" fill="#15363a" font-weight="400" text-anchor="start">DKT first-order limit</text>
+<rect x="742.00" y="60" width="3.00" height="18" fill="#15363a"/>
+<text x="757" y="75" font-size="15" fill="#15363a" font-weight="400" text-anchor="start">Failure by this point</text>
+<text x="27" y="120" font-size="14" fill="#15363a" font-weight="400" text-anchor="start">Test and rate</text>
+<text x="833" y="120" font-size="14" fill="#15363a" font-weight="400" text-anchor="end">Gain</text>
+<text x="953" y="120" font-size="14" fill="#15363a" font-weight="400" text-anchor="end">Open</text>
+<text x="150.0" y="120" font-size="14" fill="#15363a" font-weight="400" text-anchor="middle">0</text>
+<rect x="150.00" y="132" width="1.00" height="368" fill="#d6dfd9"/>
+<text x="267.0" y="120" font-size="14" fill="#15363a" font-weight="400" text-anchor="middle">60M</text>
+<rect x="267.00" y="132" width="1.00" height="368" fill="#d6dfd9"/>
+<text x="384.0" y="120" font-size="14" fill="#15363a" font-weight="400" text-anchor="middle">120M</text>
+<rect x="384.00" y="132" width="1.00" height="368" fill="#d6dfd9"/>
+<text x="501.0" y="120" font-size="14" fill="#15363a" font-weight="400" text-anchor="middle">180M</text>
+<rect x="501.00" y="132" width="1.00" height="368" fill="#d6dfd9"/>
+<text x="618.0" y="120" font-size="14" fill="#15363a" font-weight="400" text-anchor="middle">240M</text>
+<rect x="618.00" y="132" width="1.00" height="368" fill="#d6dfd9"/>
+<text x="735.0" y="120" font-size="14" fill="#15363a" font-weight="400" text-anchor="middle">300M</text>
+<rect x="735.00" y="132" width="1.00" height="368" fill="#d6dfd9"/>
+<text x="27" y="162" font-size="16" fill="#15363a" font-weight="600" text-anchor="start">List</text>
+<text x="117" y="162" font-size="16" fill="#15363a" font-weight="400" text-anchor="end">1/2</text>
+<rect x="150.00" y="146" width="72.15" height="20" fill="#006f5f"/>
+<rect x="222.15" y="146" width="336.95" height="20" fill="url(#gap)"/>
+<rect x="559.10" y="144" width="3.00" height="24" fill="#15363a"/>
+<path d="M186.03 149l7 7-7 7-7-7z" fill="#514380" stroke="#faf9f4" stroke-width="1.5"/>
+<text x="833" y="162" font-size="16" fill="#006f5f" font-weight="600" text-anchor="end">+37.00M</text>
+<text x="953" y="162" font-size="16" fill="#814c19" font-weight="600" text-anchor="end">172.80M</text>
+<text x="27" y="205" font-size="16" fill="#15363a" font-weight="600" text-anchor="start">List</text>
+<text x="117" y="205" font-size="16" fill="#15363a" font-weight="400" text-anchor="end">1/4</text>
+<rect x="150.00" y="189" width="122.44" height="20" fill="#006f5f"/>
+<rect x="272.44" y="189" width="380.56" height="20" fill="url(#gap)"/>
+<rect x="653.00" y="187" width="3.00" height="24" fill="#15363a"/>
+<path d="M215.34 192l7 7-7 7-7-7z" fill="#514380" stroke="#faf9f4" stroke-width="1.5"/>
+<text x="833" y="205" font-size="16" fill="#006f5f" font-weight="600" text-anchor="end">+62.79M</text>
+<text x="953" y="205" font-size="16" fill="#814c19" font-weight="600" text-anchor="end">195.16M</text>
+<text x="27" y="248" font-size="16" fill="#15363a" font-weight="600" text-anchor="start">List</text>
+<text x="117" y="248" font-size="16" fill="#15363a" font-weight="400" text-anchor="end">1/8</text>
+<rect x="150.00" y="232" width="134.46" height="20" fill="#006f5f"/>
+<rect x="284.46" y="232" width="327.73" height="20" fill="url(#gap)"/>
+<rect x="612.19" y="230" width="3.00" height="24" fill="#15363a"/>
+<path d="M222.22 235l7 7-7 7-7-7z" fill="#514380" stroke="#faf9f4" stroke-width="1.5"/>
+<text x="833" y="248" font-size="16" fill="#006f5f" font-weight="600" text-anchor="end">+68.95M</text>
+<text x="953" y="248" font-size="16" fill="#814c19" font-weight="600" text-anchor="end">168.07M</text>
+<text x="27" y="291" font-size="16" fill="#15363a" font-weight="600" text-anchor="start">List</text>
+<text x="117" y="291" font-size="16" fill="#15363a" font-weight="400" text-anchor="end">1/16</text>
+<rect x="150.00" y="275" width="125.07" height="20" fill="#006f5f"/>
+<rect x="275.07" y="275" width="259.34" height="20" fill="url(#gap)"/>
+<rect x="534.41" y="273" width="3.00" height="24" fill="#15363a"/>
+<path d="M216.78 278l7 7-7 7-7-7z" fill="#514380" stroke="#faf9f4" stroke-width="1.5"/>
+<text x="833" y="291" font-size="16" fill="#006f5f" font-weight="600" text-anchor="end">+64.14M</text>
+<text x="953" y="291" font-size="16" fill="#814c19" font-weight="600" text-anchor="end">132.99M</text>
+<text x="27" y="352" font-size="16" fill="#15363a" font-weight="600" text-anchor="start">MCA</text>
+<text x="117" y="352" font-size="16" fill="#15363a" font-weight="400" text-anchor="end">1/2</text>
+<rect x="150.00" y="336" width="61.54" height="20" fill="#006f5f"/>
+<rect x="211.54" y="336" width="339.38" height="20" fill="url(#gap)"/>
+<rect x="550.92" y="334" width="3.00" height="24" fill="#15363a"/>
+<path d="M186.03 339l7 7-7 7-7-7z" fill="#514380" stroke="#faf9f4" stroke-width="1.5"/>
+<text x="833" y="352" font-size="16" fill="#006f5f" font-weight="600" text-anchor="end">+31.56M</text>
+<text x="953" y="352" font-size="16" fill="#814c19" font-weight="600" text-anchor="end">174.04M</text>
+<text x="27" y="395" font-size="16" fill="#15363a" font-weight="600" text-anchor="start">MCA</text>
+<text x="117" y="395" font-size="16" fill="#15363a" font-weight="400" text-anchor="end">1/4</text>
+<rect x="150.00" y="379" width="100.13" height="20" fill="#006f5f"/>
+<rect x="250.13" y="379" width="398.78" height="20" fill="url(#gap)"/>
+<rect x="648.91" y="377" width="3.00" height="24" fill="#15363a"/>
+<path d="M215.34 382l7 7-7 7-7-7z" fill="#514380" stroke="#faf9f4" stroke-width="1.5"/>
+<text x="833" y="395" font-size="16" fill="#006f5f" font-weight="600" text-anchor="end">+51.35M</text>
+<text x="953" y="395" font-size="16" fill="#814c19" font-weight="600" text-anchor="end">204.50M</text>
+<text x="27" y="438" font-size="16" fill="#15363a" font-weight="600" text-anchor="start">MCA</text>
+<text x="117" y="438" font-size="16" fill="#15363a" font-weight="400" text-anchor="end">1/8</text>
+<rect x="150.00" y="422" width="112.95" height="20" fill="#006f5f"/>
+<rect x="262.95" y="422" width="341.05" height="20" fill="url(#gap)"/>
+<rect x="604.01" y="420" width="3.00" height="24" fill="#15363a"/>
+<path d="M222.22 425l7 7-7 7-7-7z" fill="#514380" stroke="#faf9f4" stroke-width="1.5"/>
+<text x="833" y="438" font-size="16" fill="#006f5f" font-weight="600" text-anchor="end">+57.93M</text>
+<text x="953" y="438" font-size="16" fill="#814c19" font-weight="600" text-anchor="end">174.90M</text>
+<text x="27" y="481" font-size="16" fill="#15363a" font-weight="600" text-anchor="start">MCA</text>
+<text x="117" y="481" font-size="16" fill="#15363a" font-weight="400" text-anchor="end">1/16</text>
+<rect x="150.00" y="465" width="106.99" height="20" fill="#006f5f"/>
+<rect x="256.99" y="465" width="273.33" height="20" fill="url(#gap)"/>
+<rect x="530.32" y="463" width="3.00" height="24" fill="#15363a"/>
+<path d="M216.78 468l7 7-7 7-7-7z" fill="#514380" stroke="#faf9f4" stroke-width="1.5"/>
+<text x="833" y="481" font-size="16" fill="#006f5f" font-weight="600" text-anchor="end">+54.86M</text>
+<text x="953" y="481" font-size="16" fill="#814c19" font-weight="600" text-anchor="end">140.17M</text>
+<rect x="27.00" y="315" width="926.00" height="1" fill="#cdd7d0"/>
+<text x="27" y="524" font-size="14" fill="#15363a" font-weight="400" text-anchor="start">Each row starts at its own Johnson count. One million errors is about 0.093 percentage points of the block.</text>
+</g></svg>

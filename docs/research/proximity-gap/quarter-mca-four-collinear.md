@@ -1,5 +1,7 @@
 # Four collinear heads locate the first-prime quarter MCA threshold to one error
 
+The [fourth-word reduction](quarter-fourth-word.md) extends the decision by three or four heads through **474,924,268 errors**. A single extra fold is the only remaining alternative and requires a three-head score of 4 modulo 6.
+
 Let $E$ be the first quarter-rate MCA failure at the first designated prime on the group of order $n=2^{30}$. Let $E_4$ be the first failure which a single received pair realizes using at most four collinear polynomial heads. Write $E_3$ for the corresponding first failure using three heads. Collinearity is over the coordinate function field, and each assigned scalar must satisfy the original nonjoint-support condition. Then
 
 $$

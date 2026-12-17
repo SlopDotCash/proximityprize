@@ -11,6 +11,12 @@ For each class (A1 full, A2 + b, A3 + g):
   * whether the reduction lemma (9.2 (ii)) holds: odd part of N(lam) = N(d_b).
 usage: python3 explore_pi_all.py
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: explore_pi_all.py")
+
 import collections
 from fractions import Fraction
 from cb_lib import primitive_nth_root

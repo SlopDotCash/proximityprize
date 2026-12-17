@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Scan the transitive ArkLib import closure of given Lean modules for sorry/admit/axiom/native_decide."""
+
+import sys as _sys
+
+if len(_sys.argv) < 2:
+    _sys.exit("usage: closure_scan.py ROOT [MODULE...]")
+
 import re, sys
 from pathlib import Path
 ROOT = Path(sys.argv[1])

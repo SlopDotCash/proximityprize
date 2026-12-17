@@ -6,6 +6,8 @@ Authors: ArkLib Contributors
 
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.KeyLemmaFoundations
 
+open LegacyDuplex
+
 /-!
 # The CO25 §5.8 hybrid ladder `Hyb₀ … Hyb₄` on the eager Key-Lemma surface
 
@@ -87,10 +89,10 @@ variable {n : ℕ} {pSpec : ProtocolSpec n} {ι : Type} {oSpec : OracleSpec ι}
   {StmtIn StmtOut : Type} {U : Type} [SpongeUnit U] [SpongeSize]
   [VCVCompatible StmtIn] [∀ i, VCVCompatible (pSpec.Challenge i)]
   [DecidableEq StmtIn] [DecidableEq U] [Fintype U]
-  -- `Codec` (CO25 Def. 4.1) supplies `HasMessageSize`/`HasChallengeSize` and the
+  -- `LegacyCodec` (CO25 Def. 4.1) supplies `HasMessageSize`/`HasChallengeSize` and the
   -- `Serialize`/`Deserialize` instances; declaring standalone copies would diverge from the
   -- instances used by the §5.4/§5.5 simulator infrastructure.
-  [codec : Codec pSpec U]
+  [codec : LegacyCodec pSpec U]
   [∀ i, Fintype (pSpec.Message i)] [∀ i, DecidableEq (pSpec.Message i)]
 
 -- The retained eager experiments observe every event of the full transcript
@@ -184,7 +186,7 @@ returns the encoded `ρ̂ᵢ ∈ Σ^{ℓ_V(i)}`. Trivial inner state `M := PUnit
 noncomputable def gImplEncodedForward :
     GImpl (U := U) (StmtIn := StmtIn) (pSpec := pSpec) (δ := δ)
       (gSpec (U := U) StmtIn pSpec δ) PUnit :=
-  fun q =>
+  ⟨fun q =>
     StateT.lift <|
       OptionT.lift <|
         (show OracleComp
@@ -192,7 +194,7 @@ noncomputable def gImplEncodedForward :
             (Vector U (challengeSize (pSpec := pSpec) q.1)) from
           query
             (spec := D2SChallengePlusUnitOracle (U := U) (gSpec (U := U) StmtIn pSpec δ))
-            (.inl q))
+            (.inl q))⟩
 
 variable [∀ i, Fintype (pSpec.Challenge i)] [∀ i, DecidableEq (pSpec.Challenge i)]
 
@@ -202,7 +204,7 @@ for `ρᵢ ∈ ℳ_{V,i}`, then sample a uniform `ψᵢ⁻¹` preimage to recove
 noncomputable def gImplDecodedChallenge :
     GImpl (U := U) (StmtIn := StmtIn) (pSpec := pSpec) (δ := δ)
       (eSpec (U := U) StmtIn pSpec δ) PUnit :=
-  fun q => do
+  ⟨fun q => do
     let challenge ←
       StateT.lift <|
         OptionT.lift <|
@@ -215,7 +217,7 @@ noncomputable def gImplDecodedChallenge :
     StateT.lift <|
       OptionT.lift <|
         uniformDeserializePreimage (pSpec := pSpec) (U := U)
-          (challengeSpec := eSpec (U := U) StmtIn pSpec δ) challenge
+          (challengeSpec := eSpec (U := U) StmtIn pSpec δ) challenge⟩
 
 variable {Salt : Type} [SaltCodec U δ Salt]
 
@@ -229,7 +231,7 @@ across `Hyb₁`–`Hyb₃` — see the issue #314 ladder-repair note.) -/
 noncomputable def gImplEncodedForwardMemo (Salt : Type) [SaltCodec U δ Salt] :
     GImpl (U := U) (StmtIn := StmtIn) (pSpec := pSpec) (δ := δ)
       (gSpec (U := U) StmtIn pSpec δ) (D2SAlgoMemo StmtIn U δ Salt pSpec) :=
-  fun q => do
+  ⟨fun q => do
     let memo ← get
     match lookupD2SAlgoMemo (StmtIn := StmtIn) (U := U) (δ := δ) (Salt := Salt)
         (pSpec := pSpec) memo q.1 q.2.1
@@ -251,7 +253,7 @@ noncomputable def gImplEncodedForwardMemo (Salt : Type) [SaltCodec U δ Salt] :
             { roundIdx := q.1, stmt := q.2.1,
               salt := SaltCodec.encode (U := U) (δ := δ) (Salt := Salt) q.2.2.1,
               encodedMessages := q.2.2.2, response := response })
-        pure response
+        pure response⟩
 
 /-- **Memoized `Hyb₂` `gᵢ`-realization** (CO25 §5.4 Items 3 + 4(e)i): on a fresh full key,
 query the decoded challenge oracle `eᵢ`, sample one uniform `ψᵢ⁻¹` preimage, and commit it to
@@ -261,7 +263,7 @@ query — both divergences from the paper's simulator and from the `Hyb₃` brid
 noncomputable def gImplDecodedChallengeMemo (Salt : Type) [SaltCodec U δ Salt] :
     GImpl (U := U) (StmtIn := StmtIn) (pSpec := pSpec) (δ := δ)
       (eSpec (U := U) StmtIn pSpec δ) (D2SAlgoMemo StmtIn U δ Salt pSpec) :=
-  fun q => do
+  ⟨fun q => do
     let memo ← get
     match lookupD2SAlgoMemo (StmtIn := StmtIn) (U := U) (δ := δ) (Salt := Salt)
         (pSpec := pSpec) memo q.1 q.2.1
@@ -288,7 +290,7 @@ noncomputable def gImplDecodedChallengeMemo (Salt : Type) [SaltCodec U δ Salt] 
             { roundIdx := q.1, stmt := q.2.1,
               salt := SaltCodec.encode (U := U) (δ := δ) (Salt := Salt) q.2.2.1,
               encodedMessages := q.2.2.2, response := response })
-        pure response
+        pure response⟩
 
 /-- Salt-erasing spec re-keying for the §5.4 Eq. 16 bridge target: a salted basic-FS challenge
 query `fᵢ((𝕩, τ̌), msgs)` is forwarded to the **unsalted** oracle as `fᵢ(𝕩, msgs)`; the
@@ -299,7 +301,7 @@ noncomputable def saltEraseChallengePlusUnitImpl :
     QueryImpl
       (D2SChallengePlusUnitOracle (U := U) (fsChallengeOracle (StmtIn × Salt) pSpec))
       (OracleComp (D2SChallengePlusUnitOracle (U := U) (fsChallengeOracle StmtIn pSpec))) :=
-  fun q =>
+  ⟨fun q =>
     match q with
     | .inl qf =>
         query
@@ -308,7 +310,7 @@ noncomputable def saltEraseChallengePlusUnitImpl :
     | .inr aux =>
         query
           (spec := D2SChallengePlusUnitOracle (U := U) (fsChallengeOracle StmtIn pSpec))
-          (.inr aux)
+          (.inr aux)⟩
 
 /-- CO25 §5.8 `Hyb₃` `gᵢ`-realization: the **genuine** §5.4 Eq. 16 memoized codec bridge
 `ψᵢ⁻¹ ∘ fᵢ ∘ φᵢ⁻¹` (`d2sCodecBridgeImplMemo`, with the `tr_i` memo of D2SAlgo Item 3),
@@ -318,7 +320,7 @@ boundary (`saltEraseChallengePlusUnitImpl`). The memo still keys on the full
 noncomputable def d2sCodecBridgeImplMemoEager :
     GImpl (U := U) (StmtIn := StmtIn) (pSpec := pSpec) (δ := δ)
       (fsChallengeOracle StmtIn pSpec) (D2SAlgoMemo StmtIn U δ Salt pSpec) :=
-  fun gq => do
+  ⟨fun gq => do
     let memo ← get
     let res ← StateT.lift <|
       OptionT.mk <|
@@ -328,7 +330,7 @@ noncomputable def d2sCodecBridgeImplMemoEager :
           (((d2sCodecBridgeImplMemo (U := U) (StmtIn := StmtIn) (pSpec := pSpec)
               (δ := δ) (Salt := Salt) gq).run memo).run)
     set res.2
-    pure res.1
+    pure res.1⟩
 
 end GRealizations
 
@@ -366,7 +368,7 @@ noncomputable def hybGameEager [SampleableType U]
       × QueryLog (oSpec + fsChallengeOracle StmtIn pSpec)
       × QueryLog (oSpec + fsChallengeOracle StmtIn pSpec))) := do
   let c ← Dχ.sample
-  let coins : QueryImpl unifSpec ProbComp := fun m => (liftM (unifSpec.query m) : ProbComp _)
+  let coins := QueryImpl.ofLift unifSpec ProbComp
   let impl : QueryImpl (oSpec + D2SChallengePlusUnitOracle (U := U) challengeSpec) ProbComp :=
     oImpl + (Dχ.toImpl c + (d2sUnitSampleImpl (U := U) + coins))
   let ⟨pRes?, pLogRaw⟩ ←
@@ -380,7 +382,7 @@ noncomputable def hybGameEager [SampleableType U]
         simulateQ impl
           ((simulateQ loggingOracle
             ((d2fRaw (T_H := T_H) (T_P := T_P) gImpl
-              ((V.duplexSpongeFiatShamir.run
+              ((V.legacyDuplexSpongeFiatShamir.run
                 stmtIn (fun i => match i with | ⟨0, _⟩ => messages)).run)
               memo).run)).run)
       match vRes? with
@@ -574,7 +576,7 @@ queries are forwarded verbatim. This is the witness-side counterpart of
 noncomputable def saltEraseWitnessImpl :
     QueryImpl ((oSpec + fsChallengeOracle (StmtIn × Salt) pSpec) + unifSpec)
       (OracleComp ((oSpec + fsChallengeOracle StmtIn pSpec) + unifSpec)) :=
-  fun q =>
+  ⟨fun q =>
     match q with
     | .inl (.inl qo) =>
         query (spec := (oSpec + fsChallengeOracle StmtIn pSpec) + unifSpec)
@@ -584,7 +586,7 @@ noncomputable def saltEraseWitnessImpl :
           (.inl (.inr ⟨qf.1, (qf.2.1.1, qf.2.2)⟩))
     | .inr m =>
         query (spec := (oSpec + fsChallengeOracle StmtIn pSpec) + unifSpec)
-          (.inr m)
+          (.inr m)⟩
 
 variable [SampleableType U] [Inhabited (StmtIn × FSSaltedProof pSpec Salt)]
 
@@ -731,13 +733,13 @@ def Hyb01StepResidual [SampleableType U]
     IsQueryBoundP P (fun j => dsQueryFlavor j = .hash) tₕ →
     IsQueryBoundP P (fun j => dsQueryFlavor j = .perm) tₚ →
     IsQueryBoundP P (fun j => dsQueryFlavor j = .permInv) tₚᵢ →
-    MeasureTheory.Measure.tvDist (Hyb0 T_H T_P δ oImpl V P) (Hyb1 T_H T_P δ Salt oImpl V P)
+    MeasureTheory.Measure.statDist (Hyb0 T_H T_P δ oImpl V P) (Hyb1 T_H T_P δ Salt oImpl V P)
       ≤ claim5_21Bound U tₕ tₚ tₚᵢ L
 
 /-- CO25 Claim 5.22 residual (Eq. 53) — `Δ(Hyb₁, Hyb₂) ≤ θ★ · maxᵢ ε_cdc,i + Σᵢ ε_cdc,i`:
 switching the encoded challenge functions `g` for `ψ⁻¹ ∘ e` with decoded `e ← 𝒟_e` costs the
 codec decoding bias once per prover-side `gᵢ` query (`θ★ = tₚ` many) plus once per round for
-the verifier side. Open: requires `Codec.decode_isBiased` pushed through the simulator. -/
+the verifier side. Open: requires `LegacyCodec.decode_isBiased` pushed through the simulator. -/
 def Hyb12StepResidual [SampleableType U]
     [∀ i, Fintype (pSpec.Challenge i)] [∀ i, DecidableEq (pSpec.Challenge i)]
     (T_H T_P : Type) [LawfulTraceNablaImpl T_H T_P StmtIn U] (δ : ℕ)
@@ -753,7 +755,7 @@ def Hyb12StepResidual [SampleableType U]
     IsQueryBoundP P (fun j => dsQueryFlavor j = .hash) tₕ →
     IsQueryBoundP P (fun j => dsQueryFlavor j = .perm) tₚ →
     IsQueryBoundP P (fun j => dsQueryFlavor j = .permInv) tₚᵢ →
-    MeasureTheory.Measure.tvDist (Hyb1 T_H T_P δ Salt oImpl V P) (Hyb2 T_H T_P δ Salt oImpl V P)
+    MeasureTheory.Measure.statDist (Hyb1 T_H T_P δ Salt oImpl V P) (Hyb2 T_H T_P δ Salt oImpl V P)
       ≤ claim5_22Bound (pSpec := pSpec) tₕ tₚ tₚᵢ codec.decodingBias
 
 /-- CO25 Claim 5.23 residual — `Δ(Hyb₂, Hyb₃) = 0`: the two hybrids differ only in the query
@@ -771,7 +773,7 @@ def Hyb23StepResidual [SampleableType U]
   ∀ (V : Verifier oSpec StmtIn StmtOut pSpec)
     (P : OracleComp (oSpec + duplexSpongeChallengeOracle StmtIn U)
       (StmtIn × pSpec.Messages)),
-    MeasureTheory.Measure.tvDist (Hyb2 T_H T_P δ Salt oImpl V P) (Hyb3 T_H T_P δ Salt oImpl V P) = 0
+    MeasureTheory.Measure.statDist (Hyb2 T_H T_P δ Salt oImpl V P) (Hyb3 T_H T_P δ Salt oImpl V P) = 0
 
 /-- CO25 Claim 5.24 residual (Eq. 55) —
 `Δ(Hyb₃, Hyb₄) ≤ 7L(2tₕ+2+2tₚ+L+2tₚᵢ)/(2|Σ|^c) − 5(L+1)/|Σ|^c`: `Hyb₃` and `Hyb₄` use the
@@ -803,7 +805,7 @@ def Hyb34StepResidual [SampleableType U]
     IsQueryBoundP P (fun j => dsQueryFlavor j = .hash) tₕ →
     IsQueryBoundP P (fun j => dsQueryFlavor j = .perm) tₚ →
     IsQueryBoundP P (fun j => dsQueryFlavor j = .permInv) tₚᵢ →
-    MeasureTheory.Measure.tvDist (Hyb3 T_H T_P δ Salt oImpl V P)
+    MeasureTheory.Measure.statDist (Hyb3 T_H T_P δ Salt oImpl V P)
         (Hyb4 oImpl V
           (eagerSimulatedProver (T_H := T_H) (T_P := T_P) (δ' := δ) (Salt' := Salt) P))
       ≤ claim5_24Bound U tₕ tₚ tₚᵢ L
@@ -892,7 +894,7 @@ theorem keyLemmaEager_of_steps
     rw [← hyb4_eq_basicFiatShamirEagerRand oImpl V
         (eagerSimulatedProver (T_H := T_H) (T_P := T_P) (δ' := δ) (Salt' := Salt) P),
       ← hyb0_eq_duplexSpongeRemappedEager T_H T_P δ oImpl V P,
-      MeasureTheory.Measure.tvDist_comm]
+      MeasureTheory.Measure.statDist_comm]
     have hsum := claimSum_le_ηStarPaper (pSpec := pSpec) U tₕ tₚ tₚᵢ L codec.decodingBias
     linarith
 

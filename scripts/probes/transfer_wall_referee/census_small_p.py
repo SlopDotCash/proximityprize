@@ -4,6 +4,12 @@ characteristic-0 pencils, ramification (e_0, e_inf) of the accidental ones, Case
 the char-0 triples the number with a locator equal to the average of the other two.
 Usage: python3 census_small_p.py N d p [p ...]
 """
+
+import sys as _sys
+
+if __name__ == "__main__" and (len(_sys.argv) < 4):
+    _sys.exit("usage: census_small_p.py N D P [P...]")
+
 import sys
 from itertools import combinations
 from rt_lib import element_of_order, from_roots, Cyc, char0_dependent, pencil_alpha, psub, is_prime
@@ -64,8 +70,15 @@ def run(N, d, p):
     return len(classes), nchar0, ram, cases
 
 if __name__ == '__main__':
-    N, d = int(sys.argv[1]), int(sys.argv[2])
-    for p in map(int, sys.argv[3:]):
+    try:
+        N, d = int(sys.argv[1]), int(sys.argv[2])
+        ps = [int(x) for x in sys.argv[3:]]
+    except ValueError:
+        sys.exit("usage: census_small_p.py N D P [P...]")
+    if (N < 2 or N & (N - 1) or d < 1
+            or any((p - 1) % N or not is_prime(p) for p in ps)):
+        sys.exit("usage: census_small_p.py N D P [P...]")
+    for p in ps:
         tot, c0, ram, cases = run(N, d, p)
         print(f'(N,d,p)=({N},{d},{p}): dihedral classes {tot}, char-0 {c0}, modp-only {tot - c0};'
               f' accidental (e0,einf): {ram}; Case: {cases}', flush=True)

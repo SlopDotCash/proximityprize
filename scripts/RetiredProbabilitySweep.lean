@@ -70,8 +70,13 @@ structure Entry where
   retired : Array String
   deriving ToJson, FromJson
 
+structure BaselineEntry where
+  name : String
+  module : String
+  deriving ToJson, FromJson, BEq
+
 structure Baseline where
-  retired : Array String
+  retired : Array BaselineEntry
   deriving ToJson, FromJson
 
 def dedupSort (a : Array String) : Array String :=
@@ -101,7 +106,11 @@ def buildEntries (roots : Array Name) : CoreM (Array Entry × Nat) := do
   return (entries.qsort (fun a b => a.name < b.name), moduleCount)
 
 def currentBaseline (entries : Array Entry) : Baseline where
-  retired := dedupSort (entries.map (·.name))
+  retired :=
+    ((entries.map fun e => ({ name := e.name, module := e.module } : BaselineEntry)).qsort
+      (fun a b => a.module < b.module || (a.module == b.module && a.name < b.name))).foldl
+      (init := #[]) fun acc x =>
+        if acc.back? == some x then acc else acc.push x
 
 /-- Compare against the committed baseline. Exit `1` iff a reported declaration is not covered. -/
 def runCheck (cur : Baseline) (basePath : String) : IO UInt32 := do
@@ -122,12 +131,12 @@ def runCheck (cur : Baseline) (basePath : String) : IO UInt32 := do
   if !newUses.isEmpty then
     IO.eprintln s!"retiredsweep: {newUses.size} declaration(s) newly use the retiring \
       probability surface (not in {basePath}); state them with the native measure API instead:"
-    for n in newUses do IO.eprintln s!"  {n}"
+    for n in newUses do IO.eprintln s!"  {n.module}: {n.name}"
     return 1
   if !converted.isEmpty then
     IO.println s!"retiredsweep: {converted.size} baseline entr(y/ies) converted; run \
       `lake exe retiredsweep --update-baseline` to shrink the ledger:"
-    for n in converted do IO.println s!"  {n}"
+    for n in converted do IO.println s!"  {n.module}: {n.name}"
   IO.println s!"retiredsweep: check passed ({cur.retired.size} outstanding, \
     baseline {base.retired.size})."
   return 0
@@ -140,7 +149,7 @@ def runUpdate (cur : Baseline) (basePath : String) : IO UInt32 := do
       let newUses := cur.retired.filter (!base.retired.contains ·)
       if !newUses.isEmpty then
         IO.eprintln s!"retiredsweep: refusing to grow {basePath} by {newUses.size} entr(y/ies):"
-        for n in newUses do IO.eprintln s!"  {n}"
+        for n in newUses do IO.eprintln s!"  {n.module}: {n.name}"
         return 1
     | .error e =>
       IO.eprintln s!"retiredsweep: cannot parse baseline {basePath}: {e}"

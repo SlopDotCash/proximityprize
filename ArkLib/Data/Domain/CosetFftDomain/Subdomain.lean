@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2024-2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: František Silváši, Julian Sutherland, Ilia Vlasov, Aristotle (Harmonic)
+Authors: František Silváši, Julian Sutherland, Ilia Vlasov
 -/
 module
 
@@ -52,6 +52,7 @@ a root-finding procedure.
 - `twoNthRoot_correct`:
   Correctness of the root-finding algorithm.
 
+Parts of this file were produced with Aristotle (Harmonic).
 -/
 
 @[expose] public section
@@ -222,7 +223,7 @@ private lemma subdomain_eval_pow_core {i j : ℕ} (hij : i + j ≤ n)
     2 ^ j • (CosetFftDomainClass.subdomain_embed (n := n) i k) =
       CosetFftDomainClass.subdomain_embed (n := n) (i + j) ⟨k.val % 2 ^ (n - (i + j)),
     Nat.mod_lt _ (by positivity)⟩ := by
-    all_goals generalize_proofs at *
+    generalize_proofs at *
     have h_subdomain_embedding :
       (2 ^ j • (CosetFftDomainClass.subdomain_embed (n := n) i k)).val =
         (2 ^ (i + j) * (k.val % 2 ^ (n - (i + j)))) % 2 ^ n := by

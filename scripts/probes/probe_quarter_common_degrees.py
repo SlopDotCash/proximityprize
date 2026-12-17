@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Check the shared resultant and companion-degree count at quarter rate."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from probe_tangent_head_windows import N, surplus
 
 

@@ -25,6 +25,12 @@ This probe confirms:
   (3) it is SHARP: constant maxfiber cannot be lowered (equality when F_a constant on the
       max fiber, zero elsewhere).
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import numpy as np
 
 def fiber_map(n, p, g):

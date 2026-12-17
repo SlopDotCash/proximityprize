@@ -63,6 +63,9 @@ open BetaRecGenuineBridge
 variable {ι : Type} [Fintype ι] [Nonempty ι] [DecidableEq ι]
 variable {F : Type} [Field F] [Fintype F] [DecidableEq F] [SampleableType F]
 
+-- Lean 4.36 spends over a million heartbeats generating a constructor equality for
+-- this dependent record. The argument below uses only its field projections.
+set_option genInjectivity false in
 /-- **The final minimal external surface of #304**, per decoding `(u, P)`: the exact
 hypothesis list of the end-to-end chain theorem `correlatedAgreement_of_minimal_surface`.
 

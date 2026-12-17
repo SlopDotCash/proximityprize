@@ -92,7 +92,7 @@ theorem VanishingTwoPowSumIsAntipodalPairing {k : ℕ} {ζ : L}
   -- Coefficients of `P` recover the weights below `2^(k+1)`, and vanish above.
   have hPcoeff : ∀ j, P.coeff j = if j < 2 ^ (k + 1) then (c j : L) else 0 := by
     intro j
-    rw [hP, hPℚ, Polynomial.map_sum, finset_sum_coeff]
+    rw [hP, hPℚ, Polynomial.map_sum, finsetSum_coeff]
     by_cases hj : j < 2 ^ (k + 1)
     · rw [if_pos hj, Finset.sum_eq_single j]
       · rw [Polynomial.map_mul, Polynomial.map_C, Polynomial.map_pow, Polynomial.map_X,

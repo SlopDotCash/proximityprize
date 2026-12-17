@@ -73,6 +73,9 @@ def main(Clow=4, Cup=2, alphas=(0.5, 0.75, 1.0, 1.5, 2.0)):
                         new[a + b] = new.get(a + b, 0) + x * y
             P = new
     full = P.get(SIZE, 0)
+    if full == 0:
+        sys.exit(f"no flat family of size {SIZE} for Clow={Clow}, Cup={Cup}: "
+                 "the search would report on an empty family")
     print(f"family (Clow={Clow}, Cup={Cup}): 2^{math.log2(full):.4f}; lower pair tuples {len(low)}")
     # saddle point
     def mean_at(u):
@@ -143,5 +146,15 @@ def main(Clow=4, Cup=2, alphas=(0.5, 0.75, 1.0, 1.5, 2.0)):
 
 
 if __name__ == "__main__":
-    args = [int(a) for a in sys.argv[1:3]] if len(sys.argv) > 2 else [4, 2]
+    # A lone CLOW was silently dropped (the defaults ran instead),
+    # extra arguments were dropped, a bogus argument tracebacked in
+    # int(), and a negative path sum searched an empty family.
+    if len(sys.argv) not in (1, 3):
+        sys.exit("usage: flat_depth3_search.py [CLOW CUP]")
+    try:
+        args = [int(a) for a in sys.argv[1:3]] if len(sys.argv) == 3 else [4, 2]
+    except ValueError:
+        sys.exit("CLOW and CUP must be integers")
+    if any(c < 0 for c in args):
+        sys.exit("CLOW and CUP are path sums and must be non-negative")
     main(*args)

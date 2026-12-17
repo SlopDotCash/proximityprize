@@ -34,6 +34,11 @@ n=16 anchor tables.  Nothing here is a theorem in n or p; nothing about t >= 4, 
 pencils, global maxima, the production regime, delta*, or the prize.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_n128_t3_ceiling_p_scaling_crosscheck.py")
+
 import hashlib
 from itertools import combinations
 from math import comb, isqrt

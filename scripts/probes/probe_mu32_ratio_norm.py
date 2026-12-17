@@ -4,6 +4,11 @@
 Only integer arithmetic is used. Each table weight rounds upward, including
 negative weights. The dynamic program maximizes over disjoint ordered supports.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_mu32_ratio_norm.py")
 from math import isqrt
 
 N = 32

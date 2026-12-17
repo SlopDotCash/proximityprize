@@ -239,7 +239,7 @@ theorem inTree_B_ne_paper_B :
     rw [show (1 : F5[X][Y]) = Polynomial.C 1 from (Polynomial.C_1).symm, ← map_sub]
     rw [ne_eq, Polynomial.C_eq_zero]
     intro h
-    have h2 := congrArg (fun q => Polynomial.coeff q 2) h
+    have h2 := congrArg (fun q => AddMonoidAlgebra.coeff q 2) h
     simp [Polynomial.coeff_one] at h2
   have hdeglt : (Polynomial.C (Polynomial.X ^ 2) - 1 : F5[X][Y]).degree
       < (H_tilde' Hcm).degree := by

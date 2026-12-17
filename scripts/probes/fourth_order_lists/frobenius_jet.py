@@ -4,6 +4,12 @@ Run python3 scripts/probes/fourth_order_lists/frobenius_jet.py.
 Each rate has a pair of profiles, for BLS then the prime floor 2^255.
 See docs/research/proximity-gap/frobenius-jet-lists.md for the proof.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: frobenius_jet.py")
+
 from fractions import Fraction
 from math import prod
 

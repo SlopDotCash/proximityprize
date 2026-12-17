@@ -290,7 +290,7 @@ theorem pencilG_eval (dom : Fin n ↪ F) (k w : ℕ) (ℓ₀ R₀ ℓ₁ R₁ : 
       = ∑ t : Fin (w + 1),
           (pencilK dom k w ℓ₀ R₀ ℓ₁ R₁ J c₀ c₀' cs cs' col (Sum.inl t)).eval γ
             * (dom i) ^ (t : ℕ) := by
-  rw [pencilG, eval_finset_sum]
+  rw [pencilG, eval_finsetSum]
   refine Finset.sum_congr rfl fun t _ => ?_
   rw [eval_mul, eval_C]
 
@@ -316,7 +316,7 @@ theorem corank2_span_eval (dom : Fin n ↪ F) {k w : ℕ} {ℓ₀ R₀ ℓ₁ R�
   have hwzv : wzPoly v = Z := wzPoly_coeffVec hZdeg
   have hZeval : Z.eval (dom i)
       = ∑ t : Fin (w + 1), v (Sum.inl t) * (dom i) ^ (t : ℕ) := by
-    rw [← hwzv, wzPoly, eval_finset_sum]
+    rw [← hwzv, wzPoly, eval_finsetSum]
     refine Finset.sum_congr rfl fun t _ => ?_
     rw [eval_mul, eval_C, eval_pow, eval_X]
   rw [hZeval, Finset.mul_sum, pencilG_eval, pencilG_eval, Finset.mul_sum,

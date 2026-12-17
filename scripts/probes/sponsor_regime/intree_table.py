@@ -1,4 +1,9 @@
 """Error counts at n = 2^30 for the in-tree (already instantiated) theorems."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from decimal import Decimal, getcontext
 from math import isqrt
 getcontext().prec = 60

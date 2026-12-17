@@ -9,6 +9,12 @@ costs 3 cons(s)/C(e,2) units of the remainder budget theta_far, and
    two anchors:       |list| <= PC(G\\W) + theta_2 + max(0, 1 - 6/e) C(n-2, e-3)/C(e-1, 2);
    >= 3 anchors, single decomposition: |list| <= PC_3 + theta_far + sum_r max(0, 1 - 3 cons_r/C(e,2)) M_r.
 The case of two or more product-anchor decompositions (possible only with >= 3 anchors) is not covered."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: theoremA_uniqueness2.py")
+
 from math import comb as _comb
 from fractions import Fraction
 from theoremA_constants import PC, theta_far

@@ -63,6 +63,11 @@ The exact Hilbert-function / gcd / root-count computations are exact finite-fiel
 arithmetic; neither they nor the root bound supply a splitting/realizability bridge.
 No published theorem or dyadic-prize instance is refuted or confirmed by this probe.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import random
 from itertools import combinations
 

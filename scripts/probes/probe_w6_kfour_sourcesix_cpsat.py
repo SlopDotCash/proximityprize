@@ -18,10 +18,9 @@ witnesses per pair?  SAT refutes the source-six three-witness pigeonhole.
 Usage: probe_w6_kfour_sourcesix_cpsat.py [pop] [timeout_s]
 """
 
-import sys
+import argparse
 import itertools
-
-from ortools.sat.python import cp_model
+import math
 
 
 def require(condition, message):
@@ -31,6 +30,8 @@ def require(condition, message):
 
 
 def build(pop, timeout_s):
+    from ortools.sat.python import cp_model
+
     m = cp_model.CpModel()
     y = [[m.NewBoolVar(f"y{j}_{q}") for q in range(6)] for j in range(pop)]
     x = [[m.NewBoolVar(f"x{j}_{p}") for p in range(10)] for j in range(pop)]
@@ -138,6 +139,12 @@ def verify(sigs):
 
 
 if __name__ == "__main__":
-    pop = int(sys.argv[1]) if len(sys.argv) > 1 else 14
-    timeout = float(sys.argv[2]) if len(sys.argv) > 2 else 1800.0
-    build(pop, timeout)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("pop", type=int, nargs="?", default=14)
+    parser.add_argument("timeout", type=float, nargs="?", default=1800.0)
+    args = parser.parse_args()
+    if args.pop < 1:
+        parser.error("pop must be positive (number of signatures)")
+    if not math.isfinite(args.timeout) or args.timeout <= 0:
+        parser.error("timeout must be a positive finite number of seconds")
+    build(args.pop, args.timeout)

@@ -1,5 +1,11 @@
 """Check the reference prime and all agreement-row heights over Q(zeta_16)."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: heights.py")
+
+
 import sys
 from functools import reduce
 from itertools import combinations

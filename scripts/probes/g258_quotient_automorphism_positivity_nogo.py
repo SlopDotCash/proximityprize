@@ -17,6 +17,12 @@ All reported covariance values are Python integers computed in physical space:
 No floating point or FFT enters the certificate.
 """
 from __future__ import annotations
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 import math
 import numpy as np
 

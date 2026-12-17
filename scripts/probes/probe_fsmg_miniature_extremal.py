@@ -37,6 +37,12 @@ Deterministic; pure python; no external dependencies.
 
 from __future__ import annotations
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_fsmg_miniature_extremal.py")
+
+
 from fractions import Fraction
 import itertools
 import random

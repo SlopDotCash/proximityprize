@@ -59,7 +59,7 @@ variable {ι : Type} [Fintype ι] [Nonempty ι]
 /-- Evaluation of a Lagrange interpolant is the basis-weighted sum of the node values. -/
 lemma eval_interpolate [DecidableEq ι] (s : Finset ι) (v : ι → F) (c : ι → F) (z : F) :
     (Lagrange.interpolate s v c).eval z = ∑ i ∈ s, c i * (Lagrange.basis s v i).eval z := by
-  rw [Lagrange.interpolate_apply, Polynomial.eval_finset_sum]
+  rw [Lagrange.interpolate_apply, Polynomial.eval_finsetSum]
   refine Finset.sum_congr rfl (fun i _ => ?_)
   rw [Polynomial.eval_mul, Polynomial.eval_C]
 
@@ -111,8 +111,8 @@ theorem coeffPolys_of_largeCommonAgreement
   set β : Fin (k + 1) → F := fun i => (Lagrange.basis Finset.univ s i).eval z with hβ
   have hQzcoeff : ∀ i, Qz.coeff i = if i < deg then (B i).eval z else 0 := by
     intro i
-    rw [hQz, Polynomial.finset_sum_coeff]
-    simp_rw [Polynomial.coeff_monomial]
+    rw [hQz, Polynomial.finsetSum_coeff]
+    simp_rw [Polynomial.coeff_monomial_apply]
     rw [Finset.sum_ite_eq' (Finset.range deg) i (fun j' => (B j').eval z)]
     simp [Finset.mem_range]
   have hQzdeg : Qz.natDegree < deg := by
@@ -127,7 +127,7 @@ theorem coeffPolys_of_largeCommonAgreement
       = (Lagrange.interpolate Finset.univ s (fun i => (P (s i)).eval (domain x))).eval z := by
     intro x
     have hLHS : Qz.eval (domain x) = ∑ i, (P (s i)).eval (domain x) * β i := by
-      rw [hQz, Polynomial.eval_finset_sum]
+      rw [hQz, Polynomial.eval_finsetSum]
       simp_rw [Polynomial.eval_monomial]
       have e1 : ∀ j' ∈ Finset.range deg,
           (B j').eval z * domain x ^ j'
@@ -148,7 +148,7 @@ theorem coeffPolys_of_largeCommonAgreement
     set gx : F[X] := ∑ t : Fin (k + 1), Polynomial.monomial (t : ℕ) (u t x) with hgx
     have hgx_eval : ∀ w : F, gx.eval w = ∑ t : Fin (k + 1), w ^ (t : ℕ) * u t x := by
       intro w
-      rw [hgx, Polynomial.eval_finset_sum]
+      rw [hgx, Polynomial.eval_finsetSum]
       refine Finset.sum_congr rfl (fun t _ => ?_)
       rw [Polynomial.eval_monomial]; ring
     have hgx_deg : gx.degree < ((Finset.univ : Finset (Fin (k + 1))).card : WithBot ℕ) := by

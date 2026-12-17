@@ -123,7 +123,7 @@ theorem half_system_independent {ζ : ℂ} (hζ : IsPrimitiveRoot ζ (2 ^ (h + 1
     with hP
   have hcoeff : ∀ i : Fin (2 ^ h), P.coeff (i : ℕ) = c i := by
     intro i
-    rw [hP, Polynomial.finset_sum_coeff]
+    rw [hP, Polynomial.finsetSum_coeff]
     rw [Finset.sum_eq_single i]
     · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_pos rfl, mul_one]
     · intro j _ hji

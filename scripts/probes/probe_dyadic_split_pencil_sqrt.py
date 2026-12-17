@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Exact verification of DyadicSplitPencilSqrtBound.lean caps and m^2 < 3 * 2^k across k = 6..60."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 def depth_entry(L: int) -> int:
     return 11 if L == 2 else 3 * (2**L) - 3

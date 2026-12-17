@@ -50,7 +50,7 @@ theorem dx_shifted (F : K[X][X]) (α l : K) : dx (shifted F α l) = shifted (dx 
   unfold shifted
   rw [dx_taylor]
   congr 1
-  ext1 i
+  ext i : 2
   simp only [coeff_dx, Polynomial.coeff_map]
   exact derivative_taylor α _
 

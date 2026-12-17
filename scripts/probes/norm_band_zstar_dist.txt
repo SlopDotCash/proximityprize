@@ -1,0 +1,41 @@
+# z*-distribution over 840 primes (m=16, W=2), p==1(mod 32), 7 size ranges 2^12..2^24, 120 primes each.
+# z* = least z with no nonzero {-2..2} vector in a_r; compared to round(z_fm), z_fm=m*log2(5)/log2 p.
+# RESULT: zero anomalies (|z*-round(z_fm)|>=2); z* in {round, round+1}, never below -> list floor robust.
+## around 2^12
+# n=32 m=16 W=2 primes=120 around 2^12
+# histogram of (z* - round(z_fm)):
+    +0: 120
+# anomalies (|z* - round(z_fm)| >= 2): 0
+## around 2^13
+# n=32 m=16 W=2 primes=120 around 2^13
+# histogram of (z* - round(z_fm)):
+    +0: 120
+# anomalies (|z* - round(z_fm)| >= 2): 0
+## around 2^14
+# n=32 m=16 W=2 primes=120 around 2^14
+# histogram of (z* - round(z_fm)):
+    +0: 80
+    +1: 40
+# anomalies (|z* - round(z_fm)| >= 2): 0
+## around 2^16
+# n=32 m=16 W=2 primes=120 around 2^16
+# histogram of (z* - round(z_fm)):
+    +0: 46
+    +1: 74
+# anomalies (|z* - round(z_fm)| >= 2): 0
+## around 2^18
+# n=32 m=16 W=2 primes=120 around 2^18
+# histogram of (z* - round(z_fm)):
+    +0: 115
+    +1: 5
+# anomalies (|z* - round(z_fm)| >= 2): 0
+## around 2^20
+# n=32 m=16 W=2 primes=120 around 2^20
+# histogram of (z* - round(z_fm)):
+    +0: 120
+# anomalies (|z* - round(z_fm)| >= 2): 0
+## around 2^24
+# n=32 m=16 W=2 primes=120 around 2^24
+# histogram of (z* - round(z_fm)):
+    +0: 120
+# anomalies (|z* - round(z_fm)| >= 2): 0

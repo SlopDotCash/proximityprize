@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Verify actual-prime monomial centers with full message orbits and their saturation bound."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import json
 from itertools import combinations
 from math import comb

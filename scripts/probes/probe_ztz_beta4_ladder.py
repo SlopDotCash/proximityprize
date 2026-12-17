@@ -19,6 +19,11 @@ data.
 Provenance: mirrors scripts/probes/probe_ztz_beta3_ladder.py; independent of it.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 # Deterministic Miller–Rabin: this twelve-base set certifies primality for all
 # n < 318,665,857,834,031,151,167,461 (>> 2^41); 3,317,044,064,679,887,385,961,981 is the
 # thirteen-base (…, 37, 41) bound.  Exact, no probabilism, inside the guarded range.

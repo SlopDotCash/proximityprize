@@ -159,7 +159,6 @@ theorem completePair_pairCore_eq_of_residualPair_eq
   have hA : (residualPair z).1 ∪ pairCore z = z.1 := by
     ext x
     simp [residualPair, pairCore]
-    tauto
   have hB : (residualPair z).2 ∪ pairCore z = z.2 := by
     ext x
     simp [residualPair, pairCore]

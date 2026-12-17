@@ -78,7 +78,7 @@ theorem one_mem_bgk_iff_exists_fermat_dvd {p : ℕ} [CharP F p] (hp : p.Prime) (
     rw [Nat.even_pow]; exact ⟨even_two, by omega⟩
   rw [one_mem_bgk_iff hpos heven, two_pow_eq_one_iff_dvd,
     two_pow_two_pow_sub_one_eq_prod_fermat,
-    hp.prime.dvd_finset_prod_iff (fun j => Nat.fermatNumber j)]
+    hp.prime.dvd_finsetProd_iff (fun j => Nat.fermatNumber j)]
 
 /-- **Disjointness of the bad-characteristic families.** A prime `p` divides at most one Fermat
 number, so the `u = 1` obstruction is witnessed by a *unique* Fermat index. -/

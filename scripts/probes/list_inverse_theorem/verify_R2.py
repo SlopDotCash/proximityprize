@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Lemma R2 check: at agreement exactly k+r (r >= 2), any (e_r - r)-set lies in at most one minimal member.
 Tested on the 6-lists (k=2, r=3), anchored centres at r=2 and sparse centres on mu_16."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: verify_R2.py")
+
 import random
 from itertools import combinations
 from collections import Counter

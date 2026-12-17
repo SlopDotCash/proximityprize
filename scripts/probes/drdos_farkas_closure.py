@@ -26,6 +26,7 @@ docs/research/proximity-gap/drdos-prime-list-closure.md.
 import argparse
 import json
 import math
+import os
 from fractions import Fraction
 import numpy as np
 
@@ -667,10 +668,39 @@ def format_lean_cert(c) -> str:
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--emit-lean", type=str, default=None)
     ap.add_argument("--emit-json", type=str, default=None)
     args = ap.parse_args()
+
+    # Validate emit paths before the expensive generation: an empty
+    # path used to be silently ignored (no file, exit 0), the same
+    # path for both flags let the Lean output overwrite the JSON,
+    # and a path in a missing directory failed only afterwards.
+    for flag, path in (("--emit-json", args.emit_json),
+                       ("--emit-lean", args.emit_lean)):
+        if path is None:
+            continue
+        if not path:
+            ap.error(f"{flag} path must not be empty")
+        if os.path.isdir(path) or path.endswith(os.sep):
+            ap.error(f"{flag} path is a directory: {path}")
+        if os.path.realpath(path) == os.path.realpath(__file__):
+            ap.error(f"{flag} path would overwrite the probe source: {path}")
+        parent = os.path.dirname(path) or "."
+        if not os.path.isdir(parent):
+            ap.error(f"{flag} parent directory does not exist: {parent}")
+        if os.path.lexists(path):
+            if (os.path.islink(path) or not os.path.isfile(path)
+                    or os.stat(path).st_nlink > 1 or not os.access(path, os.W_OK)):
+                ap.error(f"{flag} must be a writable regular file: {path}")
+        elif not os.access(parent, os.W_OK | os.X_OK):
+            ap.error(f"{flag} parent directory is not writable: {parent}")
+    if args.emit_json is not None and args.emit_lean is not None:
+        a, b = args.emit_json, args.emit_lean
+        if os.path.realpath(a) == os.path.realpath(b) or (
+                os.path.exists(a) and os.path.exists(b) and os.path.samefile(a, b)):
+            ap.error("--emit-json and --emit-lean must be different paths")
 
     r8 = generate_rate("Rate 1/8", 8, N // 8, 694_116_763, 6, 2, 400, 140, 500, 32, 28, 5, 90)
     r16 = generate_rate("Rate 1/16", 16, N // 16, 805_306_371, 5, 2, 400, 140, 400, 28, 33, 5, 95)

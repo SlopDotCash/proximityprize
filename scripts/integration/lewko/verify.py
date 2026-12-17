@@ -6,9 +6,12 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "scripts"))
+import lean_lexer
 SOURCE = "https://github.com/mrklwk/szemeredi-trotter-lean"
 REVISION = "844228bc6c042e59373888d1b69f4e215d1c00e4"
 FRONTIER = "ArkLib.Research.ProximityGap.Frontier"
@@ -27,13 +30,24 @@ IMPORT_RE = re.compile(
 _MODULE_RE = re.compile(r"(?:«[^»]+»|[\w']+)(?:\.(?:«[^»]+»|[\w']+))*")
 # A continuation line starting with one of these is the next command, not
 # another module in the import list.
+# Same command vocabulary as the sibling import walks in
+# scripts/check-research-boundary.py and
+# scripts/integration/check_consolidation.py: `coinductive
+# MathCollab.Client where`, `add_decl_doc MathCollab.Foo "..."` and
+# `alias MathCollab.Bar := ...` are all-name lines, so without their
+# heads the walk swallowed the named module as an import and the
+# verifier tried to compile a phantom MathCollab dependency.
 _NEXT_COMMAND = {
-    "abbrev", "attribute", "axiom", "class", "def", "deriving", "elab",
-    "end", "example", "export", "import", "inductive", "initialize",
-    "instance", "lemma", "macro", "meta", "module", "mutual", "namespace",
-    "noncomputable", "notation", "opaque", "open", "prelude", "private",
-    "protected", "public", "scoped", "section", "set_option", "structure",
-    "syntax", "theorem", "universe", "variable",
+    "abbrev", "add_decl_doc", "alias", "attribute", "axiom", "builtin_initialize",
+    "class", "coinductive", "declare_syntax_cat", "def", "deriving", "elab",
+    "elab_rules", "end", "example", "export", "import", "include", "inductive",
+    "infix", "infixl", "infixr", "initialize", "instance", "lemma", "local",
+    "macro", "macro_rules", "meta", "module", "mutual", "namespace",
+    "noncomputable", "nonrec", "notation", "notation3", "omit", "opaque",
+    "open", "partial", "postfix", "prefix", "prelude", "private", "protected",
+    "public", "scoped", "seal", "section", "set_option", "simproc", "structure",
+    "syntax", "theorem", "universe", "universes", "unseal", "unsafe",
+    "variable", "variables",
 }
 
 
@@ -44,14 +58,22 @@ def mathcollab_imports(text):
     MathCollab.B`, possibly continuing on following lines); capturing only
     the first name dropped the rest from the compile order, so the verifier
     then failed on a missing olean for a legitimately imported module.
+    Import-shaped text inside a comment or string literal names no
+    dependency, so a header counts only where the shared lexer
+    reads live code; the list itself is scanned in the original
+    text, where comment lines do not end it.
     """
+    readings, exhausted = lean_lexer.explore(text)
+    live = None if exhausted else lean_lexer.live_mask(readings)
     found = []
     for header in IMPORT_RE.finditer(text):
+        if live is not None and not live[header.start()]:
+            continue
         cursor = header.end()
-        if "\n" in header.group(0) and text[cursor:cursor + 1] == "\n":
+        if "\n" in header.group(0) and text[cursor:].startswith(("\n", "\r\n")):
             continue  # blank line: the import continuation already ended
         while cursor < len(text):
-            while cursor < len(text) and text[cursor] in " \t":
+            while cursor < len(text) and text[cursor] in " \t\r":
                 cursor += 1
             if cursor < len(text) and text[cursor] == "\n":
                 # Continuation line: blank lines and command keywords end
@@ -60,6 +82,30 @@ def mathcollab_imports(text):
                 if not following or following.split(None, 1)[0] in _NEXT_COMMAND:
                     break
                 cursor += 1
+                continue
+            # Comments are trivia inside the list: a `-- note` after a
+            # module (or between the header and the first name) must not
+            # end the scan and drop every module after it. Leave the
+            # cursor on the newline so the continuation logic above
+            # decides whether the next line is still part of the list.
+            if text.startswith("--", cursor):
+                end = text.find("\n", cursor)
+                cursor = len(text) if end < 0 else end
+                continue
+            if text.startswith("/-", cursor):
+                # Block comments nest; `/--` and `/-!` are doc-comment
+                # tokens, so their marker cannot close the comment.
+                depth = 1
+                cursor += 3 if text[cursor + 2:cursor + 3] in ("-", "!") else 2
+                while cursor < len(text) and depth:
+                    if text.startswith("/-", cursor):
+                        depth += 1
+                        cursor += 3 if text[cursor + 2:cursor + 3] in ("-", "!") else 2
+                    elif text.startswith("-/", cursor):
+                        depth -= 1
+                        cursor += 2
+                    else:
+                        cursor += 1
                 continue
             match = _MODULE_RE.match(text, cursor)
             if not match or match.group(0) in _NEXT_COMMAND:
@@ -87,6 +133,18 @@ def module_components(name):
             index = end
         if index < len(name) and name[index] == ".":
             index += 1
+    # A guillemet-quoted component can carry a path separator or a dot
+    # segment (`MathCollab.«../../evil»`, `MathCollab.«/etc/passwd»`):
+    # joined into a Path it escapes the fetched source tree and the
+    # artifact directory -- an absolute component even discards the
+    # prefix -- so the verifier would read and compile a file outside
+    # the pinned external checkout and write its olean outside the
+    # output directory. An empty component names no module either.
+    if not parts or any(
+            not part or part in (".", "..")
+            or "/" in part or "\\" in part or "\x00" in part
+            for part in parts):
+        raise ValueError(f"invalid module name: {name!r}")
     return parts
 
 

@@ -199,22 +199,22 @@ private lemma clear_denom_biv (A : (FractionRing K[X])[X][X]) :
       simp only [A₀, finsetSum_coeff]
       rw [Finset.sum_eq_single j]
       · simp [hj]
-      · intro j' hj' hne; simp only [hj', ↓reduceDIte, coeff_monomial, hne, ↓reduceIte]
+      · intro j' hj' hne; simp only [hj', ↓reduceDIte, coeff_monomial_apply, hne, ↓reduceIte]
       · intro hnot; exact absurd hj hnot
     rw [hAj]
     by_cases hi : i ∈ (A.coeff j).support
     · have hspec := Classical.choose_spec (hd ((A.coeff j).coeff i)
         (Finset.mem_biUnion.mpr ⟨j, hj, Finset.mem_image_of_mem _ hi⟩))
       rw [finsetSum_coeff, Finset.sum_eq_single i]
-      · simp only [hi, ↓reduceDIte, coeff_monomial, ↓reduceIte]
+      · simp only [hi, ↓reduceDIte, coeff_monomial_apply, ↓reduceIte]
         simpa only [Algebra.smul_def] using hspec
-      · intro i' hi' hne; simp only [hi', ↓reduceDIte, coeff_monomial, hne, ↓reduceIte]
+      · intro i' hi' hne; simp only [hi', ↓reduceDIte, coeff_monomial_apply, hne, ↓reduceIte]
       · intro hnot; exact absurd hi hnot
     · have h0 : (A.coeff j).coeff i = 0 := notMem_support_iff.mp hi
       rw [h0, mul_zero, finsetSum_coeff, Finset.sum_eq_zero, map_zero]
       intro i' hi'
       have hne : i' ≠ i := fun heq => hi (heq ▸ hi')
-      simp only [hi', ↓reduceDIte, coeff_monomial, hne, ↓reduceIte]
+      simp only [hi', ↓reduceDIte, coeff_monomial_apply, hne, ↓reduceIte]
   · have h0 : A.coeff j = 0 := notMem_support_iff.mp hj
     rw [h0, coeff_zero, mul_zero]
     have hA₀j : A₀.coeff j = 0 := by
@@ -222,7 +222,7 @@ private lemma clear_denom_biv (A : (FractionRing K[X])[X][X]) :
       apply Finset.sum_eq_zero
       intro j' hj'
       have hne : j' ≠ j := fun heq => hj (heq ▸ hj')
-      simp only [hj', ↓reduceDIte, coeff_monomial, hne, ↓reduceIte]
+      simp only [hj', ↓reduceDIte, coeff_monomial_apply, hne, ↓reduceIte]
     rw [hA₀j, coeff_zero, map_zero]
 
 /-- An irreducible polynomial `F : K[X][X][X]` of positive outer degree remains irreducible

@@ -53,7 +53,7 @@ theorem sum_eval_zero_basis (s : Finset ι) (v : ι → F)
     ∑ i ∈ s, (Lagrange.basis s v i).eval 0 = 1 := by
   have h := Lagrange.sum_basis (s := s) (v := v) hvs hs
   have := congrArg (fun p : F[X] => p.eval 0) h
-  simpa [eval_finset_sum] using this
+  simpa [eval_finsetSum] using this
 
 /-- `eval 0 (basis s v i)` rewritten by pulling out the sign:
 `= (-1)^(#s-1) * (∏_{j∈erase i} v j) * (∏_{j∈erase i}(v i - v j))⁻¹`. -/

@@ -162,7 +162,7 @@ theorem rank_le_origin (m : ℕ) (hD : 0 < D) (c v : ℕ) (x y : F) :
 `n · r` is below the size of the capped support, every received word list of degree at most `ℓ`
 has a certificate of jet degree at most `v` whose equation lies in the capped support. -/
 theorem supported_certificate_of_origin_rank {n A k ℓ r c v : ℕ} (hD : 0 < D)
-    (hL : L ≤ (m*A : ℕ)) (hkD : k ≤ D+1) (dom : Fin n ↪ F) (received : Fin n → F[X])
+    (hL : L ≤ (m*A : ℕ)) (hkD : k ≤ D+1) (dom : Fin n ↪ F) (received : Fin n → Polynomial F)
     (hw : ∀ i, (received i).natDegree ≤ ℓ)
     (hr : (cappedMatrix (d := d) (W := W) (L := L) m hD c v (0 : F) 0).rank ≤ r)
     (hs : n*r < (cappedExponents D d W L c v hD).card) :
@@ -171,7 +171,7 @@ theorem supported_certificate_of_origin_rank {n A k ℓ r c v : ℕ} (hD : 0 < D
   classical
   let S := cappedExponents D d W L c v hD
   let cols (j : S) := SourceColumn.ofExponent j.val
-  let φ := algebraMap F[X] (RatFunc F)
+  let φ := algebraMap (Polynomial F) (RatFunc F)
   have hi : Function.Injective cols := fun a b eq => Subtype.ext (by
     simpa [cols] using congrArg SourceColumn.exponent eq)
   have hdeg (j : S) : totalJetDegree (cols j).exponent ≤ v := by
@@ -224,7 +224,7 @@ theorem close_list_le_tiered_of_top_le {n k A d ν H e : ℕ} (domain : Fin n �
     (htop : ∀ u ∈ cert.Q.support, u (some (Fin.last d)) ≤ e)
     (hkA : k ≤ A) (hAn : A ≤ n)
     (hchar : ringChar F = 0 ∨ max (k - 1) (max d ν) < ringChar F) :
-    ∃ list : Finset F[X], (list : Set F[X]) = closePolynomialSet domain received k A ∧
+    ∃ list : Finset (Polynomial F), (list : Set (Polynomial F)) = closePolynomialSet domain received k A ∧
       (list.card : ℚ) ≤ tieredSum n A k (max k (d + 1)) ν e d := by
   obtain ⟨stages, terminal, list, hchain, hlist, _, hactual⟩ :=
     exists_closePolynomial_list_of_curve_certificate_actualStages domain received cert hkA hchar

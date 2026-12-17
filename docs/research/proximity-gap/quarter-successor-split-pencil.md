@@ -60,6 +60,10 @@ A rational pullback realizing the three fibers has only four possible proper inn
 
 ## Ramification at zero and infinity
 
+**Update.** The [simultaneous norm over dyadic conductors](dyadic-joint-norm.md)
+improves the bound below to **98,539,602**, or **95,141,692** when the
+map factors through squaring. The single-conductor proof follows.
+
 Let $e_0,e_\infty$ be the ramification indices at zero and infinity of the rational map defined by a candidate pencil. Every candidate at the first designated prime satisfies
 \[
  e_0+e_\infty\le100527252.

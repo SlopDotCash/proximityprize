@@ -45,6 +45,12 @@ computed failure of the COMPUTED statement at that ``n``; no Lean theorem is cla
 disproved anywhere in this file.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_t3_ceiling_column_non2power.py")
+
+
 import hashlib
 from math import gcd
 

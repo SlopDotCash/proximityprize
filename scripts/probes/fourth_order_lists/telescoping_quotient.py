@@ -4,6 +4,12 @@ See docs/research/proximity-gap/telescoping-quotient.md. Recomputes both
 order-four rank bounds. The small test uses direct elimination modulo 65537.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: telescoping_quotient.py")
+
+
 from fractions import Fraction
 from itertools import product
 from math import ceil, comb, prod

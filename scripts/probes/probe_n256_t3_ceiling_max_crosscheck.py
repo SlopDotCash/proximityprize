@@ -38,6 +38,11 @@ nothing about arbitrary word pairs or stacks.  Stdlib only, deterministic,
 integer arithmetic only.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_n256_t3_ceiling_max_crosscheck.py")
+
 import time
 from math import gcd
 

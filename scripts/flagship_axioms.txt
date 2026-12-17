@@ -4,6 +4,61 @@
 # All names verified against source namespaces — a rename or deletion here is a
 # hard CI failure, not a skip (update this list in the same PR as the rename).
 
+# Salted and ground Fiat–Shamir transfers and the one-node nonce experiment
+ArkLib.Interactive.FiatShamir.Salt Interactive.keyedChallenge_ne_of_salt_ne
+ArkLib.Interactive.FiatShamir.Salt Interactive.Verifier.fiatShamir_soundness_ignoreSalt
+ArkLib.Interactive.FiatShamir.Salt Interactive.Verifier.fiatShamir_knowledgeSoundness_ignoreSalt
+ArkLib.Interactive.FiatShamir.Grind Interactive.Verifier.fiatShamir_soundness_withGrinding
+ArkLib.Interactive.FiatShamir.Grind Interactive.Verifier.fiatShamir_knowledgeSoundness_withGrinding
+ArkLib.Interactive.FiatShamir.Grind Interactive.FiatShamir.prEvent_searchNonce_eq_none
+
+# Finite-field rank criterion and robust jet recovery
+ArkLib.Research.ProximityGap.Frontier.SyndromeJetPackets ProximityGap.SyndromeDepth.lambda_exceeds_iff_short_of_width
+ArkLib.Research.ProximityGap.Frontier.SyndromeJetPackets ProximityGap.SyndromeDepth.lambda_exceeds_iff_jet_decoder
+
+ArkLib.Research.ProximityGap.Frontier.SyndromePacketWidth ProximityGap.SyndromeDepth.packet_image_gt
+ArkLib.Research.ProximityGap.Frontier.SyndromePacketWidth ProximityGap.SyndromeDepth.liftCount_packet
+ArkLib.Research.ProximityGap.Frontier.SyndromePacketWidth ProximityGap.SyndromeDepth.lambda_exceeds_packet
+
+# Padded MCA failure on smooth domains and the inclusive-degree power-domain bound
+ArkLib.Research.ProximityGap.Frontier.PaddedDeepMca ProximityGap.PaddedDeepMca.transfer_band
+ArkLib.Research.ProximityGap.Frontier.PaddedDeepMca ProximityGap.PaddedDeepMca.transfer_padded
+ArkLib.Research.ProximityGap.Frontier.WindowPaddedMca ProximityGap.WindowPaddedMca.production_band
+ArkLib.Research.ProximityGap.Frontier.WindowPaddedMca ProximityGap.WindowPaddedMca.production_with_padding
+ArkLib.Research.ProximityGap.Frontier.WindowPaddedMca ProximityGap.WindowPaddedMca.half_244
+ArkLib.Research.ProximityGap.Frontier.WindowPaddedMca ProximityGap.WindowPaddedMca.quarter_173
+ArkLib.Research.ProximityGap.Frontier.WindowPaddedMca ProximityGap.WindowPaddedMca.sixteenth_168
+ArkLib.Research.ProximityGap.Frontier.WindowPaddedMca ProximityGap.WindowPaddedMca.production
+ArkLib.Research.ProximityGap.Frontier.WindowEvalCode ProximityGap.WindowPaddedMca.evalCode_band
+ArkLib.Research.ProximityGap.Frontier.WindowEvalCode ProximityGap.WindowPaddedMca.evalCode_eighth_le
+ArkLib.Research.ProximityGap.Frontier.WindowEvalCode ProximityGap.WindowPaddedMca.evalCode_eighth_le_192
+
+# Uniform circuit, list and padded obstructions for smooth fields
+ArkLib.Research.ProximityGap.Frontier.SponsorPaddedDeepMca ProximityGap.SponsorPaddedDeepMca.production_density
+ArkLib.Research.ProximityGap.Frontier.CircuitInterior ProximityGap.WindowPaddedMca.half_all_rates_central
+ArkLib.Research.ProximityGap.Frontier.CircuitInterior ProximityGap.WindowPaddedMca.full_all_rates_central
+ArkLib.Research.ProximityGap.Frontier.InverseBudget ProximityGap.WindowPaddedMca.inverse_of_choose
+ArkLib.Research.ProximityGap.Frontier.InverseBudget ProximityGap.WindowPaddedMca.inverse_interior
+ArkLib.Research.ProximityGap.Frontier.InverseBudget ProximityGap.WindowPaddedMca.simultaneous
+ArkLib.Research.ProximityGap.Frontier.InverseBudget ProximityGap.WindowPaddedMca.simultaneous_full
+ArkLib.Research.ProximityGap.Frontier.InverseBudget ProximityGap.WindowPaddedMca.both_256
+ArkLib.Research.ProximityGap.Frontier.InverseBudget ProximityGap.WindowPaddedMca.quotient_list
+ArkLib.Research.ProximityGap.Frontier.InverseBudget ProximityGap.WindowPaddedMca.quotient_density
+ArkLib.Research.ProximityGap.Frontier.InverseBudget ProximityGap.WindowPaddedMca.half_256
+ArkLib.Research.ProximityGap.Frontier.PivotCover ProximityGap.Pivot.boundary
+ArkLib.Research.ProximityGap.Frontier.PivotCover ProximityGap.Pivot.lift
+ArkLib.Research.ProximityGap.Frontier.PivotCover ProximityGap.Pivot.exact_dimension
+ArkLib.Research.ProximityGap.Frontier.PivotCover ProximityGap.Pivot.four_rates
+ArkLib.Research.ProximityGap.Frontier.PivotCover ProximityGap.Pivot.interior_256
+
+# Unconditional exceptional-set bound for the signed construction
+ArkLib.Research.ProximityGap.Frontier.PrimeWindowTransfer ArkLib.ProximityGap.Frontier.PrimeWindowTransfer.exception_budget
+
+# Conditional prime-count and coding results, retaining their analytic or supply hypotheses
+ArkLib.Research.ProximityGap.Frontier.PrimeWindowTransfer ArkLib.ProximityGap.Frontier.PrimeWindowTransfer.nearCapacity
+ArkLib.Research.ProximityGap.Frontier.PrimeWindowTransfer ArkLib.ProximityGap.Frontier.PrimeWindowTransfer.supply_of_psi
+ArkLib.Research.ProximityGap.Frontier.PrimeWindowTransfer ArkLib.ProximityGap.Frontier.PrimeWindowTransfer.degree_eighth_window
+
 # Ordered-triple restrictions on the first-prime quarter-rate pencil
 ArkLib.Research.ProximityGap.Frontier.QuarterTripleSheetRamification ArkLib.ProximityGap.Frontier.QuarterTripleSheetRamification.stage_cut
 ArkLib.Research.ProximityGap.Frontier.QuarterTripleSheetRamification ArkLib.ProximityGap.Frontier.QuarterTripleSheetRamification.outer_one_floor
@@ -201,8 +256,11 @@ ArkLib.Research.ProximityGap.Collapse ProximityGap.grandMCAChallenge_iff_epsMCA_
 ArkLib.Research.ProximityGap.Lattice2.Core ProximityGap.GrandChallengesLattice.mcaThreshold_spec
 
 # ── KZG commitment scheme ──────────────────────────────────────────────
-ArkLib.Commitments.Functional.KZG.Correctness KZG.CommitmentScheme.correctness
-ArkLib.Commitments.Functional.KZG.Binding KZG.CommitmentScheme.map_binding_to_t_sdh_of_two_valid_openings
+# The generic-field API splits pointwise results from the game-level statements.
+ArkLib.Commitments.Functional.KZG.Correctness KZG.verifyOpening_generateOpening
+ArkLib.Commitments.Functional.KZG.FunctionalCommitment KZG.correctness_functionalCommitment
+ArkLib.Commitments.Functional.KZG.EvaluationBinding KZG.evalBindingReduction_wins
+ArkLib.Commitments.Functional.KZG.Security KZG.evalBinding_le_tsdh
 
 # ── Merkle tree extraction ─────────────────────────────────────────────
 ArkLib.Commitments.Functional.MerkleTree.Extraction InductiveMerkleTree.opening_binding

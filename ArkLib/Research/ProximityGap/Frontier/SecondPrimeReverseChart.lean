@@ -29,7 +29,7 @@ theorem value_degree (f : Surface K) : (reverseChart f).natDegree = f.natDegree 
 
 private theorem twice_swapped (f : Surface K) :
     (f.map Bivariate.swap.toRingHom).map Bivariate.swap.toRingHom = f := by
-  ext j : 1
+  ext j : 2
   rw [coeff_map, coeff_map]
   change Bivariate.swap (Bivariate.swap (f.coeff j)) = f.coeff j
   exact Bivariate.swap_swap_apply _

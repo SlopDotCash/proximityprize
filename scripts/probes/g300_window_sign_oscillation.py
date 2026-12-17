@@ -29,6 +29,12 @@ Checks (all pure integer, hard SystemExit(1) on any violation):
   4. Sign-definiteness FAILS in general: at least one sponsor cell has a strictly interior sign
      change (A positive at some rank, negative at another, both in [2, n-1]).
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 import sys
 
 

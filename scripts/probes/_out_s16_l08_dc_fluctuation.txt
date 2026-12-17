@@ -1,0 +1,505 @@
+# command: python3 s16_l08_dc_fluctuation.py --census --n 64 --lo 60000 --hi 400000 --R 8 --jobs 6 --maxprimes 0 --mctrials 3000
+# census n=64 primes p==1 mod n in [60000,400000]: 857 primes, depths 1..8
+# selfcheck: E_r(p) >= E0_r for all, and E_1 = n
+# model 0: mean (p-1)E0_r, var p n (E0_2r - E0_r^2).  model 1 (refined): the l1-norm-2 vectors are
+#   never in the ideal lattice, so mean (p-1)E0_r - A_r, var p n (E0_2r - E0_r^2 - B_r).
+# predMC: violation frequency of the i.i.d. torus model (N=(p-1)/n independent samples of sum 2cos), averaged over 24 census primes at evenly spaced quantiles, 3000 trials in all; the model has no second-moment constraint, so compare where varfrac is near 1
+# r | slack=1-E0/Wick | median Keff | model0: mean z, var z | model1: mean z, var z, varfrac | viol observed | predicted Gauss model0, model1 | predMC | max m_r | first violator
+r= 1 slack=0.00000 Keff=9.62e-05 | m0: mean=-0.013 var=0.000 | m1: mean=+nan var=nan varfrac=0.0000 | viol=0/857=0.0000 pred0=0.4999 pred1=nan | predMC=0.4970 | max_m_r=0.9998 ex=None
+r= 2 slack=0.01562 Keff=0.0122 | m0: mean=-0.002 var=0.509 | m1: mean=+0.018 var=2.126 varfrac=0.2395 | viol=33/857=0.0385 pred0=0.3855 pred1=0.2697 | predMC=0.3677 | max_m_r=1.5885 ex=62017
+r= 3 slack=0.04622 Keff=0.582 | m0: mean=+0.027 var=2.122 | m1: mean=+0.047 var=3.675 varfrac=0.5776 | viol=38/857=0.0443 pred0=0.3274 pred1=0.2752 | predMC=0.2947 | max_m_r=3.8949 ex=62017
+r= 4 slack=0.09046 Keff=15 | m0: mean=+0.093 var=5.059 | m1: mean=+0.111 var=6.331 varfrac=0.7992 | viol=75/857=0.0875 pred0=0.3151 pred1=0.2931 | predMC=0.2537 | max_m_r=10.8050 ex=62017
+r= 5 slack=0.14639 Keff=250 | m0: mean=+0.184 var=9.900 | m1: mean=+0.197 var=10.852 varfrac=0.9123 | viol=99/857=0.1155 pred0=0.3276 pred1=0.3187 | predMC=0.2217 | max_m_r=29.1181 ex=62017
+r= 6 slack=0.21163 Keff=2.98e+03 | m0: mean=+0.280 var=17.544 | m1: mean=+0.288 var=18.210 varfrac=0.9635 | viol=104/857=0.1214 pred0=0.3510 pred1=0.3474 | predMC=0.1913 | max_m_r=71.4845 ex=62017
+r= 7 slack=0.28352 Keff=2.7e+04 | m0: mean=+0.365 var=28.397 | m1: mean=+0.369 var=28.826 varfrac=0.9851 | viol=100/857=0.1167 pred0=0.3767 pred1=0.3752 | predMC=0.1603 | max_m_r=156.1629 ex=62017
+r= 8 slack=0.35930 Keff=1.97e+05 | m0: mean=+0.428 var=41.341 | m1: mean=+0.430 var=41.592 varfrac=0.9940 | viol=89/857=0.1039 pred0=0.4005 pred1=0.3998 | predMC=0.1297 | max_m_r=302.7088 ex=62017
+
+# command: python3 s16_l08_dc_fluctuation.py --census --n 128 --lo 50000 --hi 1000000 --R 7 --jobs 6 --maxprimes 0 --mctrials 3000
+# census n=128 primes p==1 mod n in [50000,1000000]: 1145 primes, depths 1..7
+# selfcheck: E_r(p) >= E0_r for all, and E_1 = n
+# model 0: mean (p-1)E0_r, var p n (E0_2r - E0_r^2).  model 1 (refined): the l1-norm-2 vectors are
+#   never in the ideal lattice, so mean (p-1)E0_r - A_r, var p n (E0_2r - E0_r^2 - B_r).
+# predMC: violation frequency of the i.i.d. torus model (N=(p-1)/n independent samples of sum 2cos), averaged over 24 census primes at evenly spaced quantiles, 3000 trials in all; the model has no second-moment constraint, so compare where varfrac is near 1
+# r | slack=1-E0/Wick | median Keff | model0: mean z, var z | model1: mean z, var z, varfrac | viol observed | predicted Gauss model0, model1 | predMC | max m_r | first violator
+r= 1 slack=0.00000 Keff=8.37e-05 | m0: mean=-0.013 var=0.000 | m1: mean=+nan var=nan varfrac=0.0000 | viol=0/1145=0.0000 pred0=0.5000 pred1=nan | predMC=0.5043 | max_m_r=0.9999 ex=None
+r= 2 slack=0.00781 Keff=0.0407 | m0: mean=-0.019 var=0.334 | m1: mean=-0.015 var=1.363 varfrac=0.2448 | viol=192/1145=0.1677 pred0=0.4410 pred1=0.3736 | predMC=0.4233 | max_m_r=1.4089 ex=50177
+r= 3 slack=0.02327 Keff=7.24 | m0: mean=-0.027 var=0.998 | m1: mean=-0.025 var=1.691 varfrac=0.5900 | viol=192/1145=0.1677 pred0=0.4122 pred1=0.3822 | predMC=0.3727 | max_m_r=3.0877 ex=50177
+r= 4 slack=0.04605 Keff=674 | m0: mean=-0.029 var=1.659 | m1: mean=-0.026 var=2.041 varfrac=0.8127 | viol=218/1145=0.1904 pred0=0.4092 pred1=0.3970 | predMC=0.3330 | max_m_r=7.9439 ex=50177
+r= 5 slack=0.07562 Keff=3.91e+04 | m0: mean=-0.020 var=2.165 | m1: mean=-0.017 var=2.347 varfrac=0.9228 | viol=227/1145=0.1983 pred0=0.4201 pred1=0.4154 | predMC=0.2883 | max_m_r=19.2915 ex=50177
+r= 6 slack=0.11135 Keff=1.57e+06 | m0: mean=-0.003 var=2.405 | m1: mean=-0.001 var=2.479 varfrac=0.9701 | viol=212/1145=0.1852 pred0=0.4358 pred1=0.4339 | predMC=0.2477 | max_m_r=41.1127 ex=50177
+r= 7 slack=0.15245 Keff=4.64e+07 | m0: mean=+0.013 var=2.288 | m1: mean=+0.014 var=2.314 varfrac=0.9889 | viol=176/1145=0.1537 pred0=0.4513 pred1=0.4505 | predMC=0.2030 | max_m_r=76.0645 ex=59009
+
+# command: python3 s16_l08_dc_fluctuation.py --census --n 256 --lo 300000 --hi 4000000 --R 6 --jobs 6 --maxprimes 0 --mctrials 3000
+# census n=256 primes p==1 mod n in [300000,4000000]: 1994 primes, depths 1..6
+# selfcheck: E_r(p) >= E0_r for all, and E_1 = n
+# model 0: mean (p-1)E0_r, var p n (E0_2r - E0_r^2).  model 1 (refined): the l1-norm-2 vectors are
+#   never in the ideal lattice, so mean (p-1)E0_r - A_r, var p n (E0_2r - E0_r^2 - B_r).
+# predMC: violation frequency of the i.i.d. torus model (N=(p-1)/n independent samples of sum 2cos), averaged over 24 census primes at evenly spaced quantiles, 3000 trials in all; the model has no second-moment constraint, so compare where varfrac is near 1
+# r | slack=1-E0/Wick | median Keff | model0: mean z, var z | model1: mean z, var z, varfrac | viol observed | predicted Gauss model0, model1 | predMC | max m_r | first violator
+r= 1 slack=0.00000 Keff=4.15e-05 | m0: mean=-0.009 var=0.000 | m1: mean=+nan var=nan varfrac=0.0000 | viol=0/1994=0.0000 pred0=0.5000 pred1=nan | predMC=0.4817 | max_m_r=0.9999 ex=None
+r= 2 slack=0.00391 Keff=0.0793 | m0: mean=-0.008 var=0.264 | m1: mean=+0.000 var=1.065 varfrac=0.2474 | viol=574/1994=0.2879 pred0=0.4581 pred1=0.4101 | predMC=0.4357 | max_m_r=1.1862 ex=302593
+r= 3 slack=0.01168 Keff=54.4 | m0: mean=-0.020 var=0.665 | m1: mean=-0.018 var=1.116 varfrac=0.5959 | viol=560/1994=0.2808 pred0=0.4382 pred1=0.4173 | predMC=0.4017 | max_m_r=1.6109 ex=301057
+r= 4 slack=0.02323 Keff=1.92e+04 | m0: mean=-0.035 var=0.899 | m1: mean=-0.034 var=1.098 varfrac=0.8190 | viol=589/1994=0.2954 pred0=0.4373 pred1=0.4292 | predMC=0.3703 | max_m_r=2.5624 ex=301057
+r= 5 slack=0.03843 Keff=4.17e+06 | m0: mean=-0.044 var=0.922 | m1: mean=-0.043 var=0.994 varfrac=0.9274 | viol=567/1994=0.2844 pred0=0.4464 pred1=0.4433 | predMC=0.3340 | max_m_r=4.1571 ex=302593
+r= 6 slack=0.05711 Keff=6.15e+08 | m0: mean=-0.045 var=0.803 | m1: mean=-0.045 var=0.825 varfrac=0.9729 | viol=506/1994=0.2538 pred0=0.4584 pred1=0.4572 | predMC=0.2977 | max_m_r=8.2338 ex=302593
+
+# command: python3 s16_l08_dc_fluctuation.py --census --n 512 --lo 1000000 --hi 12000000 --R 5 --jobs 6 --maxprimes 600 --mctrials 1800
+# census n=512 primes p==1 mod n in [1000000,12000000]: 600 primes, depths 1..5
+# selfcheck: E_r(p) >= E0_r for all, and E_1 = n
+# model 0: mean (p-1)E0_r, var p n (E0_2r - E0_r^2).  model 1 (refined): the l1-norm-2 vectors are
+#   never in the ideal lattice, so mean (p-1)E0_r - A_r, var p n (E0_2r - E0_r^2 - B_r).
+# predMC: violation frequency of the i.i.d. torus model (N=(p-1)/n independent samples of sum 2cos), averaged over 24 census primes at evenly spaced quantiles, 1800 trials in all; the model has no second-moment constraint, so compare where varfrac is near 1
+# r | slack=1-E0/Wick | median Keff | model0: mean z, var z | model1: mean z, var z, varfrac | viol observed | predicted Gauss model0, model1 | predMC | max m_r | first violator
+r= 1 slack=0.00000 Keff=2.74e-05 | m0: mean=-0.007 var=0.000 | m1: mean=+nan var=nan varfrac=0.0000 | viol=0/600=0.0000 pred0=0.5000 pred1=nan | predMC=0.4828 | max_m_r=1.0000 ex=None
+r= 2 slack=0.00195 Keff=0.207 | m0: mean=-0.031 var=0.250 | m1: mean=-0.050 var=1.004 varfrac=0.2487 | viol=220/600=0.3667 pred0=0.4743 pred1=0.4435 | predMC=0.4622 | max_m_r=1.0640 ex=1043969
+r= 3 slack=0.00585 Keff=558 | m0: mean=-0.048 var=0.607 | m1: mean=-0.056 var=1.013 varfrac=0.5989 | viol=204/600=0.3400 pred0=0.4623 pred1=0.4490 | predMC=0.4428 | max_m_r=1.2514 ex=1077761
+r= 4 slack=0.01167 Keff=7.69e+05 | m0: mean=-0.059 var=0.794 | m1: mean=-0.061 var=0.965 varfrac=0.8220 | viol=203/600=0.3383 pred0=0.4621 pred1=0.4569 | predMC=0.4156 | max_m_r=1.6076 ex=1077761
+r= 5 slack=0.01937 Keff=6.45e+08 | m0: mean=-0.062 var=0.774 | m1: mean=-0.062 var=0.833 varfrac=0.9296 | viol=183/600=0.3050 pred0=0.4680 pred1=0.4660 | predMC=0.3733 | max_m_r=2.3964 ex=1077761
+
+# command: python3 s16_l08_dc_fluctuation.py --census --n 1024 --lo 4000000 --hi 40000000 --R 4 --jobs 6 --maxprimes 400 --mctrials 900
+# census n=1024 primes p==1 mod n in [4000000,40000000]: 400 primes, depths 1..4
+# selfcheck: E_r(p) >= E0_r for all, and E_1 = n
+# model 0: mean (p-1)E0_r, var p n (E0_2r - E0_r^2).  model 1 (refined): the l1-norm-2 vectors are
+#   never in the ideal lattice, so mean (p-1)E0_r - A_r, var p n (E0_2r - E0_r^2 - B_r).
+# predMC: violation frequency of the i.i.d. torus model (N=(p-1)/n independent samples of sum 2cos), averaged over 24 census primes at evenly spaced quantiles, 888 trials in all; the model has no second-moment constraint, so compare where varfrac is near 1
+# r | slack=1-E0/Wick | median Keff | model0: mean z, var z | model1: mean z, var z, varfrac | viol observed | predicted Gauss model0, model1 | predMC | max m_r | first violator
+r= 1 slack=0.00000 Keff=1.61e-05 | m0: mean=-0.006 var=0.000 | m1: mean=+nan var=nan varfrac=0.0000 | viol=0/400=0.0000 pred0=0.5000 pred1=nan | predMC=0.4775 | max_m_r=1.0000 ex=None
+r= 2 slack=0.00098 Keff=0.484 | m0: mean=+0.012 var=0.301 | m1: mean=+0.033 var=1.206 varfrac=0.2494 | viol=174/400=0.4350 pred0=0.4833 pred1=0.4627 | predMC=0.4482 | max_m_r=1.1139 ex=4003841
+r= 3 slack=0.00293 Keff=5.18e+03 | m0: mean=-0.016 var=0.767 | m1: mean=-0.016 var=1.278 varfrac=0.6003 | viol=150/400=0.3750 pred0=0.4755 pred1=0.4667 | predMC=0.4403 | max_m_r=1.4656 ex=4156417
+r= 4 slack=0.00585 Keff=2.82e+07 | m0: mean=-0.054 var=1.031 | m1: mean=-0.057 var=1.252 varfrac=0.8235 | viol=139/400=0.3475 pred0=0.4756 pred1=0.4720 | predMC=0.4167 | max_m_r=2.2487 ex=4320257
+
+# command: python3 s16_l08_dc_fluctuation.py --tower --n 256 --levels 2 --lo 300000 --hi 4000000 --R 6 --jobs 6 --maxprimes 600
+# tower census: primes p==1 mod 256 in [300000,4000000]: 600 primes; levels [64, 128, 256]; depths 2..6
+# n->2n r | kappa0 (char 0) | kappa: min, median, max | share of pure terms 2^(1-r)/kappa_med | corr(z_n, z_2n): Pearson, rank (Spearman), model | var-explained (model corr^2)
+  64-> 128 r=2 | k0=1.00794 | kappa min=0.9428 med=1.0061 max=1.1974 | pure=0.4970 | corr obs=+0.189 rank=+0.830 model=0.615 | 0.3785
+  64-> 128 r=3 | k0=1.02406 | kappa min=0.8377 med=1.0161 max=1.8521 | pure=0.2460 | corr obs=+0.174 rank=+0.159 model=0.480 | 0.2304
+  64-> 128 r=4 | k0=1.04883 | kappa min=0.6826 med=1.0282 max=3.5011 | pure=0.1216 | corr obs=+0.150 rank=+0.160 model=0.360 | 0.1298
+  64-> 128 r=5 | k0=1.08290 | kappa min=0.5051 med=1.0373 max=7.3798 | pure=0.0603 | corr obs=+0.119 rank=+0.163 model=0.266 | 0.0709
+  64-> 128 r=6 | k0=1.12720 | kappa min=0.3552 med=1.0372 max=16.2179 | pure=0.0301 | corr obs=+0.085 rank=+0.162 model=0.196 | 0.0383
+ 128-> 256 r=2 | k0=1.00394 | kappa min=0.9200 med=0.9985 max=1.2139 | pure=0.5008 | corr obs=+0.453 rank=+0.334 model=0.617 | 0.3807
+ 128-> 256 r=3 | k0=1.01187 | kappa min=0.7535 med=0.9975 max=1.6422 | pure=0.2506 | corr obs=+0.473 rank=+0.210 model=0.481 | 0.2312
+ 128-> 256 r=4 | k0=1.02392 | kappa min=0.5751 med=0.9976 max=2.5652 | pure=0.1253 | corr obs=+0.475 rank=+0.229 model=0.360 | 0.1298
+ 128-> 256 r=5 | k0=1.04023 | kappa min=0.3746 med=0.9975 max=5.1553 | pure=0.0627 | corr obs=+0.461 rank=+0.228 model=0.266 | 0.0706
+ 128-> 256 r=6 | k0=1.06103 | kappa min=0.2102 med=0.9917 max=12.0631 | pure=0.0315 | corr obs=+0.433 rank=+0.220 model=0.195 | 0.0379
+
+# command: python3 s16_l08_dc_fluctuation.py --production --rmax 160
+# production shape n=2^30, p1=365375409332725729550921208179070755120141565953 (log2 p = 158.00), cosets N=(p-1)/n, ln N = 88.72
+# r | slack=1-E0_r/Wick_r | rel sd of D_r (model) | t_r | P_Gauss(viol) [valid when relsd<<1] | single-coset bound: x_r^2=(N (2r-1)!!)^(1/r), N*P(Z^2>x_r^2)
+r=  1 slack=0.000e+00 relsd=7.666e-20 t=0.000e+00 PGauss=0.5000 x2=340282366920937443432214307588402053120.00 Psingle=0.000e+00 log10Keff=-39.0 log10carriers=43.0  no-wrap (fewer than one lattice orbit expected; model n/a, bound holds via slack)
+r=  4 slack=5.588e-09 relsd=7.331e-19 t=7.623e+09 PGauss=0.0000 x2=13748559135.98 Psingle=0.000e+00 log10Keff=9.3 log10carriers=43.0  slack-dominated
+r=  7 slack=1.956e-08 relsd=5.861e-18 t=3.337e+09 PGauss=0.0000 x2=1727886.96 Psingle=0.000e+00 log10Keff=55.5 log10carriers=43.0  slack-dominated
+r= 10 slack=4.191e-08 relsd=4.683e-17 t=8.950e+08 PGauss=0.0000 x2=54298.78 Psingle=0.000e+00 log10Keff=100.5 log10carriers=43.0  slack-dominated
+r= 13 slack=7.264e-08 relsd=3.743e-16 t=1.941e+08 PGauss=0.0000 x2=9039.36 Psingle=0.000e+00 log10Keff=144.7 log10carriers=43.0  slack-dominated
+r= 16 slack=1.118e-07 relsd=2.993e-15 t=3.734e+07 PGauss=0.0000 x2=3079.16 Psingle=0.000e+00 log10Keff=188.3 log10carriers=23.6  slack-dominated
+r= 19 slack=1.593e-07 relsd=2.394e-14 t=6.653e+06 PGauss=0.0000 x2=1518.28 Psingle=1.420e-293 log10Keff=231.5 log10carriers=21.0  slack-dominated
+r= 22 slack=2.151e-07 relsd=1.915e-13 t=1.124e+06 PGauss=0.0000 x2=927.70 Psingle=3.174e-165 log10Keff=274.2 log10carriers=18.3  slack-dominated
+r= 25 slack=2.794e-07 relsd=1.531e-12 t=1.824e+05 PGauss=0.0000 x2=648.55 Psingle=1.577e-104 log10Keff=316.5 log10carriers=15.7  slack-dominated
+r= 28 slack=3.520e-07 relsd=1.225e-11 t=2.874e+04 PGauss=0.0000 x2=495.89 Psingle=2.544e-71 log10Keff=358.6 log10carriers=13.1  slack-dominated
+r= 31 slack=4.331e-07 relsd=9.799e-11 t=4.419e+03 PGauss=0.0000 x2=403.55 Psingle=3.172e-51 log10Keff=400.3 log10carriers=10.5  slack-dominated
+r= 34 slack=5.225e-07 relsd=7.839e-10 t=6.665e+02 PGauss=0.0000 x2=343.49 Psingle=3.782e-38 log10Keff=441.8 log10carriers=7.8  slack-dominated
+r= 37 slack=6.203e-07 relsd=6.270e-09 t=9.892e+01 PGauss=0.0000 x2=302.27 Psingle=3.604e-29 log10Keff=483.1 log10carriers=5.2  slack-dominated
+r= 40 slack=7.264e-07 relsd=5.016e-08 t=1.448e+01 PGauss=0.0000 x2=272.80 Psingle=9.512e-23 log10Keff=524.1 log10carriers=2.6  slack-dominated
+r= 41 slack=7.637e-07 relsd=1.003e-07 t=7.613e+00 PGauss=0.0000 x2=264.84 Psingle=5.169e-21 log10Keff=537.8 log10carriers=1.7  slack-dominated
+r= 43 slack=8.410e-07 relsd=4.013e-07 t=2.096e+00 PGauss=0.0180 x2=251.06 Psingle=5.201e-18 log10Keff=565.0 log10carriers=-0.0  variance carried by rare cosets (PGauss overestimates; see --montecarlo)
+r= 45 slack=9.220e-07 relsd=1.605e-06 t=5.745e-01 PGauss=0.2828 x2=239.63 Psingle=1.616e-15 log10Keff=592.1 log10carriers=-1.8  variance carried by rare cosets (PGauss overestimates; see --montecarlo)
+r= 47 slack=1.007e-06 relsd=6.420e-06 t=1.568e-01 PGauss=0.4377 x2=230.07 Psingle=1.970e-13 log10Keff=619.2 log10carriers=-3.5  variance carried by rare cosets (PGauss overestimates; see --montecarlo)
+r= 49 slack=1.095e-06 relsd=2.568e-05 t=4.265e-02 PGauss=0.4830 x2=222.00 Psingle=1.130e-11 log10Keff=646.2 log10carriers=-5.3  variance carried by rare cosets (PGauss overestimates; see --montecarlo)
+r= 51 slack=1.187e-06 relsd=1.027e-04 t=1.156e-02 PGauss=0.4954 x2=215.17 Psingle=3.503e-10 log10Keff=673.1 log10carriers=-7.0  variance carried by rare cosets (PGauss overestimates; see --montecarlo)
+r= 53 slack=1.283e-06 relsd=4.108e-04 t=3.124e-03 PGauss=0.4988 x2=209.34 Psingle=6.529e-09 log10Keff=700.0 log10carriers=-8.8  variance carried by rare cosets (PGauss overestimates; see --montecarlo)
+r= 55 slack=1.383e-06 relsd=1.643e-03 t=8.416e-04 PGauss=0.4997 x2=204.37 Psingle=7.964e-08 log10Keff=726.8 log10carriers=-10.5  variance carried by rare cosets (PGauss overestimates; see --montecarlo)
+r= 57 slack=1.486e-06 relsd=6.573e-03 t=2.261e-04 PGauss=0.4999 x2=200.10 Psingle=6.799e-07 log10Keff=753.5 log10carriers=-12.3  variance carried by rare cosets (PGauss overestimates; see --montecarlo)
+r= 59 slack=1.593e-06 relsd=2.629e-02 t=6.061e-05 PGauss=0.5000 x2=196.43 Psingle=4.287e-06 log10Keff=780.1 log10carriers=-14.0  variance carried by rare cosets (PGauss overestimates; see --montecarlo)
+r= 61 slack=1.704e-06 relsd=1.052e-01 t=1.621e-05 PGauss=0.5000 x2=193.28 Psingle=2.087e-05 log10Keff=806.7 log10carriers=-15.7  variance carried by rare cosets (PGauss overestimates; see --montecarlo)
+r= 63 slack=1.819e-06 relsd=4.207e-01 t=4.324e-06 PGauss=0.5000 x2=190.58 Psingle=8.125e-05 log10Keff=833.3 log10carriers=-17.5  heavy-tail (PGauss n/a; see --montecarlo)
+r= 65 slack=1.937e-06 relsd=1.683e+00 t=1.151e-06 PGauss=0.5000 x2=188.26 Psingle=2.608e-04 log10Keff=859.8 log10carriers=-19.2  heavy-tail (PGauss n/a; see --montecarlo)
+r= 67 slack=2.059e-06 relsd=6.730e+00 t=3.060e-07 PGauss=0.5000 x2=186.28 Psingle=7.073e-04 log10Keff=886.2 log10carriers=-21.0  heavy-tail (PGauss n/a; see --montecarlo)
+r= 69 slack=2.185e-06 relsd=2.692e+01 t=8.116e-08 PGauss=0.5000 x2=184.58 Psingle=1.655e-03 log10Keff=912.6 log10carriers=-22.7  heavy-tail (PGauss n/a; see --montecarlo)
+r= 71 slack=2.314e-06 relsd=1.077e+02 t=2.149e-08 PGauss=0.5000 x2=183.15 Psingle=3.399e-03 log10Keff=938.9 log10carriers=-24.5  heavy-tail (PGauss n/a; see --montecarlo)
+r= 73 slack=2.448e-06 relsd=4.307e+02 t=5.682e-09 PGauss=0.5000 x2=181.95 Psingle=6.223e-03 log10Keff=965.2 log10carriers=-26.2  heavy-tail (PGauss n/a; see --montecarlo)
+r= 75 slack=2.584e-06 relsd=1.723e+03 t=1.500e-09 PGauss=0.5000 x2=180.95 Psingle=1.029e-02 log10Keff=991.5 log10carriers=-28.0  heavy-tail (PGauss n/a; see --montecarlo)
+r= 77 slack=2.725e-06 relsd=6.891e+03 t=3.954e-10 PGauss=0.5000 x2=180.13 Psingle=1.552e-02 log10Keff=1017.7 log10carriers=-29.7  heavy-tail (PGauss n/a; see --montecarlo)
+r= 79 slack=2.869e-06 relsd=2.757e+04 t=1.041e-10 PGauss=0.5000 x2=179.48 Psingle=2.157e-02 log10Keff=1043.8 log10carriers=-31.4  heavy-tail (PGauss n/a; see --montecarlo)
+r= 81 slack=3.017e-06 relsd=1.103e+05 t=2.737e-11 PGauss=0.5000 x2=178.97 Psingle=2.785e-02 log10Keff=1069.9 log10carriers=-33.2  heavy-tail (PGauss n/a; see --montecarlo)
+r= 83 slack=3.169e-06 relsd=4.410e+05 t=7.186e-12 PGauss=0.5000 x2=178.59 Psingle=3.365e-02 log10Keff=1096.0 log10carriers=-34.9  heavy-tail (PGauss n/a; see --montecarlo)
+r= 85 slack=3.325e-06 relsd=1.764e+06 t=1.885e-12 PGauss=0.5000 x2=178.34 Psingle=3.829e-02 log10Keff=1122.0 log10carriers=-36.7  heavy-tail (PGauss n/a; see --montecarlo)
+r= 87 slack=3.484e-06 relsd=7.056e+06 t=4.937e-13 PGauss=0.5000 x2=178.19 Psingle=4.125e-02 log10Keff=1148.0 log10carriers=-38.4  heavy-tail (PGauss n/a; see --montecarlo)
+r= 89 slack=3.647e-06 relsd=2.823e+07 t=1.292e-13 PGauss=0.5000 x2=178.14 Psingle=4.229e-02 log10Keff=1173.9 log10carriers=-40.1  heavy-tail (PGauss n/a; see --montecarlo)
+r= 91 slack=3.814e-06 relsd=1.129e+08 t=3.378e-14 PGauss=0.5000 x2=178.18 Psingle=4.143e-02 log10Keff=1199.8 log10carriers=-41.9  heavy-tail (PGauss n/a; see --montecarlo)
+r= 93 slack=3.984e-06 relsd=4.516e+08 t=8.822e-15 PGauss=0.5000 x2=178.30 Psingle=3.895e-02 log10Keff=1225.7 log10carriers=-43.6  heavy-tail (PGauss n/a; see --montecarlo)
+r= 95 slack=4.158e-06 relsd=1.806e+09 t=2.302e-15 PGauss=0.5000 x2=178.50 Psingle=3.524e-02 log10Keff=1251.5 log10carriers=-45.4  heavy-tail (PGauss n/a; see --montecarlo)
+r= 97 slack=4.336e-06 relsd=7.226e+09 t=6.001e-16 PGauss=0.5000 x2=178.77 Psingle=3.079e-02 log10Keff=1277.3 log10carriers=-47.1  heavy-tail (PGauss n/a; see --montecarlo)
+r= 99 slack=4.518e-06 relsd=2.890e+10 t=1.563e-16 PGauss=0.5000 x2=179.10 Psingle=2.605e-02 log10Keff=1303.0 log10carriers=-48.9  heavy-tail (PGauss n/a; see --montecarlo)
+r=101 slack=4.703e-06 relsd=1.156e+11 t=4.068e-17 PGauss=0.5000 x2=179.49 Psingle=2.139e-02 log10Keff=1328.7 log10carriers=-50.6  heavy-tail (PGauss n/a; see --montecarlo)
+r=103 slack=4.892e-06 relsd=4.624e+11 t=1.058e-17 PGauss=0.5000 x2=179.94 Psingle=1.709e-02 log10Keff=1354.4 log10carriers=-52.3  heavy-tail (PGauss n/a; see --montecarlo)
+r=105 slack=5.085e-06 relsd=1.850e+12 t=2.749e-18 PGauss=0.5000 x2=180.44 Psingle=1.331e-02 log10Keff=1380.1 log10carriers=-54.1  heavy-tail (PGauss n/a; see --montecarlo)
+r=107 slack=5.282e-06 relsd=7.399e+12 t=7.138e-19 PGauss=0.5000 x2=180.98 Psingle=1.012e-02 log10Keff=1405.7 log10carriers=-55.8  heavy-tail (PGauss n/a; see --montecarlo)
+r=109 slack=5.482e-06 relsd=2.959e+13 t=1.852e-19 PGauss=0.5000 x2=181.57 Psingle=7.530e-03 log10Keff=1431.3 log10carriers=-57.6  heavy-tail (PGauss n/a; see --montecarlo)
+r=111 slack=5.686e-06 relsd=1.184e+14 t=4.803e-20 PGauss=0.5000 x2=182.20 Psingle=5.488e-03 log10Keff=1456.8 log10carriers=-59.3  heavy-tail (PGauss n/a; see --montecarlo)
+r=113 slack=5.893e-06 relsd=4.735e+14 t=1.245e-20 PGauss=0.5000 x2=182.87 Psingle=3.924e-03 log10Keff=1482.3 log10carriers=-61.0  heavy-tail (PGauss n/a; see --montecarlo)
+r=115 slack=6.105e-06 relsd=1.894e+15 t=3.223e-21 PGauss=0.5000 x2=183.57 Psingle=2.756e-03 log10Keff=1507.8 log10carriers=-62.8  heavy-tail (PGauss n/a; see --montecarlo)
+r=117 slack=6.320e-06 relsd=7.576e+15 t=8.342e-22 PGauss=0.5000 x2=184.31 Psingle=1.904e-03 log10Keff=1533.3 log10carriers=-64.5  heavy-tail (PGauss n/a; see --montecarlo)
+r=119 slack=6.539e-06 relsd=3.030e+16 t=2.158e-22 PGauss=0.5000 x2=185.07 Psingle=1.294e-03 log10Keff=1558.7 log10carriers=-66.3  heavy-tail (PGauss n/a; see --montecarlo)
+r=121 slack=6.761e-06 relsd=1.212e+17 t=5.578e-23 PGauss=0.5000 x2=185.87 Psingle=8.671e-04 log10Keff=1584.1 log10carriers=-68.0  heavy-tail (PGauss n/a; see --montecarlo)
+r=123 slack=6.988e-06 relsd=4.849e+17 t=1.441e-23 PGauss=0.5000 x2=186.69 Psingle=5.730e-04 log10Keff=1609.5 log10carriers=-69.7  heavy-tail (PGauss n/a; see --montecarlo)
+r=125 slack=7.218e-06 relsd=1.939e+18 t=3.722e-24 PGauss=0.5000 x2=187.54 Psingle=3.737e-04 log10Keff=1634.8 log10carriers=-71.5  heavy-tail (PGauss n/a; see --montecarlo)
+r=127 slack=7.451e-06 relsd=7.758e+18 t=9.605e-25 PGauss=0.5000 x2=188.42 Psingle=2.408e-04 log10Keff=1660.1 log10carriers=-73.2  heavy-tail (PGauss n/a; see --montecarlo)
+r=129 slack=7.689e-06 relsd=3.103e+19 t=2.478e-25 PGauss=0.5000 x2=189.32 Psingle=1.534e-04 log10Keff=1685.4 log10carriers=-75.0  heavy-tail (PGauss n/a; see --montecarlo)
+r=135 slack=8.424e-06 relsd=1.986e+21 t=4.242e-27 PGauss=0.5000 x2=192.13 Psingle=3.721e-05 log10Keff=1761.1 log10carriers=-80.2  heavy-tail (PGauss n/a; see --montecarlo)
+r=145 slack=9.723e-06 relsd=2.034e+24 t=4.781e-30 PGauss=0.5000 x2=197.19 Psingle=2.936e-06 log10Keff=1886.8 log10carriers=-88.9  heavy-tail (PGauss n/a; see --montecarlo)
+r=155 slack=1.112e-05 relsd=2.082e+27 t=5.338e-33 PGauss=0.5000 x2=202.60 Psingle=1.938e-07 log10Keff=2011.8 log10carriers=-97.6  heavy-tail (PGauss n/a; see --montecarlo)
+
+# production shape n=2^30, p2=730750818665451459101842416358141509841924915201 (log2 p = 159.00), cosets N=(p-1)/n, ln N = 89.42
+# r | slack=1-E0_r/Wick_r | rel sd of D_r (model) | t_r | P_Gauss(viol) [valid when relsd<<1] | single-coset bound: x_r^2=(N (2r-1)!!)^(1/r), N*P(Z^2>x_r^2)
+r=  1 slack=0.000e+00 relsd=5.421e-20 t=0.000e+00 PGauss=0.5000 x2=680564733841876171348111955720302231552.00 Psingle=0.000e+00 log10Keff=-39.3 log10carriers=43.0  no-wrap (fewer than one lattice orbit expected; model n/a, bound holds via slack)
+r=  4 slack=5.588e-09 relsd=5.183e-19 t=1.078e+10 PGauss=0.0000 x2=16349884345.54 Psingle=0.000e+00 log10Keff=9.0 log10carriers=43.0  slack-dominated
+r=  7 slack=1.956e-08 relsd=4.144e-18 t=4.719e+09 PGauss=0.0000 x2=1907741.87 Psingle=0.000e+00 log10Keff=55.2 log10carriers=43.0  slack-dominated
+r= 10 slack=4.191e-08 relsd=3.311e-17 t=1.266e+09 PGauss=0.0000 x2=58196.00 Psingle=0.000e+00 log10Keff=100.2 log10carriers=43.0  slack-dominated
+r= 13 slack=7.264e-08 relsd=2.647e-16 t=2.744e+08 PGauss=0.0000 x2=9534.41 Psingle=0.000e+00 log10Keff=144.4 log10carriers=43.0  slack-dominated
+r= 16 slack=1.118e-07 relsd=2.117e-15 t=5.280e+07 PGauss=0.0000 x2=3215.48 Psingle=0.000e+00 log10Keff=188.0 log10carriers=23.9  slack-dominated
+r= 19 slack=1.593e-07 relsd=1.693e-14 t=9.408e+06 PGauss=0.0000 x2=1574.69 Psingle=1.570e-305 log10Keff=231.2 log10carriers=21.3  slack-dominated
+r= 22 slack=2.151e-07 relsd=1.354e-13 t=1.589e+06 PGauss=0.0000 x2=957.40 Psingle=2.227e-171 log10Keff=273.9 log10carriers=18.6  slack-dominated
+r= 25 slack=2.794e-07 relsd=1.083e-12 t=2.580e+05 PGauss=0.0000 x2=666.78 Psingle=3.417e-108 log10Keff=316.2 log10carriers=16.0  slack-dominated
+r= 28 slack=3.520e-07 relsd=8.662e-12 t=4.064e+04 PGauss=0.0000 x2=508.32 Psingle=1.005e-73 log10Keff=358.2 log10carriers=13.4  slack-dominated
+r= 31 slack=4.331e-07 relsd=6.929e-11 t=6.250e+03 PGauss=0.0000 x2=412.67 Psingle=6.547e-53 log10Keff=400.0 log10carriers=10.8  slack-dominated
+r= 34 slack=5.225e-07 relsd=5.543e-10 t=9.426e+02 PGauss=0.0000 x2=350.57 Psingle=2.178e-39 log10Keff=441.5 log10carriers=8.1  slack-dominated
+r= 37 slack=6.203e-07 relsd=4.434e-09 t=1.399e+02 PGauss=0.0000 x2=307.98 Psingle=4.098e-30 log10Keff=482.8 log10carriers=5.5  slack-dominated
+r= 40 slack=7.264e-07 relsd=3.547e-08 t=2.048e+01 PGauss=0.0000 x2=277.57 Psingle=1.738e-23 log10Keff=523.8 log10carriers=2.9  slack-dominated
+r= 41 slack=7.637e-07 relsd=7.094e-08 t=1.077e+01 PGauss=0.0000 x2=269.35 Psingle=1.072e-21 log10Keff=537.5 log10carriers=2.0  slack-dominated
+r= 43 slack=8.410e-07 relsd=2.837e-07 t=2.964e+00 PGauss=0.0015 x2=255.14 Psingle=1.342e-18 log10Keff=564.7 log10carriers=0.3  variance carried by rare cosets (PGauss overestimates; see --montecarlo)
+r= 45 slack=9.220e-07 relsd=1.135e-06 t=8.124e-01 PGauss=0.2083 x2=243.35 Psingle=4.992e-16 log10Keff=591.8 log10carriers=-1.5  variance carried by rare cosets (PGauss overestimates; see --montecarlo)
+r= 47 slack=1.007e-06 relsd=4.539e-06 t=2.218e-01 PGauss=0.4122 x2=233.48 Psingle=7.081e-14 log10Keff=618.9 log10carriers=-3.2  variance carried by rare cosets (PGauss overestimates; see --montecarlo)
+r= 49 slack=1.095e-06 relsd=1.816e-05 t=6.032e-02 PGauss=0.4760 x2=225.17 Psingle=4.617e-12 log10Keff=645.9 log10carriers=-5.0  variance carried by rare cosets (PGauss overestimates; see --montecarlo)
+r= 51 slack=1.187e-06 relsd=7.263e-05 t=1.635e-02 PGauss=0.4935 x2=218.11 Psingle=1.596e-10 log10Keff=672.8 log10carriers=-6.7  variance carried by rare cosets (PGauss overestimates; see --montecarlo)
+r= 53 slack=1.283e-06 relsd=2.905e-04 t=4.418e-03 PGauss=0.4982 x2=212.10 Psingle=3.271e-09 log10Keff=699.7 log10carriers=-8.5  variance carried by rare cosets (PGauss overestimates; see --montecarlo)
+r= 55 slack=1.383e-06 relsd=1.162e-03 t=1.190e-03 PGauss=0.4995 x2=206.96 Psingle=4.331e-08 log10Keff=726.5 log10carriers=-10.2  variance carried by rare cosets (PGauss overestimates; see --montecarlo)
+r= 57 slack=1.486e-06 relsd=4.648e-03 t=3.198e-04 PGauss=0.4999 x2=202.55 Psingle=3.974e-07 log10Keff=753.2 log10carriers=-12.0  variance carried by rare cosets (PGauss overestimates; see --montecarlo)
+r= 59 slack=1.593e-06 relsd=1.859e-02 t=8.571e-05 PGauss=0.5000 x2=198.75 Psingle=2.670e-06 log10Keff=779.8 log10carriers=-13.7  variance carried by rare cosets (PGauss overestimates; see --montecarlo)
+r= 61 slack=1.704e-06 relsd=7.436e-02 t=2.292e-05 PGauss=0.5000 x2=195.49 Psingle=1.375e-05 log10Keff=806.4 log10carriers=-15.4  variance carried by rare cosets (PGauss overestimates; see --montecarlo)
+r= 63 slack=1.819e-06 relsd=2.974e-01 t=6.115e-06 PGauss=0.5000 x2=192.69 Psingle=5.632e-05 log10Keff=833.0 log10carriers=-17.2  variance carried by rare cosets (PGauss overestimates; see --montecarlo)
+r= 65 slack=1.937e-06 relsd=1.190e+00 t=1.628e-06 PGauss=0.5000 x2=190.28 Psingle=1.891e-04 log10Keff=859.5 log10carriers=-18.9  heavy-tail (PGauss n/a; see --montecarlo)
+r= 67 slack=2.059e-06 relsd=4.759e+00 t=4.327e-07 PGauss=0.5000 x2=188.21 Psingle=5.342e-04 log10Keff=885.9 log10carriers=-20.7  heavy-tail (PGauss n/a; see --montecarlo)
+r= 69 slack=2.185e-06 relsd=1.904e+01 t=1.148e-07 PGauss=0.5000 x2=186.45 Psingle=1.297e-03 log10Keff=912.3 log10carriers=-22.4  heavy-tail (PGauss n/a; see --montecarlo)
+r= 71 slack=2.314e-06 relsd=7.614e+01 t=3.039e-08 PGauss=0.5000 x2=184.95 Psingle=2.755e-03 log10Keff=938.6 log10carriers=-24.2  heavy-tail (PGauss n/a; see --montecarlo)
+r= 73 slack=2.448e-06 relsd=3.046e+02 t=8.036e-09 PGauss=0.5000 x2=183.69 Psingle=5.201e-03 log10Keff=964.9 log10carriers=-25.9  heavy-tail (PGauss n/a; see --montecarlo)
+r= 75 slack=2.584e-06 relsd=1.218e+03 t=2.121e-09 PGauss=0.5000 x2=182.63 Psingle=8.840e-03 log10Keff=991.2 log10carriers=-27.6  heavy-tail (PGauss n/a; see --montecarlo)
+r= 77 slack=2.725e-06 relsd=4.873e+03 t=5.592e-10 PGauss=0.5000 x2=181.76 Psingle=1.368e-02 log10Keff=1017.4 log10carriers=-29.4  heavy-tail (PGauss n/a; see --montecarlo)
+r= 79 slack=2.869e-06 relsd=1.949e+04 t=1.472e-10 PGauss=0.5000 x2=181.06 Psingle=1.947e-02 log10Keff=1043.5 log10carriers=-31.1  heavy-tail (PGauss n/a; see --montecarlo)
+r= 81 slack=3.017e-06 relsd=7.797e+04 t=3.870e-11 PGauss=0.5000 x2=180.51 Psingle=2.570e-02 log10Keff=1069.6 log10carriers=-32.9  heavy-tail (PGauss n/a; see --montecarlo)
+r= 83 slack=3.169e-06 relsd=3.119e+05 t=1.016e-11 PGauss=0.5000 x2=180.09 Psingle=3.169e-02 log10Keff=1095.7 log10carriers=-34.6  heavy-tail (PGauss n/a; see --montecarlo)
+r= 85 slack=3.325e-06 relsd=1.247e+06 t=2.665e-12 PGauss=0.5000 x2=179.80 Psingle=3.675e-02 log10Keff=1121.7 log10carriers=-36.4  heavy-tail (PGauss n/a; see --montecarlo)
+r= 87 slack=3.484e-06 relsd=4.990e+06 t=6.983e-13 PGauss=0.5000 x2=179.61 Psingle=4.029e-02 log10Keff=1147.7 log10carriers=-38.1  heavy-tail (PGauss n/a; see --montecarlo)
+r= 89 slack=3.647e-06 relsd=1.996e+07 t=1.827e-13 PGauss=0.5000 x2=179.53 Psingle=4.199e-02 log10Keff=1173.6 log10carriers=-39.8  heavy-tail (PGauss n/a; see --montecarlo)
+r= 91 slack=3.814e-06 relsd=7.983e+07 t=4.777e-14 PGauss=0.5000 x2=179.54 Psingle=4.177e-02 log10Keff=1199.5 log10carriers=-41.6  heavy-tail (PGauss n/a; see --montecarlo)
+r= 93 slack=3.984e-06 relsd=3.193e+08 t=1.248e-14 PGauss=0.5000 x2=179.64 Psingle=3.983e-02 log10Keff=1225.4 log10carriers=-43.3  heavy-tail (PGauss n/a; see --montecarlo)
+r= 95 slack=4.158e-06 relsd=1.277e+09 t=3.256e-15 PGauss=0.5000 x2=179.81 Psingle=3.653e-02 log10Keff=1251.2 log10carriers=-45.1  heavy-tail (PGauss n/a; see --montecarlo)
+r= 97 slack=4.336e-06 relsd=5.109e+09 t=8.487e-16 PGauss=0.5000 x2=180.05 Psingle=3.232e-02 log10Keff=1277.0 log10carriers=-46.8  heavy-tail (PGauss n/a; see --montecarlo)
+r= 99 slack=4.518e-06 relsd=2.044e+10 t=2.211e-16 PGauss=0.5000 x2=180.36 Psingle=2.767e-02 log10Keff=1302.7 log10carriers=-48.6  heavy-tail (PGauss n/a; see --montecarlo)
+r=101 slack=4.703e-06 relsd=8.175e+10 t=5.753e-17 PGauss=0.5000 x2=180.73 Psingle=2.298e-02 log10Keff=1328.4 log10carriers=-50.3  heavy-tail (PGauss n/a; see --montecarlo)
+r=103 slack=4.892e-06 relsd=3.270e+11 t=1.496e-17 PGauss=0.5000 x2=181.16 Psingle=1.855e-02 log10Keff=1354.1 log10carriers=-52.0  heavy-tail (PGauss n/a; see --montecarlo)
+r=105 slack=5.085e-06 relsd=1.308e+12 t=3.888e-18 PGauss=0.5000 x2=181.63 Psingle=1.460e-02 log10Keff=1379.8 log10carriers=-53.8  heavy-tail (PGauss n/a; see --montecarlo)
+r=107 slack=5.282e-06 relsd=5.232e+12 t=1.010e-18 PGauss=0.5000 x2=182.16 Psingle=1.121e-02 log10Keff=1405.4 log10carriers=-55.5  heavy-tail (PGauss n/a; see --montecarlo)
+r=109 slack=5.482e-06 relsd=2.093e+13 t=2.620e-19 PGauss=0.5000 x2=182.73 Psingle=8.412e-03 log10Keff=1431.0 log10carriers=-57.3  heavy-tail (PGauss n/a; see --montecarlo)
+r=111 slack=5.686e-06 relsd=8.371e+13 t=6.793e-20 PGauss=0.5000 x2=183.34 Psingle=6.184e-03 log10Keff=1456.5 log10carriers=-59.0  heavy-tail (PGauss n/a; see --montecarlo)
+r=113 slack=5.893e-06 relsd=3.348e+14 t=1.760e-20 PGauss=0.5000 x2=183.99 Psingle=4.458e-03 log10Keff=1482.0 log10carriers=-60.7  heavy-tail (PGauss n/a; see --montecarlo)
+r=115 slack=6.105e-06 relsd=1.339e+15 t=4.558e-21 PGauss=0.5000 x2=184.68 Psingle=3.155e-03 log10Keff=1507.5 log10carriers=-62.5  heavy-tail (PGauss n/a; see --montecarlo)
+r=117 slack=6.320e-06 relsd=5.357e+15 t=1.180e-21 PGauss=0.5000 x2=185.40 Psingle=2.195e-03 log10Keff=1533.0 log10carriers=-64.2  heavy-tail (PGauss n/a; see --montecarlo)
+r=119 slack=6.539e-06 relsd=2.143e+16 t=3.051e-22 PGauss=0.5000 x2=186.15 Psingle=1.503e-03 log10Keff=1558.4 log10carriers=-66.0  heavy-tail (PGauss n/a; see --montecarlo)
+r=121 slack=6.761e-06 relsd=8.571e+16 t=7.888e-23 PGauss=0.5000 x2=186.94 Psingle=1.014e-03 log10Keff=1583.8 log10carriers=-67.7  heavy-tail (PGauss n/a; see --montecarlo)
+r=123 slack=6.988e-06 relsd=3.428e+17 t=2.038e-23 PGauss=0.5000 x2=187.75 Psingle=6.743e-04 log10Keff=1609.2 log10carriers=-69.4  heavy-tail (PGauss n/a; see --montecarlo)
+r=125 slack=7.218e-06 relsd=1.371e+18 t=5.263e-24 PGauss=0.5000 x2=188.59 Psingle=4.425e-04 log10Keff=1634.5 log10carriers=-71.2  heavy-tail (PGauss n/a; see --montecarlo)
+r=127 slack=7.451e-06 relsd=5.486e+18 t=1.358e-24 PGauss=0.5000 x2=189.45 Psingle=2.868e-04 log10Keff=1659.8 log10carriers=-72.9  heavy-tail (PGauss n/a; see --montecarlo)
+r=129 slack=7.689e-06 relsd=2.194e+19 t=3.504e-25 PGauss=0.5000 x2=190.34 Psingle=1.837e-04 log10Keff=1685.1 log10carriers=-74.7  heavy-tail (PGauss n/a; see --montecarlo)
+r=135 slack=8.424e-06 relsd=1.404e+21 t=5.999e-27 PGauss=0.5000 x2=193.12 Psingle=4.526e-05 log10Keff=1760.8 log10carriers=-79.9  heavy-tail (PGauss n/a; see --montecarlo)
+r=145 slack=9.723e-06 relsd=1.438e+24 t=6.762e-30 PGauss=0.5000 x2=198.13 Psingle=3.653e-06 log10Keff=1886.5 log10carriers=-88.6  heavy-tail (PGauss n/a; see --montecarlo)
+r=155 slack=1.112e-05 relsd=1.472e+27 t=7.549e-33 PGauss=0.5000 x2=203.50 Psingle=2.456e-07 log10Keff=2011.5 log10carriers=-97.3  heavy-tail (PGauss n/a; see --montecarlo)
+
+
+# command: python3 s16_l08_dc_fluctuation.py --montecarlo --trials 20000
+# i.i.d. model, n=2^30, log2 p=158.00, ln N=88.72; level u^2=155.348 with 4000 expected exceedances; 20000 trials, seed 20261216
+# r : model P(DCEnergyBound G r fails)
+r= 38  P_fail=0.0000
+r= 39  P_fail=0.0000
+r= 40  P_fail=0.0000
+r= 41  P_fail=0.0006
+r= 42  P_fail=0.0024
+r= 43  P_fail=0.0168
+r= 44  P_fail=0.0856
+r= 45  P_fail=0.1904
+r= 46  P_fail=0.2791
+r= 47  P_fail=0.3374
+r= 48  P_fail=0.3686
+r= 49  P_fail=0.3839
+r= 50  P_fail=0.3898
+r= 51  P_fail=0.3913
+r= 52  P_fail=0.3888
+r= 53  P_fail=0.3822
+r= 54  P_fail=0.3747
+r= 55  P_fail=0.3659
+r= 56  P_fail=0.3578
+r= 57  P_fail=0.3485
+r= 58  P_fail=0.3389
+r= 59  P_fail=0.3293
+r= 60  P_fail=0.3205
+r= 61  P_fail=0.3117
+r= 62  P_fail=0.3024
+r= 63  P_fail=0.2937
+r= 64  P_fail=0.2849
+r= 65  P_fail=0.2754
+r= 66  P_fail=0.2659
+r= 67  P_fail=0.2576
+r= 68  P_fail=0.2489
+r= 69  P_fail=0.2401
+r= 70  P_fail=0.2308
+r= 71  P_fail=0.2218
+r= 72  P_fail=0.2139
+r= 73  P_fail=0.2046
+r= 74  P_fail=0.1971
+r= 75  P_fail=0.1889
+r= 76  P_fail=0.1802
+r= 77  P_fail=0.1705
+r= 78  P_fail=0.1622
+r= 79  P_fail=0.1532
+r= 80  P_fail=0.1451
+r= 81  P_fail=0.1381
+r= 82  P_fail=0.1295
+r= 83  P_fail=0.1221
+r= 84  P_fail=0.1144
+r= 85  P_fail=0.1077
+r= 86  P_fail=0.1004
+r= 87  P_fail=0.0930
+r= 88  P_fail=0.0858
+r= 89  P_fail=0.0791
+r= 90  P_fail=0.0727
+r= 91  P_fail=0.0669
+r= 92  P_fail=0.0621
+r= 93  P_fail=0.0570
+r= 94  P_fail=0.0509
+r= 95  P_fail=0.0454
+r= 96  P_fail=0.0407
+r= 97  P_fail=0.0365
+r= 98  P_fail=0.0323
+r= 99  P_fail=0.0296
+r=100  P_fail=0.0258
+r=101  P_fail=0.0237
+r=102  P_fail=0.0214
+r=103  P_fail=0.0191
+r=104  P_fail=0.0165
+r=105  P_fail=0.0141
+r=106  P_fail=0.0125
+r=107  P_fail=0.0106
+r=108  P_fail=0.0089
+r=109  P_fail=0.0077
+r=110  P_fail=0.0066
+r=111  P_fail=0.0058
+r=112  P_fail=0.0047
+r=113  P_fail=0.0040
+r=114  P_fail=0.0032
+r=115  P_fail=0.0029
+r=116  P_fail=0.0024
+r=117  P_fail=0.0021
+r=118  P_fail=0.0018
+r=119  P_fail=0.0015
+r=120  P_fail=0.0014
+r=121  P_fail=0.0012
+r=122  P_fail=0.0009
+r=123  P_fail=0.0006
+r=124  P_fail=0.0006
+r=125  P_fail=0.0005
+r=126  P_fail=0.0005
+r=127  P_fail=0.0004
+r=128  P_fail=0.0003
+r=129  P_fail=0.0003
+r=130  P_fail=0.0002
+r=131  P_fail=0.0001
+r=132  P_fail=0.0001
+r=133  P_fail=0.0000
+r=134  P_fail=0.0000
+r=135  P_fail=0.0000
+r=136  P_fail=0.0000
+r=137  P_fail=0.0000
+r=138  P_fail=0.0000
+r=139  P_fail=0.0000
+r=140  P_fail=0.0000
+r=141  P_fail=0.0000
+r=142  P_fail=0.0000
+r=143  P_fail=0.0000
+r=144  P_fail=0.0000
+r=145  P_fail=0.0000
+r=146  P_fail=0.0000
+r=147  P_fail=0.0000
+r=148  P_fail=0.0000
+r=149  P_fail=0.0000
+r=150  P_fail=0.0000
+r=151  P_fail=0.0000
+r=152  P_fail=0.0000
+r=153  P_fail=0.0000
+r=154  P_fail=0.0000
+r=155  P_fail=0.0000
+r=156  P_fail=0.0000
+r=157  P_fail=0.0000
+r=158  P_fail=0.0000
+r=159  P_fail=0.0000
+r=160  P_fail=0.0000
+# model P(some depth in [38,160] fails) = 0.4184
+# K* = max over these depths of (D_r/(p Wick_r))^(1/r), the least constant for which `DCEnergyBoundWithConstant G r K` holds at all of them:
+#   quantiles 50%: 1.0000, 90%: 1.0012, 99%: 1.0177, 99.9%: 1.0451, max: 1.0723
+#   model P(K* > 1.02) = 0.00800
+#   model P(K* > 1.05) = 0.00055
+#   model P(K* > 1.10) = 0.00000
+# i.i.d. model, n=2^30, log2 p=159.00, ln N=89.42; level u^2=156.725 with 4000 expected exceedances; 20000 trials, seed 20261216
+# r : model P(DCEnergyBound G r fails)
+r= 38  P_fail=0.0000
+r= 39  P_fail=0.0000
+r= 40  P_fail=0.0000
+r= 41  P_fail=0.0003
+r= 42  P_fail=0.0011
+r= 43  P_fail=0.0061
+r= 44  P_fail=0.0403
+r= 45  P_fail=0.1328
+r= 46  P_fail=0.2332
+r= 47  P_fail=0.3071
+r= 48  P_fail=0.3507
+r= 49  P_fail=0.3760
+r= 50  P_fail=0.3851
+r= 51  P_fail=0.3886
+r= 52  P_fail=0.3876
+r= 53  P_fail=0.3831
+r= 54  P_fail=0.3775
+r= 55  P_fail=0.3693
+r= 56  P_fail=0.3614
+r= 57  P_fail=0.3525
+r= 58  P_fail=0.3426
+r= 59  P_fail=0.3342
+r= 60  P_fail=0.3257
+r= 61  P_fail=0.3156
+r= 62  P_fail=0.3060
+r= 63  P_fail=0.2974
+r= 64  P_fail=0.2894
+r= 65  P_fail=0.2798
+r= 66  P_fail=0.2708
+r= 67  P_fail=0.2616
+r= 68  P_fail=0.2532
+r= 69  P_fail=0.2447
+r= 70  P_fail=0.2349
+r= 71  P_fail=0.2263
+r= 72  P_fail=0.2175
+r= 73  P_fail=0.2100
+r= 74  P_fail=0.2011
+r= 75  P_fail=0.1935
+r= 76  P_fail=0.1848
+r= 77  P_fail=0.1757
+r= 78  P_fail=0.1668
+r= 79  P_fail=0.1580
+r= 80  P_fail=0.1501
+r= 81  P_fail=0.1424
+r= 82  P_fail=0.1343
+r= 83  P_fail=0.1265
+r= 84  P_fail=0.1194
+r= 85  P_fail=0.1116
+r= 86  P_fail=0.1047
+r= 87  P_fail=0.0978
+r= 88  P_fail=0.0902
+r= 89  P_fail=0.0834
+r= 90  P_fail=0.0771
+r= 91  P_fail=0.0707
+r= 92  P_fail=0.0653
+r= 93  P_fail=0.0602
+r= 94  P_fail=0.0552
+r= 95  P_fail=0.0495
+r= 96  P_fail=0.0437
+r= 97  P_fail=0.0391
+r= 98  P_fail=0.0352
+r= 99  P_fail=0.0314
+r=100  P_fail=0.0285
+r=101  P_fail=0.0250
+r=102  P_fail=0.0230
+r=103  P_fail=0.0208
+r=104  P_fail=0.0183
+r=105  P_fail=0.0157
+r=106  P_fail=0.0139
+r=107  P_fail=0.0120
+r=108  P_fail=0.0101
+r=109  P_fail=0.0085
+r=110  P_fail=0.0076
+r=111  P_fail=0.0064
+r=112  P_fail=0.0054
+r=113  P_fail=0.0045
+r=114  P_fail=0.0037
+r=115  P_fail=0.0032
+r=116  P_fail=0.0027
+r=117  P_fail=0.0022
+r=118  P_fail=0.0020
+r=119  P_fail=0.0018
+r=120  P_fail=0.0014
+r=121  P_fail=0.0013
+r=122  P_fail=0.0011
+r=123  P_fail=0.0008
+r=124  P_fail=0.0006
+r=125  P_fail=0.0006
+r=126  P_fail=0.0005
+r=127  P_fail=0.0005
+r=128  P_fail=0.0004
+r=129  P_fail=0.0003
+r=130  P_fail=0.0003
+r=131  P_fail=0.0002
+r=132  P_fail=0.0001
+r=133  P_fail=0.0001
+r=134  P_fail=0.0000
+r=135  P_fail=0.0000
+r=136  P_fail=0.0000
+r=137  P_fail=0.0000
+r=138  P_fail=0.0000
+r=139  P_fail=0.0000
+r=140  P_fail=0.0000
+r=141  P_fail=0.0000
+r=142  P_fail=0.0000
+r=143  P_fail=0.0000
+r=144  P_fail=0.0000
+r=145  P_fail=0.0000
+r=146  P_fail=0.0000
+r=147  P_fail=0.0000
+r=148  P_fail=0.0000
+r=149  P_fail=0.0000
+r=150  P_fail=0.0000
+r=151  P_fail=0.0000
+r=152  P_fail=0.0000
+r=153  P_fail=0.0000
+r=154  P_fail=0.0000
+r=155  P_fail=0.0000
+r=156  P_fail=0.0000
+r=157  P_fail=0.0000
+r=158  P_fail=0.0000
+r=159  P_fail=0.0000
+r=160  P_fail=0.0000
+# model P(some depth in [38,160] fails) = 0.4186
+# K* = max over these depths of (D_r/(p Wick_r))^(1/r), the least constant for which `DCEnergyBoundWithConstant G r K` holds at all of them:
+#   quantiles 50%: 1.0000, 90%: 1.0012, 99%: 1.0175, 99.9%: 1.0447, max: 1.0717
+#   model P(K* > 1.02) = 0.00785
+#   model P(K* > 1.05) = 0.00055
+#   model P(K* > 1.10) = 0.00000
+
+# command: python3 s16_l08_dc_fluctuation.py --census --n 2048 --lo 4000000 --hi 33000000 --R 5 --jobs 4 --maxprimes 400 --mctrials 400
+# census n=2048 primes p==1 mod n in [4000000,33000000]: 400 primes, depths 1..5
+# selfcheck: E_r(p) >= E0_r for all, and E_1 = n
+# model 0: mean (p-1)E0_r, var p n (E0_2r - E0_r^2).  model 1 (refined): the l1-norm-2 vectors are
+#   never in the ideal lattice, so mean (p-1)E0_r - A_r, var p n (E0_2r - E0_r^2 - B_r).
+# predMC: violation frequency of the i.i.d. torus model (N=(p-1)/n independent samples of sum 2cos), averaged over 24 census primes at evenly spaced quantiles, 384 trials in all; the model has no second-moment constraint, so compare where varfrac is near 1
+# r | slack=1-E0/Wick | median Keff | model0: mean z, var z | model1: mean z, var z, varfrac | viol observed | predicted Gauss model0, model1 | predMC | max m_r | first violator
+r= 1 slack=0.00000 Keff=3.84e-05 | m0: mean=-0.008 var=0.000 | m1: mean=+nan var=nan varfrac=0.0000 | viol=0/400=0.0000 pred0=0.5000 pred1=nan | predMC=0.5339 | max_m_r=0.9999 ex=None
+r= 2 slack=0.00049 Keff=4.61 | m0: mean=-0.008 var=0.220 | m1: mean=-0.002 var=0.883 varfrac=0.2497 | viol=186/400=0.4650 pred0=0.4946 pred1=0.4833 | predMC=0.5130 | max_m_r=1.1067 ex=4003841
+r= 3 slack=0.00146 Keff=1.96e+05 | m0: mean=+0.008 var=0.565 | m1: mean=+0.017 var=0.940 varfrac=0.6010 | viol=180/400=0.4500 pred0=0.4921 pred1=0.4870 | predMC=0.4896 | max_m_r=1.3438 ex=4003841
+r= 4 slack=0.00293 Keff=4.25e+09 | m0: mean=+0.040 var=0.927 | m1: mean=+0.048 var=1.125 varfrac=0.8243 | viol=177/400=0.4425 pred0=0.4921 pred1=0.4897 | predMC=0.4531 | max_m_r=2.2585 ex=4003841
+r= 5 slack=0.00487 Keff=5.56e+13 | m0: mean=+0.070 var=1.376 | m1: mean=+0.075 var=1.478 varfrac=0.9312 | viol=175/400=0.4375 pred0=0.4934 pred1=0.4922 | predMC=0.4036 | max_m_r=4.5790 ex=4171777
+
+# command: python3 s16_l08_dc_fluctuation.py --census --n 4096 --lo 4000000 --hi 33000000 --R 5 --jobs 4 --maxprimes 400 --mctrials 400
+# census n=4096 primes p==1 mod n in [4000000,33000000]: 400 primes, depths 1..5
+# selfcheck: E_r(p) >= E0_r for all, and E_1 = n
+# model 0: mean (p-1)E0_r, var p n (E0_2r - E0_r^2).  model 1 (refined): the l1-norm-2 vectors are
+#   never in the ideal lattice, so mean (p-1)E0_r - A_r, var p n (E0_2r - E0_r^2 - B_r).
+# predMC: violation frequency of the i.i.d. torus model (N=(p-1)/n independent samples of sum 2cos), averaged over 24 census primes at evenly spaced quantiles, 384 trials in all; the model has no second-moment constraint, so compare where varfrac is near 1
+# r | slack=1-E0/Wick | median Keff | model0: mean z, var z | model1: mean z, var z, varfrac | viol observed | predicted Gauss model0, model1 | predMC | max m_r | first violator
+r= 1 slack=0.00000 Keff=7.65e-05 | m0: mean=-0.012 var=0.000 | m1: mean=+nan var=nan varfrac=0.0000 | viol=0/400=0.0000 pred0=0.5000 pred1=nan | predMC=0.4740 | max_m_r=0.9999 ex=None
+r= 2 slack=0.00024 Keff=36.7 | m0: mean=-0.051 var=0.280 | m1: mean=-0.081 var=1.120 varfrac=0.2498 | viol=175/400=0.4375 pred0=0.4981 pred1=0.4879 | predMC=0.4427 | max_m_r=1.1758 ex=4079617
+r= 3 slack=0.00073 Keff=6.24e+06 | m0: mean=-0.071 var=0.619 | m1: mean=-0.082 var=1.029 varfrac=0.6014 | viol=167/400=0.4175 pred0=0.4972 pred1=0.4925 | predMC=0.4271 | max_m_r=1.4992 ex=4079617
+r= 4 slack=0.00146 Keff=5.38e+11 | m0: mean=-0.063 var=0.831 | m1: mean=-0.064 var=1.008 varfrac=0.8246 | viol=153/400=0.3825 pred0=0.4972 pred1=0.4947 | predMC=0.4036 | max_m_r=2.1796 ex=4120577
+r= 5 slack=0.00244 Keff=2.81e+16 | m0: mean=-0.037 var=0.978 | m1: mean=-0.035 var=1.050 varfrac=0.9314 | viol=135/400=0.3375 pred0=0.4977 pred1=0.4963 | predMC=0.3776 | max_m_r=3.9439 ex=4005889

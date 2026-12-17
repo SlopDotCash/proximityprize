@@ -16,6 +16,12 @@ primes per rung (see the prize-scale file `_W16TZPrizeScaleP30.lean` for the pat
 the n = 2^30 rung lives there).
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_w16_tz_emit_lean.py")
+
+
 import os
 import sys
 from pathlib import Path

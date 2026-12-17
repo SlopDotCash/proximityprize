@@ -1,0 +1,7 @@
+p=17: checks so far 270, max (dim at w) - (dim at zero word) = 0, all ok = True
+p=97: checks so far 540, max (dim at w) - (dim at zero word) = 0, all ok = True
+p=193: checks so far 810, max (dim at w) - (dim at zero word) = 0, all ok = True
+p=1009: checks so far 1080, max (dim at w) - (dim at zero word) = 0, all ok = True
+p=1000033: checks so far 1350, max (dim at w) - (dim at zero word) = 0, all ok = True
+p=2146483681: checks so far 1620, max (dim at w) - (dim at zero word) = 0, all ok = True
+ALL CHECKS PASS

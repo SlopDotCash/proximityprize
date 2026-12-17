@@ -293,7 +293,7 @@ private theorem normWronskian_det_ne_zero_and_deg {m : ℕ} (N : ℕ) (hN : N < 
   have hcoeff_T : (normWronskian N g).det.coeff T = S.det := by
     rw [Matrix.det_apply, finsetSum_coeff, Matrix.det_apply]
     refine Finset.sum_congr rfl fun σ _ => ?_
-    rw [coeff_smul]
+    rw [AddMonoidAlgebra.coeff_smul_apply]
     congr 1
     by_cases hlt : ∃ j : Fin m, l j < (σ j).val
     · obtain ⟨j₀, hj₀⟩ := hlt
@@ -378,7 +378,7 @@ private theorem exists_echelon_transform {K : Type*} [Field K] {n : ℕ}
     hmain _ g rfl hli hb hsuf_inj
   intro S
   induction S using Nat.strong_induction_on with
-  | h S ih =>
+  | ind S ih =>
     intro g hS hli hb hsuf_inj
     have hg_ne : ∀ j, g j ≠ 0 := fun j hj => by
       have h0 := hli (Pi.single j 1) (by

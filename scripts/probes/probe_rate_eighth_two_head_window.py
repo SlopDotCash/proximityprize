@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Uniform checks for the exact two-head rate-eighth interval."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as Q
 from probe_uniform_three_head_threshold import N_MIN, check, positive_affine
 

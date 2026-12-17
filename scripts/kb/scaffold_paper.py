@@ -9,7 +9,7 @@ import re
 import sys
 from pathlib import Path
 
-from common import DEFAULT_BIB_PATH, DEFAULT_REFERENCES_JSON, REPO_ROOT, load_bib_entries
+from common import DEFAULT_BIB_PATH, DEFAULT_REFERENCES_JSON, REPO_ROOT, canonical_url, load_bib_entries, resolve_bib_key
 
 
 PAPERS_DIR = REPO_ROOT / "docs" / "kb" / "papers"
@@ -25,22 +25,75 @@ def yaml_quote(value: str) -> str:
     return json.dumps(value)
 
 
+def _text_field(entry: dict[str, object], field: str) -> str:
+    """A bibliography text field, or "" when it holds no text.
+
+    ``canonical_url`` already ignores a null/list url or doi in a
+    malformed references payload; running ``str()`` over title/year
+    here scaffolded ``title: "None"`` (or ``"['x']"`` in the metadata
+    notes) as if it were the paper's real title. A numeric year is
+    real data, so it keeps its spelling; a bool is not a year.
+    """
+
+    value = entry.get(field, "")
+    if isinstance(value, str):
+        return value
+    if field == "year" and type(value) is int:
+        return str(value)
+    return ""
+
+
+def _no_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r}")
+        result[key] = value
+    return result
+
+
 def load_entries(references_json: Path, bib_path: Path) -> dict[str, dict[str, object]]:
     """Load bibliography entries keyed by BibTeX key."""
 
     if references_json.exists():
-        payload = json.loads(references_json.read_text(encoding="utf-8"))
-        entries = payload.get("entries", {})
+        if not references_json.is_file():
+            # A FIFO/device squatting on the generated path would block
+            # read_text forever; refuse like a malformed export instead
+            # of hanging (or silently falling back to the .bib).
+            raise ValueError(
+                f"{references_json} is not a regular file; "
+                "regenerate it with sync_from_bib.py")
+        try:
+            payload = json.loads(
+                references_json.read_text(encoding="utf-8"),
+                object_pairs_hook=_no_duplicate_keys,
+            )
+        except ValueError as error:
+            raise ValueError(
+                f"{references_json} is not a valid references export ({error}); "
+                "regenerate it with sync_from_bib.py") from error
+        entries = payload.get("entries") if isinstance(payload, dict) else None
+        if not isinstance(entries, dict) or not all(
+            isinstance(value, dict) for value in entries.values()
+        ):
+            # A malformed export must fail with the regenerate hint the
+            # other kb loaders give, not an AttributeError traceback (or
+            # a crash later, when a non-object entry is templated).
+            raise ValueError(
+                f"{references_json} is missing an `entries` object; "
+                "regenerate it with sync_from_bib.py")
         return {str(key): value for key, value in entries.items()}
     return {entry.key: entry.to_json() for entry in load_bib_entries(bib_path)}
 
 
-def build_paper_template(key: str, entry: dict[str, object]) -> str:
+def build_paper_template(
+    key: str, entry: dict[str, object], metadata_name: str = "metadata.yml"
+) -> str:
     """Build the initial paper page template."""
 
-    title = str(entry.get("title", ""))
-    year = str(entry.get("year", ""))
-    url = str(entry.get("url", ""))
+    title = _text_field(entry, "title")
+    year = _text_field(entry, "year")
+    url = canonical_url(entry)
     # Quote like title/year: a URL containing " #" would read back
     # truncated at the YAML comment, and ": " is invalid plain YAML
     # (lint_plain_yaml_scalars rejects the scaffolded page).
@@ -48,12 +101,15 @@ def build_paper_template(key: str, entry: dict[str, object]) -> str:
     return (
         "---\n"
         "kind: paper\n"
-        f"bibkey: {key}\n"
+        # Quote like title/year: _SAFE_KEY allows a trailing colon
+        # (``bibkey: a:`` is invalid YAML) and number/bool/null-shaped
+        # keys (``2024``, ``true``) would read back as non-strings.
+        f"bibkey: {yaml_quote(key)}\n"
         f"title: {yaml_quote(title)}\n"
         f"year: {yaml_quote(year)}\n"
         "bib_source: website/blueprint/src/references.bib\n"
         f"{canonical_url_line}"
-        f"source_metadata: ../sources/{key}/metadata.yml\n"
+        f"source_metadata: ../sources/{key}/{metadata_name}\n"
         "status: stub\n"
         "---\n\n"
         f"# {key}\n\n"
@@ -70,7 +126,7 @@ def build_paper_template(key: str, entry: dict[str, object]) -> str:
         "## Open Formalization Gaps\n\n"
         "TODO: record important missing theorems, abstractions, or proof gaps.\n\n"
         "## Source Access\n\n"
-        f"- Source metadata: [`../sources/{key}/metadata.yml`](../sources/{key}/metadata.yml)\n"
+        f"- Source metadata: [`../sources/{key}/{metadata_name}`](../sources/{key}/{metadata_name})\n"
         "- Public reference: "
         "[`website/blueprint/src/references.bib`](../../../website/blueprint/src/references.bib)\n"
     )
@@ -79,10 +135,10 @@ def build_paper_template(key: str, entry: dict[str, object]) -> str:
 def build_metadata_template(key: str, entry: dict[str, object]) -> str:
     """Build the initial source metadata template."""
 
-    url = str(entry.get("url", ""))
-    title = str(entry.get("title", ""))
+    url = canonical_url(entry)
+    title = _text_field(entry, "title")
     lines = [
-        f"bibkey: {key}",
+        f"bibkey: {yaml_quote(key)}",
         "source_kind: bibliography-only",
     ]
     if url:
@@ -96,12 +152,77 @@ def build_metadata_template(key: str, entry: dict[str, object]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _refuse_symlink_components(path: Path) -> None:
+    """Refuse ``path`` if it or any ancestor below the repo root is a symlink.
+
+    Check from the root down so a link at ``docs/`` or ``docs/kb/`` is
+    rejected before inspecting any of its children. A checkout accessed
+    through a symlink is legitimate. For paths outside the repository,
+    retain the file, parent and grandparent checks.
+    """
+
+    chain = [path, *path.parents]
+    if REPO_ROOT in chain:
+        chain = chain[:chain.index(REPO_ROOT)]
+    else:
+        chain = chain[:3]
+    for component in reversed(chain):
+        if component.is_symlink():
+            raise FileExistsError(f"Refusing to write through symlink: {path}")
+
+
+def _existing_spelling(default: Path) -> Path:
+    """Use the actual spelling recognized by KB review, including on forced updates."""
+    directory = default.parent
+    _refuse_symlink_components(directory)
+    if default.suffix == ".md":
+        if not directory.is_dir():
+            return default
+        matches = [p for p in directory.iterdir()
+                   if p.stem.casefold() == default.stem.casefold()
+                   and p.suffix.lower() == ".md"]
+        if len(matches) > 1:
+            raise FileExistsError(
+                f"Ambiguous existing files for {default}: {sorted(matches)}")
+        if matches and matches[0].stem != default.stem:
+            # `k.md` is not the page for key `K` (KB lint/review match the
+            # stem exactly), but scaffolding `K.md` beside it creates two
+            # paths that collide on case-insensitive filesystems.  Refuse
+            # so the variant is renamed instead of duplicated.
+            raise FileExistsError(
+                f"Existing page {matches[0]} differs only by case from "
+                f"{default}; rename it to {default.name} first")
+        return matches[0] if matches else default
+    # The per-key source directory has the same hazard: `sources/k/` is
+    # not `sources/K/` to KB review, and creating the latter beside it
+    # collides on case-insensitive filesystems.
+    if directory.parent.is_dir():
+        variants = [p for p in directory.parent.iterdir()
+                    if p.name.casefold() == directory.name.casefold()
+                    and p.name != directory.name]
+        if variants:
+            raise FileExistsError(
+                f"Existing source directory {sorted(variants)[0]} differs "
+                f"only by case from {directory}; rename it to "
+                f"{directory.name} first")
+    if not directory.is_dir():
+        return default
+    matches = [p for p in directory.iterdir()
+               if p.name.lower() in {"metadata.yml", "metadata.yaml"}]
+    if len(matches) > 1:
+        raise FileExistsError(f"Ambiguous existing files for {default}: {sorted(matches)}")
+    return matches[0] if matches else default
+
+
 def scaffold_paths(key: str) -> tuple[Path, Path]:
     """Return the paper page and metadata paths for ``key``."""
 
     if not _SAFE_KEY.match(key):
         raise ValueError(f"Unsafe BibTeX key: {key!r}")
-    return PAPERS_DIR / f"{key}.md", SOURCES_DIR / key / "metadata.yml"
+    return (
+        _existing_spelling(PAPERS_DIR / f"{key}.md"),
+        _existing_spelling(SOURCES_DIR / key / "metadata.yml"),
+    )
 
 
 def scaffold_key(key: str, entry: dict[str, object], *, force: bool = False) -> list[Path]:
@@ -110,8 +231,30 @@ def scaffold_key(key: str, entry: dict[str, object], *, force: bool = False) -> 
     paper_path, metadata_path = scaffold_paths(key)
     written: list[Path] = []
 
+    for path in (paper_path, metadata_path):
+        # Check both targets (and their parent directories) before
+        # writing either: a regular file squatting on sources/<key>
+        # otherwise failed only after the paper stub was written,
+        # leaving a half-scaffolded key behind.
+        _refuse_symlink_components(path)
+        for ancestor in (path.parent, path.parent.parent):
+            if ancestor.exists() and not ancestor.is_dir():
+                raise FileExistsError(
+                    f"Refusing to scaffold through non-directory path: {ancestor}"
+                )
+        if path.exists() and not path.is_file():
+            # A directory (or other non-file) squatting on the path is
+            # not an existing page: exists() alone skipped it silently,
+            # so the page stayed missing on every rerun while the CLI
+            # reported "Already present".
+            raise FileExistsError(
+                f"Refusing to scaffold over non-file path: {path}"
+            )
+        if force and path.exists() and path.stat().st_nlink > 1:
+            raise FileExistsError(f"Refusing to overwrite a linked file: {path}")
     if force or not paper_path.exists():
-        write_if_allowed(paper_path, build_paper_template(key, entry), force)
+        page = build_paper_template(key, entry, metadata_path.name)
+        write_if_allowed(paper_path, page, force)
         written.append(paper_path)
     if force or not metadata_path.exists():
         write_if_allowed(metadata_path, build_metadata_template(key, entry), force)
@@ -139,14 +282,26 @@ def scaffold_missing(keys: list[str], entries: dict[str, dict[str, object]]) -> 
                 file=sys.stderr,
             )
             continue
-        written.extend(scaffold_key(key, entries[key]))
+        try:
+            written.extend(scaffold_key(key, entries[key]))
+        except OSError as error:
+            # A symlink squatting on one key's paper/metadata path (or its
+            # parent) refuses that key's write, and so does a read-only
+            # page or source directory (PermissionError); aborting here
+            # would leave every later key unscaffolded on this and every
+            # rerun, the same trap the unsafe-key skip above exists to
+            # avoid.
+            print(f"Skipping BibTeX key {key!r}: {error}", file=sys.stderr)
+            continue
     return written
 
 
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments."""
 
-    parser = argparse.ArgumentParser(description=__doc__)
+    # allow_abbrev=False: --f must not quietly mean --force (the
+    # overwrite flag), nor --all mean --all-missing.
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("key", nargs="?", help="BibTeX key to scaffold")
     parser.add_argument(
         "--references-json",
@@ -187,11 +342,12 @@ def write_if_allowed(path: Path, content: str, force: bool) -> None:
     """Write ``content`` to ``path`` unless the file exists and ``force`` is false."""
 
     # A dangling symlink reports exists() == False, yet write_text would
-    # follow it and create the target outside the KB tree. The parent (the
-    # per-key source directory) and grandparent (papers/ or sources/) are
-    # checked for the same reason.
-    if any(p.is_symlink() for p in (path, path.parent, path.parent.parent)):
-        raise FileExistsError(f"Refusing to write through symlink: {path}")
+    # follow it and create the target outside the KB tree. Every ancestor
+    # component below the repo root is checked for the same reason (see
+    # _refuse_symlink_components).
+    _refuse_symlink_components(path)
+    if force and path.exists() and path.stat().st_nlink > 1:
+        raise FileExistsError(f"Refusing to overwrite a linked file: {path}")
     if path.exists() and not force:
         raise FileExistsError(f"Refusing to overwrite existing file: {path}")
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -202,10 +358,19 @@ def main() -> int:
     """Entry point."""
 
     args = parse_args()
-    entries = load_entries(args.references_json.resolve(), args.bib.resolve())
+    try:
+        entries = load_entries(args.references_json.resolve(), args.bib.resolve())
+    except (OSError, ValueError, RuntimeError) as error:
+        # A malformed export (or unreadable bib fallback) is a named
+        # refusal, not a traceback -- scaffold_missing already reports
+        # per-key failures this way.
+        raise SystemExit(str(error)) from error
 
     if args.all_missing:
-        written = scaffold_missing(sorted(entries), entries)
+        try:
+            written = scaffold_missing(sorted(entries), entries)
+        except (OSError, ValueError) as error:
+            raise SystemExit(str(error)) from error
         if written:
             for path in written:
                 print(f"Scaffolded {path.relative_to(REPO_ROOT)}")
@@ -218,10 +383,21 @@ def main() -> int:
 
     key = args.key.strip()
     if key not in entries:
-        available = ", ".join(sorted(entries)[:10])
-        raise SystemExit(f"Unknown BibTeX key {key!r}. Example known keys: {available}")
+        # BibTeX keys match case-insensitively; resolve a case variant
+        # to the canonical spelling instead of rejecting it.
+        resolved = resolve_bib_key(key, entries)
+        if resolved is None:
+            available = ", ".join(sorted(entries)[:10])
+            raise SystemExit(f"Unknown BibTeX key {key!r}. Example known keys: {available}")
+        key = resolved
 
-    written = scaffold_key(key, entries[key], force=args.force)
+    try:
+        written = scaffold_key(key, entries[key], force=args.force)
+    except (OSError, ValueError) as error:
+        # Refusals (symlink/non-file squat, ambiguous spelling, unsafe
+        # key) already carry their reason; surface it as the CLI's
+        # one-line exit instead of a FileExistsError traceback.
+        raise SystemExit(str(error)) from error
 
     if written:
         for path in written:

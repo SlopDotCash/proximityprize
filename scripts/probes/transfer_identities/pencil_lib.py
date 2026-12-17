@@ -31,6 +31,41 @@ def is_prime(n):
     return True
 
 
+def read_fibre_census(path, N, d, p, *, sol=False):
+    """Read all disjoint triples before starting any field arithmetic.
+
+    The cyclotomic basis and gen_mu both assume N is a power of two.
+    Prime testing here is restricted to the 64-bit range of the census.
+    """
+    if N < 2 or N & (N - 1) or d < 1 or 3 * d > N:
+        raise ValueError("need power-of-two N and 1 <= 3d <= N")
+    if p >= 2**64 or (p - 1) % N or not is_prime(p):
+        raise ValueError("need a prime p < 2^64 congruent to 1 mod N")
+    parsed = []
+    with open(path, encoding="utf-8") as source:
+        for number, line in enumerate(source, 1):
+            tokens = line.split()
+            if not tokens or tokens[0].startswith("#"):
+                continue
+            if sol:
+                if not tokens[0].startswith("SOL"):
+                    continue
+                if tokens.pop(0) != "SOL":
+                    raise ValueError(f"{path}:{number}: malformed SOL tag")
+            try:
+                a, b, c = masks = tuple(int(x, 16) for x in tokens)
+            except ValueError as error:
+                raise ValueError(f"{path}:{number}: need three hex masks") from error
+            if any(m < 0 or m.bit_length() > N or m.bit_count() != d for m in masks):
+                raise ValueError(f"{path}:{number}: masks must set exactly {d} bits below {N}")
+            if a & b or a & c or b & c:
+                raise ValueError(f"{path}:{number}: fibre masks must be disjoint")
+            parsed.append(masks)
+    if not parsed:
+        raise ValueError(f"{path}: no {'SOL' if sol else 'census'} lines")
+    return parsed
+
+
 def primes_1_mod(N, lo, hi):
     out = []
     p = ((lo - 1) // N) * N + 1

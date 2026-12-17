@@ -54,13 +54,13 @@ noncomputable def numPoly {k w : ℕ} (v : Fin (w + 1) ⊕ Fin (w + k) → F) : 
 
 theorem locPoly_eval {k w : ℕ} (v : Fin (w + 1) ⊕ Fin (w + k) → F) (x : F) :
     (locPoly v).eval x = ∑ t : Fin (w + 1), v (Sum.inl t) * x ^ (t : ℕ) := by
-  rw [locPoly, eval_finset_sum]
+  rw [locPoly, eval_finsetSum]
   refine Finset.sum_congr rfl fun t _ => ?_
   rw [eval_mul, eval_C, eval_pow, eval_X]
 
 theorem numPoly_eval {k w : ℕ} (v : Fin (w + 1) ⊕ Fin (w + k) → F) (x : F) :
     (numPoly v).eval x = ∑ s : Fin (w + k), v (Sum.inr s) * x ^ (s : ℕ) := by
-  rw [numPoly, eval_finset_sum]
+  rw [numPoly, eval_finsetSum]
   refine Finset.sum_congr rfl fun s _ => ?_
   rw [eval_mul, eval_C, eval_pow, eval_X]
 
@@ -92,7 +92,7 @@ theorem numPoly_natDegree_le {k w : ℕ} (v : Fin (w + 1) ⊕ Fin (w + k) → F)
 
 theorem locPoly_coeff {k w : ℕ} (v : Fin (w + 1) ⊕ Fin (w + k) → F) (t : Fin (w + 1)) :
     (locPoly v).coeff (t : ℕ) = v (Sum.inl t) := by
-  rw [locPoly, finset_sum_coeff]
+  rw [locPoly, finsetSum_coeff]
   rw [Finset.sum_eq_single t]
   · rw [coeff_C_mul, coeff_X_pow, if_pos rfl, mul_one]
   · intro t' _ hne
@@ -104,7 +104,7 @@ theorem locPoly_coeff {k w : ℕ} (v : Fin (w + 1) ⊕ Fin (w + k) → F) (t : F
 
 theorem numPoly_coeff {k w : ℕ} (v : Fin (w + 1) ⊕ Fin (w + k) → F) (s : Fin (w + k)) :
     (numPoly v).coeff (s : ℕ) = v (Sum.inr s) := by
-  rw [numPoly, finset_sum_coeff]
+  rw [numPoly, finsetSum_coeff]
   rw [Finset.sum_eq_single s]
   · rw [coeff_C_mul, coeff_X_pow, if_pos rfl, mul_one]
   · intro s' _ hne

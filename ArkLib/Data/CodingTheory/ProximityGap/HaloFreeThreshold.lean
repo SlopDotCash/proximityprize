@@ -58,7 +58,7 @@ theorem antipodalDiff_coeff (N : ℕ) (E : Finset ℕ) {j : ℕ} (hj : j < N) :
       = (if j ∈ E then (1 : ℤ) else 0) - (if j + N ∈ E then (1 : ℤ) else 0) := by
   classical
   unfold antipodalDiff
-  rw [finset_sum_coeff]
+  rw [finsetSum_coeff]
   rw [Finset.sum_eq_single j]
   · by_cases h1 : j ∈ E <;> by_cases h2 : j + N ∈ E <;>
       simp [h1, h2, coeff_X_pow]
@@ -73,7 +73,7 @@ theorem antipodalDiff_coeff_of_ge (N : ℕ) (E : Finset ℕ) {j : ℕ} (hj : N �
     (antipodalDiff N E).coeff j = 0 := by
   classical
   unfold antipodalDiff
-  rw [finset_sum_coeff]
+  rw [finsetSum_coeff]
   refine Finset.sum_eq_zero ?_
   intro b hb
   have hbN : b < N := Finset.mem_range.mp hb
@@ -149,7 +149,7 @@ theorem sum_pow_eq_antipodalDiff_eval {F : Type*} [CommRing F] {g : F} {N : ℕ}
       = ∑ j ∈ range N,
           ((if j ∈ E then g ^ j else 0) - (if j + N ∈ E then g ^ j else 0)) := by
     unfold antipodalDiff
-    rw [Polynomial.map_sum, Polynomial.eval_finset_sum]
+    rw [Polynomial.map_sum, Polynomial.eval_finsetSum]
     refine Finset.sum_congr rfl ?_
     intro j _
     rw [Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_C, Polynomial.map_X,

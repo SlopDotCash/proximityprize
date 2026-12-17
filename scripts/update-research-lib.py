@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Generate the research umbrella from tracked modules; preserve explicit CI exclusions."""
+from collections.abc import Sequence
 from pathlib import Path
 import re
 import shlex
@@ -43,6 +44,16 @@ _LEAN_KEYWORDS = {
     'opaque', 'open', 'prelude', 'private', 'protected', 'public', 'section',
     'set_option', 'structure', 'theorem', 'then', 'universe', 'variable',
     'where',
+    "attribute", "export", "deriving", "syntax", "macro_rules", "scoped",
+    "local", "notation", "notation3", "macro", "elab", "elab_rules",
+    "infixl", "infixr", "infix", "prefix", "postfix", "initialize",
+    "builtin_initialize", "unsafe", "partial", "nonrec", "alias",
+    "declare_syntax_cat", "simproc", "seal", "unseal", "include", "omit",
+    "add_decl_doc", "coinductive", "variables", "universes",
+    "admit", "at", "break", "catch", "continue", "extends", "finally",
+    "for", "forall", "from", "in", "rec", "repeat", "return", "sorry",
+    "throw", "try", "unless", "until", "while", "with",
+    "have", "show", "calc", "suffices",
 }
 _PLAIN_COMPONENT = re.compile(r"[A-Za-z_][A-Za-z0-9_']*\Z")
 
@@ -92,6 +103,23 @@ def non_utf8_research_lean(root: Path) -> list[bytes]:
     return sorted(set(found))
 
 
+def unquotable_research_lean(root: Path) -> list[str]:
+    """Tracked research Lean paths no import line can name.
+
+    A component containing ``»`` cannot be guillemet-quoted (the quote ends
+    at the first ``»``), so quoting it produced ``«Foo»Bar»`` -- an
+    umbrella that does not parse -- instead of refusing the file by name,
+    as a non-UTF-8 name already is. A line break in a component is the
+    same trap: ``«Foo\nBar»`` ends the import line inside the quoted
+    name, so the umbrella does not parse either.
+    """
+    paths = git_bytes(root, 'ls-files', '-z', '--', RESEARCH_LEAN).split(b'\0')
+    tracked = sorted({path.decode(errors='replace') for path in paths if path}
+                     - EXCLUDED)
+    return [path for path in tracked
+            if '»' in path or '\n' in path or '\r' in path]
+
+
 def update(root: Path = ROOT) -> int:
     non_utf8 = non_utf8_research_lean(root)
     if non_utf8:
@@ -100,6 +128,16 @@ def update(root: Path = ROOT) -> int:
               'them. Rename them first:', file=sys.stderr)
         for path in non_utf8:
             print(f'  {path!r}', file=sys.stderr)
+        return 1
+    unquotable = unquotable_research_lean(root)
+    if unquotable:
+        print('ERROR: Lean files under ArkLib/Research/ProximityGap/ have '
+              'names containing » or a line break, which no quoted module '
+              'component can spell, so All.lean cannot import them. '
+              'Rename them first:',
+              file=sys.stderr)
+        for path in unquotable:
+            print(f'  {path}', file=sys.stderr)
         return 1
     missing = missing_tracked_research_lean(root)
     if missing:
@@ -119,10 +157,47 @@ def update(root: Path = ROOT) -> int:
             print(f'  git add {shlex.quote(path)}', file=sys.stderr)
         return 1
     text = render_umbrella(root)
-    (root / TARGET).write_text(text)
+    if not text:
+        # Zero tracked non-excluded modules means the research tree is
+        # not where this generator expects it (renamed, or run against
+        # the wrong tree); writing the empty umbrella would silently
+        # drop every research import from All.lean and still exit 0.
+        print('ERROR: No tracked Lean modules under '
+              'ArkLib/Research/ProximityGap/ were found, so All.lean '
+              'would be generated empty. Refusing to overwrite it.',
+              file=sys.stderr)
+        return 1
+    target = root / TARGET
+    # A symlinked or hard-linked All.lean would be written through to its
+    # target (which may be a canonical module); a directory or a missing
+    # parent crashed with a traceback. Refuse by name before writing.
+    if target.is_symlink() or (target.exists() and (
+            not target.is_file() or target.stat().st_nlink > 1)) \
+            or not target.parent.is_dir() \
+            or target.parent.resolve() != root.resolve() / Path(TARGET).parent:
+        print(f'ERROR: {TARGET} is not a regular file in an existing '
+              'directory; refusing to generate the research umbrella '
+              'through it.', file=sys.stderr)
+        return 1
+    try:
+        target.write_text(text)
+    except OSError as error:
+        print(f'ERROR: cannot write {TARGET}: {error}', file=sys.stderr)
+        return 1
     print(f'Generated {TARGET}: {text.count(chr(10))} imports')
     return 0
 
 
+def main(argv: Sequence[str] = ()) -> int:
+    args = list(argv)
+    if args:
+        # No arguments are defined; refuse them instead of silently dropping
+        # a mistyped flag (including --dry-run/--help) and rewriting the
+        # generated research umbrella anyway.
+        print('Usage: python3 scripts/update-research-lib.py', file=sys.stderr)
+        return 2
+    return update()
+
+
 if __name__ == '__main__':
-    raise SystemExit(update())
+    raise SystemExit(main(sys.argv[1:]))

@@ -139,7 +139,7 @@ theorem punctured {m u h d b a e : ℕ} (holes : u ≤ 2 * m + 1)
     m < 2 * d ∧ d < 2 * m ∧ 512 * m + 70 * d < 5 * e := by
   have h₁ := Nat.mul_le_mul_right d values
   have h₂ := Nat.mul_le_mul_right d height
-  simp only [Nat.add_mul, Nat.mul_assoc] at h₁ h₂
+  simp only [Nat.add_mul] at h₁ h₂
   omega
 
 /-- An intersection of dimension at least 81 cannot have ratio

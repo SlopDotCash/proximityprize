@@ -1,5 +1,11 @@
 """Exact rank bound for variable plane intervals. See filtered-incidence.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: adaptive_planes.py")
+
+
 import os
 import subprocess
 from contextlib import contextmanager

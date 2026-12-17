@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Classify all split primes supporting an antipodal-free sum at order 16."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
+
 from itertools import product
 from math import isqrt, lcm
 

@@ -38,7 +38,7 @@ private theorem section_coeff (c : Monomials s b d t → K) (m : Monomials s b d
   simp only [finsetSum_coeff]
   classical
   rw [Finset.sum_eq_single m]
-  · simp only [term,coeff_monomial,ite_true]
+  · simp only [term,coeff_monomial_apply,ite_true]
   · intro h _ hne
     by_cases hy : h.1.val = m.1.val
     · by_cases hx : h.2.2.val = m.2.2.val
@@ -82,10 +82,10 @@ theorem section_scalar_bound (c : Monomials s b d t → K) (hb : b ≤ s) :
     intro m _
     by_cases hy : m.1.val = j
     · by_cases hx : m.2.2.val = l
-      · simp only [term,coeff_monomial,hy,hx,ite_true]
+      · simp only [term,coeff_monomial_apply,hy,hx,ite_true]
         exact (natDegree_monomial_le _).trans (by have := m.2.1.isLt; omega)
-      · simp [term,coeff_monomial,hy,hx]
-    · simp [term,coeff_monomial,hy]
+      · simp [term,coeff_monomial_apply,hy,hx]
+    · simp [term,coeff_monomial_apply,hy]
   omega
 
 private theorem eval_section (c : Monomials s b d t → K) (z : K) (q : K[X]) :

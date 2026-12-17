@@ -413,12 +413,14 @@ Basic structures and definitions used throughout the Binary Basefold protocol.
 -- Re-exported so existing references — qualified or unqualified — continue to resolve.
 export Sumcheck.Structured (SumcheckBaseContext Statement)
 
-def toStatement (stmt : FinalSumcheckStatementOut (L := L) (ℓ := ℓ)) :
+/-- Reattach the outer context, which the final statement no longer stores. -/
+def toStatement (stmt : FinalSumcheckStatementOut (L := L) (ℓ := ℓ))
+    (ctx : SumcheckBaseContext L ℓ) :
   Statement (L := L) (Context := SumcheckBaseContext L ℓ) (Fin.last ℓ) :=
   {
     sumcheck_target := stmt.sumcheck_target,
     challenges := stmt.challenges,
-    ctx := stmt.ctx
+    ctx := ctx
   }
 
 /-- **Oracle HEq congruence.** An oracle family at propositionally equal positions gives
@@ -478,7 +480,7 @@ noncomputable def extractMLP (i : Fin ℓ) (f : (sDomain 𝔽q β h_ℓ_add_R_ra
         simp only [ne_eq, Nat.pow_eq_zero, OfNat.ofNat_ne_zero, false_and, not_false_eq_true]
     }
   -- Run Berlekamp-Welch decoder to get P(X) in monomial basis
-  let berlekamp_welch_result: Option L[X] := BerlekampWelch.decoder e k ωs f_vals
+  let berlekamp_welch_result: Option (Polynomial L) := BerlekampWelch.decoder e k ωs f_vals
 
   match berlekamp_welch_result with
   | none => exact none -- Decoder failed

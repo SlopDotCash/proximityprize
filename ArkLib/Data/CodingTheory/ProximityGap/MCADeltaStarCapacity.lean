@@ -35,6 +35,7 @@ namespace ProximityGap.MCAThresholdLedger
 open scoped NNReal ENNReal
 open ProximityGap
 
+set_option maxRecDepth 4096 in
 /-- **The concrete MCA threshold is below near-capacity.** For `RS[F, domain, k]` with `1 ≤ k ≤ n`
 over a field with `|F| < (n−k)·2^128`, the faithful MCA threshold satisfies
 `mcaDeltaStar(RS, 2^{-128}) ≤ 1 − (k+1)/n` — so the Grand MCA threshold does not reach capacity. -/

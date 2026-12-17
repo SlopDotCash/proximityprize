@@ -8,6 +8,12 @@ Toric (deck transformation x -> -x or x -> c/x) iff all s = 0 or all p equal.
 Characteristic 0: exact in Z[zeta_N].  Characteristic p: arithmetic mod p.
 Usage: python3 tpc_deg2.py N [p ...]
 """
+
+import sys as _sys
+
+if __name__ == "__main__" and (len(_sys.argv) < 2):
+    _sys.exit("usage: tpc_deg2.py N [P...]")
+
 import itertools
 import sys
 
@@ -67,9 +73,15 @@ def charp(N, p):
 
 
 if __name__ == "__main__":
-    N = int(sys.argv[1])
+    try:
+        N = int(sys.argv[1])
+        ps = [int(x) for x in sys.argv[2:]]
+    except ValueError:
+        sys.exit("usage: tpc_deg2.py N [P...]")
+    if N < 2 or N & (N - 1) or any(p <= 1 or (p - 1) % N for p in ps):
+        sys.exit("usage: tpc_deg2.py N [P...]")
     r, ex = char0(N)
     print(f"N={N} char 0: {r}; nontoric examples (exponent pairs): {ex}")
-    for p in map(int, sys.argv[2:]):
+    for p in ps:
         r, ex = charp(N, p)
         print(f"N={N} p={p}: {r}; nontoric examples: {ex}")

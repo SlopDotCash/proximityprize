@@ -4,6 +4,11 @@ degree 22 and 44 (odd part 11; none exist over C), globally antipodal (they desc
 Checks the F_p pencil property directly; char-0 failure is inherited (Z_{A'}(X) = Z_A(X^k) over C)
 and is re-checked directly for n = 128.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from certificates import locator_p, char0_dependent
 p = 257
 A = [1, 11, 15, 28, 39, 40, 43, 44, 47, 51, 52]

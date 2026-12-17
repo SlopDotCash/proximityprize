@@ -3,7 +3,18 @@
 Minimise the largest inner product gamma.  This is the vector relaxation of the fourth-moment
 list problem at budget 2n (D = n+1).  Used only to judge how far a purely combinatorial
 (spectral) argument could possibly reach."""
-import numpy as np, sys
+import sys
+try:
+    _dimensions = [int(a) for a in sys.argv[1:]]
+except ValueError:
+    sys.exit("usage: vector_relaxation_scan.py D [D ...]")
+if not _dimensions:
+    sys.exit("usage: vector_relaxation_scan.py D [D ...]")
+if any(D < 2 for D in _dimensions):
+    sys.exit("D must be at least 2: D=1 has no vector pairs to scan")
+if len(set(_dimensions)) != len(_dimensions):
+    sys.exit("D values must not repeat an earlier dimension")
+import numpy as np
 rng = np.random.default_rng(1)
 beta = 0.4142
 def run(D, m, iters=4000, restarts=6):
@@ -30,7 +41,7 @@ def run(D, m, iters=4000, restarts=6):
         gam = G.max(); low = G[np.triu_indices(m,1)].min()
         if low >= -beta - 1e-3: best = min(best, gam)
     return best
-for D in [int(a) for a in sys.argv[1:]]:
+for D in _dimensions:
     m = 2*D - 1
     g = run(D, m)
     print(D, m, round(g, 4), "gamma*sqrt(D)=", round(g*np.sqrt(D), 3), "gamma*D^0.75=", round(g*D**0.75, 3), "gamma*D=", round(g*D, 3), flush=True)

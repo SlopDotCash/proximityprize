@@ -36,8 +36,8 @@ namespace ProximityGap
 
 open ListDecodable GrandChallenges
 
-variable {F ι : Type} [Field F] [Fintype F] [DecidableEq F]
-  [Fintype ι] [Nonempty ι] [DecidableEq ι]
+variable {F ι : Type} [Field F] [Fintype F]
+  [Fintype ι] [Nonempty ι]
 
 /-- **Elias-volume upper certificate from a q-entropy exponent inequality.**
 Reduces the abstract `ListEliasVolumeUpperCore` to a checkable real exponent inequality by
@@ -88,6 +88,7 @@ theorem ListEliasVolumeUpperCore_of_qEntropy
   rw [hlhs]
   exact (ENNReal.ofReal_lt_ofReal_iff (lt_of_le_of_lt hreal_nonneg hreal)).mpr hreal
 
+set_option maxRecDepth 4096 in
 /-- **Four-rate Elias-volume certificates from per-rate q-entropy exponent inequalities.**
 Packages `ListEliasVolumeUpperCore_of_qEntropy` into the exact `∀ r : Fin 4` shape the
 faithful list-lattice frontier's `hvol` field consumes (issue #102): each rate's abstract

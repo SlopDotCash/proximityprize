@@ -1,0 +1,4 @@
+# n=32 d=5 stratum=swap1 A-orbit reps: 0
+# triples examined: 0; candidates: 0
+# primes: 
+# largest accident prime in stratum: None

@@ -2,6 +2,12 @@
 """Search for torus-anchored decompositions (a, c, W): the binary form X^a Y^c Z_W of degree D = a+c+|W| <= N-2 is
 apolar to Phi iff Phi(X^j X^a Z_W) = 0 for 0 <= j <= N-1-D.  Reports the decompositions of largest depth a+c with
 |W| <= wmax.  Positive controls: the anchored centres of anchored.py; test set: maximal 6-lists at k=2, t=5."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: torus_anchored_test.py")
+
 import sys
 from itertools import combinations
 from pgtools import Fld, P62

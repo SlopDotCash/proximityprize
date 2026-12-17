@@ -8,6 +8,7 @@ ranks or assumed validity. See coupled-incidence.md for the proof boundary.
 import argparse
 import hashlib
 import json
+import os
 import sys
 from fractions import Fraction as F
 from functools import lru_cache
@@ -89,7 +90,17 @@ def deletion(s, t, v, W):
     return F(C * C, 24) * (C * (s * W + v * t) + (3 * E - F(25, 12) * C) * t * W)
 
 
-def coupled_charge(den, A, primary, auxiliary, one, two):
+def coupled_charge(
+    den,
+    A,
+    primary,
+    auxiliary,
+    one,
+    two,
+    *,
+    linear_bound=linear,
+    quadratic_bound=quadratic,
+):
     _m4, W4, v4, l, b = primary
     _, W, v, _ = auxiliary
     d0, w0 = v4 // l, W4 // l
@@ -107,7 +118,7 @@ def coupled_charge(den, A, primary, auxiliary, one, two):
                 if d > d0 or w > w0:
                     continue
                 assert (fi.N // den) * (d + 1) < fi.hm.tq.base.BLS
-                multiplier = linear(A, d, w) if q == 1 else quadratic(d, w)
+                multiplier = linear_bound(A, d, w) if q == 1 else quadratic_bound(d, w)
                 if q == 2:
                     for s in range(4, w - 3):
                         for h in range((s + 3) // 4, d + 1 - (w - s + 3) // 4):
@@ -266,6 +277,27 @@ def main():
     args = p.parse_args()
     if min(args.primary_stride, args.auxiliary_stride) <= 0:
         p.error("strides must be positive")
+    if len(set(args.rates)) != len(args.rates):
+        p.error("--rates must not repeat a rate")
+    if args.work_dir is not None and (
+            not args.work_dir.is_dir() or not os.access(args.work_dir, os.W_OK | os.X_OK)):
+        p.error(f"--work-dir is not a writable directory: {args.work_dir}")
+    if args.output is not None:
+        # The output is written (and sources hashed) only after each
+        # solve; refuse an unwritable path, or one naming a source
+        # file it would clobber, before compiling anything.
+        if args.output.is_symlink() or not args.output.parent.is_dir():
+            p.error(f"--output is not a regular report path: {args.output}")
+        if args.output.exists():
+            if (not args.output.is_file() or args.output.stat().st_nlink > 1
+                    or not os.access(args.output, os.W_OK)):
+                p.error(f"--output must be a writable file without aliases: {args.output}")
+        elif not os.access(args.output.parent, os.W_OK | os.X_OK):
+            p.error(f"--output parent is not writable: {args.output}")
+        sources = {f.resolve() for f in Path(__file__).parent.glob("*")
+                   if f.suffix in (".py", ".cpp")}
+        if args.output.resolve() in sources:
+            p.error("--output must not overwrite a probe source file")
     records = []
     with compile_counter(args.work_dir) as exe:
         for den in args.rates:

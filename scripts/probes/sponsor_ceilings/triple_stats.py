@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Per-block-pair statistics of the sibling-difference triples in the flat depth-2 family."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from math import log2
 from itertools import product
 from flat_partial_anchor import block_states, W2

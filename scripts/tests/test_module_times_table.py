@@ -1,4 +1,6 @@
 """A corrupt cached module table is no baseline, not a build failure."""
+import contextlib
+import io
 import json
 import math
 import sys
@@ -84,6 +86,25 @@ class LoadTableTests(unittest.TestCase):
                     "--root", str(root), str(log)]
             with patch.object(sys, "argv", argv):
                 module_times.main()
+            updated = json.loads(table_path.read_text())
+            self.assertEqual(updated["modules"],
+                             {"ArkLib.Foo": {"seconds": 2.0, "decimals": 1}})
+
+    def test_recorded_count_excludes_modules_dropped_from_the_table(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "ArkLib").mkdir()
+            (root / "ArkLib/Foo.lean").write_text("")
+            table_path = root / "module-times.json"
+            log = root / "build.log"
+            log.write_text("Built ArkLib.Foo (2.0s)\nBuilt ArkLib.Gone (3.0s)\n")
+            argv = ["module_times.py", "update", str(table_path),
+                    "--root", str(root), str(log)]
+            output = io.StringIO()
+            with patch.object(sys, "argv", argv), contextlib.redirect_stdout(output):
+                module_times.main()
+            self.assertTrue(output.getvalue().startswith(
+                "Recorded 1 rebuilt modules; table covers 1 modules,"))
             updated = json.loads(table_path.read_text())
             self.assertEqual(updated["modules"],
                              {"ArkLib.Foo": {"seconds": 2.0, "decimals": 1}})

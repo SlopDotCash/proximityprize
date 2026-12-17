@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Verify the optimal degree/multiplicity floor for graded rectangular Stepanov weights."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 from math import isqrt
 
 

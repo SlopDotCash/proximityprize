@@ -286,7 +286,7 @@ theorem hasseCoeffRepr𝒪_cleared_coeff (H : F[X][Y]) (x₀ : F) (R : F[X][X][Y
             (hasseDerivX i1 (hasseDerivY m R))).coeff b) * H.leadingCoeff ^ (k - b)
         else 0 := by
   classical
-  rw [hasseCoeffRepr𝒪_cleared, Polynomial.finset_sum_coeff]
+  rw [hasseCoeffRepr𝒪_cleared, Polynomial.finsetSum_coeff]
   simp only [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, mul_ite, mul_one, mul_zero]
   rw [Finset.sum_ite_eq (Finset.range (k + 1))]
   simp [Finset.mem_range, Nat.lt_succ_iff]

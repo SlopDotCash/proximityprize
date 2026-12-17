@@ -98,7 +98,7 @@ theorem hasseWronskian_distinctDeg_ne_zero {l : ℕ} (P : Fin l → F[X])
     have stepA : (Matrix.of (fun a j : Fin l => hasseDeriv (a : ℕ) (P j))).det.coeff D
         = (∏ i, (P i).coeff (d i))
             * (Matrix.of (fun x y : Fin l => (Nat.choose (d y) x : F))).det := by
-      rw [Matrix.det_apply', Matrix.det_apply', Polynomial.finset_sum_coeff, Finset.mul_sum]
+      rw [Matrix.det_apply', Matrix.det_apply', Polynomial.finsetSum_coeff, Finset.mul_sum]
       refine Finset.sum_congr rfl (fun σ _ => ?_)
       have hentry2 : (∏ i, (Matrix.of (fun a j : Fin l => hasseDeriv (a : ℕ) (P j))) (σ i) i)
           = ∏ i, hasseDeriv (σ i : ℕ) (P i) := by

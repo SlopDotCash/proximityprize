@@ -9,6 +9,11 @@ Columns: source monomials X^x prod_{j=0}^d Y_j^{b_j} in the partition support
 Nonzero origin-matrix entries lie in blocks of equal (t, w) (HigherJetBigrading.nonzero_labels).
 We check: for every block, actual #rows <= formula rows and actual #cols <= formula cols, and
 that the formula block sum equals blockBudget_d.  Also report the exact block-min sum."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import itertools
 from hdcore import Cd, tsub, blockBudget_d
 

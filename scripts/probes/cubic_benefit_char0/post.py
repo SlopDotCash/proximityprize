@@ -8,8 +8,36 @@ prints, for each exact reduced degree m', the char-0 classes sorted by r.
 import sys, random, json
 from cb_lib import *
 
+def validate_map_inputs(argv, command):
+    """Check numerical CBB inputs before importing NumPy."""
+    import os
+    if len(argv) < 3:
+        sys.exit(f"usage: {command} N M FILE [FILE ...]")
+    try:
+        n, m = int(argv[0]), int(argv[1])
+    except ValueError:
+        sys.exit("N and M must be integers")
+    if n < 2 or n > 2**27 or n & (n - 1) or m < 0:
+        sys.exit("N must be a power of two in [2, 2^27] and M non-negative")
+    seen = set()
+    for path in argv[2:]:
+        try:
+            info = os.stat(path)
+        except OSError as error:
+            sys.exit(f"cannot read {path}: {error}")
+        if not os.path.isfile(path) or not info.st_size:
+            sys.exit(f"input file is missing or empty: {path}")
+        key = (info.st_dev, info.st_ino)
+        if key in seen:
+            sys.exit(f"input file repeated: {path}")
+        seen.add(key)
+    return n, m, argv[2:]
+
+
 def mask_to_list(h, n):
     x = int(h, 16)
+    if x < 0 or x.bit_length() > n:
+        raise ValueError(f"mask must use only bits below {n}: {h!r}")
     return [i for i in range(n) if x >> i & 1]
 
 
@@ -22,8 +50,15 @@ def process(n, m, p, g, files, verbose=True):
             if not line.startswith("HIT"):
                 continue
             rawhits += 1
-            _, a1, a2, h, m1, m2, m3 = line.split()
+            parts = line.split()
+            if len(parts) != 7 or parts[0] != "HIT":
+                raise ValueError(f"{fn}: malformed HIT line: {line.strip()!r}")
+            _, a1, a2, h, m1, m2, m3 = parts
             S1, S2, S3 = mask_to_list(m1, n), mask_to_list(m2, n), mask_to_list(m3, n)
+            if ((len(S1), len(S2), len(S3)) != (int(a1), int(a2), int(h))
+                    or len(set(S1 + S2 + S3)) != len(S1 + S2 + S3)
+                    or not (S1 or S2 or S3)):
+                raise ValueError(f"{fn}: HIT requires disjoint masks of the declared sizes")
             key0 = (tuple(S1), tuple(S2), tuple(S3))
             if key0 in seen:
                 continue
@@ -69,5 +104,28 @@ def process(n, m, p, g, files, verbose=True):
 
 
 if __name__ == "__main__":
-    n, m, p, g = map(int, sys.argv[1:5])
-    process(n, m, p, g, sys.argv[5:])
+    # Refuse parameters under which no class can be certified: no
+    # input file printed "classes 0" for a search that never ran, a
+    # composite p has no F_p arithmetic, and a g whose order is not
+    # exactly n makes the grid points repeat.
+    if len(sys.argv) < 6:
+        sys.exit("usage: post.py n m p g file1 [file2 ...]")
+    try:
+        n, m, p, g = map(int, sys.argv[1:5])
+    except ValueError:
+        sys.exit(f"n, m, p and g must be integers, got {sys.argv[1:5]!r}")
+    # char0_rank enumerates odd exponents as all Galois conjugates.
+    if n < 2 or n & (n - 1) or m < 0:
+        sys.exit(f"need power-of-two n >= 2 and m >= 0, got n={n} m={m}")
+    if p >= 2**64 or not is_probable_prime(p):
+        sys.exit(f"need a prime p < 2^64 for F_p arithmetic, got {p}")
+    if pow(g, n, p) != 1 or pow(g, n // 2, p) == 1:
+        sys.exit(f"g must have exact order n in F_p, got g={g} n={n} p={p}")
+    import os
+    for fn in sys.argv[5:]:
+        if not os.path.isfile(fn):
+            sys.exit(f"cannot read input file: {fn}")
+    try:
+        process(n, m, p, g, sys.argv[5:])
+    except (OSError, ValueError) as error:
+        sys.exit(str(error))

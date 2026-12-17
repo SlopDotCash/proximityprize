@@ -63,7 +63,7 @@ class RegenerateAtomicityTest(unittest.TestCase):
         with mock.patch.object(
             regenerate, "extract_citations", side_effect=ValueError("bad citation")
         ):
-            with self.assertRaises(ValueError):
+            with self.assertRaises(SystemExit):
                 regenerate.main()
         self.assert_nothing_written()
 
@@ -78,7 +78,7 @@ class RegenerateAtomicityTest(unittest.TestCase):
                 side_effect=ValueError("bad declaration"),
             ),
         ):
-            with self.assertRaises(ValueError):
+            with self.assertRaises(SystemExit):
                 regenerate.main()
         self.assert_nothing_written()
 
@@ -92,7 +92,7 @@ class RegenerateAtomicityTest(unittest.TestCase):
                 regenerate, "build_report", side_effect=ValueError("bad report")
             ),
         ):
-            with self.assertRaises(ValueError):
+            with self.assertRaises(SystemExit):
                 regenerate.main()
         self.assert_nothing_written()
 
@@ -139,7 +139,7 @@ class RegenerateAtomicityTest(unittest.TestCase):
             previous[name] = content
         self._mock_extractors()
         self._fail_second_write_json()
-        with self.assertRaises(OSError):
+        with self.assertRaises(SystemExit):
             regenerate.main()
         for name, content in previous.items():
             self.assertEqual(
@@ -161,7 +161,7 @@ class RegenerateAtomicityTest(unittest.TestCase):
         self.addCleanup(patcher.stop)
         self._mock_extractors()
         self._fail_second_write_json()
-        with self.assertRaises(OSError):
+        with self.assertRaises(SystemExit):
             regenerate.main()
         self.assertTrue(report.parent.is_dir(), "report dir not created up front")
         self.assertFalse(report.exists(), "report was written despite the failure")

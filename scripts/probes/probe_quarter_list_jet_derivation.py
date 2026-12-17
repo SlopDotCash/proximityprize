@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Verify the polynomial jet derivative recurrence and the two production degree comparisons."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from collections import Counter
 from math import prod
 

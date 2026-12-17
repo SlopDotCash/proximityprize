@@ -1,4 +1,10 @@
 """Certify the order-16 pair ranks and independently check every reported maximizer."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from functools import cache
 from itertools import combinations, permutations
 from math import comb, gcd

@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Check the optimized Corvaja–Zannier parameters, subdegrees and branch signatures."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from fractions import Fraction
 from math import ceil
 

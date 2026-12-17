@@ -1,6 +1,12 @@
 # Independent re-implementation (exact integers/rationals) of the finite checks behind
 # sixteenth-list-factor-contact-orders.md (claimed safety through 819,801,882 errors, list <= n).
 # Written from the notes, not from the repository verifier.
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(
+        description="Independent exact check of the sixteenth-list factor contact orders (n=2^30, k=n/16)."
+    ).parse_args()
 from fractions import Fraction as Fr
 from math import comb
 import sys

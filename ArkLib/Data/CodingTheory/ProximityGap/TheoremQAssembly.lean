@@ -200,7 +200,7 @@ theorem theoremQ_epsMCA_lower
   -- ## the punctured evaluation domain for z-selection
   have hXn_ne : ((X : F[X]) ^ n - C 1) ≠ 0 := by
     intro hz
-    have hdeg := natDegree_X_pow_sub_C (n := n) (r := (1 : F))
+    have hdeg := natDegree_X_pow_sub_C (n := n) (a := (1 : F))
     rw [hz] at hdeg
     simp only [natDegree_zero] at hdeg
     omega
@@ -304,7 +304,7 @@ theorem theoremQ_epsMCA_lower
       have hwG : w ∈ G := hxw_eq ▸ hxG
       have hsne : ((X : F[X]) ^ s - 1) ≠ 0 := by
         intro hzz
-        have hdeg := natDegree_X_pow_sub_C (n := s) (r := (1 : F))
+        have hdeg := natDegree_X_pow_sub_C (n := s) (a := (1 : F))
         rw [C_1] at hdeg
         rw [hzz] at hdeg
         simp only [natDegree_zero] at hdeg

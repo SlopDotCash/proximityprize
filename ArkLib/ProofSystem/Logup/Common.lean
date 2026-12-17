@@ -71,13 +71,11 @@ def evalOnHypercube {F : Type u} {n : ℕ}
   p u
 
 /-- Lagrange-oracle queries are exactly the paper's inner products with `L_H(., z)`. -/
-noncomputable instance instLagrangeOracleInterface {F : Type u} [Field F] {n : ℕ} :
+noncomputable instance instLagrangeOracleInterface {F : Type} [Field F] {n : ℕ} :
     OracleInterface (LagrangeOracle F n) where
   Query := Fin n → F
-  toOC.spec := (Fin n → F) →ₒ F
-  toOC.impl z := do
-    let oracle ← read
-    return ∑ u : Hypercube n, oracle u * lagrangeKernel F u z
+  spec := (Fin n → F) →ₒ F
+  answer oracle z := ∑ u : Hypercube n, oracle u * lagrangeKernel F u z
 
 /-- The semantic value returned by querying a Lagrange-form multilinear oracle at `z`. -/
 noncomputable def lagrangeOracleEval {F : Type u} [Field F] {n : ℕ}
@@ -243,7 +241,7 @@ def OStmtIn (F : Type u) (n M : ℕ) : InputOracleIdx M → Type u
   | .column _ => MultilinearOracle F n
 
 /-- Input LogUp oracles are accessed by evaluating their multilinear polynomial extensions. -/
-noncomputable instance instOStmtInOracleInterface {F : Type u} [Field F] {n M : ℕ} :
+noncomputable instance instOStmtInOracleInterface {F : Type} [Field F] {n M : ℕ} :
     ∀ i, OracleInterface (OStmtIn F n M i)
   | .table => inferInstance
   | .column _ => inferInstance

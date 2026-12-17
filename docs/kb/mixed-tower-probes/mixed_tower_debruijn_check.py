@@ -15,6 +15,11 @@ family generation in mixed_tower_probe.py):
    so the naive "multiset of packet sizes summing to w" count over-predicts
    (no weight-13 = 4+9 member at window t=3).
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import os, sys, time
 import numpy as np
 from collections import defaultdict

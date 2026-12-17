@@ -5,6 +5,12 @@ Measure eps(K) for all dyadic K, compute min_K of the bound, compare to eta_max 
 t2 = sqrt(n log(p/n)). Also fit eps(K) against sqrt(n/K) (random-fluctuation shape) and
 compute the same for iid random sets as control.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 import math, random
 from probe_g90_spacing import find_primes, subgroup
 

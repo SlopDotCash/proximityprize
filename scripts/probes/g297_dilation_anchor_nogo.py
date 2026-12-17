@@ -8,6 +8,12 @@ For G=mu_16 in F_113 and a in {1,2}, compute
 All arithmetic is Python integer arithmetic. No FFT and no floating point are used.
 """
 from __future__ import annotations
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 from math import comb
 
 P=113

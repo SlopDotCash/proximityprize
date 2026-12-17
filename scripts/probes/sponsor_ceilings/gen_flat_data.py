@@ -15,6 +15,12 @@ below as an integer table).  The family is the set of members of total cost <= M
 Outputs (printed): the state mask table, type table, counts N, |D|, K, g, and the digit
 certificates used in Lean, all as exact integers.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: gen_flat_data.py")
+
 import math
 from itertools import product
 

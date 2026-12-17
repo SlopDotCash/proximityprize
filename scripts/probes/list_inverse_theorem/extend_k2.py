@@ -13,8 +13,13 @@ from analyze_k2_configs import best_w, exact_list_lines
 S = 16
 
 def main():
-    fn, T = sys.argv[1], int(sys.argv[2])
-    T0 = int(sys.argv[3]) if len(sys.argv) > 3 else 5   # agreement used to build the base centre
+    if not 3 <= len(sys.argv) <= 4:
+        sys.exit("usage: extend_k2.py file t [t0]")
+    try:
+        fn, T = sys.argv[1], int(sys.argv[2])
+        T0 = int(sys.argv[3]) if len(sys.argv) > 3 else 5   # agreement used to build the base centre
+    except ValueError:
+        sys.exit("usage: extend_k2.py file t [t0]")
     F = Fld(P62, S); p = F.p
     best = 0; bestinfo = None; hist = Counter()
     for line in open(fn):

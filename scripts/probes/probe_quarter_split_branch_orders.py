@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Check the genus variance on actual permutation triples and the exact quarter-prefix thresholds."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from fractions import Fraction
 from itertools import combinations
 from math import ceil, gcd, lcm

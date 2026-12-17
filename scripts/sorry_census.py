@@ -21,7 +21,9 @@ A token is classified as:
          slip past the `sorry` word-boundary match. A plain `sorry`/`admit`
          keyword inside a `«...»` quoted identifier is a name, not a hole:
          `def «sorry» : Nat := 1` and `def x : Nat := «sorry»` introduce or
-         reference a declaration named `sorry` and elaborate no axiom. Quoting
+         reference a declaration named `sorry` and elaborate no axiom; the
+         same holds for a qualified or field reference (`Foo.sorry`,
+         `s.sorry`) and a name literal (`` `sorry ``). Quoting
          does not exempt the kernel axiom or the sorry-building API: in Lean 4
          `«sorryAx»` is the same identifier as `sorryAx` (and likewise
          `«mkSorry»`, `«admitGoal»`, qualified forms such as
@@ -62,7 +64,8 @@ the file depends on the choice). A plain string like `"{sorry}"` is therefore
 a (rare, harmless) false positive. If a file has more combinations than the
 lexer's budget, every token in it counts as a hole (fail closed).
 The containing declaration is the nearest preceding `theorem|lemma|def|
-instance|example|abbrev|opaque` header.
+instance|example|abbrev|opaque|structure|class|class inductive|inductive|
+coinductive|axiom` header.
 
 Lake builds check the core `stop` tactic separately with StopTacticPlugin,
 using parsed Lean syntax to distinguish the tactic from ordinary names.
@@ -75,20 +78,31 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 import re
 
 import lean_lexer
 
+# `example`/`instance` may be anonymous (`example : True := sorry`), and a
+# declaration name may wrap to the line after its keyword; requiring a
+# same-line name attributed those holes to the previous declaration.
 DECL_RE = re.compile(
-    r"^\s*(?:@\[[^\]]*\]\s*)?(?:public\s+|private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+|meta\s+|local\s+)*"
-    r"(theorem|lemma|def|instance|example|abbrev|opaque)\s+([^\s({\[:]+)"
+    r"^[ \t]*(?:@\[(?:[^\[\]]|\[(?:[^\[\]]|\[[^\]]*\])*\])*\]\s*)*(?:public\s+|private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+|meta\s+|local\s+)*"
+    r"(?:(theorem|lemma|def|abbrev|opaque|structure|class\s+inductive|class|inductive|coinductive|axiom)\s+(" + lean_lexer.NAME + r")"
+    r"|(example|instance)" + lean_lexer.ID_END + ")",
+    re.MULTILINE,
 )
 # Lean identifiers may continue with `'`/`!`/`?` and friends (ID_REST), so
 # `sorry'` is a different name, not a hole; a trailing `\b` would match inside
-# it. The leading `\b` stays, so qualified or quoted `sorryAx` still counts.
-TOKEN_RE = re.compile(r"\b(sorry|admit|sorryAx)" + lean_lexer.ID_END)
+# it. The leading guard is Lean's identifier characters, not `\b`: `'`/`!`/`?`
+# continue a name (`x'sorry` is one identifier), while a preceding `.` or `«`
+# still matches, so qualified or quoted `sorryAx` still counts.
+TOKEN_RE = re.compile(
+    "(?<![" + lean_lexer.ID_REST + r"])(sorry|admit|sorryAx)"
+    + lean_lexer.ID_END
+)
 # Keywords that a `«...»` quote turns into an ordinary identifier. Every other
 # hole target (`sorryAx`, the SORRY_API_RE names) is already an identifier, so
 # quoting it changes nothing and it stays a hole.
@@ -97,7 +111,8 @@ QUOTABLE_KEYWORDS = frozenset({"sorry", "admit"})
 # `sorry` token, e.g. `elab "t" : tactic => do (← getMainGoal).assign (← mkSorry ..)`.
 # (`sorryAx` itself is already in TOKEN_RE.)
 SORRY_API_RE = re.compile(
-    r"\b(mkSorry|mkLabeledSorry|mkSyntheticSorry\w*|admitGoal|elabSorry|evalSorry)"
+    "(?<![" + lean_lexer.ID_REST
+    + r"])(mkSorry|mkLabeledSorry|mkSyntheticSorry\w*|admitGoal|elabSorry|evalSorry)"
     + lean_lexer.ID_END
 )
 # `exact?` / `apply?` are tactics, not identifiers, but `?` is an identifier
@@ -235,6 +250,25 @@ def _match_bracket(text: str, mask: list[bool], open_i: int, end: int) -> int | 
     return None
 
 
+_DECL_NAME = re.compile(lean_lexer.NAME)
+
+
+def _optional_decl_name(text: str, mask: bytes, start: int, kind: str) -> str | None:
+    """Find an optional name past an instance's priority annotation and comments."""
+    end = len(text)
+    i = _skip_ws(text, mask, start, end)
+    if kind == "instance" and text.startswith("(", i):
+        key, j = _read_ident(text, _skip_ws(text, mask, i + 1, end), end)
+        if key != "priority" or not text.startswith(":=", _skip_ws(text, mask, j, end)):
+            return None  # a binder of an anonymous instance
+        close = _match_bracket(text, mask, i, end)
+        if close is None:
+            return None
+        i = _skip_ws(text, mask, close + 1, end)
+    match = _DECL_NAME.match(text, i)
+    return match.group() if match else None
+
+
 def _term_end(text: str, mask: list[bool], i: int, end: int) -> int:
     """End of a config term: a top-level comma, or `end`."""
     depth = 0
@@ -356,7 +390,7 @@ def _config_may_enable_all(text: str, mask: list[bool], i: int) -> bool:
 # bare apply? policy to tactic starts, not references such as `exact apply?`.
 _TACTIC_START_RE = re.compile(r"(?<![\w.'])\bby\b|`\(\s*(?:tactic|tacticSeq)\s*\|")
 _TACTIC_WRAPPER = (
-    r"all_goals|any_goals|focus|try|repeat1'|repeat'|repeat|"
+    r"all_goals|any_goals|focus|try|repeat1'|repeat1|repeat'|repeat|"
     r"with_reducible_and_instances|with_reducible|with_unfolding_all|"
     r"with_unfolding_none|classical|unhygienic|show_term"
 )
@@ -432,6 +466,19 @@ def _apply_tactic_position(code: str, start: int) -> bool:
         opener = _TACTIC_MATCH_RE if match_branch else _TACTIC_ALT_RE
         if opener.match(body):
             alternative = False
+        if alternative:
+            for match in _TACTIC_START_RE.finditer(line):
+                rest = line[match.end():].strip()
+                while True:
+                    lead = _TACTIC_LEAD_RE.match(rest)
+                    rest = rest[lead.end():]
+                    scope = _TACTIC_SCOPE_RE.match(rest)
+                    if not scope:
+                        break
+                    rest = rest[scope.end():]
+                if (match_branch and _TACTIC_MATCH_RE.fullmatch(rest)) or (
+                        not match_branch and _TACTIC_ALT_RE.fullmatch(rest)):
+                    return True
         if parent_indent == indent:
             continue
         for match in _TACTIC_START_RE.finditer(line):
@@ -491,16 +538,32 @@ def census(root: Path) -> list[dict]:
             f"no ArkLib source tree under {root} (expected {root / 'ArkLib'})"
         )
     rows: list[dict] = []
-    for f in sorted(path for path in (root / "ArkLib").rglob("*.lean")
-                    if not path.is_relative_to(root / "ArkLib/Tests")):
+    files: list[Path] = []
+    visited: set[Path] = set()
+    for directory, dirnames, filenames in os.walk(
+            root / "ArkLib", followlinks=True):
+        resolved = Path(directory).resolve()
+        if resolved in visited:
+            dirnames[:] = []
+            continue
+        visited.add(resolved)
+        if Path(directory) == root / "ArkLib":
+            dirnames[:] = [name for name in dirnames if name != "Tests"]
+        dirnames.sort(
+            key=lambda name: (Path(directory, name).is_symlink(), name))
+        files.extend(Path(directory) / name for name in filenames
+                     if name.endswith(".lean")
+                     and (Path(directory) / name).is_file())
+    for f in sorted(files):
         text = f.read_text(encoding="utf-8", errors="replace")
         mask = strip_comments_map(text)
-        lines = text.splitlines()
-        decls: list[tuple[int, str, str]] = []  # (line_no, kind, name)
-        for idx, ln in enumerate(lines):
-            m = DECL_RE.match(ln)
-            if m:
-                decls.append((idx, m.group(1), m.group(2)))
+        decls: list[tuple[int, str, str | None]] = []  # (line_no, kind, name)
+        for m in DECL_RE.finditer(text):
+            kind = " ".join((m.group(1) or m.group(3)).split())
+            if mask[m.start(1) if m.group(1) else m.start(3)]:
+                continue  # a header inside a comment or literal declares nothing
+            name = m.group(2) or _optional_decl_name(text, mask, m.end(), kind)
+            decls.append((text.count("\n", 0, m.start()), kind, name))
         # A plain `sorry`/`admit` keyword inside a `«...»` quoted identifier
         # is a name, not a hole (the library-search tokens already exclude
         # quoted spans the same way); an unterminated `«` yields no span, so
@@ -508,9 +571,15 @@ def census(root: Path) -> list[dict]:
         # `«sorryAx»` IS `sorryAx` and `«mkSorry»` IS `mkSorry`, so the axiom
         # and the sorry-building API stay holes inside guillemets.
         quoted = _quoted_spans(text, mask)
+        # A quotable keyword directly after a dot is a qualified or field
+        # reference (`Foo.sorry`, `s.sorry`), and after a backtick it is a
+        # name literal (`` `sorry ``): neither elaborates an axiom. The
+        # dot must be adjacent — `Foo . sorry` is not a qualified name.
         matches = [(m.start(1), m.group(1)) for m in TOKEN_RE.finditer(text)
                    if m.group(1) not in QUOTABLE_KEYWORDS
-                   or not _in_span(m.start(1), quoted)]
+                   or (not _in_span(m.start(1), quoted)
+                       and (m.start(1) == 0
+                            or text[m.start(1) - 1] not in ".`"))]
         matches += [(m.start(1), m.group(1)) for m in SORRY_API_RE.finditer(text)
                     if not mask[m.start(1)]]
         matches += library_search_admit_tokens(text, mask)
@@ -520,7 +589,7 @@ def census(root: Path) -> list[dict]:
             decl = None
             for dline, kind, name in reversed(decls):
                 if dline <= line_no:
-                    decl = f"{kind} {name}"
+                    decl = f"{kind} {name}" if name else kind
                     break
             rows.append(
                 {
@@ -547,7 +616,10 @@ def summarize(rows: list[dict]) -> dict:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
+    # allow_abbrev=False: --f/--fail must not be silently accepted as
+    # --fail-on-holes (nor --o as --out), or a typo'd flag quietly
+    # turns on the CI gate / writes a report unnoticed.
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--root", type=Path, default=Path("."), help="ArkLib checkout root")
     ap.add_argument("--out", type=Path, help="write census JSON here")
     ap.add_argument(
@@ -566,6 +638,41 @@ def main() -> int:
     )
     args = ap.parse_args()
 
+    baseline: set[tuple[str, str]] = set()
+    entries: list[dict] = []
+    provenance = None
+    if (args.baseline.exists() or args.baseline.is_symlink()) and not args.baseline.is_file():
+        ap.error(f"sorry baseline must be a regular file: {args.baseline}")
+    if args.baseline.is_file():
+        try:
+            data = json.loads(args.baseline.read_text())
+        except (OSError, ValueError, RecursionError) as error:
+            ap.error(f"cannot read sorry baseline {args.baseline}: {error}")
+        entries = data.get("holes") if isinstance(data, dict) else None
+        if not isinstance(entries, list) or not all(
+                isinstance(entry, dict)
+                and isinstance(entry.get("file"), str) and entry["file"].strip()
+                and isinstance(entry.get("decl"), str) and entry["decl"].strip()
+                for entry in entries):
+            ap.error(
+                f"sorry baseline {args.baseline} must be an object with a "
+                '"holes" list of {"file", "decl"} entries')
+        # Inherited debt applies only to the exact upstream blob. Adding a hole
+        # to an already listed declaration changes its file digest and fails.
+        from forbidden_tokens import InheritedSourcePolicy
+        provenance = InheritedSourcePolicy(args.root.expanduser())
+        baseline = {(e["file"], e["decl"]) for e in entries}
+
+    if args.out:
+        try:
+            if args.out.resolve() == args.baseline.resolve():
+                ap.error("--out would overwrite the sorry baseline")
+            if (args.out.is_symlink() or args.out.suffix.casefold() == ".lean"
+                    or (args.out.exists() and (
+                        not args.out.is_file() or args.out.stat().st_nlink > 1))):
+                ap.error(f"--out must be an unlinked report file: {args.out}")
+        except (OSError, RuntimeError) as error:
+            ap.error(f"cannot check --out: {error}")
     try:
         rows = census(args.root.expanduser())
     except FileNotFoundError as error:
@@ -576,18 +683,6 @@ def main() -> int:
         args.out.write_text(json.dumps(out, indent=1))
         print(f"wrote {args.out}")
     print(json.dumps(out["summary"], indent=2))
-
-    baseline: set[tuple[str, str]] = set()
-    entries: list[dict] = []
-    provenance = None
-    if args.baseline.is_file():
-        data = json.loads(args.baseline.read_text())
-        # Inherited debt applies only to the exact upstream blob. Adding a hole
-        # to an already listed declaration changes its file digest and fails.
-        from forbidden_tokens import InheritedSourcePolicy
-        provenance = InheritedSourcePolicy(args.root.expanduser())
-        entries = data["holes"]
-        baseline = {(e["file"], e["decl"]) for e in entries}
 
     holes = [r for r in rows if r["kind"] == "hole"]
     def inherited(row: dict) -> bool:

@@ -16,6 +16,12 @@ and report:
 Also test the alternative that Wh(chi) itself carries the sign: Re(Wh) sign census
 on the support, since W = 2G - G translate count is real-symmetric-ish.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import math
 from collections import Counter
 import numpy as np

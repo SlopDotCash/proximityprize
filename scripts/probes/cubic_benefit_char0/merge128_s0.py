@@ -5,6 +5,11 @@ quantities (score m + 2|A3| against 9n/16 = 72 for m <= 31 and 9n/32 = 36 for m 
 |A3| against 24 and 12).
 usage: python3 merge128_s0.py
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import json, glob
 from twofull_lattice import canon_config
 

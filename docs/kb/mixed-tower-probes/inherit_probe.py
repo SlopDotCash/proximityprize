@@ -1,3 +1,8 @@
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import itertools, cmath
 # n = 12 (p=3, q=2... use q=2,p=3): test: S subset of mu_12, full window [1,t];
 # decompose into prime packets (all decompositions); check spectrum R (q=2-packets' squares)

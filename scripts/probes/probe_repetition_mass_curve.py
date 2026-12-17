@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Exact-integer certificates for the production repetition-code MCA mass curve."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 from math import comb, isqrt
 
 N = 2**30

@@ -22,6 +22,9 @@ import subprocess
 import sys
 from typing import Iterable
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import lean_lexer
+
 
 ZERO_SHA = "0" * 40
 
@@ -43,16 +46,20 @@ class Occurrence:
 
 # Admission/command keywords cannot be qualified names.  Excluding a preceding dot or
 # backtick avoids counting `Foo.sorry` and name quotations such as `` `sorry``.
+# Boundaries are Lean's identifier characters, not `\b`: `'`/`!`/`?` continue a
+# Lean name (`isIdRest`), so `sorry!`, `example?` and `x!sorry` are ordinary
+# names, not the keyword or tactic they start with.
 KEYWORD_PATTERNS = {
-    "admission": re.compile(r"(?<![`.\w'])(?:sorryAx|sorry|admit)(?![\w'])"),
-    "example": re.compile(r"(?<![`.\w'])example(?![\w'])"),
-    "explicit_axiom": re.compile(r"(?<![`.\w'])axiom(?![\w'])"),
+    "admission": re.compile(
+        r"(?<![`.\w'])(?:_root_\.sorryAx|sorryAx|sorry|admit)(?![\w'!?])"),
+    "example": re.compile(r"(?<![`.\w'])example(?![\w'!?])"),
+    "explicit_axiom": re.compile(r"(?<![`.\w'])axiom(?![\w'!?])"),
 }
 # Native/compiler-trust references are intentionally report-only here. In metaprogram
 # source, a token may occur inside a syntax quotation rather than execute as a tactic;
 # the enforcing zero-allowlist floor remains the kernel-level axiomsweep verdict.
 NATIVE_PATTERN = re.compile(
-    r"(?<![`\w'])(?:Lean\.ofReduceBool|Lean\.trustCompiler|native_decide)(?![\w'])"
+    r"(?<![`\w'])(?:Lean\.ofReduceBool|Lean\.trustCompiler|native_decide)(?![\w'!?])"
 )
 
 
@@ -65,9 +72,14 @@ _CHAR_RE = re.compile(
 # prime suffix, not a char literal opener (mirrors the ID_REST notion in
 # scripts/lean_lexer.py, ASCII-only here as the audit's keyword patterns are).
 _IDENTIFIER_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_'"
-# Lean's `isIdRest` also admits `!` and `?` (`get!'`), a quoted name part may be
-# primed (`«x»'`), and Unicode letter-like names are common (`α'`).
-_NAME_CONTINUATION = frozenset(_IDENTIFIER_CHARS + "!?»")
+# Lean's `isIdRest` also admits `!` and `?` (`get!'`), and Unicode
+# letter-like names are common (`α'`). A quoted name part is a complete
+# component (`identFnAux` continues a name after `»` only at a dot), so
+# `»` does not continue a name: in `«f»'"'`, `«f»1'"'` and `«f»r"…"`, the
+# quote, digit and `r` start new tokens, mirroring `COMP` in
+# scripts/lean_lexer.py. Treating `»` as a continuation made the `'` a
+# prime suffix and left its `"` to open a phantom string.
+_NAME_CONTINUATION = frozenset(_IDENTIFIER_CHARS + "!?")
 
 
 def _continues_name(char: str) -> bool:
@@ -78,32 +90,33 @@ def _continues_name(char: str) -> bool:
 # A numeric literal directly before an `r` ends its token, so `1r"…"`,
 # `1e5r"…"`, and `0x1r"…"` really do open a raw string (mirrors the number
 # token in scripts/lean_lexer.py). An identifier ending in `r` does not.
-_NUMBER_TAIL_RE = re.compile(
+_NUMBER_RE = re.compile(
     r"(?:0[xX][0-9A-Fa-f_]*|0[bB][01_]*|0[oO][0-7_]*"
-    r"|[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9][0-9_]*)?)\Z"
+    r"|[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9][0-9_]*)?)"
 )
 
 
-def _raw_string_opener(text: str, i: int) -> bool:
-    """Whether the `r` at `i` starts a raw string rather than ending a name.
+def _after_name(text: str, i: int) -> bool:
+    """Distinguish an identifier suffix such as x! from a prefix operator such as !."""
+    if not i:
+        return False
+    while i and text[i - 1] in "!?":
+        i -= 1
+    return i > 0 and _continues_name(text[i - 1])
 
-    In `foor"a\\"b"` Lean lexes the identifier `foor` and then a plain
-    string; reading the `r` as a raw-string opener closes the literal at
-    the escaped quote and the trailing `"` opens a phantom string that
-    swallows the code after it, hiding any admission there.
-    """
-    if i == 0:
-        return True
-    prev = text[i - 1]
-    if not (_continues_name(prev) or prev in ".`"):
-        return True
-    if prev.isdigit():
-        start = max(0, i - 64)
-        match = _NUMBER_TAIL_RE.search(text[start:i])
-        if match and (start + match.start() == 0
-                      or not (_continues_name(text[start + match.start() - 1])
-                              or text[start + match.start() - 1] in ".`")):
-            return True
+
+def _brace_balances(text: str, start: int) -> bool:
+    depth = 0
+    for i in range(start, len(text)):
+        char = text[i]
+        if char == '"':
+            return False
+        if char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                return True
     return False
 
 
@@ -131,6 +144,7 @@ def mask_noncode(text: str) -> str:
     # Frames: ["code"], ["line"], ["block", depth], ["string", escaped],
     # ["raw", closing], ["quoted"], ["splice", brace_depth].
     stack: list[list] = [["code", None]]
+    number_end = -1
     i = 0
     while i < n:
         kind, data = stack[-1]
@@ -164,16 +178,16 @@ def mask_noncode(text: str) -> str:
             continue
 
         if kind == "string":
-            if data:
+            if data[0]:
                 blank(i)
-                stack[-1][1] = False
+                data[0] = False
             elif char == "\\":
                 blank(i)
-                stack[-1][1] = True
+                data[0] = True
             elif char == '"':
                 blank(i)
                 stack.pop()
-            elif char == "{":
+            elif char == "{" and (data[1] or _brace_balances(text, i)):
                 # An interpolation splice: its contents are code.
                 stack.append(["splice", 1])
             else:
@@ -217,7 +231,17 @@ def mask_noncode(text: str) -> str:
             if i < len(text) and text[i] in "-!":
                 blank(i)
                 i += 1
-        elif char == "r" and _raw_string_opener(text, i):
+        elif char in "0123456789" and (
+            not i or (text[i - 1] not in ".`" and not _after_name(text, i))
+        ):
+            # Read a whole numeric token. Looking back a fixed number of
+            # characters misses long literals and hexadecimal suffixes.
+            number_end = _NUMBER_RE.match(text, i).end()
+            i = number_end
+        elif char == "r" and (
+            i == number_end or not i
+            or (text[i - 1] not in ".`" and not _after_name(text, i))
+        ):
             # Lean raw strings are delimited by r"...", r#"..."#, and so on.
             cursor = i + 1
             while cursor < n and text[cursor] == "#":
@@ -234,20 +258,23 @@ def mask_noncode(text: str) -> str:
                 i += 1
         elif char == '"':
             blank(i)
-            stack.append(["string", False])
+            stack.append(["string", [False, lean_lexer.guess_interpolated(text, i)]])
             i += 1
         elif char == "«":
             blank(i)
             stack.append(["quoted", None])
             i += 1
         elif char == "'":
-            if i > 0 and _continues_name(text[i - 1]):
+            if i != number_end and _after_name(text, i):
                 # A quote directly after an identifier character is a prime
                 # suffix of that identifier (`f'`), not a char literal
                 # opener: in Lean `'` is part of identifiers. Matching it
                 # as a char literal could leave a `"` behind to open a
                 # phantom string that swallows the code after it
-                # (`f' '"'` matched `' '`, hiding a later `sorry`).
+                # (`f' '"'` matched `' '`, hiding a later `sorry`). After a
+                # numeric token the quote is a char literal instead
+                # (`1'"'`), and treating it as a prime left its `"` to open
+                # the phantom string.
                 i += 1
             elif text.startswith("''", i):  # not a character literal (`''` token)
                 i += 1
@@ -281,6 +308,11 @@ def scan_source(path: str, text: str) -> list[Occurrence]:
     patterns = list(KEYWORD_PATTERNS.items()) + [("native_trust", NATIVE_PATTERN)]
     for kind, pattern in patterns:
         for match in pattern.finditer(masked):
+            # A standalone bang in `!sorry` negates a real proof hole.
+            # Only skip !/? when they extend the preceding identifier.
+            start = match.start()
+            if start and masked[start - 1] in "!?" and _after_name(masked, start):
+                continue
             line = masked.count("\n", 0, match.start()) + 1
             line_start = masked.rfind("\n", 0, match.start()) + 1
             column = match.start() - line_start + 1
@@ -293,7 +325,8 @@ def scan_source(path: str, text: str) -> list[Occurrence]:
 
 def git(*args: str) -> str:
     result = subprocess.run(
-        ["git", *args], check=False, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE
+        ["git", *args], check=False, text=True, encoding="utf-8",
+        errors="surrogateescape", stdout=subprocess.PIPE, stderr=subprocess.PIPE
     )
     if result.returncode != 0:
         raise RuntimeError(result.stderr.strip() or f"git {' '.join(args)} failed")
@@ -323,7 +356,8 @@ def tracked_sources(ref: str | None = None) -> list[tuple[str, str]]:
             for path in git_paths("ls-files", "-z", "--", *SOURCE_ROOTS)
             if path.endswith(".lean")
         ]
-        return [(path, Path(path).read_text(encoding="utf-8")) for path in sorted(paths)]
+        return [(path, Path(path).read_text(encoding="utf-8", errors="surrogateescape"))
+                for path in sorted(paths)]
 
     paths = [
         path
@@ -361,6 +395,22 @@ def counts(items: Iterable[Occurrence]) -> dict[str, int]:
     return {kind: result.get(kind, 0) for kind in (*KEYWORD_PATTERNS, "native_trust")}
 
 
+def code_span(text: str) -> str:
+    """`text` as one Markdown code span, whatever backticks it holds.
+
+    The report is appended to the GitHub step summary, and a source line
+    can contain a backtick (a name quotation, say): interpolating it into
+    a single-backtick span ended the span early and rendered the rest of
+    the line as live Markdown. Use a fence longer than any backtick run
+    in the text, padded so a leading/trailing backtick stays inside.
+    """
+    longest = max((len(run) for run in re.findall(r"`+", text)), default=0)
+    if longest == 0:
+        return f"`{text}`"
+    fence = "`" * (longest + 1)
+    return f"{fence} {text} {fence}"
+
+
 def markdown_report(
     current: list[Occurrence], base: list[Occurrence] | None, base_ref: str | None
 ) -> str:
@@ -378,7 +428,7 @@ def markdown_report(
     lines.extend(
         [
             f"Compared every tracked Lean file under `ArkLib/` (including research and tests) "
-            f"with `{base_ref}`. "
+            f"with {code_span(base_ref or '')}. "
             "This report is visibility, not a `sorry`-debt freeze.",
             "",
             "| Construct | Base | Current | Delta |",
@@ -396,8 +446,9 @@ def markdown_report(
             continue
         for item in occurrences:
             lines.append(
-                f"- `{item.kind}` `{item.token}` at `{item.path}:{item.line}:{item.column}`: "
-                f"`{item.source}`"
+                f"- {code_span(item.kind)} {code_span(item.token)} at "
+                f"{code_span(f'{item.path}:{item.line}:{item.column}')}: "
+                f"{code_span(item.source)}"
             )
     return "\n".join(lines) + "\n"
 
@@ -410,7 +461,22 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(errors="surrogateescape")
     args = parse_args()
+    if args.json is not None and (
+            args.json.suffix.casefold() == ".lean"
+            or args.json.is_symlink()
+            or (args.json.exists() and (
+                not args.json.is_file() or args.json.stat().st_nlink > 1))):
+        # The inventory is built from the Lean sources; writing it over
+        # one destroys that input, and a squatted path tracebacked only
+        # after the report had printed.
+        print(f"source-trust-audit: --json must be an unlinked report "
+              f"file: {args.json}", file=sys.stderr)
+        return 2
     base_ref = args.base_ref
     if base_ref == ZERO_SHA:
         base_ref = None
@@ -436,8 +502,15 @@ def main() -> int:
                 asdict(item) for item in multiset_difference(base or [], current)
             ],
         }
-        args.json.parent.mkdir(parents=True, exist_ok=True)
-        args.json.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        try:
+            args.json.parent.mkdir(parents=True, exist_ok=True)
+            args.json.write_text(
+                json.dumps(payload, indent=2, sort_keys=True) + "\n",
+                encoding="utf-8")
+        except OSError as error:
+            print(f"source-trust-audit: cannot write --json "
+                  f"{args.json}: {error}", file=sys.stderr)
+            return 2
 
     return 0
 

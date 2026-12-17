@@ -4,8 +4,8 @@ The census loop used to iterate over ``$(find ArkLib -name '*.lean')``, so a
 path such as ``ArkLib/Has Space.lean`` reached the scanner as two fragments
 that do not exist.  The scanner's failure was swallowed by the process
 substitution, the file was never scanned, and the gate reported 0 holes.
-A scanner failure for any other reason (for example a directory named
-``*.lean``) was swallowed the same way; the gate must fail closed instead.
+A file can also disappear after enumeration. The gate must fail closed
+when the scanner cannot read a listed file.
 Enumeration itself must fail closed too: feeding the loop from a process
 substitution never checks ``find``'s exit status, so a ``find`` that fails
 partway (for example an unreadable ``ArkLib`` subdirectory) would scan a
@@ -27,7 +27,7 @@ GIT = shutil.which("git")
 @unittest.skipIf(BASH is None or GIT is None, "bash and git are required")
 class CiSorryCensusSpacedPaths(unittest.TestCase):
     def run_census(
-        self, files, directories=(), unreadable_directories=(), stub_find=False,
+        self, files, unreadable_directories=(), stub_find=False,
         extra_args=(),
     ):
         with tempfile.TemporaryDirectory(prefix="ci-sorry-census-test-") as tmp:
@@ -41,22 +41,19 @@ class CiSorryCensusSpacedPaths(unittest.TestCase):
                 path = root / "ArkLib" / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(source, encoding="utf-8")
-            for name in directories:
-                (root / "ArkLib" / name).mkdir()
             env = {**os.environ, "TMPDIR": tmp}
             if stub_find:
-                # A find that emits a partial (clean) list, then fails the
-                # way GNU find does on an unreadable subdirectory: an error
-                # on stderr and a non-zero exit.  Unlike chmod 000 this
-                # also fails when the tests run as root.
                 stub_bin = root / "stub-bin"
                 stub_bin.mkdir()
                 stub = stub_bin / "find"
+                if stub_find == "missing":
+                    # A complete listing followed by a failed scan.
+                    end = "printf 'ArkLib/Gone File.lean\\000'\n"
+                else:
+                    # A partial listing followed by a failed enumeration.
+                    end = "echo \"find: 'ArkLib/Blocked': Permission denied\" >&2\nexit 1\n"
                 stub.write_text(
-                    "#!/bin/sh\n"
-                    "printf 'ArkLib/Clean.lean\\000'\n"
-                    "echo \"find: 'ArkLib/Blocked': Permission denied\" >&2\n"
-                    "exit 1\n",
+                    "#!/bin/sh\nprintf 'ArkLib/Clean.lean\\000'\n" + end,
                     encoding="utf-8",
                 )
                 stub.chmod(0o755)
@@ -117,10 +114,11 @@ class CiSorryCensusSpacedPaths(unittest.TestCase):
     def test_unscannable_entry_fails_closed(self):
         result = self.run_census(
             {"Clean.lean": "theorem ok : True := trivial\n"},
-            directories=("Not A File.lean",),
+            stub_find="missing",
         )
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn("failed to scan", result.stderr)
+        self.assertIn("failed to scan ArkLib/Gone File.lean", result.stderr)
+        self.assertNotIn("0 live holes", result.stdout)
 
     def test_failed_enumeration_fails_closed(self):
         # find emits only the clean file, then fails: the partial list must

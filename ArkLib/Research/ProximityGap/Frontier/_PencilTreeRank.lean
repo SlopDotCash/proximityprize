@@ -30,7 +30,7 @@ theorem coefficients_mem_of_parent_jumps {F M : Type*} [Field F]
     ∀ i, U i ∈ W ∧ V i ∈ W := by
   have all (n : ℕ) : ∀ i : Fin (m + 1), i.val = n → U i ∈ W ∧ V i ∈ W := by
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro i hi
       refine Fin.cases (motive := fun j ↦ j.val = n → U j ∈ W ∧ V j ∈ W) ?_ ?_ i hi
       · exact fun _ ↦ ⟨hrootU, hrootV⟩

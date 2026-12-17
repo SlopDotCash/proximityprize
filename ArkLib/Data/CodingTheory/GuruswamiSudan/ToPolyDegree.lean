@@ -16,7 +16,7 @@ theorem toPoly_coeff_zero_of_not_mem (k D : ℕ) (c : CoeffSpace (F := F) k D) (
     (h : (s, j) ∉ monoIdx k D) :
     ((toPoly k D c).coeff j).coeff s = 0 := by
   classical
-  rw [toPoly, Polynomial.finset_sum_coeff, Polynomial.finset_sum_coeff]
+  rw [toPoly, Polynomial.finsetSum_coeff, Polynomial.finsetSum_coeff]
   refine Finset.sum_eq_zero (fun st _ => ?_)
   rcases eq_or_ne st.1.2 j with h2 | h2
   · rcases eq_or_ne st.1.1 s with h1 | h1

@@ -3,6 +3,12 @@ Author: Mikhail Izhutkin (@mashingaan)
 The corresponding Lean floor passed CI at dbeb686e931ca5b5f3cf3c25c68a39806ce0fbb5.
 This probe checks arithmetic only, not the Lean proof.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 import json
 from fractions import Fraction
 

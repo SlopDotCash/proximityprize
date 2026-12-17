@@ -142,8 +142,40 @@ def analyse(n, D, E, seed=1):
             "difference_degrees": diffdeg, "excess": Q, "saturated": Q == 4 * D, "realised": real}
 
 
+def load_quartets(path):
+    """Check the full quartet_search format before printing any results."""
+    try:
+        with open(path, encoding="utf-8") as handle:
+            d = json.load(handle)
+    except (OSError, ValueError) as error:
+        sys.exit(f"cannot read quartet JSON {path}: {error}")
+    if not isinstance(d, dict) or not all(
+            type(d.get(key)) is int for key in ("n", "D")) or not isinstance(d.get("hits"), list):
+        sys.exit("quartet JSON must have integer n, D and a hits list")
+    n, D = d["n"], d["D"]
+    if not 0 < 4 * D <= n or (P - 1) % n:
+        sys.exit("quartets require 0 < 4D <= n and n dividing p-1")
+    if not d["hits"]:
+        sys.exit(f"{path}: no quartet hits to verify")
+    for hit in d["hits"]:
+        E = hit.get("E") if isinstance(hit, dict) else None
+        if not isinstance(E, dict) or set(E) != {"01", "02", "03", "12", "13", "23"}:
+            sys.exit("each hit must give all six agreement classes")
+        if any(not isinstance(sites, list) or len(sites) > D for sites in E.values()):
+            sys.exit("each agreement class must be a list of at most D sites")
+        sites = [x for group in E.values() for x in group]
+        if (any(type(x) is not int or not 0 <= x < n for x in sites)
+                or len(sites) != 4 * D or len(set(sites)) != 4 * D
+                or any(len(E[a]) != len(E[b]) for a, b in
+                       (("01", "23"), ("02", "13"), ("03", "12")))):
+            sys.exit("expected 4D distinct in-range sites and equal sizes for opposite classes")
+    return d
+
+
 if __name__ == "__main__":
-    d = json.load(open(sys.argv[1]))
+    if len(sys.argv) != 2:
+        sys.exit("usage: quartet_verify.py QUARTETS.json")
+    d = load_quartets(sys.argv[1])
     n, D = d["n"], d["D"]
     for h in d["hits"]:
         r = analyse(n, D, h["E"])

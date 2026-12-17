@@ -12,6 +12,12 @@ Exact class counts: subsets of Z/n with prescribed sum (n a power of two), via t
 and for subsets avoiding 0:  (1/n) sum_{d | n} (-1)^{j + floor(j/d)} C(n/d - 1, floor(j/d)) c_d(r),
 both checked against a direct DP for small n.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: inv_r1_bound.py")
+
 from math import comb, gcd
 from fractions import Fraction
 import sys

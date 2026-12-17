@@ -15,6 +15,7 @@ import ArkLib.Compatibility.EvaluationCodeDimension
 import ArkLib.Compatibility.LegacyStateRestoration
 import ArkLib.Compatibility.ListSize
 import ArkLib.Compatibility.PMFTotalVariation
+import ArkLib.Compatibility.PolynomialEvalExt
 import ArkLib.Compatibility.PureKnowledge
 import ArkLib.Compatibility.ReductionRunNormalForm
 import ArkLib.Compatibility.ReedSolomonSparseWitness
@@ -24,3 +25,4 @@ import ArkLib.Compatibility.SpartanSendEvalClaim
 import ArkLib.Compatibility.StatePreservingSimulation
 import ArkLib.Compatibility.SumcheckKnowledge
 import ArkLib.Compatibility.UniformProbability
+import ArkLib.Compatibility.VerifierMessageOracle

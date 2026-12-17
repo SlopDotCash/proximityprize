@@ -82,7 +82,15 @@ def _publish_generated(outputs: list[tuple[Path, Callable[[Path], None]]]) -> No
                 os.close(fd)
                 backup = Path(name)
                 backups.append((target, backup))
-                shutil.copy2(target, backup)
+                if target.is_symlink():
+                    # Back up the link itself, not its contents: copying
+                    # through it rolled a symlinked target back as a
+                    # regular file (the link was lost), and copy2 on a
+                    # dangling link raised before anything published.
+                    backup.unlink()
+                    backup.symlink_to(os.readlink(target))
+                else:
+                    shutil.copy2(target, backup)
             else:
                 backups.append((target, None))
     except BaseException:
@@ -123,26 +131,32 @@ def main() -> int:
     # extractor or the report builder fails, the previously generated set
     # stays intact instead of being left half-refreshed (new references
     # beside stale citations/declarations).
-    references = build_payload(DEFAULT_BIB_PATH)
+    try:
+        references = build_payload(DEFAULT_BIB_PATH)
 
-    keys = sorted(references["entries"])
-    citations = extract_citations(DEFAULT_LEAN_ROOTS, keys)
-    citations["reference_source"] = DEFAULT_REFERENCES_JSON.relative_to(REPO_ROOT).as_posix()
+        keys = sorted(references["entries"])
+        citations = extract_citations(DEFAULT_LEAN_ROOTS, keys)
+        citations["reference_source"] = DEFAULT_REFERENCES_JSON.relative_to(REPO_ROOT).as_posix()
 
-    declarations = extract_declarations(DEFAULT_LEAN_ROOTS)
-    dedup_report = build_report(declarations) + "\n"
+        declarations = extract_declarations(DEFAULT_LEAN_ROOTS)
+        dedup_report = build_report(declarations) + "\n"
 
-    _publish_generated(
-        [
-            (DEFAULT_REFERENCES_JSON, lambda path: write_json(path, references)),
-            (DEFAULT_CITATIONS_JSON, lambda path: write_json(path, citations)),
-            (DEFAULT_DECLARATIONS_JSON, lambda path: write_json(path, declarations)),
-            (
-                DEFAULT_DEDUP_REPORT,
-                lambda path: path.write_text(dedup_report, encoding="utf-8"),
-            ),
-        ]
-    )
+        _publish_generated(
+            [
+                (DEFAULT_REFERENCES_JSON, lambda path: write_json(path, references)),
+                (DEFAULT_CITATIONS_JSON, lambda path: write_json(path, citations)),
+                (DEFAULT_DECLARATIONS_JSON, lambda path: write_json(path, declarations)),
+                (
+                    DEFAULT_DEDUP_REPORT,
+                    lambda path: path.write_text(dedup_report, encoding="utf-8"),
+                ),
+            ]
+        )
+    except (OSError, ValueError) as error:
+        # Named builder/publish failures (duplicate BibTeX keys,
+        # directory squatting on a generated file after rollback)
+        # are one-line refusals, not tracebacks.
+        raise SystemExit(str(error)) from error
 
     print(f"Regenerated {DEFAULT_REFERENCES_JSON.relative_to(REPO_ROOT)}")
     print(f"Regenerated {DEFAULT_CITATIONS_JSON.relative_to(REPO_ROOT)}")

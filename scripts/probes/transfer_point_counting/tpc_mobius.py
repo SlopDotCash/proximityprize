@@ -9,6 +9,12 @@ for every p, and equals it for all but finitely many p.
 
 Usage: python3 tpc_mobius.py N p [p ...]
 """
+
+import sys as _sys
+
+if __name__ == "__main__" and (len(_sys.argv) < 2):
+    _sys.exit("usage: tpc_mobius.py N [P...]")
+
 import sys
 from collections import Counter
 
@@ -83,8 +89,14 @@ def count(N, p):
 
 
 if __name__ == "__main__":
-    N = int(sys.argv[1])
-    for p in map(int, sys.argv[2:]):
+    if len(sys.argv) < 3:
+        sys.exit("usage: tpc_mobius.py N p [p ...]")
+    try:
+        N = int(sys.argv[1])
+        primes = [int(p) for p in sys.argv[2:]]
+    except ValueError:
+        sys.exit("usage: tpc_mobius.py N p [p ...]")
+    for p in primes:
         best, rec = count(N, p)
         m = max(best)
         print(f"N={N} p={p}: histogram of point counts (non-toric, normalised): {dict(sorted(best.items()))}")

@@ -288,23 +288,54 @@ def sweep(rho, ds_list, hs=(0.02, 0.01, 0.005), jmax=None):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("cmd", choices=["validate", "solve", "sweep"])
-    ap.add_argument("--rho", type=float, default=0.5)
-    ap.add_argument("--d", type=int, default=4)
-    ap.add_argument("--ds", type=str, default="1,2,3,4,6,8,12,16")
+    ap.add_argument("--rho", type=float, default=None)
+    ap.add_argument("--d", type=int, default=None)
+    ap.add_argument("--ds", type=str, default=None)
     ap.add_argument("--jmax", type=float, default=None)
-    ap.add_argument("--hs", type=str, default="0.02,0.01,0.005")
+    ap.add_argument("--hs", type=str, default=None)
     args = ap.parse_args()
-    hs = tuple(float(x) for x in args.hs.split(","))
+    # Options a command does not use were silently dropped: sweep
+    # --d 99 still swept the --ds orders, solve --ds was parsed and
+    # ignored, and validate ran its fixed grid whatever was passed.
+    if args.cmd == "validate" and any(
+            x is not None for x in
+            (args.rho, args.d, args.ds, args.jmax, args.hs)):
+        ap.error("validate takes no options; it runs a fixed grid")
+    if args.cmd == "solve" and args.ds is not None:
+        ap.error("--ds only applies to sweep; solve uses --d")
+    if args.cmd == "sweep" and args.d is not None:
+        ap.error("--d only applies to solve; sweep uses --ds")
+    if args.rho is None:
+        args.rho = 0.5
+    if args.d is None:
+        args.d = 4
+    if args.ds is None:
+        args.ds = "1,2,3,4,6,8,12,16"
+    if args.hs is None:
+        args.hs = "0.02,0.01,0.005"
+    try:
+        hs = tuple(float(x) for x in args.hs.split(","))
+        ds = [int(x) for x in args.ds.split(",")]
+    except ValueError:
+        ap.error("--ds and --hs must be comma-separated numbers")
     if not 0 < args.rho < 1:
         ap.error("--rho must be a code rate in (0, 1)")
     if args.d < 1:
         ap.error("--d must be positive (derivative order)")
-    if any(int(x) < 1 for x in args.ds.split(",")):
+    if any(d < 1 for d in ds):
         ap.error("--ds entries must be positive (derivative orders)")
-    if any(h <= 0 for h in hs):
+    if len(set(ds)) != len(ds):
+        ap.error("--ds entries must not repeat an earlier order")
+    if any(not math.isfinite(h) or h <= 0 for h in hs):
         ap.error("--hs entries must be positive grid spacings")
+    if len(hs) < 2 or len(set(hs)) != len(hs):
+        ap.error("--hs needs at least two distinct grid spacings "
+                 "for the Richardson extrapolation")
+    if args.jmax is not None and not (math.isfinite(args.jmax)
+                                      and args.jmax > 0):
+        ap.error("--jmax must be a positive finite bound")
     if args.cmd == "validate":
         sys.exit(1 if validate() else 0)
     elif args.cmd == "solve":
@@ -315,4 +346,4 @@ if __name__ == "__main__":
             print(f"beta*~{b} (Richardson estimate) ratio={b * math.sqrt(args.rho):.6f} "
                   f"delta={1 - args.rho * b:.6f}")
     else:
-        sweep(args.rho, [int(x) for x in args.ds.split(",")], hs=hs, jmax=args.jmax)
+        sweep(args.rho, ds, hs=hs, jmax=args.jmax)

@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Build the four actual words witnessing the exact list threshold on the 8192-point norm-one grid."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_norm_one_elliptic_list.py")
+
 from itertools import combinations
 from math import isqrt
 

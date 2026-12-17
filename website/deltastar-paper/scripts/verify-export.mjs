@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 // Validate the actual static artifact, not just the Next compilation.
 import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
@@ -7,7 +8,8 @@ import { fileURLToPath } from "node:url";
 const site = fileURLToPath(new URL("../", import.meta.url));
 const root = resolve(site, "../..");
 const out = resolve(site, "out");
-const html = readFileSync(resolve(out, "index.html"), "utf8");
+const htmlBytes = readFileSync(resolve(out, "index.html"));
+const html = htmlBytes.toString("utf8");
 const research = JSON.parse(readFileSync(resolve(site, "data/research.json"), "utf8"));
 const fail = (message) => { throw new Error(message); };
 const contained = (base, urlPath) => {
@@ -34,30 +36,82 @@ if (!Array.isArray(research.records) || research.records.length === 0
   fail("research.json must list at least one certificate record with a radius");
 }
 for (const row of research.records) if (!html.includes(row.radius)) fail(`Missing certificate radius ${row.radius}`);
-const ids = [...html.matchAll(/\bid="([^" ]+)"/g)].map((m) => m[1]);
-if (new Set(ids).size !== ids.length) fail("Duplicate section IDs");
-for (const [, id] of html.matchAll(/href="#([^" ]+)"/g)) if (!ids.includes(id)) fail(`Broken anchor ${id}`);
-for (const [, path] of html.replace(/<script[\s\S]*?<\/script>/g, "").matchAll(/https:\/\/github.com\/SlopDotCash\/proximityprize\/blob\/[a-f0-9]+\/([^"< ]+)/g)) {
-  if (!contained(root, path)) fail(`Missing research source: ${path}`);
+// The manifest below stamps research.sourceCommit as its commit; a missing
+// or non-string value was silently dropped by JSON.stringify, so the
+// export verified and wrote a manifest with no commit key -- which the
+// live readback then rejects, after the deploy this check gates.
+if (typeof research.sourceCommit !== "string" || !research.sourceCommit.trim()) {
+  fail("research.json must name its sourceCommit");
 }
-const assets = new Set([...html.matchAll(/(?:src|href)="([^" ]*\/_next\/[^" ]+)"/g)].map((m) => m[1]));
+// Read attributes only on opening tags. Skip each raw-text body before
+// scanning the next tag so a quoted comment opener or a different closing
+// tag inside a script cannot hide or invent later links.
+const values = new Map([["id", []], ["src", []], ["href", []]]);
+const tags = /<!--[\s\S]*?(?:-->|$)|<([a-z][\w:.-]*)(?=[\s/>])((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
+for (let tag; (tag = tags.exec(html));) {
+  if (!tag[1]) continue;
+  const attrs = /\s+([^\s"'=<>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+)))?/g;
+  const seen = new Set();
+  for (const attr of tag[2].matchAll(attrs)) {
+    const key = attr[1].toLowerCase();
+    if (!seen.has(key)) values.get(key)?.push(attr[2] ?? attr[3] ?? attr[4] ?? "");
+    seen.add(key);
+  }
+  if (/^(script|style|title|textarea)$/i.test(tag[1])) {
+    const close = new RegExp("</" + tag[1] + "\\s*>", "gi");
+    close.lastIndex = tags.lastIndex;
+    if (!close.exec(html)) break;
+    tags.lastIndex = close.lastIndex;
+  }
+}
+const attributes = (name) => values.get(name);
+const ids = attributes("id").filter(Boolean);
+if (new Set(ids).size !== ids.length) fail("Duplicate section IDs");
+for (const href of attributes("href")) {
+  if (href.startsWith("#") && href.length > 1 && !ids.includes(href.slice(1))) {
+    fail(`Broken anchor ${href.slice(1)}`);
+  }
+}
+for (const href of attributes("href")) {
+  const blob = href.match(/^https:\/\/github\.com\/SlopDotCash\/proximityprize\/blob\/([^?#]+)/i);
+  if (!blob) continue;
+  const [ref, ...parts] = blob[1].split("/");
+  // For a nested branch, find the first repository directory. Never
+  // discard a missing path prefix for a commit, main or a version tag.
+  if (!/^(?:[a-f0-9]+|main|v?\d+(?:\.\d+)+)$/i.test(ref)) {
+    while (parts.length > 1 && /^[\w.-]+$/.test(parts[0]) &&
+           ![".", ".."].includes(parts[0]) && !existsSync(resolve(root, parts[0]))) {
+      parts.shift();
+    }
+  }
+  const source = parts.join("/");
+  if (!contained(root, source)) fail(`Missing research source: ${source}`);
+}
+const assets = new Set([...attributes("src"), ...attributes("href")].filter((value) => value.includes("/_next/")));
 // Likewise, an export referencing no _next assets at all is a broken
 // export, not a verified one with "0 assets".
 if (assets.size === 0) fail("Export references no _next assets");
 for (const asset of assets) {
-  const local = asset.slice(asset.indexOf("/_next/") + "/_next/".length);
+  // Check the URL the browser will load, not just a local file with
+  // the same suffix. A query, fragment or another path may contain /_next/.
+  const origin = "https://proximityprize.pages.dev";
+  const url = URL.parse(asset, origin);
+  if (!url || url.origin !== origin) fail(`External exported asset: ${asset}`);
+  if (!url.pathname.startsWith("/_next/")) fail(`Missing exported asset: ${asset}`);
+  const local = url.pathname.slice("/_next/".length);
   if (!contained(resolve(out, "_next"), local)) fail(`Missing exported asset: ${asset}`);
 }
-const files = { "index.html": html };
+const files = { "index.html": htmlBytes };
 for (const [name, source, marker] of [
   ["mission.md", "docs/contributing/agent-workflows/MISSION.md", "mission-version:"],
   ["skill.md", "docs/contributing/agent-workflows/claude/proximity-prize/SKILL.md", "bootstrap-version:"],
   ["codex.md", "docs/contributing/agent-workflows/codex/AGENTS.md", "bootstrap-version:"],
 ]) {
-  const value = readFileSync(resolve(out, name), "utf8");
-  if (value !== readFileSync(resolve(root, source), "utf8") || !value.includes(marker)) fail(`Stale onboarding file: ${name}`);
+  const valueBytes = readFileSync(resolve(out, name));
+  const value = valueBytes.toString("utf8");
+  if (!valueBytes.equals(readFileSync(resolve(root, source))) || !value.includes(marker)) fail(`Stale onboarding file: ${name}`);
   if (/deltastar\.computer|lalalune\/ArkLib/.test(value)) fail(`Obsolete onboarding destination: ${name}`);
-  files[name] = value;
+  files[name] = valueBytes;
 }
 const manifest = { commit: research.sourceCommit, files: Object.fromEntries(Object.entries(files).map(([name, value]) => [name, createHash("sha256").update(value).digest("hex")])) };
 writeFileSync(resolve(out, "deployment.json"), JSON.stringify(manifest, null, 2) + "\n");

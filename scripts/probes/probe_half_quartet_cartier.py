@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Independent small-field checks of the marked half-rate Cartier equations."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 from itertools import product
 from math import comb
 

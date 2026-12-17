@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Apolar structure (d_1, b, torus multiplicities, G-roots) of the best rational-type centre of each shape
 (bottom a, top b coefficients shared) on mu_16, and its exact list.  Field P1 (as in the profile)."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: rational_structure.py")
+
 from itertools import combinations
 from collections import Counter
 from pgtools import Fld, P1, structure, exact_list

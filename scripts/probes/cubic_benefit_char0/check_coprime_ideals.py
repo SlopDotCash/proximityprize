@@ -5,6 +5,12 @@ the 16 roots of z^16 + 1 mod p.  Higher residue degree: work in F_p[z]/(f) for e
 factor f of z^16 + 1 mod p (factor found by gcd with z^(p^d) - z).
 usage: python3 check_coprime_ideals.py
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: check_coprime_ideals.py")
+
 from math import gcd
 from fractions import Fraction
 from cb_lib import primitive_nth_root

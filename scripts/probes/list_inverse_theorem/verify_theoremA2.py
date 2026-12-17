@@ -4,6 +4,12 @@
   (b) sum-type classes Phi = ev_a + lam ev'_a (double root a; a random, a = 0, a = infinity, a^2 in G),
   (c) product + anchors where anchor values are set to make some members gain (r=2-type tuning).
 Usage: verify_theoremA2.py k"""
+
+import sys as _sys
+
+if __name__ == "__main__" and (len(_sys.argv) != 2):
+    _sys.exit("usage: verify_theoremA2.py K")
+
 import sys, random
 from itertools import combinations
 from collections import Counter

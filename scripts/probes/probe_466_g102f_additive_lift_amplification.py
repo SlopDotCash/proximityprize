@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""G102F probe: additive lift amplification on the G80Q terminal object.
+r"""G102F probe: additive lift amplification on the G80Q terminal object.
 
 Measures, per cell (n, beta):
   - rho(c) = #(H cap (H+c)) statistics over c in (H-H)\{0}: rho_max, rho_mean, top counts
@@ -9,6 +9,11 @@ Measures, per cell (n, beta):
   - Capstone B: sdp(W)^2 <= n*sdp(W) + n^2*sdp(2W)      (valid 4W < p)
   - comparison of bound sqrt-forms vs trivial caps and vs truth.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import math, random, sys
 from collections import Counter
 

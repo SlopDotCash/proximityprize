@@ -3,6 +3,12 @@
 See docs/research/proximity-gap/hilbert-slices.md. Run this file to
 compare the bound against direct elimination of small origin matrices.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: tilted_hilbert_slices.py")
+
 from math import comb
 
 if __package__:

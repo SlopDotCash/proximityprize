@@ -64,13 +64,13 @@ private theorem value_bound (r : K) (W d : ℕ) (f : K[X][X][X]) (hb : f.natDegr
   rw [rawChart, coeff_map]
   change Bivariate.swap ((surfaceChart r W d f).coeff j) = 0
   suffices he : (surfaceChart r W d f).coeff j = 0 by rw [he, map_zero]
-  ext1 i
+  ext i : 2
   rw [surface_coeff, hj', coeff_zero, map_zero]
 
 private theorem chart_fiber (r z : K) (W d : ℕ) (f : K[X][X][X]) :
     (rawChart r W d f).map (mapRingHom (evalRingHom z)) =
     (surfaceChart r W d f).map (evalRingHom (C z)) := by
-  ext1 j
+  ext j : 2
   simp only [rawChart, coeff_map, coe_mapRingHom, coe_evalRingHom]
   change (Bivariate.swap _).map (evalRingHom z) = ((surfaceChart r W d f).coeff j).eval (C z)
   simpa only [Bivariate.evalY, Bivariate.evalX_eq_map] using

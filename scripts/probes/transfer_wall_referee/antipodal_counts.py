@@ -1,5 +1,11 @@
 """Referee count for transfer-identities 3.2: among accidental (32,6,p) classes, how many have no
 antipodal fibre, and how many have neither an antipodal fibre nor a fibre inside one parity class."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: antipodal_counts.py")
+
 import sys
 from rt_lib import Cyc, is_pencil_exps, char0_dependent
 N = 32

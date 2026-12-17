@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Verify the integer parts of the dyadic signed-determinant period bound."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 def determinant(rows):
     """Fraction-free elimination, with row interchanges at zero pivots."""
     rows = [r.copy() for r in rows]

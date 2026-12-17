@@ -107,7 +107,7 @@ noncomputable def firstSumcheckOracleLensWithTarget :
   toLens := firstSumcheckStmtLensWithTarget pp
   projStmt := fun _ => ⟨0, Fin.elim0⟩
   liftStmt := fun stmt ⟨t', r_x⟩ => (t', (r_x, stmt))
-  simOStmt := fun q => match q with
+  simOStmt := .mk fun q => match q with
     | ⟨_, point⟩ => ReaderT.mk fun stmt => firstSCEvalFromOracles pp oSpec stmt point
   embedOStmt := Function.Embedding.inl
   hEqOStmt := fun _ => rfl
@@ -265,7 +265,7 @@ noncomputable local instance firstSumcheckWithTarget_instInhabitedOracleStatemen
 round-0 sum-check claim, pulled back through the target-preserving lens. (The projection is
 identical to `firstSumcheckOracleLens`'s, so this relation coincides with
 `firstSumcheckRbrRelIn`.) -/
-abbrev firstSumcheckWithTargetRbrRelIn :
+noncomputable abbrev firstSumcheckWithTargetRbrRelIn :
     Set ((Statement.AfterFirstChallenge R pp ×
         (∀ i, OracleStatement.AfterFirstChallenge R pp i)) × Unit) :=
   Extractor.Lens.Honest.pullbackRelIn (firstSumcheckOracleLensWithTarget pp oSpec).toLens
@@ -276,7 +276,7 @@ terminal sum-check claim transported back through the target-preserving lens. Be
 **keeps** the terminal target, this relation genuinely pins the outer statement's carried `t'`
 (see `firstSumcheckWithTargetRbrRelOut_pins_target`), unlike the target-dropping
 `firstSumcheckRbrRelOut`. -/
-abbrev firstSumcheckWithTargetRbrRelOut :
+noncomputable abbrev firstSumcheckWithTargetRbrRelOut :
     Set ((Statement.AfterFirstSumcheckWithTarget R pp ×
         (∀ i, OracleStatement.AfterFirstSumcheck R pp i)) × Unit) :=
   Extractor.Lens.Honest.transportedRelOut (firstSumcheckOracleLensWithTarget pp oSpec).toLens

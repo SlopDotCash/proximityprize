@@ -11,6 +11,8 @@ import ArkLib.OracleReduction.Security.OracleDistribution
 import VCVio.EvalDist.MeasureTVDist.Bind
 import ArkLib.Compatibility.DiscreteProbability
 
+open LegacyDuplex
+
 /-!
 # Foundations bricks for the DSFS Key Lemma (CO25 Lemma 5.1)
 
@@ -99,14 +101,14 @@ lemma tvDist_chain4 {α : Type} [MeasurableSpace α]
     [MeasureTheory.IsSubprobabilityMeasure H₂] [MeasureTheory.IsSubprobabilityMeasure H₃]
     [MeasureTheory.IsSubprobabilityMeasure H₄]
     {e₀₁ e₁₂ e₂₃ e₃₄ : ℝ}
-    (h₀₁ : H₀.tvDist H₁ ≤ e₀₁) (h₁₂ : H₁.tvDist H₂ ≤ e₁₂)
-    (h₂₃ : H₂.tvDist H₃ ≤ e₂₃) (h₃₄ : H₃.tvDist H₄ ≤ e₃₄) :
-    H₀.tvDist H₄ ≤ e₀₁ + e₁₂ + e₂₃ + e₃₄ := by
-  have t₁ := MeasureTheory.Measure.tvDist_triangle H₀ H₁ H₄
+    (h₀₁ : H₀.statDist H₁ ≤ e₀₁) (h₁₂ : H₁.statDist H₂ ≤ e₁₂)
+    (h₂₃ : H₂.statDist H₃ ≤ e₂₃) (h₃₄ : H₃.statDist H₄ ≤ e₃₄) :
+    H₀.statDist H₄ ≤ e₀₁ + e₁₂ + e₂₃ + e₃₄ := by
+  have t₁ := MeasureTheory.Measure.statDist_triangle H₀ H₁ H₄
     (MeasureTheory.measure_univ_le H₀) (MeasureTheory.measure_univ_le H₁) (MeasureTheory.measure_univ_le H₄)
-  have t₂ := MeasureTheory.Measure.tvDist_triangle H₁ H₂ H₄
+  have t₂ := MeasureTheory.Measure.statDist_triangle H₁ H₂ H₄
     (MeasureTheory.measure_univ_le H₁) (MeasureTheory.measure_univ_le H₂) (MeasureTheory.measure_univ_le H₄)
-  have t₃ := MeasureTheory.Measure.tvDist_triangle H₂ H₃ H₄
+  have t₃ := MeasureTheory.Measure.statDist_triangle H₂ H₃ H₄
     (MeasureTheory.measure_univ_le H₂) (MeasureTheory.measure_univ_le H₃) (MeasureTheory.measure_univ_le H₄)
   linarith
 
@@ -139,7 +141,7 @@ private local instance : MeasurableSpace α := ⊤
 computation and the sub-probability original is bounded by the abort probability. Consumed by
 the Hyb₄ → witness bridge together with the §5.7 abort analysis (`Pr[abort] ≤ Pr[E]`). -/
 lemma tvDist_deAbort_le_probFailure (oa : AbortComp spec α) :
-    MeasureTheory.Measure.tvDist 𝒟[deAbort oa] 𝒟[oa] ≤ (prFail oa).toReal := by
+    MeasureTheory.Measure.statDist 𝒟[deAbort oa] 𝒟[oa] ≤ (prFail oa).toReal := by
   classical
   let before : OptionT (OracleComp spec) (Option α) := OptionT.lift oa.run
   let f : Option α → OptionT (OracleComp spec) α := fun out => pure (out.getD default)
@@ -449,7 +451,7 @@ section SimulatorBookkeeping
 variable {n : ℕ} {pSpec : ProtocolSpec n} {ι : Type} {oSpec : OracleSpec ι}
   {StmtIn : Type} {U : Type} [SpongeUnit U] [SpongeSize]
   [DecidableEq StmtIn] [DecidableEq U] [Fintype U]
-  [codec : Codec pSpec U] {δ : ℕ}
+  [codec : LegacyCodec pSpec U] {δ : ℕ}
   [∀ i, Fintype (pSpec.Message i)] [∀ i, DecidableEq (pSpec.Message i)]
 
 section MemoDeterminism
@@ -720,7 +722,7 @@ variable {n : ℕ} {pSpec : ProtocolSpec n} {ι : Type} {oSpec : OracleSpec ι}
   {StmtIn StmtOut : Type} {U : Type} [SpongeUnit U] [SpongeSize]
   [VCVCompatible StmtIn] [∀ i, VCVCompatible (pSpec.Challenge i)]
   [DecidableEq StmtIn] [DecidableEq U] [Fintype U]
-  [codec : Codec pSpec U]
+  [codec : LegacyCodec pSpec U]
   [∀ i, Fintype (pSpec.Message i)] [∀ i, DecidableEq (pSpec.Message i)]
 
 /-- Keep only left-summand entries of a mixed query log (used to hide the witness prover's
@@ -767,11 +769,11 @@ noncomputable def D_DS (StmtIn U : Type) [SpongeUnit U] [SpongeSize] [Fintype U]
     let h ← $ᵗ (StmtIn → Vector U SpongeSize.C)
     let p ← $ᵗ (Equiv.Perm (CanonicalSpongeState U))
     pure (h, p)
-  toImpl := fun c q =>
+  toImpl := fun c => ⟨fun q =>
     match q with
     | .inl x => pure (c.1 x)
     | .inr (.inl sIn) => pure (c.2 sIn)
-    | .inr (.inr sOut) => pure (c.2.symm sOut)
+    | .inr (.inr sOut) => pure (c.2.symm sOut)⟩
 
 variable [HasMessageSize pSpec] [∀ i, Serialize (pSpec.Message i) (Vector U (messageSize i))]
   [HasChallengeSize pSpec]
@@ -795,7 +797,7 @@ noncomputable def basicFiatShamirGameEagerRand
   let c ← Df.sample
   let realImpl : QueryImpl (oSpec + fsChallengeOracle StmtIn pSpec) ProbComp :=
     oImpl + Df.toImpl c
-  let coins : QueryImpl unifSpec ProbComp := fun m => (liftM (unifSpec.query m) : ProbComp _)
+  let coins := QueryImpl.ofLift unifSpec ProbComp
   let ⟨⟨stmtIn, messages⟩, pLogAll⟩ ←
     simulateQ (realImpl + coins) ((simulateQ loggingOracle P').run)
   let ⟨stmtOut?, vLog⟩ ←
@@ -873,7 +875,7 @@ def KeyLemmaStatementEager
       (StmtIn × pSpec.Messages),
     (∀ i : ι, IsQueryBoundP P' (fun j => isSharedCoinIdx i j = true) (tₒ i)) ∧
     IsQueryBoundP P' (fun j => isFSChallengeCoinIdx j = true) (θStar tₕ tₚ tₚᵢ) ∧
-    MeasureTheory.Measure.tvDist
+    MeasureTheory.Measure.statDist
         𝒟[basicFiatShamirGameEagerRand Df oImpl V P']
         𝒟[duplexSpongeFiatShamirGameRemappedEager (T_H := T_H) (T_P := T_P) δ Dds oImpl V P]
       ≤ ηStarPaper (pSpec := pSpec) U tₕ tₚ tₚᵢ L codec.decodingBias
@@ -894,7 +896,7 @@ noncomputable def simulatedProverImpl
       (oSpec + D2SChallengePlusUnitOracle (U := U)
         (fsChallengeOracle (StmtIn × Salt) pSpec))
       (OracleComp ((oSpec + fsChallengeOracle (StmtIn × Salt) pSpec) + unifSpec)) :=
-  fun qq =>
+  ⟨fun qq =>
     match qq with
     | .inl qo =>
         query (spec := (oSpec + fsChallengeOracle (StmtIn × Salt) pSpec) + unifSpec)
@@ -905,19 +907,19 @@ noncomputable def simulatedProverImpl
     | .inr (.inr (.inl qu)) => unitImpl qu
     | .inr (.inr (.inr m)) =>
         query (spec := (oSpec + fsChallengeOracle (StmtIn × Salt) pSpec) + unifSpec)
-          (.inr m)
+          (.inr m)⟩
 
 /-- M5 — the canonical coin realization of the `𝒰(Σ)` oracle: answer each `Unit →ₒ U` query
 by uniform sampling from the witness's private `unifSpec` coins. -/
 noncomputable def coinUnitImpl [SampleableType U] :
     QueryImpl (Unit →ₒ U)
       (OracleComp ((oSpec + fsChallengeOracle (StmtIn × Salt) pSpec) + unifSpec)) :=
-  fun _ =>
+  ⟨fun _ =>
     simulateQ
-      (fun m =>
+      ⟨fun m =>
         (query (spec := (oSpec + fsChallengeOracle (StmtIn × Salt) pSpec) + unifSpec)
-          (.inr m)))
-      ($ᵗ U)
+          (.inr m))⟩
+      ($ᵗ U)⟩
 
 omit [SpongeUnit U] [SpongeSize] [VCVCompatible StmtIn]
   [∀ i, VCVCompatible (pSpec.Challenge i)] [DecidableEq StmtIn] [DecidableEq U] [Fintype U]
@@ -1043,7 +1045,7 @@ section DispatcherBudgetResiduals
 variable {n : ℕ} {pSpec : ProtocolSpec n} {ι : Type} {oSpec : OracleSpec ι}
   {StmtIn : Type} {U : Type} [SpongeUnit U] [SpongeSize]
   [DecidableEq StmtIn] [DecidableEq U] [Fintype U]
-  [codec : Codec pSpec U] {δ : ℕ}
+  [codec : LegacyCodec pSpec U] {δ : ℕ}
   [∀ i, Fintype (pSpec.Message i)] [∀ i, DecidableEq (pSpec.Message i)]
 
 /-- F4 residual interface — per-step `gᵢ`-budget of the §5.4 dispatcher:

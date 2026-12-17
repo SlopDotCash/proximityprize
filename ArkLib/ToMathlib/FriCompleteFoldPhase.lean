@@ -80,15 +80,16 @@ the migration audit; canonical FRI admits proximity inputs and does not require 
 def foldChainRel (j : Fin (k + 1)) (_cond : ∑ i, (s i).1 ≤ n) (δ : ℝ≥0) :
     Set
       ((Statement F j × (∀ j', OracleStatement s ω j j')) × Witness F s d j.castSucc) :=
-  fun ⟨⟨_, ostmt⟩, w⟩ =>
-    Code.relHammingDist (ostmt (Fin.last j.val)) (fun x => w.1.eval x.1) ≤ δ
+  {sw | Code.relHammingDist (sw.1.2 (Fin.last j.val)) (fun x => sw.2.1.eval x.1) ≤ δ}
 
 /-- Historical exact-chain data, retained separately from the canonical proximity relation.
 It records a positive radius, Reed–Solomon proximity and exact witness evaluation. -/
 def Compatibility.exactFoldChainRel (j : Fin (k + 1)) (_cond : ∑ i, (s i).1 ≤ n) (δ : ℝ≥0) :
     Set
       ((Statement F j × (∀ j', OracleStatement s ω j j')) × Witness F s d j.castSucc) :=
-  fun ⟨⟨_, ostmt⟩, w⟩ =>
+  {sw |
+    let ostmt := sw.1.2
+    let w := sw.2
     let N := ∑ j' ∈ finRangeTo (k + 1) (Fin.last j.val).val, (s j').1
     let dom := ω.subdomain N
     let f : Fin (2 ^ (n - N)) → F :=
@@ -97,7 +98,7 @@ def Compatibility.exactFoldChainRel (j : Fin (k + 1)) (_cond : ∑ i, (s i).1 �
     (0 < δ ∧
       δᵣ(f, (_root_.ReedSolomon.code (↑dom : Fin (2 ^ (n - N)) ↪ F)
         (2 ^ ((∑ j', (s j').1) - N) * d.1) : Set _)) ≤ ↑δ) ∧
-    (∀ (idx : Fin (2 ^ (n - N))), f idx = w.1.eval (dom idx : F))
+    (∀ (idx : Fin (2 ^ (n - N))), f idx = w.1.eval (dom idx : F))}
 
 
 /-- Exact-chain data imply the canonical witness-proximity relation. No converse is asserted. -/
@@ -123,13 +124,13 @@ lemma Compatibility.exactFoldChainRel_subset_foldChainRel
 
 /-- `FoldPhase.inputRelation` at round `i` is the chaining relation at `i.castSucc`. -/
 lemma inputRelation_eq_foldChainRel (i : Fin k) (cond : ∑ i, (s i).1 ≤ n) (δ : ℝ≥0) :
-    FoldPhase.inputRelation s (ω := ω) d i cond δ
+    FoldPhase.inputRelation s (ω := ω) d i δ
       = foldChainRel (s := s) (d := d) i.castSucc cond δ := rfl
 
 /-- `FoldPhase.outputRelation` at round `i` entails the chaining relation at `i.succ`
 (forget the folding-consistency clause). -/
 lemma outputRelation_subset_foldChainRel (i : Fin k) (cond : ∑ i, (s i).1 ≤ n) (δ : ℝ≥0) :
-    FoldPhase.outputRelation s (ω := ω) d i cond δ
+    FoldPhase.outputRelation s (ω := ω) d i δ
       ⊆ foldChainRel (s := s) (d := d) i.succ cond δ := by
   exact fun _ h => h
 
@@ -169,12 +170,12 @@ theorem seqComposeFoldRounds_perfectCompleteness
 /-- The chaining relation at the last index is the final round's input relation. -/
 lemma foldChainRel_last_eq_finalInput (cond : ∑ i, (s i).1 ≤ n) (δ : ℝ≥0) :
     foldChainRel (s := s) (d := d) (ω := ω) (Fin.last k) cond δ
-      = FinalFoldPhase.inputRelation s (ω := ω) d cond δ := rfl
+      = FinalFoldPhase.inputRelation s (ω := ω) d δ := rfl
 
 /-- The composed-protocol input relation is the chaining relation at round `0`. -/
 lemma generalInputRelation_eq_foldChainRel
     (dom_size_cond : (2 ^ (∑ i, (s i).1)) * d ≤ 2 ^ n) (δ : ℝ≥0) :
-    Fri.Spec.inputRelation k s d dom_size_cond δ
+    Fri.Spec.inputRelation k s d (ω := ω) δ
       = foldChainRel (s := s) (d := d) (ω := ω) 0 (round_bound dom_size_cond) δ := by
   cases k with
   | zero => rfl
@@ -196,7 +197,7 @@ theorem reductionFold_perfectCompleteness
     (hInit : NeverFail init) (δ : ℝ≥0) :
     (reductionFold k s d (ω := ω)).perfectCompleteness init impl
       (foldChainRel (s := s) (d := d) 0 (round_bound dom_size_cond) δ)
-      (FinalFoldPhase.outputRelation s (ω := ω) d (round_bound dom_size_cond) δ) := by
+      (FinalFoldPhase.outputRelation s (ω := ω) d δ) := by
   haveI : ∀ j, Fintype ((pSpecFold k s (ω := ω)).Challenge j) :=
     seqComposeChallenge_fintype _
   haveI : ∀ j, Inhabited ((pSpecFold k s (ω := ω)).Challenge j) :=
@@ -209,7 +210,7 @@ theorem reductionFold_perfectCompleteness
   have h2' : (FinalFoldPhase.finalFoldOracleReduction (k := k) s d
         (ω := ω)).perfectCompleteness init impl
       (foldChainRel (s := s) (d := d) (Fin.last k) (round_bound dom_size_cond) δ)
-      (FinalFoldPhase.outputRelation s (ω := ω) d (round_bound dom_size_cond) δ) := by
+      (FinalFoldPhase.outputRelation s (ω := ω) d δ) := by
     rw [foldChainRel_last_eq_finalInput]
     exact finalFoldRoundPerfectCompletenessResidual_holds init impl hInit
       (round_bound dom_size_cond) δ
@@ -241,7 +242,7 @@ theorem foldPhasePerfectCompletenessStatement_holds
       (finalFoldRoundPerfectCompletenessResidual_holds init impl hInit
         (round_bound dom_size_cond) δ) := by
   unfold foldPhasePerfectCompletenessStatement
-  rw [generalInputRelation_eq_foldChainRel]
+  rw [generalInputRelation_eq_foldChainRel dom_size_cond]
   exact reductionFold_perfectCompleteness init impl dom_size_cond hInit δ
 
 end Fri.Spec.Completeness

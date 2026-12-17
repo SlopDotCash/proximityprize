@@ -21,6 +21,12 @@ Fabricate-then-refute for the planned Lean lane `_W17CurveDecodStitching.lean`:
 Adversarial search: random + planted-error instances, trying to refute the constants
 (l+1), (l+2) and the UDR conclusion.  Any violation is printed loudly.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import itertools
 import random
 

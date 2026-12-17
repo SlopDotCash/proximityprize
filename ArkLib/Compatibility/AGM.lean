@@ -2,7 +2,7 @@
 Copyright (c) 2025-2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import ArkLib.AGM.Basic
+import Mathlib.GroupTheory.SpecificGroups.Cyclic
 import CompPoly.Data.Classes.Serialize
 import VCVio.OracleComp.SimSemantics.Append
 import Mathlib.Data.DFinsupp.Defs
@@ -13,7 +13,7 @@ import Mathlib.Data.DFinsupp.Defs
 Source provenance: ArkLib/AGM/Basic.lean and RepresentationLemmas.lean at
 883e99d61e51264327b5fee859732d047f7d7038. All original list/truncation proofs and the
 completed Option-returning interpreter remain in this explicit compatibility namespace.
-The canonical finite-index representation stays defined only by ArkLib.AGM.Basic.
+The finite-index bridge to VCVio lives in ArkLib.Extensions.AGM.Basic.
 -/
 
 /-
@@ -27,8 +27,8 @@ Authors: Quang Dao
 
 This compatibility module retains the downstream list-power certificates and experimental
 handle-based interpreter developed alongside Jaeger and Mohan [JM24] and Lipmaa, Parisella,
-and Siim [LPS24]. The list format permits truncated and overlong exponent lists; the canonical
-`AGM.GroupRepresentation` instead assigns exactly one exponent to each finite basis index.
+and Siim [LPS24]. The list format permits truncated and overlong exponent lists; VCVio
+records a coefficient for each index in `GroupModel.AlgebraicPoint`.
 The interpreter is preserved as executable research infrastructure, without claiming a security
 reduction or equivalence to the canonical representation model. In the AGM, adversaries are modeled as algebraic: any group element
 output by the adversary must be accompanied by an explicit representation (a vector of
@@ -421,8 +421,9 @@ variable {ι : Type} [DecidableEq ι] {G : Type} [Group G] {p : ℕ}
 /-- Implementation of the group operation oracle, which changes some underlying table of group
   elements, using the group operation `op`. If the indices `i` and `j` does not contain group
   elements yet, the oracle will fail. -/
-def implGroupOpOracle : QueryImpl (GroupOpOracle ι) (StateT (GroupValTable ι G) Option) :=
-  fun | ⟨i, j, k⟩ => fun table =>
+def implGroupOpOracle : QueryImpl (GroupOpOracle ι) (StateT (GroupValTable ι G) Option) where
+  toFun
+  | ⟨i, j, k⟩ => fun table =>
     match table i, table j with
     | some g₁, some g₂ => some ((), table.update k (some (g₁ * g₂)))
     | _, _ => none
@@ -430,8 +431,9 @@ def implGroupOpOracle : QueryImpl (GroupOpOracle ι) (StateT (GroupValTable ι G
 /-- Implementation of the group exponent oracle, which computes the group element at the index `i`
   raised to the power `a`, storing the result at index `j`. This will fail if the index `i` does
   not contain a group element yet. -/
-def implGroupExpOracle : QueryImpl (GroupExpOracle ι p) (StateT (GroupValTable ι G) Option) :=
-  fun | ⟨i, a, j⟩ => fun table =>
+def implGroupExpOracle : QueryImpl (GroupExpOracle ι p) (StateT (GroupValTable ι G) Option) where
+  toFun
+  | ⟨i, a, j⟩ => fun table =>
     match table i with
     | some g => some ((), table.update j (some (g ^ a.val)))
     | none => none
@@ -439,8 +441,9 @@ def implGroupExpOracle : QueryImpl (GroupExpOracle ι p) (StateT (GroupValTable 
 /-- Implementation of the group equality oracle, which checks if the group elements at the indices
   `i` and `j` are equal, and leave the table unchanged. -/
 def implGroupEqOracle [BEq G] :
-    QueryImpl (GroupEqOracle ι) (StateT (GroupValTable ι G) Option) :=
-  fun | ⟨i, j⟩ => fun table =>
+    QueryImpl (GroupEqOracle ι) (StateT (GroupValTable ι G) Option) where
+  toFun
+  | ⟨i, j⟩ => fun table =>
     match table i, table j with
     | some g₁, some g₂ => some (g₁ == g₂, table)
     | _, _ => none
@@ -451,8 +454,9 @@ variable {bitLength : ℕ}
   at the index `i`, leaving the table unchanged. This will fail if the index `i` does not contain
   a group element yet. -/
 def implGroupEncodeOracle [Serialize G (BitVec bitLength)] :
-    QueryImpl (GroupEncodeOracle ι bitLength) (StateT (GroupValTable ι G) Option) :=
-  fun | i => fun table =>
+    QueryImpl (GroupEncodeOracle ι bitLength) (StateT (GroupValTable ι G) Option) where
+  toFun
+  | i => fun table =>
     match table i with
     | some g => some (serialize g, table)
     | none => none
@@ -461,8 +465,9 @@ def implGroupEncodeOracle [Serialize G (BitVec bitLength)] :
   bit encoding into the table, if the bit encoding is valid. This will fail if the bit encoding
   is invalid. -/
 def implGroupDecodeOracle [DeserializeOption G (BitVec bitLength)] :
-    QueryImpl (GroupDecodeOracle ι bitLength) (StateT (GroupValTable ι G) Option) :=
-  fun | (b, i) => fun table =>
+    QueryImpl (GroupDecodeOracle ι bitLength) (StateT (GroupValTable ι G) Option) where
+  toFun
+  | (b, i) => fun table =>
     match DeserializeOption.deserialize b with
     | some g => some ((), table.update i (some g))
     | none => none
@@ -533,9 +538,9 @@ Authors: ArkLib Contributors
 /-!
 # Foundational lemmas on AGM group representations
 
-Companion lemmas to `ArkLib/AGM/Basic.lean`'s `ListRepresentation` (the algebraic-adversary
+Companion lemmas to `ListRepresentation` (the algebraic-adversary
 representation: a target group element together with an exponent vector over a basis of
-previously-seen elements).  `Basic.lean` proves *soundness* (`target_mem_closure`: a represented
+previously-seen elements).  `ListRepresentation` has *soundness* (`target_mem_closure`: a represented
 target lies in the subgroup generated by the basis) and *functoriality* (`map`: a group hom
 transports a representation, preserving exponents).  This file adds the matching structural facts:
 

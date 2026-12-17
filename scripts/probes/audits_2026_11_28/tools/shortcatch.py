@@ -54,8 +54,23 @@ open Lean Elab Tactic Meta in
       g.admit
 '''
 
+# Refuse a destination that is the source itself (the debug copy
+# would overwrite the tracked file), extra arguments, and a source
+# with no import line to anchor the header to (max() tracebacked).
+if len(sys.argv) != 3:
+    sys.exit("usage: shortcatch.py SRC DST")
 src, dst = sys.argv[1], sys.argv[2]
-lines = open(src).read().split('\n')
+import os
+if os.path.realpath(src) == os.path.realpath(dst):
+    sys.exit(f"DST must differ from SRC, refusing to overwrite {src}")
+if os.path.lexists(dst) and (
+        os.path.islink(dst) or not os.path.isfile(dst) or os.stat(dst).st_nlink > 1):
+    sys.exit(f"DST must be an unlinked regular file: {dst}")
+try:
+    with open(src, encoding="utf-8") as source:
+        lines = source.read().split('\n')
+except (OSError, UnicodeError) as error:
+    sys.exit(f"cannot read SRC {src}: {error}")
 TOP = re.compile(r'^(theorem|lemma|private|protected|def|noncomputable|abbrev|instance|structure|'
                  r'class|end|section|namespace|open|variable|set_option|#print|/--|/-!|@\[|example|'
                  r'omit|include|attribute|universe|local|scoped|termination_by|decreasing_by)')
@@ -63,7 +78,10 @@ DECL = re.compile(r'^(private |protected )?(theorem|lemma) ')
 out = []
 i, n = 0, len(lines)
 # insert `import Lean` and header after the import block
-last_import = max(idx for idx, l in enumerate(lines) if l.startswith('import '))
+import_lines = [idx for idx, l in enumerate(lines) if l.startswith('import ')]
+if not import_lines:
+    sys.exit(f"SRC has no import line to anchor the debug header to: {src}")
+last_import = max(import_lines)
 wrapped = 0
 while i < n:
     ln = lines[i]
@@ -105,5 +123,8 @@ while i < n:
     i += 1
 out.append('')
 out.append('example : (1 : Nat) = 2 := rfl -- DELIBERATE_DEBUG_ERROR')
-open(dst, 'w').write('\n'.join(out))
+try:
+    open(dst, 'w').write('\n'.join(out))
+except OSError as error:
+    sys.exit(f"cannot write DST {dst}: {error}")
 print('wrote', dst, 'wrapped', wrapped)

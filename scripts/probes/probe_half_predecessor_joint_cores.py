@@ -24,6 +24,12 @@ multiple-core architecture over this field/domain and anchor orbit.
 
 from __future__ import annotations
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 import itertools
 import random
 from dataclasses import dataclass

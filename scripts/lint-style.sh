@@ -66,6 +66,9 @@ raw = subprocess.check_output(["git", "ls-files", "-z", "--", "ArkLib/*.lean"])
 paths = [path for path in raw.split(b"\0") if path]
 selected = sorted(path for path in set(paths) - canonical
                   if not path.startswith(b"ArkLib/Tests/"))
+# BSD xargs can skip its command entirely on an empty input.
+if not selected:
+    sys.exit("No classic Lean sources selected for style checking")
 sys.stdout.buffer.write(b"".join(path + b"\0" for path in selected))
 PYTHON
 

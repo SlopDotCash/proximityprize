@@ -100,7 +100,7 @@ def replayChallenges : (count : ℕ) →
 
 /-- Replay verifier coins in order; the correspondence theorem supplies enough coins. -/
 def challengeReplay : QueryImpl (Unit →ₒ F) (StateT (List F) Id) :=
-  fun _ => fun coins => (coins.headD 0, coins.tail)
+  ⟨fun _ => fun coins => (coins.headD 0, coins.tail)⟩
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Native aborting execution and fixed-round evaluation have identical closed outputs

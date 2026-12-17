@@ -221,7 +221,8 @@ class WebNavigationTests(unittest.TestCase):
             original = "<html><head></head><body>outside</body></html>"
             outside.write_text(original)
             (site / "docs/linked.html").symlink_to(outside)
-            NAV.inject_nav(str(site), str(site))
+            with self.assertRaisesRegex(RuntimeError, "Refusing symlinked page"):
+                NAV.inject_nav(str(site), str(site))
             self.assertEqual(outside.read_text(), original)
 
     def test_revert_navigation_does_not_rewrite_symlinked_html(self):
@@ -231,8 +232,29 @@ class WebNavigationTests(unittest.TestCase):
             original = '<div id="arklib-global-nav"><div>nav</div></div>outside'
             outside.write_text(original)
             (site / "docs/linked.html").symlink_to(outside)
-            REVERT.revert_nav(str(site))
+            with self.assertRaisesRegex(RuntimeError, "Refusing symlinked page"):
+                REVERT.revert_nav(str(site))
             self.assertEqual(outside.read_text(), original)
+
+    def test_public_helpers_refuse_symlinked_roots_before_walking(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site = self.fixture(directory)
+            link = site.parent / "linked"
+            link.symlink_to(site, target_is_directory=True)
+            page = site / "docs" / "index.html"
+            for suffix in ("", "/", "/."):
+                target = str(link) + suffix
+                with self.subTest(target=target):
+                    original = "<html><head></head><body>outside</body></html>"
+                    page.write_text(original)
+                    with self.assertRaisesRegex(RuntimeError, "symlinked directory"):
+                        NAV.inject_nav(target, target)
+                    self.assertEqual(page.read_text(), original)
+                    original = '<div id="arklib-global-nav">nav</div>outside'
+                    page.write_text(original)
+                    with self.assertRaisesRegex(RuntimeError, "symlinked directory"):
+                        REVERT.revert_nav(target)
+                    self.assertEqual(page.read_text(), original)
 
     def test_revert_removes_every_nav_block(self):
         # The CSS-link removal is global, so removing only the first nav

@@ -4,6 +4,11 @@ As a quadratic in y over F_p(x): F = a(x) y^2 + b(x) y + c(x); reducible over th
 iff disc = b^2 - 4ac is a constant times a square in F_p-bar[x], i.e. all root multiplicities even.
 We test via gcd(disc, disc') degree (squarefree part) over a large prime p = 1 mod 16.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from pencil_lib import gen_mu, locator_p
 p = 1000000033  # prime, = 1 mod 16
 N = 16

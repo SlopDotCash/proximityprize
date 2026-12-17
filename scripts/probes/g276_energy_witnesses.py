@@ -10,6 +10,12 @@ The slack ratio (E_W*E_R)/signed^2 is the exact-integer certificate that the sig
 gate is a vanishing fraction of the geometric-mean pointwise (Weil-controllable) energy.
 """
 from __future__ import annotations
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 from math import comb
 import numpy as np
 

@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Integer tests of odd projections and binary and quaternary Paley supports."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations, product
 from math import comb
 

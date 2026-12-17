@@ -149,7 +149,7 @@ theorem totalDegree_vandermondeDiff_le {n : ℕ} :
     (vandermondeDiff R n).totalDegree ≤ n * (n - 1) / 2 := by
   classical
   rw [vandermondeDiff]
-  refine le_trans (totalDegree_finset_prod _ _) ?_
+  refine le_trans (totalDegree_finsetProd _ _) ?_
   have hbound : ∀ p ∈ Finset.univ.filter (fun p : Fin n × Fin n => p.1 < p.2),
       (MvPolynomial.X (R := R) p.1 - MvPolynomial.X p.2).totalDegree ≤ 1 := by
     intro p _

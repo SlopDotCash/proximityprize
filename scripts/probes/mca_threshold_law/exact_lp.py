@@ -4,6 +4,12 @@ maximize c.x  subject to  A_ub x <= b_ub,  A_eq x = b_eq,  x >= 0.
 Returns (status, value, x) with status in {'optimal','infeasible','unbounded'}.
 Sizes used here are tiny (< 200 variables, < 60 rows), so exact arithmetic is fine.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: exact_lp.py")
+
 from fractions import Fraction as Fr
 
 

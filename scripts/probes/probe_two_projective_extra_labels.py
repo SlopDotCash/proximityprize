@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Reconstruct the two full heads and two extra directions on a small smooth domain."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from math import comb, prod
 
 from probe_mu16_quintic_fibers import multiply, norm, subtract, vanisher

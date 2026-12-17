@@ -1,5 +1,11 @@
 """Reproduce filtered-incidence.md with Python 3 and a C++17 compiler."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: filtered_incidence.py")
+
+
 from fractions import Fraction
 from functools import lru_cache
 from math import ceil, comb, factorial, isqrt

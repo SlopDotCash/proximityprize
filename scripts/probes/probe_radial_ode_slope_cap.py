@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Check the ordinary radial slope cap using independent truncated implicit equations."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from math import comb, factorial
 
 from probe_quarter_coset_lists import require

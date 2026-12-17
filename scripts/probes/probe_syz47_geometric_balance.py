@@ -50,6 +50,12 @@ iota>=2 = 0 in this sample -- consistent with the earlier reduced-replica
 check (3,606 configs, same verdict), now at ~20x the sample.  The interior
 still proves nothing by itself (exact iota=2 band witness: SYZ45 [D]).
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_syz47_geometric_balance.py")
+
 import random
 from itertools import combinations
 

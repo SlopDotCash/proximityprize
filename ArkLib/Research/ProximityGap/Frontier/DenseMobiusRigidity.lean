@@ -95,7 +95,7 @@ theorem rigid {n r : ℕ} (gap : 3*r+2<n)
     by_cases zero : R=0
     · simp [zero]
     have bound : (P-Q).natDegree≤n+r := (natDegree_sub_le P Q).trans (max_le degP degQ)
-    rw [rel,natDegree_mul mono.ne_zero zero,show W.natDegree=n from natDegree_X_pow_sub_C] at bound
+    rw [rel,natDegree_mul mono.ne_zero zero,show W.natDegree=n from natDegree_X_pow_sub_C α] at bound
     omega
   have eq (i : ℕ) (lo : r < i) (hi : i < n) : P.coeff i=Q.coeff i := by
     have e := congrArg (fun f : F[X] => f.coeff i) rel

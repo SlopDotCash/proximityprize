@@ -1,5 +1,11 @@
 """Exact Galois-transport set:  T(C) = intersection over i of J(E_i)  (Case I),
 and the char-0 vanishing pattern Z(E) = {i : E_i = 0 in Z[zeta]}, over all Case-I classes of a penc output."""
+
+import sys as _sys
+
+if len(_sys.argv) < 5 or (__name__ == "__main__" and len(_sys.argv) > 5):
+    _sys.exit("usage: tformula.py N D P FN")
+
 import sys
 from collections import Counter
 from common import *

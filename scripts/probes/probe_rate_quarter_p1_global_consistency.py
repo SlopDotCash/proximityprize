@@ -17,6 +17,11 @@ Facts checked:
        single-rider pencils -- the open residual.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import itertools
 import random
 

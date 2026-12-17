@@ -6,6 +6,12 @@ statements are compiled out by `python -O` / `-OO`, so a broken cell would
 otherwise print a wrong variance figure with exit 0.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
+
 
 def _require(condition, detail):
     """Fail closed in every optimization mode: bare `assert` is stripped by `python -O` / `-OO`."""

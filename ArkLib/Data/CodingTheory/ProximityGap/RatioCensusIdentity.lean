@@ -469,7 +469,7 @@ theorem lagrangeDual_sum_eq_zero (v : ι → F) {T : Finset ι} (hvT : Set.InjOn
     Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)
   have hI : (Lagrange.interpolate T v fun i => P.eval (v i)).coeff (T.card - 1)
       = ∑ i ∈ T, P.eval (v i) * lagrangeDual v T i := by
-    rw [Lagrange.interpolate_apply, Polynomial.finset_sum_coeff]
+    rw [Lagrange.interpolate_apply, Polynomial.finsetSum_coeff]
     refine Finset.sum_congr rfl fun i hi => ?_
     rw [Polynomial.coeff_C_mul]
     congr 1

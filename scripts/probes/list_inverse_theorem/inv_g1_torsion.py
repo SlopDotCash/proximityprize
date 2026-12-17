@@ -58,8 +58,13 @@ def factor_degrees(g):
     if len(f) > 1: degs.append((len(f)-1, 1))
     return degs
 if __name__ == "__main__":
-    fn, n, k, r = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
-    nrec = int(sys.argv[5]) if len(sys.argv) > 5 else 3
+    if not 5 <= len(sys.argv) <= 6:
+        sys.exit("usage: inv_g1_torsion.py file.jsonl n k r [records]")
+    try:
+        fn, n, k, r = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
+        nrec = int(sys.argv[5]) if len(sys.argv) > 5 else 3
+    except ValueError:
+        sys.exit("usage: inv_g1_torsion.py file.jsonl n k r [records]")
     C = Census(n, k)
     recs = [json.loads(l) for l in open(fn)]
     for rec in recs[:nrec]:

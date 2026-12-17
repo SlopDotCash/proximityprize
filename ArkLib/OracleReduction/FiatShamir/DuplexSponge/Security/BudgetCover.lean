@@ -6,6 +6,8 @@ Authors: ArkLib Contributors
 
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.KeyLemmaFoundations
 
+open LegacyDuplex
+
 /-!
 # Budget recombination for predicate-targeted query bounds (CO25 Lemma 5.8, step 3)
 

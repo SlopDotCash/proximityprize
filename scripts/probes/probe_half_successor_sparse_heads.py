@@ -1,4 +1,10 @@
 """Verify full-size sparsity bounds and the dyadic moment count over finite fields."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations, product
 from math import comb, prod
 from random import Random

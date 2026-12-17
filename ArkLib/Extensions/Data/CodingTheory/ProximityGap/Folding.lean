@@ -194,19 +194,18 @@ private lemma indicated_polynomial_comp_x_k_natDegree
   · simp only [indicatedPolynomial,
       Polynomial.eval_map, eval₂_finsetSum,
       eval₂_mul, eval₂_C, coe_compRingHom]
-    exact natDegree_sum_lt_of_forall_lt
-      (inst := instNeZeroNatHMul (hm := card_ne_zero hs')) _ _ <|
-      fun i hi ↦ lt_of_le_of_lt natDegree_mul_le <| by
-      simp only [natDegree_comp, natDegree_pow, natDegree_X, mul_one, eval₂_map,
-        eval₂, RingHom.coe_comp, coe_compRingHom, comp_apply, C_comp, foldWordAux_poly_sum]
-      have h_ind :=
-        Nat.le_sub_one_of_lt (singleton_indicator_natDegree_lt_of_mem hi)
-      exact lt_of_le_of_lt
-        (Nat.add_le_add_right (Nat.mul_le_mul_right _ h_ind) _) <|
-          lt_of_lt_of_le
-            (Nat.add_lt_add_left foldWordAux_natDegree _) <| by
-            rw [Nat.mul_comm, ←Nat.mul_add_one]
-            grind +ring
+    refine natDegree_sum_lt_of_forall_lt
+      (inst := instNeZeroNatHMul (hm := card_ne_zero hs')) _ _ ?_
+    intro i hi
+    refine lt_of_le_of_lt natDegree_mul_le ?_
+    rw [natDegree_comp, natDegree_X_pow, eval₂_map]
+    simp only [eval₂, RingHom.coe_comp, coe_compRingHom, comp_apply, C_comp,
+      foldWordAux_poly_sum]
+    have h_ind := singleton_indicator_natDegree_lt_of_mem hi
+    have hfold := foldWordAux_natDegree (domain := domain) (f := f) (k := k) (x := i)
+    exact lt_of_lt_of_le (Nat.add_lt_add_left hfold _) <| by
+      rw [Nat.mul_comm, ← Nat.mul_add_one]
+      exact Nat.mul_le_mul_left _ h_ind
   · have h_card : #s' = 1 := by grind
     aesop
       (add unsafe [(by rw [Polynomial.eval_map, Polynomial.eval₂_map, eval₂])])
@@ -267,7 +266,6 @@ private lemma contradictory_hamming_dist_formula {s : Finset F}
           by_contra contra
           obtain ⟨c, hc⟩ : ∃ c, c ∈ a := by
             aesop
-              (add simp [le_eq_subset])
               (add safe (by grind))
           specialize (ha₁ hc)
           specialize (ha₂ hc)
@@ -360,7 +358,7 @@ private lemma correlated_agreement_implies_contradictory_hamm_dist
 )
       rintro ⟨a₁, a₂⟩ ha
       simp_all only [product_eq_sprod, coe_filter, mem_product, mem_univ, mem_preimage, true_and,
-        Set.mem_setOf_eq]
+        Set.mem_ofPred_eq]
       rcases ha with ⟨h_a_s, h_eq⟩
       rw [eval_comp_x_pow_map_eq, h_eq]
       by_cases h_s'_s : s' = s
@@ -501,7 +499,7 @@ theorem folding_preserves_distance
           (add safe [(by rw [folded_sqrtRate_eq])])
           (add safe [(by grind)])
           (add safe (by norm_cast at *))
-    letI : NeZero (d / 2 ^ k) := ⟨by rw [Nat.div_ne_zero_iff]; omega⟩
+    let _ : NeZero (d / 2 ^ k) := ⟨by rw [Nat.div_ne_zero_iff]; omega⟩
     let : SampleableType F := SampleableType.ofFintype F
     have correlated_agreement :=
       correlatedAgreement_affine_curves
@@ -602,7 +600,7 @@ theorem folding_preserves_distance
           apply le_trans (b := 2 ^ k * ↑↑(#S))
           · rw [mul_assoc,
                 ENNReal.mul_le_mul_iff_right (by simp) (by simp)]
-            have h_card := ENNReal.coe_le_coe_of_le h_card
+            have h_card := ENNReal.coe_le_coe.mpr h_card
             exact (swap le_trans h_card) (by norm_cast)
           · norm_cast
         · rw [mul_comm,

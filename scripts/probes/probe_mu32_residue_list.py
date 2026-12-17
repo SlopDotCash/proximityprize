@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Check the numerical inputs of the residue-degree transfer, its high-extension census, and a quarter-rate witness at characteristic 277."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from math import isqrt
 
 from probe_mu32_four_cubics import ZERO, multiply, root, subtract, value

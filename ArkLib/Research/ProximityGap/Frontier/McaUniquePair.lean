@@ -259,6 +259,7 @@ theorem highRoom :
     (h+1)*(b+1)*(m*a) + d*sq - ((h+1)*d + m*a)*choose2 := by
   decide
 
+set_option maxRecDepth 4096 in
 /-- Bound the exponential weights at both ends without computing
 any rational power with an exponent of order a billion. -/
 theorem limits (j t : ℕ) (big : 16779667 ≤ j) :

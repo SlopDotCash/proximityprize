@@ -34,6 +34,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import random
 from pathlib import Path
 
@@ -41,8 +42,12 @@ import numpy as np
 
 
 # The sampler materializes all q^k codewords; cap the codebook so a valid
-# prime field cannot request an unbounded allocation.
+# prime field cannot request an unbounded allocation. The allocation is
+# q^k by n int64 entries, so the entry count needs its own cap: bounding
+# q^k alone still admits q = n = 131071, k = 1 (131071 codewords, under
+# the codeword cap, but a 131071 x 131071 array of ~137 GB).
 MAX_CODEWORDS = 1 << 18
+MAX_CODEBOOK_ENTRIES = 1 << 25
 
 
 def validate_parameters(q: int, n: int, k: int, pairs_per_family: int | None = None) -> None:
@@ -51,6 +56,9 @@ def validate_parameters(q: int, n: int, k: int, pairs_per_family: int | None = N
         raise ValueError("require 1 <= k <= n <= q for an injective RS evaluation domain")
     if k > 18 or q > MAX_CODEWORDS or q**k > MAX_CODEWORDS:
         raise ValueError(f"q^k codebook exceeds the sampler limit of {MAX_CODEWORDS} codewords")
+    if q**k * n > MAX_CODEBOOK_ENTRIES:
+        raise ValueError(
+            f"q^k by n codebook exceeds the sampler limit of {MAX_CODEBOOK_ENTRIES} entries")
     if q < 2 or any(q % divisor == 0 for divisor in range(2, math.isqrt(q) + 1)):
         raise ValueError("q must be prime; integer arithmetic modulo q is not an extension field")
     if pairs_per_family is not None and pairs_per_family <= 0:
@@ -178,7 +186,12 @@ def sample_pair(family: str, C: np.ndarray, q: int, n: int, radius: int, rng: ra
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
+    # Exact option spellings only: argparse otherwise accepts any
+    # unambiguous prefix, so a truncated --pairs or --o silently runs
+    # the sampler (and writes its report) instead of refusing the
+    # mistyped command line; a prefix can also change meaning or
+    # turn ambiguous when a later option is added.
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--q", type=int, default=101)
     ap.add_argument("--n", type=int, default=12)
     ap.add_argument("--k", type=int, default=2)
@@ -206,6 +219,33 @@ def main() -> int:
             "no sampling regime reaches radius 1 for these parameters; "
             "refusing to write an empty lower-bound report"
         )
+    # Refuse an unwritable --out before sampling: a directory (or a
+    # parent that is a file) tracebacked only after every regime had
+    # been sampled and printed, losing the report.
+    out_path = Path(args.out)
+    try:
+        ancestor = out_path.parent
+        while not ancestor.exists() and not ancestor.is_symlink():
+            if ancestor == ancestor.parent:
+                ap.error(f"--out parent cannot be reached: {args.out}")
+            ancestor = ancestor.parent
+        if not ancestor.is_dir():
+            ap.error(f"--out parent is not a directory: {args.out}")
+        if out_path.suffix.casefold() == ".lean":
+            # A Lean source is a regular, unlinked, writable file, so it
+            # passes every check below -- and the report write then
+            # overwrites the source with JSON. The sibling censuses
+            # (sorry_census.py, residual_census.py) refuse a .lean
+            # output for exactly this; refuse it before sampling.
+            ap.error(f"--out would overwrite a Lean source: {args.out}")
+        if out_path.is_symlink() or (out_path.exists() and (
+                not out_path.is_file() or out_path.stat().st_nlink > 1)):
+            ap.error(f"--out must be a regular file without aliases: {args.out}")
+        if not (os.access(out_path, os.W_OK) if out_path.exists()
+                else os.access(ancestor, os.W_OK | os.X_OK)):
+            ap.error(f"--out is not writable: {args.out}")
+    except (OSError, RuntimeError) as error:
+        ap.error(f"invalid --out {args.out}: {error}")
     rng = random.Random(args.seed)
     C = vandermonde_codewords(q, n, k)
     families = ["uniform", "near_code", "both_near", "aligned_error", "rank_one"]

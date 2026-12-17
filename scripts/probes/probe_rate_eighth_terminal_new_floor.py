@@ -1,5 +1,10 @@
 """Exact arithmetic for the rate-eighth second-prime safety bound."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 
 N = 2**30

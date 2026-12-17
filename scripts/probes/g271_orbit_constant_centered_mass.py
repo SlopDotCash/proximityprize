@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 # G271: the centered coordinate mass P(x) is constant on multiplicative quotient orbits.
 #
 # Companion probe for

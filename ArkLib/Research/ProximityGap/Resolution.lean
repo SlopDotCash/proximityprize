@@ -253,6 +253,7 @@ section ListSide
 variable {ι : Type} [Fintype ι] [Nonempty ι] [DecidableEq ι]
 variable {F : Type} [Field F] [Fintype F] [DecidableEq F]
 
+set_option maxRecDepth 4096 in
 /-- **No `ContinuousGrandListResolution` exists at the prize parameters.**
 
 At any prize rate `ρ = 1/2` (degree `k = ⌊n/2⌋ ≥ 1`), positive interleaving `m ≥ 1`, threshold

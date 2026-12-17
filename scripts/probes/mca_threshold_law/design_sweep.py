@@ -7,6 +7,18 @@ subsets when C(V,D+1) <= 10 and j <= 12, (ii) random subsets otherwise.
 """
 import itertools, random, sys
 from math import comb
+
+# Validate the budget before importing the LP machinery: a budget of 0
+# (or less) tried no design yet printed "done; number of beating
+# designs: 0" and exited 0, and extra arguments were silently dropped.
+if len(sys.argv) > 2:
+    sys.exit("usage: design_sweep.py [BUDGET]")
+try:
+    budget_designs = int(sys.argv[1]) if len(sys.argv) > 1 else 400
+except ValueError:
+    sys.exit(f"BUDGET must be an integer, got {sys.argv[1]!r}")
+if budget_designs <= 0:
+    sys.exit("BUDGET must be positive: a non-positive budget sweeps no designs")
 from design_search import design_sites
 from head_lp import lp_capacity, first_failure
 
@@ -33,7 +45,6 @@ def beats(M, D, verts, blocks, k, einc):
     return v is not None and v > B
 
 results = []
-budget_designs = int(sys.argv[1]) if len(sys.argv) > 1 else 400
 for c, einc in INC.items():
     k = n // c
     for M in (4, 8, 16):

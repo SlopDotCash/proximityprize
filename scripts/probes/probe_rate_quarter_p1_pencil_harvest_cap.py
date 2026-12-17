@@ -32,6 +32,11 @@ triples should be linearly IMPOSSIBLE except for degenerate geometries.  Section
 All exact (integer linear algebra mod q); all randomness seeded.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import numpy as np
 
 T_NUM = 592794966

@@ -10,18 +10,74 @@ if [ ! -d ArkLib ]; then
     exit 1
 fi
 
+# Only the read-only check follows links. Keep every resolved path inside
+# the checkout and scan each directory once, preserving the path the caller
+# sees under ArkLib. A bare find -L can escape the tree and BSD find can
+# silently accept a directory cycle.
+list_linked_sources() {
+    python3 - <<'PYTHON'
+import os
+import stat
+import sys
+from pathlib import Path
+
+root = Path.cwd()
+seen = set()
+
+
+def visit(path, ancestors):
+    target = path.resolve(strict=True)
+    if root not in target.parents:
+        raise ValueError(f"symlink leaves the repository: {path}")
+    mode = target.stat().st_mode
+    if stat.S_ISDIR(mode):
+        if target in ancestors:
+            raise ValueError(f"symlink directory cycle: {path}")
+        if target in seen:
+            return
+        seen.add(target)
+        parents = ancestors | {target}
+        for child in path.iterdir():
+            visit(child, parents)
+    elif stat.S_ISREG(mode) and path.name.endswith(".lean"):
+        sys.stdout.buffer.write(os.fsencode(path) + b"\0")
+
+
+try:
+    visit(Path("ArkLib"), set())
+except (OSError, RuntimeError, ValueError) as error:
+    sys.exit(f"Failed to enumerate symlinked Lean sources: {error}")
+PYTHON
+}
+
 # Materialize the file list and check find's status: feeding the loops
 # from a process substitution never checks it, so a find that fails
 # partway (an unreadable ArkLib subdirectory) would check a partial
 # list and could still pass. The caller removes the list file.
 list_lean_files() {
-    local list_file
+    local list_file path
     list_file="$(mktemp)" || return 1
-    if ! find ArkLib -type f -name '*.lean' -print0 > "$list_file"; then
+    if ! find ArkLib \( -type l -o \( -type f -name '*.lean' \) \) -print0 > "$list_file"; then
         echo "Failed to enumerate ArkLib/*.lean files; cannot check whitespace." >&2
         rm -f "$list_file"
         return 1
     fi
+    # Inspect the complete list before the first edit. Perl -pi would
+    # replace file symlinks and write through symlinked directories.
+    while IFS= read -r -d '' path; do
+        if [ -L "$path" ]; then
+            if [ "$is_inplace" -eq 1 ]; then
+                echo "Refusing to fix whitespace through a symlink: $path" >&2
+                rm -f "$list_file"
+                return 1
+            fi
+            if ! list_linked_sources > "$list_file"; then
+                rm -f "$list_file"
+                return 1
+            fi
+            break
+        fi
+    done < "$list_file"
     printf '%s\n' "$list_file"
 }
 

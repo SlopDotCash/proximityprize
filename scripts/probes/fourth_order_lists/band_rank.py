@@ -217,6 +217,8 @@ def small_control():
 
 
 if __name__ == '__main__':
+    if argv[1:] not in ([], ['--small']):
+        raise SystemExit('usage: band_rank.py [--small]')
     small_control()
     if '--small' not in argv:
         for p, q in zip(cross.PROFILES, cross.fourth.PROFILES, strict=True):

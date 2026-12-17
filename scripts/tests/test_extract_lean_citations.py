@@ -105,6 +105,18 @@ class ExtractLeanCitationsTest(unittest.TestCase):
         self.assertEqual(payload["files"], {})
         self.assertEqual(payload["keys"], {})
 
+    def test_masked_pass_does_not_depend_on_other_citations(self) -> None:
+        # The nested bracket inside the string literal breaks the raw
+        # bracket span, so the raw pass sees no citation here. Blanking
+        # the literal completes the span; gating the masked pass on raw
+        # citations dropped Smith2020 from this file while counting it
+        # in the same file with an unrelated [Jones2021] added.
+        payload = self._scan(
+            'def xs := [Smith2020, "[main]"]\n', ["Smith2020", "Jones2021"]
+        )
+        self.assertEqual(payload["files"], {"ArkLib/Foo.lean": ["Smith2020"]})
+        self.assertEqual(payload["keys"], {"Smith2020": ["ArkLib/Foo.lean"]})
+
     def test_known_key_is_still_extracted(self) -> None:
         payload = self._scan("/-- See [Smith2020]. -/\ndef xs : List Nat := []\n", ["Smith2020"])
         self.assertEqual(payload["files"], {"ArkLib/Foo.lean": ["Smith2020"]})

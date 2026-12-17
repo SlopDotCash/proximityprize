@@ -8,6 +8,12 @@ Conventions (match grand-challenge-theory.md section 2):
   * a list member at agreement k + r is a minimal error set T, |T| <= e = N - r, with
     Phi(X^j Z_T) = 0 for 0 <= j <= N - 1 - |T|.
 All arithmetic is exact modulo p (Python ints)."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: pgtools.py")
+
 from itertools import combinations
 import random
 

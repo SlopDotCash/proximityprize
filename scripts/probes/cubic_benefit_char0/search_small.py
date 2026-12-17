@@ -20,6 +20,12 @@ twice the Hadamard bound).
 Output: for each exact reduced degree m', the maximum r over characteristic-0 configurations
 and the list of extremal configurations up to symmetry.
 """
+
+import sys as _sys
+
+if __name__ == "__main__" and (len(_sys.argv) != 2):
+    _sys.exit("usage: search_small.py N")
+
 import sys, itertools, json, time
 from cb_lib import *
 

@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Verify exact integer witnesses and polynomial inequalities for CarbonListWeightedCubicDeficit."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 from fractions import Fraction
 from math import isqrt
 

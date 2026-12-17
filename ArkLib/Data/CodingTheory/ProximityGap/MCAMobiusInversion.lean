@@ -111,7 +111,7 @@ theorem reversalTwist_eval (k : ℕ) (P : F[X]) (hP : P.degree < k)
   · subst hP0
     simp [reversalTwist]
   have hPdeg : P.natDegree < k := (natDegree_lt_iff_degree_lt hP0).mpr hP
-  rw [reversalTwist, eval_finset_sum, eval_eq_sum_range' hPdeg, Finset.mul_sum]
+  rw [reversalTwist, eval_finsetSum, eval_eq_sum_range' hPdeg, Finset.mul_sum]
   refine Finset.sum_congr rfl fun j hj => ?_
   have hjk : j ≤ k - 1 := by
     have := Finset.mem_range.mp hj
@@ -330,7 +330,7 @@ theorem reversalTwist_reversalTwist (k : ℕ) (hk : 1 ≤ k) (P : F[X])
   have hcoeff : ∀ (Q : F[X]) (j : ℕ), j < k → (reversalTwist k Q).coeff j
       = (-1) ^ (k - 1 - j) * Q.coeff (k - 1 - j) := by
     intro Q j hj
-    rw [reversalTwist, finset_sum_coeff]
+    rw [reversalTwist, finsetSum_coeff]
     rw [Finset.sum_eq_single (k - 1 - j)]
     · rw [coeff_C_mul, coeff_X_pow, if_pos (by omega), mul_one]
     · intro b hb hbne
@@ -342,7 +342,7 @@ theorem reversalTwist_reversalTwist (k : ℕ) (hk : 1 ≤ k) (P : F[X])
   by_cases hj : j < k
   · rw [hcoeff _ j hj, hcoeff P (k - 1 - j) (by omega)]
     have hjj : k - 1 - (k - 1 - j) = j := by omega
-    rw [hjj, coeff_smul, smul_eq_mul, ← mul_assoc, ← pow_add]
+    rw [hjj, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul, ← mul_assoc, ← pow_add]
     congr 2
     omega
   · have h1 : (reversalTwist k (reversalTwist k P)).coeff j = 0 := by
@@ -352,7 +352,7 @@ theorem reversalTwist_reversalTwist (k : ℕ) (hk : 1 ≤ k) (P : F[X])
     have h2 : P.coeff j = 0 := by
       refine coeff_eq_zero_of_degree_lt (lt_of_lt_of_le hP ?_)
       exact_mod_cast (by omega : k ≤ j)
-    rw [h1, coeff_smul, h2, smul_zero]
+    rw [h1, AddMonoidAlgebra.coeff_smul_apply, h2, smul_zero]
 
 /-! ## T-fixed codewords ⟺ palindromes (the quotient-census bridge) -/
 

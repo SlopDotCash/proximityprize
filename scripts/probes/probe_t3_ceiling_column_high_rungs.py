@@ -55,6 +55,12 @@ the open PR #351; nothing here modifies a theorem, definition, ``DISPROOF_LOG`` 
 file or toolchain.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_t3_ceiling_column_high_rungs.py")
+
+
 import hashlib
 import time
 from math import gcd, isqrt

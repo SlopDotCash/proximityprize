@@ -13,14 +13,14 @@ from lean_lexer import NAME
 # a report can be indented; requiring single spaces let a wrapped report
 # naming an unapproved axiom pass the audit entirely.
 SORRY_WARNING = re.compile(
-    r"(?m)^(?:[^\n]*:\d+:\d+:\s*)?warning:\s*declaration\s+uses\s+[`'\"]sorry[`'\"]"
+    r"(?m)^(?:[^\n]*:\d+:\d+:\s*|[ \t]*)?warning:\s*declaration\s+uses\s+[`'\"]sorry[`'\"]"
 )
 # Lean wraps long reports: the break can fall after the declaration name,
 # inside `depends on axioms:`, or before the `[`.  Requiring the whole
 # `'name' depends on axioms: [` on one line made a wrapped report invisible
 # to the audit, unapproved axioms included.
 AXIOM_REPORT_START = re.compile(
-    r"(?m)^(?:[^\n]*:\d+:\d+:\s*(?:info:\s*)?|[ \t]*)?"
+    r"(?m)^(?:[^\n]*:\d+:\d+:\s*(?:info:\s*)?|info:[ \t]*|[ \t]*)?"
     r"'(?:«[^»]*»|[^\n']|'(?!\s+depends\s+on\s+axioms\s*:))+'"
     r"\s+depends\s+on\s+axioms\s*:\s*\["
 )
@@ -29,15 +29,41 @@ AXIOM_REPORT_SEPARATOR = re.compile(r"«[^»]*»|[,\]]")
 # Anything report-shaped that is not a well-formed `... axioms: [` opening
 # (missing colon or brackets, e.g. a truncated report) must fail closed
 # instead of matching nothing and passing unaudited.
+# The name alternatives mirror AXIOM_REPORT_START: without the prime
+# alternative, a malformed report for a declaration whose name ends in
+# a prime (`'foo'' depends on axioms [sorryAx]`) matched neither
+# pattern and passed unaudited.
 AXIOM_REPORT_LIKE = re.compile(
-    r"'(?:«[^»]*»|[^\n'])+' \s*depends\s+on\s+axioms(?!\s*:\s*\[)"
+    r"'(?:«[^»]*»|[^\n']|'(?!\s+depends\s+on\s+axioms\s*:))+'"
+    r"\s+depends\s+on\s+axioms(?!\s*:\s*\[)"
 )
 AXIOM_NAME = re.compile(NAME)
 STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+ANSI_RE = re.compile(
+    r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\\\)|[@-Z\\-_])")
 
 
-def main() -> int:
-    output = sys.stdin.read()
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    if args:
+        # No arguments are defined; the audit reads stdin only. Refuse a
+        # stray argument (e.g. a log filename) instead of silently
+        # auditing whatever stdin holds -- empty stdin would pass while
+        # the named output goes unchecked.
+        print("Usage: python3 scripts/check-iteration-output.py < output.log",
+              file=sys.stderr)
+        return 2
+    # Build output can carry non-UTF-8 bytes (a stray byte from compiler
+    # output); decoding stdin strictly crashed the audit with a
+    # UnicodeDecodeError traceback before it classified anything, so a
+    # sorry warning or unapproved axiom later in the same output went
+    # unreported. Decode leniently, like check-warning-log.py: the
+    # replacement character cannot hide a sorry warning or an axiom
+    # report (a corrupted axiom name simply fails as unapproved).
+    buffer = getattr(sys.stdin, "buffer", None)
+    output = (buffer.read().decode("utf-8", errors="replace")
+              if buffer is not None else sys.stdin.read())
+    output = ANSI_RE.sub("", output)
     residuals, manifest_errors = load_manifest(ALLOWLIST_PATH)
     if manifest_errors:
         print("\n".join(manifest_errors))

@@ -264,8 +264,23 @@ faithful: modulo `P` the type c/x, the type -x and non-degeneracy are detected e
 characteristic 0 (`B = ab - cd` vanishes mod a prime above `P` iff `ab = cd`; a -x type mod `P`
 forces genuinely antipodal pairs; two disjoint pairs never give a degenerate relation), and
 reduction can only add 2-cycles. So the char-0 statement follows for these `n`; it also holds over
-the specific `F_P` used. IL_3 for all `n` is **CONJECTURED** (it is the exterior-point analogue of
-Poonen-Rubinstein's interior concurrency bound for `6 not | n`).
+the specific `F_P` used. When this note was written IL_3 for all `n` was **CONJECTURED**.
+
+**Update 2026-12-17 (swarm lane 18): IL_3 is PROVED and kernel-checked for every `n = 2^nu` in
+characteristic 0** (`ArkLib/Research/ProximityGap/Frontier/_S16L18InvolutionLemmaThree.lean`,
+theorem `card_chords_le_three_charZero`, standard axioms only, no `native_decide`). Prior art: for
+points inside the circle the bound is the case `n = 2^nu` of B. Poonen and M. Rubinstein, *The
+number of intersection points made by the diagonals of a regular polygon*, SIAM J. Discrete Math.
+11 (1998) 135-156, arXiv:math/9508209 (at most three diagonals through an interior point other
+than the centre when `n` is even and `6 not | n`; the case `6 not | n` goes back to Bol and to
+Heineken and Harborth). The points outside the circle and the algebraic form over any field of
+characteristic 0 are what the Lean file adds. The step of Theorem R1 that uses IL_c ("an `R` of
+type other lies in at most `c` raw members") is kernel-checked there too, for `c = 3`, as
+`card_rawMembers_le_three` (any linear functional `Phi` on `F[X]`, characteristic 0). Consequently the `c = 3` column of Corollary R1
+below no longer depends on the range `n <= 256` of this computation; it still rests on the written
+proofs of Theorem R1 and Corollary R1, which are not formalised, and it is a characteristic-0
+statement about lists at agreement `k + 1` only. Exact bad primes for small `n` are in
+`docs/kb/swarm-2026-12-16/reports/lane-18.md`, Section 1.4.
 
 ### 3.2 From local to global: the level-set lemma
 

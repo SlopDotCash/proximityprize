@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Check projective directions, literal folded witnesses, and the P2 inequalities."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from math import prod
 from random import Random
 

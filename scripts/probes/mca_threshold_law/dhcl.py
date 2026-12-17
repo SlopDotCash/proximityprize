@@ -3,6 +3,12 @@ Each family value is an UPPER bound for e* given a construction (proved construc
 H1,H2,H3(ceil(2N/3)),P3,P4,T3,S4,Q4,T31,L6 at their admissible ratios); the conjecture is that
 the minimum is exact.  Returns (e or None for 'all radii safe', list of attaining families).
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: dhcl.py")
+
 from math import comb, isqrt
 
 def cdiv(a, b):

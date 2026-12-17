@@ -220,9 +220,9 @@ lemma OptionT.simulateQ_addLift_liftQuery
     (oa : OptionT (OracleComp oSpec) α) :
     simulateQ (impl + QueryImpl.liftTarget (StateT σ ProbComp) challengeQueryImpl)
       (simulateQ
-        (fun t ↦
+        ⟨fun t ↦
           (liftM (query t : OracleComp oSpec (oSpec.Range t)) :
-            OracleComp (oSpec + [pSpec.Challenge]ₒ) (oSpec.Range t))) oa) =
+            OracleComp (oSpec + [pSpec.Challenge]ₒ) (oSpec.Range t))⟩ oa) =
       (simulateQ impl oa : OptionT (StateT σ ProbComp) α) := by
   have hquery (t : oSpec.Domain) :
       (liftM (query t : OracleComp oSpec (oSpec.Range t)) :

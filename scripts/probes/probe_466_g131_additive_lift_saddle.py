@@ -11,6 +11,11 @@ the positive-root gap for small cells and the production-shaped window used
 in _G131AdditiveLiftSaddleNoGo.lean.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from math import log2, sqrt
 
 

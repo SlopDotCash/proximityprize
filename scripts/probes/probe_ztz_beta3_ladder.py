@@ -142,10 +142,24 @@ if __name__ == "__main__":
     # default: n = 512, 1024, 2048, 4096; 12 primes each
     targets = [(9, 12), (10, 12), (11, 12), (12, 12)]
     if len(sys.argv) > 1:
-        targets = [(int(sys.argv[i]), 12) for i in range(1, len(sys.argv))]
+        try:
+            exponents = [int(arg) for arg in sys.argv[1:]]
+        except ValueError:
+            raise SystemExit("usage: probe_ztz_beta3_ladder.py [K...]")
+        if len(set(exponents)) != len(exponents):
+            raise SystemExit("exponents must not repeat")
+        targets = [(k, 12) for k in exponents]
     for k, _count in targets:
         if k < 1:
             raise SystemExit(
                 f"exponent k must be positive (n = 2^k), got {k}")
+        if k > 25:
+            # The window [n^3, 2 n^3] reaches 2^(3k+1); at k >= 26 it
+            # leaves the range where the twelve-base Miller-Rabin in
+            # is_prime is proven exact, so emit() tracebacked with
+            # that ValueError instead of refusing the exponent.
+            raise SystemExit(
+                f"exponent k must be at most 25 (window below the exact "
+                f"Miller-Rabin limit), got {k}")
     for (k, count) in targets:
         emit(k, count)

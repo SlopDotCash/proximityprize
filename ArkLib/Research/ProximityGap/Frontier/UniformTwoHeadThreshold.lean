@@ -60,25 +60,25 @@ open scoped NNReal ENNReal
 /-- Lifting the exponent at `2`: for odd `x > 1` and even `m`, a power `2^ν` dividing `x^m - 1`
 forces `2^w ∣ x - 1` or `2^w ∣ x + 1` whenever `v₂(m) + w ≤ ν`. -/
 private theorem two_adic_even_lift {x m ν w : ℕ} (hx : 1 < x) (ho : ¬2 ∣ x) (hm : m ≠ 0)
-    (hev : Even m) (hd : 2 ^ ν ∣ x ^ m - 1) (hw : padicValNat 2 m + w ≤ ν) :
+    (hev : Even m) (hd : 2 ^ ν ∣ x ^ m - 1) (hw : multiplicity 2 m + w ≤ ν) :
     2 ^ w ∣ x - 1 ∨ 2 ^ w ∣ x + 1 := by
   have hn : x ^ m - 1 ≠ 0 := by
     have := Nat.one_lt_pow hm hx
     omega
-  have hbig := (Nat.pow_dvd_iff_le_padicValNat (by decide : 2 ≠ 1) hn).mp hd
-  have hLTE := padicValNat.pow_two_sub_one hx ho hm hev
+  have hbig := (Nat.pow_dvd_iff_le_multiplicity (by decide : 2 ≠ 1) hn).mp hd
+  have hLTE := Nat.multiplicity_pow_two_sub_one hx ho hm hev
   have hm1 : x - 1 ≠ 0 := by omega
   have hs1 : x + 1 ≠ 0 := by omega
-  have hlow : padicValNat 2 (x - 1) ≤ 1 ∨ padicValNat 2 (x + 1) ≤ 1 := by
+  have hlow : multiplicity 2 (x - 1) ≤ 1 ∨ multiplicity 2 (x + 1) ≤ 1 := by
     by_contra! h
-    have h1 := (Nat.pow_dvd_iff_le_padicValNat (by decide : 2 ≠ 1) hm1).mpr h.1
-    have h2 := (Nat.pow_dvd_iff_le_padicValNat (by decide : 2 ≠ 1) hs1).mpr h.2
+    have h1 := (Nat.pow_dvd_iff_le_multiplicity (by decide : 2 ≠ 1) hm1).mpr h.1
+    have h2 := (Nat.pow_dvd_iff_le_multiplicity (by decide : 2 ≠ 1) hs1).mpr h.2
     change 4 ∣ x - 1 at h1
     change 4 ∣ x + 1 at h2
     omega
   rcases hlow with h | h
-  · exact Or.inr ((Nat.pow_dvd_iff_le_padicValNat (by decide : 2 ≠ 1) hs1).mpr (by omega))
-  · exact Or.inl ((Nat.pow_dvd_iff_le_padicValNat (by decide : 2 ≠ 1) hm1).mpr (by omega))
+  · exact Or.inr ((Nat.pow_dvd_iff_le_multiplicity (by decide : 2 ≠ 1) hs1).mpr (by omega))
+  · exact Or.inl ((Nat.pow_dvd_iff_le_multiplicity (by decide : 2 ≠ 1) hm1).mpr (by omega))
 
 /-- For an odd exponent, `2^ν ∣ x^m - 1` already forces `2^ν ∣ x - 1`: the order of `x`
 modulo `2^ν` divides both `m` and `φ(2^ν) = 2^(ν-1)`. -/
@@ -142,9 +142,9 @@ theorem dyadic_characteristic {p e ν : ℕ} (hp : p.Prime) (he : 0 < e) (hν : 
   have he2' : e % 2 = 0 := Nat.even_iff.mp hev
   by_cases h4 : e % 4 = 2
   · -- `v₂(e) = 1`: `2^(ν-1)` divides `p ∓ 1`.
-    have hv : padicValNat 2 e ≤ 1 := by
+    have hv : multiplicity 2 e ≤ 1 := by
       by_contra! hh
-      have h := (Nat.pow_dvd_iff_le_padicValNat (by decide : 2 ≠ 1) (by omega : e ≠ 0)).mpr hh
+      have h := (Nat.pow_dvd_iff_le_multiplicity (by decide : 2 ≠ 1) (by omega : e ≠ 0)).mpr hh
       change 4 ∣ e at h
       omega
     have hlift := two_adic_even_lift (w := ν - 1) (by omega : 1 < p) ho (by omega : e ≠ 0) hev
@@ -192,9 +192,9 @@ theorem dyadic_characteristic {p e ν : ℕ} (hp : p.Prime) (he : 0 < e) (hν : 
       omega
   by_cases h8 : e % 8 = 4
   · -- `v₂(e) = 2`: `2^(ν-2)` divides `p ∓ 1`.
-    have hv : padicValNat 2 e ≤ 2 := by
+    have hv : multiplicity 2 e ≤ 2 := by
       by_contra! hh
-      have h := (Nat.pow_dvd_iff_le_padicValNat (by decide : 2 ≠ 1) (by omega : e ≠ 0)).mpr hh
+      have h := (Nat.pow_dvd_iff_le_multiplicity (by decide : 2 ≠ 1) (by omega : e ≠ 0)).mpr hh
       change 8 ∣ e at h
       omega
     have hlift := two_adic_even_lift (w := ν - 2) (by omega : 1 < p) ho (by omega : e ≠ 0) hev
@@ -254,10 +254,10 @@ theorem dyadic_characteristic {p e ν : ℕ} (hp : p.Prime) (he : 0 < e) (hν : 
     have hdx : 2 ^ ν ∣ (p ^ f) ^ 8 - 1 := by
       rw [← pow_mul, mul_comm f 8]
       exact hd
-    have hv8 : padicValNat 2 8 ≤ 3 := by
+    have hv8 : multiplicity 2 8 ≤ 3 := by
       by_contra! hh
       exact (by decide : ¬2 ^ 4 ∣ 8)
-        ((Nat.pow_dvd_iff_le_padicValNat (by decide) (by decide)).mpr hh)
+        ((Nat.pow_dvd_iff_le_multiplicity (by decide) (by decide)).mpr hh)
     have hlift := two_adic_even_lift (w := ν - 3) hx1 hxo (by decide : (8 : ℕ) ≠ 0)
       ⟨4, rfl⟩ hdx (by omega)
     have hlo : 2 ^ (ν - 4) ≤ p ^ f := by

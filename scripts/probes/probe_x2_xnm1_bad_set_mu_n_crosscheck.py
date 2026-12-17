@@ -34,6 +34,12 @@ census on smooth domains ``mu_n``, ``n = 2^k``, finite fields only -- no ``t >= 
 global maximum, no production regime, no ``delta*``, no prize statement.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_x2_xnm1_bad_set_mu_n_crosscheck.py")
+
+
 import time
 from itertools import combinations
 from math import gcd, isqrt

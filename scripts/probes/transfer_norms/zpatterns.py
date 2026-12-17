@@ -1,4 +1,10 @@
 """Describe the classes with characteristic-0 vanishing pattern Z = {1,3,5} and Z = {3} at (32, 6, 97)."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: zpatterns.py")
+
 from collections import Counter
 from common import *
 from invariants import pencil_coeffs, ram_inf, ram_0, is_pencil_p

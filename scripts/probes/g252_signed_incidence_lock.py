@@ -20,6 +20,12 @@ the phase-lock strength -> 0 with m, the free coupling is intrinsic and the
 fixed-row route via joint placement is a NO-GO, corroborating G251 at the level
 of the true signed weight.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 import numpy as np, cmath, math
 from math import comb
 

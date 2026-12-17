@@ -1,5 +1,15 @@
 #!/usr/bin/env python3
 """Exact allocation for two mixed-Hasse surfaces with shared residual degrees."""
+
+import argparse as _argparse
+
+if __name__ == "__main__":
+    _argparse.ArgumentParser(
+        allow_abbrev=False,
+        description="Exact allocation for two mixed-Hasse surfaces with shared residual degrees.",
+        epilog="Run without arguments.",
+    ).parse_args()
+
 from dataclasses import dataclass
 from math import comb
 

@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Independently verify the retained five-clique finite certificate."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import json,itertools,math
 from pathlib import Path
 d=json.loads(Path(__file__).with_name('probe-retention-rate-quarter-witnesses-2026-09-06.json').read_text())['five_clique'];p=d['field'];assert all(p%i for i in range(2,math.isqrt(p)+1))

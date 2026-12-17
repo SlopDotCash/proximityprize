@@ -5,6 +5,12 @@ factors y = c x, x y = c (c in mu_N); otherwise irreducible, then genus from the
 Delta = f1^2 - 4 f0 f2 (double cover of P^1_x) and |S| (places with x or y in {0, inf}).
 Usage: python3 tpc_saturated22_classify.py N p
 """
+
+import sys as _sys
+
+if __name__ == "__main__" and (len(_sys.argv) != 3):
+    _sys.exit("usage: tpc_saturated22_classify.py N P")
+
 import sys
 from collections import Counter
 sys.path.insert(0, __import__('os').path.dirname(__file__))

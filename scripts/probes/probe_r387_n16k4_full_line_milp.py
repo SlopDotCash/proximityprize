@@ -18,12 +18,10 @@ witnesses and testing the nonjoint clause.
 """
 
 from argparse import ArgumentParser
+from math import isfinite
 import importlib.util
 from pathlib import Path
 
-import numpy as np
-from scipy.optimize import Bounds, LinearConstraint, milp
-from scipy.sparse import lil_matrix
 
 
 P = 17
@@ -44,6 +42,8 @@ def load_checker():
 
 class Layout:
     def __init__(self):
+        import numpy as np
+
         cursor = 0
         self.u0 = np.arange(cursor, cursor + N); cursor += N
         self.u1 = np.arange(cursor, cursor + N); cursor += N
@@ -55,6 +55,8 @@ class Layout:
 
 def normalized_monomial_direction(exponent, domain):
     """x^exponent modulo the unique cubic matching its first four values."""
+    import numpy as np
+
     checker = load_checker()
     values = np.asarray([pow(x, exponent, P) for x in domain], dtype=np.int64)
     vand = np.asarray([[pow(domain[i], j, P) for j in range(K)]
@@ -69,6 +71,10 @@ def normalized_monomial_direction(exponent, domain):
 
 def build_problem(pivot=None, time_limit=None, random_seed=20260723,
                   fixed_direction=None):
+    import numpy as np
+    from scipy.optimize import Bounds, LinearConstraint
+    from scipy.sparse import lil_matrix
+
     checker = load_checker()
     domain, vand = checker.domain_and_vandermonde()
     vand = np.asarray(vand, dtype=np.int64)
@@ -124,7 +130,8 @@ def build_problem(pivot=None, time_limit=None, random_seed=20260723,
         matrix[row, layout.a[gamma]] = -1
         rhs[row] = -T
         row += 1
-    assert row == row_count
+    if row != row_count:
+        raise ArithmeticError("MILP constraint count changed")
 
     # A tiny deterministic objective breaks degeneracy without changing feasibility.
     rng = np.random.default_rng(random_seed + (pivot or 0))
@@ -140,9 +147,12 @@ def build_problem(pivot=None, time_limit=None, random_seed=20260723,
 
 
 def extract_and_check(solution, layout, domain, pivot):
+    import numpy as np
+
     checker = load_checker()
     rounded = np.rint(solution).astype(np.int64)
-    assert np.max(np.abs(solution - rounded)) < 1e-6
+    if not np.max(np.abs(solution - rounded)) < 1e-6:
+        raise ArithmeticError("MILP witness is not integral within tolerance")
     u0 = [int(x) % P for x in rounded[layout.u0]]
     u1 = [int(x) % P for x in rounded[layout.u1]]
     witnesses, maximal = checker.enumerate_witnesses(u0, u1, domain)
@@ -163,6 +173,8 @@ def extract_and_check(solution, layout, domain, pivot):
 
 
 def run(pivots, time_limit=None, monomial=None):
+    from scipy.optimize import milp
+
     summary = []
     checker = load_checker()
     domain, _ = checker.domain_and_vandermonde()
@@ -202,6 +214,19 @@ if __name__ == "__main__":
         [None] if args.monomial is not None else list(range(K, N)))
     if any(pivot is not None and (pivot < K or pivot >= N) for pivot in pivots):
         parser.error(f"pivot must lie in [{K},{N - 1}]")
+    if len(set(pivots)) != len(pivots):
+        parser.error("--pivot must not repeat a branch")
+    if args.pivot and args.monomial is not None:
+        parser.error("--pivot and --monomial are alternatives; choose one")
+    if args.time_limit is not None and not (isfinite(args.time_limit)
+                                            and args.time_limit > 0):
+        parser.error("--time-limit must be a positive finite number")
+    if args.monomial is not None and (args.monomial < 0
+                                      or args.monomial % N < K):
+        # x^e on mu_16 with e mod 16 in 0..3 is a cubic, so its
+        # normalized direction is zero: not a line direction at all.
+        parser.error("--monomial exponent must be non-negative with "
+                     "exponent mod 16 at least 4")
     outcome = run(pivots, args.time_limit, args.monomial)
     # 0: solver reports all requested branches infeasible; 1: checked witness; 2: unresolved.
     raise SystemExit(0 if outcome is True else 1 if outcome is False else 2)

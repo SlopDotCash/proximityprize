@@ -7,6 +7,8 @@ This shows only the main categories and their relationships.
 import os
 import json
 import argparse
+import stat
+import sys
 from collections import defaultdict
 
 
@@ -27,22 +29,78 @@ def category_of(module_id: str) -> str | None:
     is a module in category ``«Data.Science»``), so split on dots that are
     outside guillemets only.
     """
-    if not module_id.startswith('ArkLib.'):
+    # A quoted component with no dot or space is that component's plain
+    # name, for the root as for the category: «ArkLib».Data.Foo and
+    # ArkLib.«Data».Foo are both category Data, the same canonicalisation
+    # generate_dependency_graph applies to graph nodes. A dotted quoted
+    # category keeps its quotes, as below.
+    for prefix in ('ArkLib.', '«ArkLib».'):
+        if module_id.startswith(prefix):
+            rest = module_id[len(prefix):]
+            break
+    else:
         return None
-    rest = module_id[len('ArkLib.'):]
     if rest.startswith('«'):
         end = rest.find('»')
         if end == -1:
             return None
-        return rest[:end + 1]
+        # The quoted spelling must be the whole component: an empty
+        # ``«»`` names no category, and text glued after the closing
+        # guillemet (``ArkLib.«Data»Foo``) is not a module id at all.
+        # Counting either invented a phantom category node (labelled
+        # ``«»`` or ``Data``) with a module count in the DOT output,
+        # for a node the dependency generator never emitted.
+        if end == 1 or (end + 1 < len(rest) and rest[end + 1] != '.'):
+            return None
+        category = rest[:end + 1]
+        inner = category[1:-1]
+        if inner and '.' not in inner and not any(c.isspace() for c in inner):
+            return inner
+        return category
     category = rest.split('.', 1)[0]
-    return category or None
+    # A plain component cannot contain whitespace or guillemets; either
+    # means the id is malformed (``ArkLib.Data Foo.Bar``), not a
+    # category spelled with a space.
+    if not category or any(c.isspace() or c in '«»' for c in category):
+        return None
+    return category
 
 
 def generate_top_level_graph(json_file: str, output_file: str):
     """Generate a simplified top-level dependency graph."""
+    # A .lean output is a Lean source, not a DOT graph: it is a plain,
+    # unlinked regular file (or does not exist yet), so the same-as-input
+    # and non-regular checks below let open(..., 'w') replace it with DOT
+    # text. Refuse it -- by the given name and by its resolved target, so
+    # a differently named symlink to a .lean source is refused too --
+    # before anything is read or written.
+    if output_file.casefold().endswith('.lean') \
+            or os.path.realpath(output_file).casefold().endswith('.lean'):
+        raise ValueError(f"output {output_file!r} is a Lean source file")
     with open(json_file, 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        try:
+            data = json.load(f)
+        except RecursionError:
+            # A deeply nested graph raises RecursionError from the JSON
+            # decoder, not JSONDecodeError; main() catches OSError and
+            # ValueError only, so it crashed with a traceback instead of
+            # the clean malformed-graph error below.
+            raise ValueError(
+                f"malformed dependency graph: {json_file!r}") from None
+    # Validate the shape the loops below index directly, as the explorer
+    # does: a wrong-shape graph otherwise crashed with a KeyError/
+    # TypeError/AttributeError traceback instead of a clean error.
+    if not isinstance(data, dict) \
+            or not isinstance(data.get('nodes'), list) \
+            or not isinstance(data.get('edges'), list) \
+            or not all(isinstance(node, dict)
+                       and isinstance(node.get('id'), str)
+                       for node in data['nodes']) \
+            or not all(isinstance(edge, dict)
+                       and isinstance(edge.get('source'), str)
+                       and isinstance(edge.get('target'), str)
+                       for edge in data['edges']):
+        raise ValueError(f"malformed dependency graph: {json_file!r}")
 
     # Group modules by top-level category
     categories = defaultdict(set)
@@ -75,6 +133,29 @@ def generate_top_level_graph(json_file: str, output_file: str):
 
             if source_cat != target_cat:
                 top_level_graph[target_cat].add(source_cat)
+
+    # The output must not be the input under another name (same path, a
+    # symlink, or a hard link): writing the DOT graph there truncates the
+    # dependency graph JSON this generator and the explorer both read.
+    # A link to some other file is refused for the same reason: stat()
+    # follows a symlink to a regular single-link target (and reports a
+    # dangling link as missing), so the checks below let open(..., 'w')
+    # overwrite -- or silently create -- a file the caller never named,
+    # and a hard link writes through to the file's other name.
+    if os.path.islink(output_file):
+        raise ValueError(f"output {output_file!r} is a symbolic link")
+    try:
+        destination = os.stat(output_file)
+    except FileNotFoundError:
+        pass
+    else:
+        if not stat.S_ISREG(destination.st_mode):
+            raise ValueError(f"output {output_file!r} is not a regular file")
+        if destination.st_nlink > 1:
+            raise ValueError(f"output {output_file!r} is a hard link")
+        if os.path.samestat(os.stat(json_file), destination):
+            raise ValueError(
+                f"output {output_file!r} is the input graph {json_file!r}")
 
     # Generate DOT file
     with open(output_file, 'w', encoding='utf-8') as f:
@@ -109,7 +190,12 @@ def main():
 
     args = parser.parse_args()
 
-    generate_top_level_graph(args.input_json, args.output_dot)
+    try:
+        generate_top_level_graph(args.input_json, args.output_dot)
+    except (OSError, ValueError) as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 1
+    return 0
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -63,7 +63,12 @@ def describe(C, w, r):
     return len(mem), mem, ap
 
 def main():
-    n, k, r, restarts, seed = map(int, sys.argv[1:6])
+    if len(sys.argv) != 6:
+        sys.exit("usage: inv_census_run.py n k r restarts seed")
+    try:
+        n, k, r, restarts, seed = map(int, sys.argv[1:6])
+    except ValueError:
+        sys.exit("usage: inv_census_run.py n k r restarts seed")
     rng = random.Random(seed)
     C = Census(n, k)
     P = C.p

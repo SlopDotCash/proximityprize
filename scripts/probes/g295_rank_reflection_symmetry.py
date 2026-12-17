@@ -18,6 +18,11 @@ Each block hard-fails (SystemExit(1)) on any violation.
 """
 from __future__ import annotations
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 
 def is_prime(x: int) -> bool:
     if x < 2:

@@ -3,6 +3,12 @@
 are D-shaped iff the monic Z_{T u W} have equal a lowest coefficients (normalised by the constant term when a >= 1)
 and equal c highest coefficients.  Positive control: anchored 8-lists (field P1 of the profile); test: maximal
 6-lists at k = 2, t = 5 with the decompositions found by torus_anchored_test.py."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: dshape_test.py")
+
 import sys
 sys.path.insert(0, '/tmp/claude-1000/-home-shaw-Work-proximityprize/9f99de5c-9ef9-41ce-a1ab-8576d47d5ad2/scratchpad/research')
 from pgtools import Fld, P62, P1, exact_list

@@ -12,6 +12,12 @@ For each certificate (n, p, g, A, B, C) with exponent sets A, B, C (point i <-> 
 No imports beyond the standard library.  Run: python3 certificates.py
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: certificates.py")
+
+
 CERTS = [
     # (n, p, g, A, B, C, note)
     (64, 193, 125,

@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Alexander Hicks, Aleph
+Authors: Alexander Hicks
 -/
 module
 
@@ -20,6 +20,8 @@ correlated agreement.
 ## References
 
 - [DG25dist] Theorem 2.5.
+
+Parts of this file were produced with Aleph (Logical Intelligence).
 -/
 
 @[expose] public section
@@ -33,7 +35,7 @@ section Sampling
 
 open scoped ProbabilityTheory
 
-variable {ι : Type} [Fintype ι] [Nonempty ι] [DecidableEq ι]
+variable {ι : Type} [Fintype ι] [Nonempty ι]
 variable {F : Type} [Field F] [Fintype F] [SampleableType F] [DecidableEq F]
 
 /-- Lower-bounds linear-code CA error by the probability that a uniformly sampled ambient
@@ -76,7 +78,7 @@ theorem linear_close_probability_le_epsCa
     calc
       ∑ d : ι → F, (L d).card =
           ∑ d : ι → F, ∑ r : F, if Good (z + r • d) then 1 else 0 := by
-            simp [L, Finset.card_filter]
+            simp only [L, Finset.card_filter]
       _ = ∑ r : F, ∑ d : ι → F, if Good (z + r • d) then 1 else 0 := by
             rw [Finset.sum_comm]
       _ = ∑ r : F, if r = 0 then 0 else G.card := by

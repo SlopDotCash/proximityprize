@@ -85,7 +85,7 @@ theorem e2Rel_eval {R : Type*} [CommRing R] (U : Finset ℕ) (z : R) :
       = (∑ i ∈ U, z ^ i) ^ 2 - ∑ i ∈ U, z ^ (2 * i) := by
   unfold e2Rel
   simp only [Polynomial.map_sub, Polynomial.map_pow, Polynomial.map_sum, Polynomial.map_pow,
-    Polynomial.map_X, eval_sub, eval_pow, eval_finset_sum, eval_pow, eval_X]
+    Polynomial.map_X, eval_sub, eval_pow, eval_finsetSum, eval_pow, eval_X]
 
 /-! ## The column-collapse fold to degree `< 2^{k−1}` -/
 
@@ -103,7 +103,7 @@ noncomputable def e2Fold (k : ℕ) (U : Finset ℕ) : Polynomial ℤ :=
 theorem e2Fold_coeff (k : ℕ) (U : Finset ℕ) (t : ℕ) :
     (e2Fold k U).coeff t
       = if t < 2 ^ (k - 1) then foldCol k (e2Rel U) t else 0 := by
-  rw [e2Fold, finset_sum_coeff]
+  rw [e2Fold, finsetSum_coeff]
   simp only [coeff_C_mul, coeff_X_pow, mul_ite, mul_one, mul_zero]
   by_cases ht : t < 2 ^ (k - 1)
   · rw [if_pos ht, Finset.sum_eq_single_of_mem t (Finset.mem_range.mpr ht)
@@ -236,7 +236,7 @@ theorem e2Fold_eval {L : Type*} [Field L] {k : ℕ} (hk : 1 ≤ k) {ζ : L}
     omega
   rw [← e2Rel_eval U ζ, ← foldCol_eval (Nat.two_pow_pos (k - 1)) hneg hdeg]
   unfold e2Fold
-  rw [Polynomial.map_sum, Polynomial.eval_finset_sum]
+  rw [Polynomial.map_sum, Polynomial.eval_finsetSum]
   refine Finset.sum_congr rfl fun t _ => ?_
   rw [Polynomial.map_mul, Polynomial.map_pow, map_C, map_X, eval_mul, eval_pow, eval_C, eval_X]
   rfl
@@ -319,27 +319,27 @@ private theorem sqPart_coeff_nonneg (U : Finset ℕ) (e : ℕ) : 0 ≤ (sqPart U
   rw [sq, Polynomial.coeff_mul]
   refine Finset.sum_nonneg fun p _ => ?_
   refine mul_nonneg ?_ ?_ <;>
-  · rw [Polynomial.finset_sum_coeff]
+  · rw [Polynomial.finsetSum_coeff]
     refine Finset.sum_nonneg fun i _ => ?_
     rw [Polynomial.coeff_X_pow]; split <;> norm_num
 
 /-- Every coefficient of `∑_{i∈U} X^{2i}` is a nonnegative integer. -/
 private theorem powPart_coeff_nonneg (U : Finset ℕ) (e : ℕ) : 0 ≤ (powPart U).coeff e := by
   unfold powPart
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   refine Finset.sum_nonneg fun i _ => ?_
   rw [Polynomial.coeff_X_pow]; split <;> norm_num
 
 /-- The sum of all coefficients (eval at `1`) of `(∑_{i∈U} X^i)²` is `(card U)²`. -/
 private theorem sqPart_eval_one (U : Finset ℕ) : (sqPart U).eval 1 = (U.card : ℤ) ^ 2 := by
   unfold sqPart
-  rw [Polynomial.eval_pow, Polynomial.eval_finset_sum]
+  rw [Polynomial.eval_pow, Polynomial.eval_finsetSum]
   simp [Polynomial.eval_pow, Polynomial.eval_X]
 
 /-- The sum of all coefficients (eval at `1`) of `∑_{i∈U} X^{2i}` is `card U`. -/
 private theorem powPart_eval_one (U : Finset ℕ) : (powPart U).eval 1 = (U.card : ℤ) := by
   unfold powPart
-  rw [Polynomial.eval_finset_sum]
+  rw [Polynomial.eval_finsetSum]
   simp [Polynomial.eval_pow, Polynomial.eval_X]
 
 /-- For a polynomial with nonnegative integer coefficients, any partial coefficient sum over a

@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Exact certificate for the half-rate successor bound using unrestricted jets."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 from fractions import Fraction
 
 

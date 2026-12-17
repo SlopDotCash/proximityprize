@@ -267,7 +267,7 @@ private lemma totalDegree_ehQ_le (Cset : Finset F) :
     refine (totalDegree_sub _ _).trans ?_
     apply max_le <;> simp [totalDegree_X]
   have h2 : (∏ c ∈ Cset, (X 0 + X 1 - C c : MvPolynomial (Fin 2) F)).totalDegree ≤ Cset.card := by
-    refine (totalDegree_finset_prod _ _).trans ?_
+    refine (totalDegree_finsetProd _ _).trans ?_
     calc ∑ c ∈ Cset, (X 0 + X 1 - C c : MvPolynomial (Fin 2) F).totalDegree
         ≤ ∑ _c ∈ Cset, 1 := by
           apply Finset.sum_le_sum

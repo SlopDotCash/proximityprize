@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Independent exact verifier for EighthLargeMinorCoverObstructions.lean."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 N = 2**30
 K = 2**27
 D = K - 1

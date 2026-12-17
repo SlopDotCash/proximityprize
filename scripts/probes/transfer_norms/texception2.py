@@ -1,4 +1,10 @@
 """Is kE the image of E under a Moebius map over F_97 (which would explain k in T)?"""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: texception2.py")
+
 import itertools
 n, p = 32, 97
 g = None

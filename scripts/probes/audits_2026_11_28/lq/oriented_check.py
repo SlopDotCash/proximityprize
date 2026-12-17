@@ -1,3 +1,9 @@
+
+import sys as _sys
+
+if len(_sys.argv) < 2 or (__name__ == "__main__" and len(_sys.argv) > 2):
+    _sys.exit("usage: oriented_check.py PROBE_DIR")
+
 # Independent brute-force validation of the repository's oriented_counter with the production
 # omitted set (reserved relative exponents 0,16,32,48) at quotient order 64, small subset sizes.
 import sys

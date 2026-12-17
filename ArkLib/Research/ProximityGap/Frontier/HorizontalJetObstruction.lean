@@ -101,7 +101,7 @@ private theorem scalar_jet (c : Monomials s v d t → K) (l i j : ℕ) (x y : K)
   intro m _
   rw [hasseCoeff_monomial]
   by_cases h : m.2.1.val=l <;>
-    simp only [jetTerm,map_zero,mul_zero,add_zero,← Polynomial.C_pow,coeff_C_mul,coeff_mul_C,coeff_monomial,h,ite_true,ite_false] <;> ring
+    simp only [jetTerm,map_zero,mul_zero,add_zero,← Polynomial.C_pow,coeff_C_mul,coeff_mul_C,coeff_monomial_apply,h,ite_true,ite_false] <;> ring
 
 /-- For every received pair `(y,0)` with the required horizontal populations, the
 actual mixed-jet matrix has trivial kernel at every multiplicity and every degree
@@ -144,7 +144,7 @@ theorem kernel_eq_zero {I : Type} [Fintype I] (dom : I ↪ K) (y : I → K)
         by_cases hj : m.1.val<j
         · simp [jetTerm,Nat.choose_eq_zero_of_lt hj]
         · have hne : m.2.1.val ≠ l := by have hm := m.2.1.isLt; omega
-          simp only [jetTerm,map_zero,mul_zero,add_zero,← Polynomial.C_pow,coeff_C_mul,coeff_mul_C,coeff_monomial,ite_eq_right hne,zero_mul]
+          simp only [jetTerm,map_zero,mul_zero,add_zero,← Polynomial.C_pow,coeff_C_mul,coeff_mul_C,coeff_monomial_apply,ite_eq_right hne,zero_mul]
   funext m
   have h := congrArg (fun Q : K[X][X] => (Q.coeff m.1.val).coeff m.2.2.val) (hs m.2.1.val)
   rw [scalar_coeff] at h

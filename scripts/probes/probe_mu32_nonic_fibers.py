@@ -4,6 +4,12 @@
 The dyadic valuation test is exact in Q(zeta_32). It only discards
 characteristic-zero configurations. The remaining tests use a split prime.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter, defaultdict
 from functools import cache
 from itertools import product

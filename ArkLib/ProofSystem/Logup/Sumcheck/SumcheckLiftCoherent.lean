@@ -207,7 +207,7 @@ completeness / RBR-soundness transfer through `sumcheckOracleReduction = (… ).
     (fun _ _ => rfl)
     (fun os oos transcript q => by
       obtain ⟨⟨⟩, r⟩ := q
-      exact logupSumcheck_simOStmt_faithful.{0} oSpec F n M params os oos transcript.messages r)
+      exact logupSumcheck_simOStmt_faithful oSpec F n M params os oos transcript.messages r)
     (fun _ _ _ _ => Prod.ext rfl (funext fun i => i.elim0))
 
 end LiftCoherent

@@ -2,6 +2,12 @@
 """Brute-force rank of the local image space of U^i S^j V^k (i+j<r, k<=h) under
 S=u z, V = z + u w, truncated mod u^r, over GF(p) for a large prime p; compare with the
 closed form used by the verifiers (rank(order, cap)) and with the note's formula."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: check_local_rank.py")
+
 from math import comb
 import random
 P = (1 << 61) - 1

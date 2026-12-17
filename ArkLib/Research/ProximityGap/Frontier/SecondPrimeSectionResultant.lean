@@ -53,8 +53,8 @@ theorem divides_of_many_sections {F : Type} [Field F] (φ : F →+* K) (f g : Su
     obtain ⟨ha, hb⟩ := hroot z z.property
     apply map_resultant_eq_zero_of_common_root (evalRingHom (C (φ (z : F)))) f g le_rfl le_rfl
       (Or.inl hpos.ne') (w z)
-    · rwa [eval_map]
-    · rwa [eval_map]
+    · rw [eval_map]; exact ha
+    · rw [eval_map]; exact hb
   · simpa using (WeightedSylvesterDegree.natDegree_resultant_le f g hf hg).trans_lt hlarge
 
 /-- For a cubic a quadratic auxiliary has at most 3s+2(m−3) common sections.

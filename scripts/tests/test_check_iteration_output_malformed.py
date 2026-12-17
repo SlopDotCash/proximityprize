@@ -36,6 +36,16 @@ class MalformedReportTests(unittest.TestCase):
             with self.subTest(output=output):
                 self.assertEqual(run(output).returncode, 2)
 
+    def test_wrapped_malformed_reports_fail(self):
+        for output in ("'Foo'\ndepends on axioms [sorryAx]\n",
+                       "'Foo'\n\tdepends on axioms [sorryAx]\n",
+                       "'Foo'\ndepends on axioms: sorryAx\n"):
+            with self.subTest(output=output):
+                self.assertEqual(run(output).returncode, 2)
+
+    def test_wrapped_well_formed_report_still_passes(self):
+        self.assertEqual(run("'Foo'\ndepends on axioms: [propext]\n").returncode, 0)
+
     def test_well_formed_reports_still_pass(self):
         self.assertEqual(
             run("'Foo' depends on axioms: [propext, Classical.choice]\n"

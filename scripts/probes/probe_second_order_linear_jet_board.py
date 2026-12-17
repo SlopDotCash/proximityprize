@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Independent local-rank enumeration and finite second-derivative boards."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from collections import defaultdict
 from fractions import Fraction
 from math import comb

@@ -33,6 +33,12 @@ CLAIMS TESTED (n in {16,32}, k=n/2, band cores, GF(p)):
       The honest law: whenever attribution is complete (#fresh==0) #bad <= sum_i(n-s_i);
       the residual is exactly the attribution step (bounding #fresh).
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_syz29_yield_law_accounting.py")
+
 import random
 from probe_syz28_d3_coplanar_crack import (rref_rank_nullbasis, A_C_basis, dual_basis_cached)
 from probe_syz28_verify_classification import (build_interp_mats, close_codewords,

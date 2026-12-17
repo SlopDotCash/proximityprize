@@ -1,6 +1,12 @@
 """Dyadic and residue constraints for the six-overlap profile.
 Mikhail Izhutkin (@mashingaan)
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 from fractions import Fraction
 from math import isqrt
 

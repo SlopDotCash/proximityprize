@@ -41,7 +41,7 @@ noncomputable def relationPoly {m : ℕ} (d : Fin m → ℤ) : ℤ[X] :=
 theorem relationPoly_coeff_fin {m : ℕ} (d : Fin m → ℤ) (j : Fin m) :
     (relationPoly d).coeff (j : ℕ) = d j := by
   classical
-  rw [relationPoly, finset_sum_coeff, Finset.sum_eq_single j]
+  rw [relationPoly, finsetSum_coeff, Finset.sum_eq_single j]
   · simp [coeff_C_mul, coeff_X_pow]
   · intro i _ hij
     have hne : (j : ℕ) ≠ (i : ℕ) := fun h => hij (Fin.ext h.symm)
@@ -52,7 +52,7 @@ theorem relationPoly_coeff_fin {m : ℕ} (d : Fin m → ℤ) (j : Fin m) :
 theorem relationPoly_coeff_eq_zero_of_le {m i : ℕ} (d : Fin m → ℤ) (hi : m ≤ i) :
     (relationPoly d).coeff i = 0 := by
   classical
-  rw [relationPoly, finset_sum_coeff]
+  rw [relationPoly, finsetSum_coeff]
   apply Finset.sum_eq_zero
   intro j _
   have hne : i ≠ (j : ℕ) := by omega

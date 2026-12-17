@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Exact second-prime eighth-rate certificate from contacts of the V² coefficient."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from fractions import Fraction as F
 
 from probe_joint_list_contact_boards import adaptive_interval, linear

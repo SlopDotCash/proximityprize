@@ -123,7 +123,7 @@ noncomputable def secondSumcheckOracleLens :
   toLens := secondSumcheckStmtLens pp
   projStmt := fun ⟨t, _stmt⟩ => ⟨t, Fin.elim0⟩
   liftStmt := fun ⟨_t, stmt⟩ ⟨_t', r_y⟩ => (r_y, stmt)
-  simOStmt := fun q => match q with
+  simOStmt := .mk fun q => match q with
     | ⟨_, point⟩ => ReaderT.mk fun ⟨_t, stmt⟩ => secondSumcheckEvalFromOracles pp oSpec stmt point
   embedOStmt := Function.Embedding.inl
   hEqOStmt := fun _ => rfl

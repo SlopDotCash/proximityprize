@@ -127,7 +127,7 @@ theorem signedSum_eval_nnnorm_le {n s : ℕ} (hn : n ≠ 0) (e : Fin s → ℕ) 
     ‖((∑ i, C (c i) * X ^ (e i) : ℂ[X]).eval ω)‖₊ ≤ (s : ℝ≥0) := by
   have hnormω : ‖ω‖ = 1 := Complex.norm_eq_one_of_pow_eq_one hω hn
   have heval : (∑ i, C (c i) * X ^ (e i) : ℂ[X]).eval ω = ∑ i, c i * ω ^ (e i) := by
-    simp [eval_finset_sum]
+    simp [eval_finsetSum]
   have hterm : ∀ i, ‖c i * ω ^ (e i)‖ = 1 := by
     intro i
     rw [norm_mul, norm_pow, hnormω, one_pow, mul_one, hc i]

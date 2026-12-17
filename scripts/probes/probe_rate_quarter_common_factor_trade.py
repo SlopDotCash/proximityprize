@@ -43,8 +43,21 @@ from probe_rate_quarter_prize_p1_isolated_counterexample import (
 
 
 def main() -> None:
-    d = int(sys.argv[1]) if len(sys.argv) > 1 else 1
+    # One optional integer d.  Extra arguments used to be silently
+    # ignored, and a non-numeric or out-of-range d died with a
+    # traceback from int() or the bare assert below.
+    if len(sys.argv) > 2:
+        raise SystemExit(
+            "usage: probe_rate_quarter_common_factor_trade.py [d]")
+    try:
+        d = int(sys.argv[1]) if len(sys.argv) > 1 else 1
+    except ValueError:
+        raise SystemExit(
+            "usage: probe_rate_quarter_common_factor_trade.py [d]"
+        ) from None
     r = (M - 1) // 3
+    if not 1 <= d <= r:
+        raise SystemExit(f"d must satisfy 1 <= d <= {r}, got {d}")
     assert M == 3 * r + 1
     max_d = (M - 2) // 2
     max_holes = max_d + 1

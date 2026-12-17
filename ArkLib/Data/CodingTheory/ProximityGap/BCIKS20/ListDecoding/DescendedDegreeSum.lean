@@ -295,7 +295,7 @@ theorem pg_exists_H_of_R_eval_zero_generic (x₀ : F)
   classical
   have evalX_eq_map {R' : Type} [CommSemiring R'] (a : R') (g : Polynomial (Polynomial R')) :
       Bivariate.evalX a g = g.map (Polynomial.evalRingHom a) := by
-    ext nn; simp [Bivariate.evalX, Polynomial.coeff_map]; simp [Polynomial.coeff]
+    exact Bivariate.evalX_eq_map _ _
   set p := Bivariate.evalX (Polynomial.C x₀) R with hp
   have hp_root : (Bivariate.evalX z.1 p).eval (P.eval x₀) = 0 := by
     have hx : ((pg_eval_on_Z (F := F) R z.1).eval P).eval x₀ = 0 := by

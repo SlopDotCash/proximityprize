@@ -10,6 +10,11 @@ isolated roots in both halved-subgroup cosets. The other violates the recorded
 IsolatedNonCosetCountResidual cap even with subgroup membership and exclusion
 of every full nontrivial subcoset. The latter has no decoded-family certificate.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 # Copyright (c) 2026 Hardyzyt. All rights reserved.
 # Released under the MIT and Apache 2.0 licenses. See LICENSE-MIT and LICENSE.
 

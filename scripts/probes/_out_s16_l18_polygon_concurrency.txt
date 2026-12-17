@@ -1,0 +1,31 @@
+Delta0 has 12 signed monomials
+perfect matchings: 10395 ; distinct uniform cosets: 1461 ; uniformity threshold n >= 2^4
+cosets without a forced coincidence of two points: 271
+maximal ones: 16
+family T = { {c, cSU}, {cS, cU^2}, {cS^2, -cU} : c, S, U in mu_n } up to relabelling: verified
+orbits of maximal cosets under relabelling (48) x conjugation: 4
+  orbit size   1  type: P (parallel: equal products; involution x -> c/x)
+       { -a1 -b1 +a2 +b2 = 0 ; -a1 -b1 +a3 +b3 = 0 }  (dim 4, S=0)
+       basis ((1, 0, 0, 1, 0, 1), (0, 1, 0, 1, 0, 1), (0, 0, 1, -1, 0, 0), (0, 0, 0, 0, 1, -1)) transl (n/2^0)* (0, 0, 0, 0, 0, 0)
+  orbit size   6  type: M (diameter + mirror pair)
+       { +a1 +b2 -2*a3 = 0 ; +b1 +a2 -2*a3 = 0 ; -a3 +b3 = 1*n/2 }  (dim 3, S=1)
+       basis ((1, 0, 0, -1, 0, 0), (0, 1, 1, 2, 1, 1), (0, 0, 2, 2, 1, 1)) transl (n/2^1)* (0, 0, 0, 0, 0, 1)
+  orbit size   8  type: T (double duplication: {c, cSU}, {cS, cU^2}, {cS^2, -cU})
+       { -a1 -2*b1 +2*a2 +b2 = 0 ; +a1 -2*a2 +a3 = 0 ; -a1 -b1 +a2 +b3 = 1*n/2 }  (dim 3, S=1)
+       basis ((1, 0, 0, 1, -1, 1), (0, 1, 0, 2, 0, 1), (0, 0, 1, -2, 2, -1)) transl (n/2^1)* (0, 0, 0, 0, 0, 1)
+  orbit size   1  type: D (three diameters; involution x -> -x)
+       { -a2 +b2 = 1*n/2 ; -a1 +b1 = 1*n/2 ; -a3 +b3 = 1*n/2 }  (dim 3, S=1)
+       basis ((1, 1, 0, 0, 0, 0), (0, 0, 1, 1, 0, 0), (0, 0, 0, 0, 1, 1)) transl (n/2^1)* (0, 1, 0, 1, 0, 1)
+n=16: unordered triples of disjoint chords with one endpoint at 1: 45045 ; concurrent (exact brute force): 498 ; predicted by the families: 498 ; sets equal: True
+    by family membership: {('D',): 12, ('D', 'M'): 9, ('M',): 72, ('M', 'P'): 9, ('M', 'T'): 36, ('P',): 264, ('T',): 96}
+    => concurrent unordered triples in total: 1328 of 120120
+n=32: unordered triples of disjoint chords with one endpoint at 1: 2548665 ; concurrent (exact brute force): 4410 ; predicted by the families: 4410 ; sets equal: True
+    by family membership: {('D',): 84, ('D', 'M'): 21, ('M',): 504, ('M', 'P'): 21, ('M', 'T'): 84, ('P',): 3024, ('T',): 672}
+    => concurrent unordered triples in total: 23520 of 13592880
+n=4 (brute force): 0 triples with a marked endpoint, 0 concurrent, all inside the families: True  {}
+n=8 (brute force): 315 triples with a marked endpoint, 30 concurrent, all inside the families: True  {('D', 'M'): 3, ('M', 'P'): 3, ('M', 'T'): 12, ('P',): 12}
+IL_3 check over 16 x 16 pairs of maximal cosets: {'parallel': 13, 'coincidence': 232, 'diameters': 41}
+uniformity threshold for the 4-chord systems: n >= 2^3
+n=8: max number of chords through a common non-dihedral point (brute force): 3  e.g. through the meet of ((0, 1), (2, 6))
+n=16: max number of chords through a common non-dihedral point (brute force): 3  e.g. through the meet of ((0, 1), (2, 10))
+n=32: max number of chords through a common non-dihedral point (brute force): 3  e.g. through the meet of ((0, 1), (2, 18))

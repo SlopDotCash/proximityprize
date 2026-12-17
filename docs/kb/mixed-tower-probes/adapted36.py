@@ -1,3 +1,8 @@
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import itertools, cmath, random
 n=36
 roots=[cmath.exp(2j*cmath.pi*k/n) for k in range(n)]

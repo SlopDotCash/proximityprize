@@ -9,6 +9,12 @@ For toy primes p, n | p-1, n ~ sqrt(p) (n = 2^a, smooth, prize shape):
   4. gap-count statistics (cross-check E12);
   5. Cilleruelo-Garaev room: max over b, arcs of |arc cap b*mu_n| for K arcs.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_g90_spacing.py")
+
 import math, random, sys
 
 def is_prime(m):

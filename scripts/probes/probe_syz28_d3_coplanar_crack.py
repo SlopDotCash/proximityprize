@@ -12,6 +12,12 @@ deficiency d = (|U| - k) - dim(joint syndrome span);  |U| = n for a full cover.
 The SYZ22 budget is |U| <= n-1.  A genuine (field-independent) over-budget cover whose bad
 scalar count exceeds n would falsify the strip.  Reuses probe_syz25/26/27 dual-code algebra.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_syz28_d3_coplanar_crack.py")
+
 import itertools, random
 
 def rref_rank_nullbasis(rows, ncols, p):

@@ -1,8 +1,8 @@
-import sys, random
+import os, sys, random
 sys.argv = ['x', '1', '0']
-src = open('mc_uniform_pool.py').read().split('random.seed(')[0]
+src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mc_uniform_pool.py')).read().split('random.seed(')[0]
 exec(src)
-sys.path.insert(0, '/tmp/claude-1000/-home-shaw-Work-proximityprize/9f99de5c-9ef9-41ce-a1ab-8576d47d5ad2/scratchpad/audit/l16/probes')
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
 from probe_reciprocal_fiber_lists import signature_of, counts
 random.seed(5)
 bad = 0

@@ -6,6 +6,11 @@ Expected number of three-split pencils of degree d on mu_n inside F_p is modelle
 since three monic locators lie in one pencil iff their 3 x (d+1) coefficient matrix has rank 2,
 which is d - 1 conditions. Prints log2 of the count at production size and the small controls.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from math import lgamma, log, log2, factorial
 
 def log2_multinomial_triples(n, d):

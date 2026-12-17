@@ -1,3 +1,9 @@
+
+import sys as _sys
+
+if len(_sys.argv) < 2:
+    _sys.exit("usage: closure_scan.py ROOT [TARGET...]")
+
 import os, re, sys
 ROOT = sys.argv[1]
 targets = sys.argv[2:]

@@ -34,13 +34,28 @@ def fetch_run_jobs():
         })
         with urllib.request.urlopen(request, timeout=30) as response:
             payload = json.load(response)
+        # A malformed payload is a transient API failure the caller retries;
+        # report it as ValueError so a KeyError from a missing environment
+        # variable above is not mistaken for one and polled for 45 minutes.
+        # `type(...) is int`, not isinstance: a bool total_count reads as
+        # 0/1 and truncates pagination after the first page, as do a
+        # negative or missing total_count; all are malformed payloads the
+        # caller retries, not a complete job list.
+        if not isinstance(payload, dict) or not isinstance(payload.get("jobs"), list) \
+                or not all(isinstance(job, dict) for job in payload["jobs"]) \
+                or type(payload.get("total_count")) is not int \
+                or payload["total_count"] < 0 \
+                or payload["total_count"] < len(jobs) + len(payload["jobs"]):
+            raise ValueError(f"malformed jobs payload: {payload!r:.200}")
         batch = payload["jobs"]
         jobs.extend(batch)
         # per_page=100 is the API maximum; a run with more jobs (e.g. a
         # matrix) puts the blueprint job on a later page, and reading only
         # page one would wait out the whole timeout despite its success.
-        if not batch or len(jobs) >= payload.get("total_count", len(jobs)):
+        if len(jobs) == payload["total_count"]:
             return jobs
+        if not batch:
+            raise ValueError("empty jobs page before total_count was reached")
         page += 1
 
 
@@ -58,14 +73,20 @@ def wait_for_job(name, fetch=fetch_run_jobs, timeout=2700, interval=15, sleep=ti
     while True:
         try:
             jobs = fetch()
-        except (OSError, ValueError, KeyError, TypeError) as error:
-            # A transient API failure (including a malformed payload); the
-            # timeout still bounds the wait.
+        except (OSError, ValueError) as error:
+            # A transient API failure (including a malformed payload, which
+            # fetch_run_jobs reports as ValueError); the timeout still bounds
+            # the wait.  A KeyError here is a missing environment variable:
+            # permanent, so it propagates instead of polling to the timeout.
             print(f"Could not read the run's jobs yet: {error}", file=sys.stderr)
             jobs = []
-        for job in jobs:
-            if job.get("name") == name and job.get("status") == "completed":
+        matching = [job for job in jobs if job.get("name") == name]
+        for job in matching:
+            if job.get("status") == "completed" \
+                    and (job.get("conclusion") or "") != "success":
                 return job.get("conclusion") or ""
+        if matching and all(job.get("status") == "completed" for job in matching):
+            return "success"
         remaining = deadline - clock()
         if remaining <= 0:
             return ""
@@ -77,13 +98,21 @@ def require_plain_path(project, relative):
 
     A hard link has no target to inspect, but a generated file with more
     than one link is also reachable from outside the output tree, so
-    staging it would copy that outside file into the artifact.
+    staging it would copy that outside file into the artifact. A FIFO,
+    device, or socket at the path itself is not generated output either:
+    it is neither file nor directory, so it passed this guard, and the
+    copyfile that publishes onto it (build/site/blueprint.pdf, the
+    src/web.bbl bibliography) blocks opening it instead of failing.
     """
     path = project
     for part in relative.parts:
         path = path / part
         if path.is_symlink():
             raise ValueError(f"Generated output path is a symlink: {path.relative_to(project)}")
+        if path.exists() and not path.is_dir() and not path.is_file():
+            raise ValueError(
+                f"Generated output path is not a regular file or directory: "
+                f"{path.relative_to(project)}")
         if path.is_file() and path.stat().st_nlink > 1:
             raise ValueError(f"Generated output path is a hard link: {path.relative_to(project)}")
 
@@ -109,6 +138,18 @@ def require_web_tree(project, relative, require_index=True):
             raise ValueError(f"Unexpected generated output: {path.relative_to(project)}")
 
 
+def drop_stale_tree(project, relative):
+    """Remove a previous render or the regular file left by an interrupted one."""
+    require_plain_path(project, relative)
+    path = project / relative
+    if path.is_dir():
+        shutil.rmtree(path)
+    elif path.is_file():
+        path.unlink()
+    elif path.exists():
+        raise ValueError(f"Unexpected generated output: {relative}")
+
+
 def render_blueprint(project, run=subprocess.run):
     """Use leanblueprint's renderer commands with our explicit source directory.
 
@@ -123,7 +164,9 @@ def render_blueprint(project, run=subprocess.run):
                      blueprint / "src/web.bbl", blueprint / "lean_decls",
                      site, site / "blueprint", site / "blueprint.pdf"):
         require_plain_path(project, relative)
-    if (project / blueprint / "web").exists():
+    drop_stale_tree(project, site / "blueprint")
+    (project / site / "blueprint.pdf").unlink(missing_ok=True)
+    if (project / blueprint / "web").is_dir():
         # Pre-render this only rejects symlinked/cache paths before the tools
         # write into the tree; a stale or empty tree is regenerated below, so
         # its index.html is required only from the post-render check.
@@ -150,10 +193,8 @@ def render_blueprint(project, run=subprocess.run):
         require_plain_path(project, bibliography)
         require_plain_path(project, blueprint / "src/web.bbl")
         shutil.copyfile(project / bibliography, source / "web.bbl")
-    if (project / blueprint / "web").exists():
-        # Drop the previous render so a stale index.html (or asset) cannot
-        # satisfy the post-render check for output this render never wrote.
-        shutil.rmtree(project / blueprint / "web")
+    # A stale index or asset must not count as output from this render.
+    drop_stale_tree(project, blueprint / "web")
     (project / blueprint / "web").mkdir(parents=True)
     run(["plastex", "-c", "plastex.cfg", "web.tex"], cwd=source, check=True)
     pdf = blueprint / "print/print.pdf"
@@ -166,10 +207,8 @@ def render_blueprint(project, run=subprocess.run):
     require_web_tree(project, blueprint / "web")
     (project / site).mkdir(parents=True, exist_ok=True)
     shutil.copyfile(project / pdf, project / site / "blueprint.pdf")
-    destination = project / site / "blueprint"
-    if destination.exists():
-        shutil.rmtree(destination)
-    shutil.copytree(project / blueprint / "web", destination, symlinks=True)
+    drop_stale_tree(project, site / "blueprint")
+    shutil.copytree(project / blueprint / "web", project / site / "blueprint", symlinks=True)
 
 
 def stage_artifact(project, output):
@@ -184,11 +223,17 @@ def stage_artifact(project, output):
             raise ValueError(f"Missing generated output: {relative}")
     require_web_tree(project, web)
     output.mkdir(parents=True, exist_ok=False)
-    for relative in files:
-        target = output / relative
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(project / relative, target)
-    shutil.copytree(project / web, output / web, symlinks=True)
+    try:
+        for relative in files:
+            target = output / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(project / relative, target)
+        shutil.copytree(project / web, output / web, symlinks=True)
+    except BaseException:
+        # A half-staged artifact looks like output and blocks every retry
+        # (the directory now exists); remove the directory we created.
+        shutil.rmtree(output, ignore_errors=True)
+        raise
 
 
 class BlueprintCITests(unittest.TestCase):
@@ -254,7 +299,7 @@ class BlueprintCITests(unittest.TestCase):
     def test_waiting_retries_after_a_malformed_jobs_payload(self):
         polls = iter([
             ValueError("invalid JSON"),
-            KeyError("jobs"),
+            ValueError("malformed jobs payload"),
             [{"name": "blueprint", "status": "completed", "conclusion": "success"}],
         ])
 
@@ -531,6 +576,10 @@ def main():
         "command", choices=("render", "wait-for-success", "stage-artifact", "self-test"))
     parser.add_argument("output", nargs="?", type=Path)
     arguments = parser.parse_args()
+    if arguments.output is not None and arguments.command != "stage-artifact":
+        # Only stage-artifact takes an output directory; dropping a stray
+        # one let a mistyped render/wait invocation run anyway.
+        parser.error(f"{arguments.command} does not take an output argument")
     if arguments.command == "self-test":
         suite = unittest.defaultTestLoader.loadTestsFromTestCase(BlueprintCITests)
         return 0 if unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful() else 1
@@ -543,6 +592,10 @@ def main():
             if arguments.output is None:
                 parser.error("stage-artifact requires an output directory")
             stage_artifact(Path.cwd(), arguments.output)
+    except KeyError as error:
+        print(f"missing required environment variable: {error.args[0]}",
+              file=sys.stderr)
+        return 1
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         print(error, file=sys.stderr)
         return 1

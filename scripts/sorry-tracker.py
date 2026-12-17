@@ -3,6 +3,7 @@ import sys
 import subprocess
 import re
 import argparse
+import codecs
 import concurrent.futures
 import json
 import google.generativeai as genai
@@ -33,11 +34,19 @@ USER_AGENT = "ArkLib-sorry-tracker/1.0"
 IMPORT = re.compile(
     r"^[ \t]*(?:(?:public|meta)[ \t]+)*import\b(?:[ \t]+all(?=\s|$))?[ \t]*(.*)$")
 # A continuation line that starts with one of these is the next command, not
-# another module name. Same list as `scripts/audit-changed-modules.py`.
+# another module name. Same list as `scripts/check-research-boundary.py`:
+# `attribute`, `export`, `deriving`, `syntax` and `macro_rules` head commands
+# whose arguments may name a local module (e.g. `attribute [simp]
+# ArkLib.Foo`), a leading `@[...]` line is an attribute, and `seal`/`unseal`
+# and `include`/`omit` take bare-name argument lists; without them the walk
+# swallows those tokens as phantom imports and reads the named files into
+# the prompt.
 NEXT_COMMAND = re.compile(
-    r"(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|"
+    r"(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|"
     r"opaque|abbrev|noncomputable|private|protected|instance|example|inductive|"
-    r"structure|class|mutual|variable|universe|prelude|module|set_option|#)\b")
+    r"structure|class|coinductive|mutual|variable|variables|universe|universes|prelude|module|set_option|#|"
+    r"attribute|export|deriving|syntax|macro_rules|scoped|local|notation|notation3|macro|elab|elab_rules|infixl|infixr|infix|prefix|postfix|initialize|builtin_initialize|"
+    r"unsafe|partial|nonrec|alias|declare_syntax_cat|simproc|seal|unseal|include|omit|add_decl_doc)\b)")
 # One module-name component: a plain identifier or a `«…»` quoted one.
 _COMPONENT = r"(?:[A-Za-z_][A-Za-z0-9_'!?]*|«[^»]*»)"
 MODULE_NAME = re.compile(_COMPONENT + r"(?:\." + _COMPONENT + r")*")
@@ -60,6 +69,37 @@ def _import_tokens(line: str) -> list[str]:
     if tokens and tokens[0] == "all":
         tokens = tokens[1:]
     return [token for token in tokens if MODULE_NAME.fullmatch(token)]
+
+
+def _is_import_continuation(line: str) -> bool:
+    """Whether `line` can still be part of an import list.
+
+    Only a line whose every token is a module name can continue the list
+    (the guard the sibling import walks in check-research-boundary.py and
+    check_consolidation.py apply). A command whose head is an ordinary
+    identifier -- `register_option foo : ArkLib.Data.Nat := true`,
+    `proof_wanted theorem t : ArkLib.Data.Nat := by sorry` -- starts with
+    no NEXT_COMMAND keyword, so without this guard the walk swallowed it
+    and read the module it names as a further import, pulling that file
+    into the issue context. Comments are trivia, and a quoted component
+    may hold a space (`«a b».Foo` is one module name).
+    """
+    text = re.sub(r"/-.*?-/", " ", line.split("--", 1)[0])
+    tokens = []
+    pending = ""
+    for token in text.split():
+        if pending:
+            token = f"{pending} {token}"
+            pending = ""
+        if "«" in token and "»" not in token.rsplit("«", 1)[1]:
+            pending = token
+            continue
+        tokens.append(token)
+    if pending:
+        tokens.append(pending)
+    if tokens and tokens[0] == "all":
+        tokens = tokens[1:]
+    return all(MODULE_NAME.fullmatch(token) for token in tokens)
 
 
 # --- Helper Functions ---
@@ -148,90 +188,75 @@ def find_and_read_imports(file_content: str, repo_root: str, web_search: bool) -
             package_map[package_name] = path
             package_map_folded.setdefault(package_name.casefold(), path)
 
-    lines = file_content.splitlines()
-    index = 0
-    while index < len(lines):
-        match = IMPORT.match(lines[index])
-        if not match:
-            index += 1
+    live, _exhausted = lean_lexer.live_text(file_content)
+    modules = [name for _, name in lean_lexer.import_tokens(live)
+               if MODULE_NAME.fullmatch(name)]
+    for import_path_str in modules:
+        # A quoted component is one component even if it holds a `.`
+        # (`«a.b».Foo`), and its quotes are not part of the file name:
+        # `«my-module».Foo` lives at `my-module/Foo.lean`, so split the
+        # name into its components and unquote each before the lookup.
+        import_parts = [
+            part[1:-1] if part.startswith("«") and part.endswith("»") else part
+            for part in re.findall(_COMPONENT, import_path_str)
+        ]
+
+        # A quoted component can spell `..`, contain `/`, or be absolute;
+        # joined unchecked it would read a file outside the checkout into
+        # the model prompt. Reject such components outright, and require
+        # the resolved file to stay under the base it was found through
+        # (a symlinked file must not escape either).
+        if any(part in ('', '.', '..') or '/' in part or '\\' in part
+               for part in import_parts):
+            print(f"⚠️  Refusing import with path-escaping component: "
+                  f"{import_path_str}", file=sys.stderr)
             continue
-        modules = _import_tokens(match.group(1))
-        index += 1
-        while index < len(lines):
-            stripped = lines[index].strip()
-            if not stripped:
-                index += 1
-                continue
-            if NEXT_COMMAND.match(stripped):
-                break
-            modules.extend(_import_tokens(stripped))
-            index += 1
-        for import_path_str in modules:
-            # A quoted component is one component even if it holds a `.`
-            # (`«a.b».Foo`), and its quotes are not part of the file name:
-            # `«my-module».Foo` lives at `my-module/Foo.lean`, so split the
-            # name into its components and unquote each before the lookup.
-            import_parts = [
-                part[1:-1] if part.startswith("«") and part.endswith("»") else part
-                for part in re.findall(_COMPONENT, import_path_str)
-            ]
 
-            # A quoted component can spell `..`, contain `/`, or be absolute;
-            # joined unchecked it would read a file outside the checkout into
-            # the model prompt. Reject such components outright, and require
-            # the resolved file to stay under the base it was found through
-            # (a symlinked file must not escape either).
-            if any(part in ('', '.', '..') or '/' in part or '\\' in part
-                   for part in import_parts):
-                print(f"⚠️  Refusing import with path-escaping component: "
-                      f"{import_path_str}", file=sys.stderr)
-                continue
+        relative_path = os.path.join(*import_parts) + '.lean'
 
-            relative_path = os.path.join(*import_parts) + '.lean'
+        def contained(base: str) -> str | None:
+            candidate = os.path.join(base, relative_path)
+            if not os.path.isfile(candidate):
+                return None
+            resolved = os.path.realpath(candidate)
+            if os.path.commonpath([resolved, os.path.realpath(base)]) \
+                    != os.path.realpath(base):
+                return None
+            return candidate
 
-            def contained(base: str) -> str | None:
-                candidate = os.path.join(base, relative_path)
-                if not os.path.isfile(candidate):
-                    return None
-                resolved = os.path.realpath(candidate)
-                if os.path.commonpath([resolved, os.path.realpath(base)]) \
-                        != os.path.realpath(base):
-                    return None
-                return candidate
+        full_path = None
 
-            full_path = None
+        # 1. Check dependencies
+        if import_parts:
+            package_root = package_map.get(import_parts[0])
+            if package_root is None:
+                package_root = package_map_folded.get(import_parts[0].casefold())
+            if package_root is not None:
+                full_path = contained(package_root)
 
-            # 1. Check dependencies
-            if import_parts:
-                package_root = package_map.get(import_parts[0])
-                if package_root is None:
-                    package_root = package_map_folded.get(import_parts[0].casefold())
-                if package_root is not None:
-                    full_path = contained(package_root)
+        # 2. Check project root and src/
+        if not full_path:
+            full_path = contained(repo_root) or contained(
+                os.path.join(repo_root, 'src'))
 
-            # 2. Check project root and src/
-            if not full_path:
-                full_path = contained(repo_root) or contained(
-                    os.path.join(repo_root, 'src'))
-
-            if full_path:
-                try:
-                    with open(full_path, 'r', encoding='utf-8') as f:
-                        content = f.read()
-                        if len(content) < MAX_IMPORT_FILE_SIZE:
-                            imported_content.append(f"\n---\n-- Content from: {import_path_str}\n---\n{content}")
-                        else:
-                            print(f"⚠️  Skipping large import: {import_path_str}")
-                except OSError as e:
-                    print(f"⚠️  Could not read import file {full_path}: {e}", file=sys.stderr)
-            elif web_search:
-                print(
-                    f"⚠️  Could not resolve import '{import_path_str}'; "
-                    "web-search fallback is not implemented.",
-                    file=sys.stderr,
-                )
-            else:
-                print(f"⚠️  Could not find imported file for: {import_path_str}")
+        if full_path:
+            try:
+                with open(full_path, 'r', encoding='utf-8') as f:
+                    content = f.read()
+                    if len(content) < MAX_IMPORT_FILE_SIZE:
+                        imported_content.append(f"\n---\n-- Content from: {import_path_str}\n---\n{content}")
+                    else:
+                        print(f"⚠️  Skipping large import: {import_path_str}")
+            except OSError as e:
+                print(f"⚠️  Could not read import file {full_path}: {e}", file=sys.stderr)
+        elif web_search:
+            print(
+                f"⚠️  Could not resolve import '{import_path_str}'; "
+                "web-search fallback is not implemented.",
+                file=sys.stderr,
+            )
+        else:
+            print(f"⚠️  Could not find imported file for: {import_path_str}")
 
     return "".join(imported_content)
 
@@ -385,18 +410,64 @@ def create_github_issue(title: str, body: str, repo_name: str, label: str, stabl
 
 
 
+def _qualified_decl_name(lines: list[str], decl_line_num: int, decl_name: str,
+                         raw_lines: list[str] | None = None) -> str:
+    if not decl_name:
+        return ""
+    if decl_name.startswith("_root_."):
+        return decl_name[len("_root_."):]
+    scopes: list[tuple[str, str]] = []
+    component = re.compile(r"«[^»]*»|[^.«»\s]+")
+    name_at = re.compile(lean_lexer.NAME)
+    for index, line in enumerate(lines[:max(decl_line_num - 1, 0)]):
+        raw = raw_lines[index] if raw_lines and index < len(raw_lines) else line
+        stripped = line.strip()
+        raw_stripped = raw.strip()
+        namespace = re.match(r"(?:(?:public|private|protected)\s+)?namespace\s+", stripped)
+        section = re.match(r"section(?:\s+|$)", stripped)
+        end = re.match(r"end(?:\s+|$)", stripped)
+        if namespace:
+            name = name_at.match(raw_stripped, namespace.end())
+            if name:
+                scopes.extend(("namespace", part)
+                              for part in component.findall(name.group(0)))
+        elif section:
+            name = name_at.match(raw_stripped, section.end())
+            if name:
+                scopes.extend(("section", part)
+                              for part in component.findall(name.group(0)))
+            else:
+                scopes.append(("section", ""))
+        elif re.match(r"mutual(?:\s|$)", stripped):
+            scopes.append(("mutual", ""))
+        elif end and scopes:
+            name = name_at.match(raw_stripped, end.end())
+            if not name:
+                scopes.pop()
+            else:
+                matching = [
+                    scope_index
+                    for scope_index, (scope, label) in enumerate(scopes)
+                    if label == name.group(0) or ".".join(
+                        part for kind, part in scopes[scope_index:] if kind == scope
+                    ) == name.group(0)
+                ]
+                if matching:
+                    del scopes[matching[-1]:]
+    prefix = [label for scope, label in scopes if scope == "namespace"]
+    return ".".join([*prefix, decl_name])
+
+
 def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) -> list[dict]:
     """Parses a git diff, finds newly added 'sorry's, and extracts their context."""
     sorries_to_process = []
     
     decl_regex = re.compile(
-        r"^(private|protected)?\s*(noncomputable)?\s*"
-        r"(theorem|lemma|def|instance|example|opaque|abbrev|inductive|structure)\s+"
+        r"^\s*(?:@\[[^\]]*\]\s*)*"
+        r"(?:(?:public|private|protected|noncomputable|partial|unsafe|scoped|local|meta)\s+)*"
+        r"(theorem|lemma|def|instance|example|opaque|abbrev|inductive|structure)\b"
     )
-    name_extract_regex = re.compile(
-        r".*?(?:theorem|lemma|def|instance|example|opaque|abbrev|inductive|structure)\s+"
-        r"([^\s\(\{:]+)"
-    )
+    name_extract_regex = re.compile(r"\s+(" + lean_lexer.NAME + ")")
 
     hunk_regex = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
     current_file = ""
@@ -411,9 +482,22 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
 
     for i, line in enumerate(lines):
         if line.startswith("diff --git"):
-            # a/path/to/file.lean b/path/to/file.lean
-            current_file = line.split(" b/")[-1].strip()
+            # The post-image path is taken from the `+++` header below:
+            # git C-quotes non-ASCII paths here
+            # (`diff --git "a/ArkLib/Caf\\303\\251.lean" ...`), and
+            # splitting this line left a trailing quote on the name, so
+            # it no longer ended in `.lean` and the file was skipped.
+            current_file = ""
             new_line_num = None
+            continue
+
+        if new_line_num is None and line.startswith("+++ "):
+            raw_path = line[4:].rstrip("\n")
+            if len(raw_path) >= 2 and raw_path.startswith('"') and raw_path.endswith('"'):
+                raw_path = codecs.escape_decode(
+                    raw_path[1:-1].encode("utf-8"))[0].decode(
+                        "utf-8", errors="surrogateescape")
+            current_file = raw_path[2:] if raw_path.startswith("b/") else ""
             continue
 
         hunk = hunk_regex.match(line)
@@ -437,6 +521,12 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
             sorry_line_num = added_line_num
 
             full_file_path = os.path.join(repo_root, current_file)
+            repo_real = os.path.realpath(repo_root)
+            if os.path.commonpath(
+                    [os.path.realpath(full_file_path), repo_real]) != repo_real:
+                print(f"⚠️ Diff path escapes the repository: {current_file}",
+                      file=sys.stderr)
+                continue
             if not os.path.exists(full_file_path):
                 print(f"⚠️ Could not find file from diff: {full_file_path}", file=sys.stderr)
                 continue
@@ -469,20 +559,21 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
                 continue
 
             # Now find the declaration header for this sorry in the full file
-            current_decl_header = ""
+            decl_name_only = ""
             current_decl_linenum = 0
-            # Search backwards from the sorry's own line: a one-line
-            # declaration (`theorem t : True := by sorry`) carries its header
-            # on that line, and starting one line earlier attributed it to
-            # the previous declaration (or none).
+            # Start at the sorry's own line so a one-line public theorem
+            # is attributed to itself. Match the keyword in live code to
+            # skip declarations in comments. Read the name in the raw text:
+            # the lexer blanks quoted components such as A.«foo bar».
             for k in range(sorry_line_num - 1, -1, -1):
-                if decl_regex.search(full_file_lines[k]):
-                    current_decl_header = full_file_lines[k].strip()
+                line = full_file_lines[k]
+                header = decl_regex.match(live_lines[k] if live_lines and k < len(live_lines) else line)
+                if header:
                     current_decl_linenum = k + 1
+                    name = name_extract_regex.match(line, header.end())
+                    if name:
+                        decl_name_only = name.group(1)
                     break
-            
-            decl_name_match = name_extract_regex.match(current_decl_header)
-            decl_name_only = decl_name_match.group(1) if decl_name_match else ""
 
             start_line = current_decl_linenum if current_decl_linenum > 0 else sorry_line_num
             # Ensure snippet end is not out of bounds
@@ -491,10 +582,15 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
             full_file_content = "".join(full_file_lines)
 
             imports_context = find_and_read_imports(full_file_content, repo_root, web_search)
+            qualified_name = _qualified_decl_name(
+                live_lines if live_lines else full_file_lines,
+                current_decl_linenum, decl_name_only, full_file_lines)
             sorries_to_process.append({
                 "file_path": current_file,
                 "line_num": sorry_line_num,
                 "decl_name": decl_name_only,
+                "stable_id": (f"{qualified_name}@{current_file}" if qualified_name
+                              else f"@{current_file}:{sorry_line_num}"),
                 "snippet": full_snippet,
                 "full_content": full_file_content,
                 "imports_context": imports_context
@@ -530,7 +626,8 @@ def process_sorries(sorries: list[dict], repo_name: str, reference_context: str,
                 )
                 
                 # Generate the stable ID
-                stable_id = f"{sorry_info['decl_name']}@{sorry_info['file_path']}"
+                stable_id = sorry_info.get("stable_id") or (
+                    f"{sorry_info['decl_name']}@{sorry_info['file_path']}")
                 
                 create_github_issue(title, body, repo_name, args.label, stable_id)
             except Exception as exc:

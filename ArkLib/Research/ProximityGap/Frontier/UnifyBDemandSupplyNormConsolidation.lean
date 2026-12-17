@@ -84,7 +84,7 @@ theorem e2Poly_eval_nnnorm_le {N w : ℕ} (hN : N ≠ 0) (a : Fin w → ℕ) {ω
   have hnormω : ‖ω‖ = 1 := Complex.norm_eq_one_of_pow_eq_one hω hN
   set S := pairSet w with hS
   have heval : (e2Poly a).eval ω = ∑ p ∈ S, ω ^ (a p.1 + a p.2) := by
-    rw [e2Poly, ← hS, eval_finset_sum]
+    rw [e2Poly, ← hS, eval_finsetSum]
     refine Finset.sum_congr rfl (fun p _ => ?_)
     simp only [eval_mul, eval_C, eval_pow, eval_X, one_mul]
   have hterm : ∀ p ∈ S, ‖ω ^ (a p.1 + a p.2)‖ = 1 := by

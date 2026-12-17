@@ -9,6 +9,11 @@
     member, sum_i w_i p_j(A_i) = 0 for 1 <= j < 2 e_inf (Lagrange weights w_i).
 Usage: python3 tpc_verify.py
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: tpc_verify.py")
 import itertools
 
 

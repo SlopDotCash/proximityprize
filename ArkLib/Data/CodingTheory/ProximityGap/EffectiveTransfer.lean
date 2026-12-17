@@ -145,12 +145,13 @@ section Kill
 
 variable {K : Type*} [Field K] [NumberField K]
 
-/-- The morphism-level norm `RingOfIntegers.norm ℚ x : 𝓞 ℚ`, pushed into `𝓞 K`, is the
+/-- The morphism-level norm `NumberField.RingOfIntegers.norm ℚ x : 𝓞 ℚ`, pushed into `𝓞 K`, is the
 integer norm `Algebra.norm ℤ x` (as an integer of `𝓞 K`). -/
 lemma algebraMap_ringOfIntegersNorm_eq_intCast (x : 𝓞 K) :
-    algebraMap (𝓞 ℚ) (𝓞 K) (RingOfIntegers.norm ℚ x) = (Algebra.norm ℤ x : 𝓞 K) := by
+    algebraMap (𝓞 ℚ) (𝓞 K) (NumberField.RingOfIntegers.norm ℚ x) =
+      (Algebra.norm ℤ x : 𝓞 K) := by
   apply NumberField.RingOfIntegers.ext
-  rw [RingOfIntegers.coe_algebraMap_norm, ← Algebra.coe_norm_int x]
+  rw [NumberField.RingOfIntegers.coe_algebraMap_norm, ← Algebra.coe_norm_int x]
   simp
 
 /-- **The kill lemma.** If a ring homomorphism `𝓞 K →+* ZMod p` (e.g. reduction at any
@@ -159,8 +160,8 @@ prime above `p`) kills `x`, then `p` divides the integer norm of `x`.  Uses
 theorem dvd_intNorm_of_eq_zero [IsGalois ℚ K] {p : ℕ} (φ : 𝓞 K →+* ZMod p)
     {x : 𝓞 K} (h : φ x = 0) :
     (p : ℤ) ∣ Algebra.norm ℤ x := by
-  have hdvd : x ∣ algebraMap (𝓞 ℚ) (𝓞 K) (RingOfIntegers.norm ℚ x) :=
-    RingOfIntegers.dvd_norm ℚ x
+  have hdvd : x ∣ algebraMap (𝓞 ℚ) (𝓞 K) (NumberField.RingOfIntegers.norm ℚ x) :=
+    NumberField.RingOfIntegers.dvd_norm ℚ x
   rw [algebraMap_ringOfIntegersNorm_eq_intCast] at hdvd
   obtain ⟨y, hy⟩ := hdvd
   have hφ : φ ((Algebra.norm ℤ x : ℤ) : 𝓞 K) = 0 := by

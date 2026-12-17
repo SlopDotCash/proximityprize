@@ -19,7 +19,15 @@ def mix(h1, h2):
     h2 = (h2 - h1) & MASK
     h2 ^= (h1 << 8) & MASK
     return h2
+# Refuse a run that hashes nothing (no file exited 0 silently)
+# and a missing/unreadable file (tracebacked in open()).
+if len(sys.argv) < 2:
+    sys.exit("usage: lakehash.py FILE [FILE ...]")
 for f in sys.argv[1:]:
-    b = open(f,'rb').read().replace(b'\r\n', b'\n')
+    try:
+        with open(f, 'rb') as _source:
+            b = _source.read().replace(b'\r\n', b'\n')
+    except OSError as _error:
+        sys.exit(f"cannot read {f}: {_error}")
     s = murmur(b, 11)
     print(f.split('/')[-1], 'strhash=%016x' % s, 'ofString=%016x' % mix(1723, s))

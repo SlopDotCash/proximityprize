@@ -35,6 +35,11 @@ integer SIGNED gate (exact) and the L1/|SIGNED| overshoot ratio.
 """
 from __future__ import annotations
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 from math import comb, isqrt
 import cmath
 import numpy as np

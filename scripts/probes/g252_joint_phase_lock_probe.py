@@ -37,6 +37,12 @@ If the actual joint phase is rigid enough that NO semicircle split can zero the
 covariance, that is a genuinely new binding mechanism -> live route.
 If a semicircle split still zeros it, the seam collapses to G251 -> honest no-go.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 import numpy as np
 import cmath, math
 

@@ -81,6 +81,14 @@ private theorem raw_head_chart (A B : K[X]) :
   simp [rawHead, Bivariate.swap_Y, Bivariate.swap_C, Polynomial.map_map]
   exact mul_comm _ _
 
+private theorem head_dvd {R S : Type} [CommRing R] [CommRing S] (σ : R →+* S) (g : S[X])
+    (a : R) (h : AdjoinRoot.root g = AdjoinRoot.of g (σ a)) :
+    g ∣ (Polynomial.X - C a).map σ := by
+  apply AdjoinRoot.mk_eq_zero.mp
+  simp only [Polynomial.map_sub, map_X, map_C, map_sub]
+  exact sub_eq_zero.mpr h
+
+set_option maxHeartbeats 1000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Descent from the generic affine section to every original scalar fiber. -/
 theorem selected_on_head (f : Surface K) (hi : Irreducible f) (hb : 0 < f.natDegree)
@@ -103,33 +111,27 @@ theorem selected_on_head (f : Surface K) (hi : Irreducible f) (hb : 0 < f.natDeg
       (A.map ((algebraMap (RatFunc K) L).comp RatFunc.C) +
         C (algebraMap (RatFunc K) L RatFunc.X) * B.map ((algebraMap (RatFunc K) L).comp RatFunc.C)).eval
           (AdjoinRoot.of g RatFunc.X) := by
-    change AdjoinRoot.of g (algebraMap (RatFunc K)[X] _ ((mapRingHom _) (Bivariate.swap _))) = _
-    rw [raw_head_chart, map_add, map_mul, map_add, map_mul]
-    simp only [eval_add, eval_mul]
-    have hh (P : K[X]) :
-        (AdjoinRoot.of g) (algebraMap (RatFunc K)[X] (RatFunc (RatFunc K)) (P.map RatFunc.C)) =
-        (P.map ((algebraMap (RatFunc K) L).comp RatFunc.C)).eval ((AdjoinRoot.of g) RatFunc.X) := by
-      have Hφ : (AdjoinRoot.of g).comp (algebraMap (RatFunc K)[X] (RatFunc (RatFunc K))) =
-          eval₂RingHom (algebraMap (RatFunc K) L) ((AdjoinRoot.of g) RatFunc.X) := by
-        ext a
-        · simp [RatFunc.algebraMap_C]
-          rfl
-        · change (AdjoinRoot.of g) RatFunc.X = Polynomial.eval₂ _ _ Polynomial.X
-          rw [eval₂_X]
-      change ((AdjoinRoot.of g).comp _) _ = _
-      rw [Hφ, coe_eval₂RingHom, eval₂_map, eval_map]
-    rw [hh A, hh B, RatFunc.algebraMap_C]
+    let χ := algebraMap (RatFunc K)[X] (RatFunc (RatFunc K))
+    let φ := (AdjoinRoot.of g).comp χ
+    have Hφ : φ =
+        eval₂RingHom (algebraMap (RatFunc K) L) ((AdjoinRoot.of g) RatFunc.X) := by
+      unfold φ χ
+      ext a
+      · simp [RatFunc.algebraMap_C]
+        rfl
+      · change (AdjoinRoot.of g) RatFunc.X = Polynomial.eval₂ _ _ Polynomial.X
+        rw [eval₂_X]
+    change φ ((mapRingHom (algebraMap K[X] (RatFunc K))) (Bivariate.swap (rawHead A B))) = _
+    rw [raw_head_chart, Hφ, coe_eval₂RingHom, eval₂_add, eval₂_mul, eval₂_C]
+    simp only [eval₂_map, eval_add, eval_mul, eval_map]
     change _ = _ + (Polynomial.C _ : L[X]).eval _ * _
     rw [eval_C]
-    rfl
   have hdvd : f.map σ ∣ H.map σ := by
     have heq : f.map σ = g := by
       change _ = ((f.map _).map _).map _
       rw [Polynomial.map_map, Polynomial.map_map]
     rw [heq]
-    apply AdjoinRoot.mk_eq_zero.mp
-    simp only [H, Polynomial.map_sub, map_X, map_C, map_sub]
-    exact sub_eq_zero.mpr (hhead.trans hv.symm)
+    exact head_dvd σ g (rawHead A B) (hhead.trans hv.symm)
   have hraw := SecondPrimeReverseChart.descends σ hσ f H hi hb hdvd
   obtain ⟨T,hT⟩ := hraw
   have Hq := congrArg (fun P : Surface K => P.eval₂ (evalRingHom (C z)) q) hT

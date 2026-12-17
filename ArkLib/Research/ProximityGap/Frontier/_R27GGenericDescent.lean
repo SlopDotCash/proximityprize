@@ -103,7 +103,7 @@ noncomputable def quadAdjoin (c : K) (hc : ¬ IsSquare c) (hnc : ¬ IsSquare (-c
   set s : AdjoinRoot f := AdjoinRoot.root f with hsdef
   have hmkC : ∀ x : K, AdjoinRoot.mk f (C x) = ι x := fun _ => rfl
   have hM : f.Monic := by rw [hfdef]; exact monic_X_pow_sub_C c (by norm_num : (2 : ℕ) ≠ 0)
-  have hfd : f.natDegree = 2 := by rw [hfdef]; exact natDegree_X_pow_sub_C
+  have hfd : f.natDegree = 2 := by rw [hfdef]; exact natDegree_X_pow_sub_C _
   have hf1 : f ≠ 1 := by intro h; rw [h, natDegree_one] at hfd; omega
   have hs2 : s ^ 2 = ι c := by
     have h : AdjoinRoot.mk f (X ^ 2 - C c) = 0 := by rw [← hfdef]; exact AdjoinRoot.mk_self

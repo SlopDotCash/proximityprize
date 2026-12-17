@@ -15,10 +15,30 @@ import argparse
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from lean_lexer import live_text
+from lean_lexer import guess_interpolated, import_tokens, live_text
+
+def canonical_module_name(name: str) -> str:
+    """One spelling per module, however its components were quoted.
+
+    A guillemet-quoted component with no dot or space is that component's
+    plain name (`«ArkLib».Foo` and `ArkLib.«Foo»` both name the module in
+    `ArkLib/Foo.lean`); a component containing a dot or space keeps its
+    quotes (`ArkLib.«Foo.Bar»` is `ArkLib/Foo.Bar.lean`, not the nested
+    `ArkLib.Foo.Bar`).  Without this, one module split into two graph
+    nodes and the escaped-root import was dropped as external.
+    """
+    parts = []
+    for part in module_components(name):
+        if part.startswith('«') and part.endswith('»'):
+            inner = part[1:-1]
+            if inner and '.' not in inner and not any(c.isspace() for c in inner):
+                part = inner
+        parts.append(part)
+    return '.'.join(parts)
 
 def is_internal_module(name: str) -> bool:
     """Whether `name` is the root ArkLib module or one of its submodules."""
+    name = canonical_module_name(name)
     return name == 'ArkLib' or name.startswith('ArkLib.')
 
 def module_components(name: str) -> List[str]:
@@ -48,23 +68,61 @@ def find_lean_files(root_dir: str) -> List[str]:
     """Find all .lean files in the given directory."""
     lean_files = []
     skip_dirs = {'.lake', '.git', '.cursor', '.claude', '.vscode'}
-    for root, dirs, files in os.walk(root_dir):
-        # Prune build/tool directories by exact name, so a directory such
-        # as .github or x.git, or a checkout under a .lake-* ancestor, is
-        # still scanned.
-        dirs[:] = [name for name in dirs if name not in skip_dirs]
-        for file in files:
-            if file.endswith('.lean'):
-                lean_files.append(os.path.join(root, file))
+    # Prune build/tool directories by exact name, so a directory such
+    # as .github or x.git, or a checkout under a .lake-* ancestor, is
+    # still scanned.
+    # A symlink is judged by its target too, so a link such as
+    # ArkLib/Vendor -> ../.lake/build cannot re-admit a skipped tree.
+    # Each real directory is scanned at most max_visits times, so diamond
+    # links cannot multiply the scan exponentially.
+    real_root = os.path.realpath(root_dir)
+    max_visits = 4
+    visits = {real_root: 1}
+    stack = [(root_dir, frozenset({real_root}))]
+    while stack:
+        current, ancestors = stack.pop()
+        for entry in sorted(os.scandir(current), key=lambda e: e.name):
+            if entry.is_dir(follow_symlinks=True):
+                if entry.name in skip_dirs:
+                    continue
+                real = os.path.realpath(entry.path)
+                if real in ancestors:
+                    continue
+                if entry.is_symlink():
+                    parts = set(os.path.relpath(real, real_root).split(os.sep))
+                    parts.add(os.path.basename(real))
+                    if parts & skip_dirs:
+                        continue
+                if visits.get(real, 0) >= max_visits:
+                    continue
+                visits[real] = visits.get(real, 0) + 1
+                stack.append((entry.path, ancestors | {real}))
+            elif entry.name.endswith('.lean'):
+                lean_files.append(entry.path)
     return sorted(lean_files)
+
+_NUMBER_BEFORE_RE = re.compile(
+    r"(?:0[xX][0-9A-Fa-f_]*|0[bB][01_]*|0[oO][0-7_]*"
+    r"|[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9][0-9_]*)?)$")
+
+
+def _number_before(text: str, i: int) -> bool:
+    match = _NUMBER_BEFORE_RE.search(text, max(0, i - 128), i)
+    if match is None:
+        return False
+    start = match.start()
+    return start == 0 or not (text[start - 1].isalnum()
+                              or text[start - 1] in "_'.\u00ab")
+
 
 def strip_lean_comments(text: str) -> str:
     """Replace Lean comments with spaces, keeping offsets and newlines stable.
 
     Block comments nest; `/--` and `/-!` open a comment like `/-` does
     (mirroring `scripts/integration/extract_downstream_extensions.py`).
-    String and raw-string literals are skipped so a comment marker inside
-    one does not start or end a comment. An unclosed block comment runs to
+    Character, string, interpolated-string and raw-string literals are
+    skipped so a comment marker inside one does not start or end a comment.
+    An unclosed block comment runs to
     the end of the file instead of raising, so callers keep their own
     error handling for unreadable input.
     """
@@ -75,6 +133,89 @@ def strip_lean_comments(text: str) -> str:
         for j in range(start, end):
             if chars[j] != "\n":
                 chars[j] = " "
+
+    def scan_plain_string(start):
+        j = start + 1
+        while j < n:
+            if text[j] == "\\":
+                j += 2
+            elif text[j] == '"':
+                return j + 1
+            else:
+                j += 1
+        return n
+
+    def scan_interpolated_string(start):
+        j = start + 1
+        while j < n:
+            if text[j] == "\\":
+                j += 2
+            elif text[j] == '"':
+                return j + 1
+            elif text[j] == "{":
+                j = scan_hole(j + 1)
+                if j >= n:
+                    return n
+                j += 1
+            else:
+                j += 1
+        return n
+
+    def scan_hole(j):
+        depth = 0
+        while j < n:
+            if text.startswith("--", j):
+                end = text.find("\n", j)
+                end = n if end < 0 else end
+                hide(j, end)
+                j = end
+            elif text.startswith("/-", j):
+                start = j
+                j += 3 if j + 2 < n and text[j + 2] in "-!" else 2
+                comment_depth = 1
+                while j < n and comment_depth:
+                    if text.startswith("/-", j):
+                        j += 2
+                        comment_depth += 1
+                    elif text.startswith("-/", j):
+                        comment_depth -= 1
+                        j += 2
+                    else:
+                        j += 1
+                hide(start, j)
+            elif text[j] == '"':
+                if guess_interpolated(text, j):
+                    j = scan_interpolated_string(j)
+                else:
+                    j = scan_plain_string(j)
+            elif text[j] == "'" and (not (text[j - 1].isalnum()
+                                          or text[j - 1] in "_'")
+                                     or _number_before(text, j)):
+                char = re.match(r"'(?:\\.|[^'\\\n])'", text[j:j + 4])
+                j += len(char.group(0)) if char else 1
+            elif text[j] == "r" and (not (text[j - 1].isalnum()
+                                          or text[j - 1] in "_'")
+                                     or _number_before(text, j)):
+                raw = re.match(r'r(#+)?"', text[j:])
+                if raw:
+                    hashes = raw.group(1) or ""
+                    end = text.find('"' + hashes, j + len(raw.group(0)))
+                    if end < 0:
+                        return n
+                    j = end + len(hashes) + 1
+                else:
+                    j += 1
+            elif text[j] == "{":
+                depth += 1
+                j += 1
+            elif text[j] == "}":
+                if depth == 0:
+                    return j
+                depth -= 1
+                j += 1
+            else:
+                j += 1
+        return n
 
     i = 0
     while i < n:
@@ -91,7 +232,12 @@ def strip_lean_comments(text: str) -> str:
             depth = 1
             while i < n and depth:
                 if text.startswith("/-", i):
-                    i += 3 if i + 2 < n and text[i + 2] in "-!" else 2
+                    # Only the opener above is a doc token: Lean's
+                    # finishCommentBlock advances a nested `/-` past
+                    # the `-` only, so a nested `/--/` still closes
+                    # on its `-/`. Skipping the marker here left the
+                    # outer comment unclosed and hid following imports.
+                    i += 2
                     depth += 1
                 elif text.startswith("-/", i):
                     depth -= 1
@@ -99,17 +245,21 @@ def strip_lean_comments(text: str) -> str:
                 else:
                     i += 1
             hide(start, i)
+        elif text[i] == "'" and (i == 0 or not (text[i - 1].isalnum()
+                                                 or text[i - 1] in "_'")
+                                     or _number_before(text, i)):
+            # A char literal ('"', '-', '\\n'): its contents are not a
+            # string opener or comment marker. A prime ending an
+            # identifier (foo') fails the lookbehind and falls through.
+            char = re.match(r"'(?:\\.|[^'\\\n])'", text[i:i + 4])
+            i += len(char.group(0)) if char else 1
         elif text[i] == '"':
-            i += 1
-            while i < n:
-                if text[i] == "\\":
-                    i += 2
-                elif text[i] == '"':
-                    i += 1
-                    break
-                else:
-                    i += 1
-        elif text[i] == "r" and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "_'")):
+            if guess_interpolated(text, i):
+                i = scan_interpolated_string(i)
+            else:
+                i = scan_plain_string(i)
+        elif text[i] == "r" and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "_'")
+                                     or _number_before(text, i)):
             raw = re.match(r'r(#+)?"', text[i:])
             if raw:
                 hashes = raw.group(1) or ""
@@ -124,12 +274,13 @@ def strip_lean_comments(text: str) -> str:
     return "".join(chars)
 
 
-def split_module_list(text: str) -> List[str]:
+def split_module_list(text: str, *, strip_qualifier: bool = True) -> List[str]:
     """Split the module list of one import command into module names.
 
     Comments are already blanked by the caller. Names are separated by
     whitespace, except inside a guillemet-quoted component (`«a b»`), and
-    a stray `all` qualifier is not a module.
+    an `all` qualifier is ignored for imports. Interactive searches can
+    instead request a component literally named `all`.
     """
     tokens = []
     current = []
@@ -147,12 +298,11 @@ def split_module_list(text: str) -> List[str]:
             current.append(char)
     if current:
         tokens.append(''.join(current))
-    return [token for token in tokens if token != 'all']
+    return [token for token in tokens if token != 'all'] if strip_qualifier else tokens
 
 
 def parse_imports(file_path: str) -> List[str]:
     """Parse import statements from a Lean file."""
-    imports = []
     # An unreadable or non-UTF-8 source must fail the run, not shrink
     # the graph: warning-and-[] dropped every import edge of that file
     # while the generator still exited 0 with a smaller graph.
@@ -168,75 +318,24 @@ def parse_imports(file_path: str) -> List[str]:
     live, exhausted = live_text(content)
     content = strip_lean_comments(content) if exhausted else live
 
-    # Find import statements. Under the module system an import may carry
-    # `public` and/or `meta` modifiers and an `all` qualifier, so match the
-    # full grammar rather than a bare `import` prefix. The module name may
-    # also sit on the following line, as in a `public import` header that
-    # wraps before a long module name; take it from the next non-blank,
-    # non-comment line instead of dropping the import. A comment line
-    # between the header and the name (a `--` line comment or a
-    # `/- ... -/` block comment, possibly spanning lines) is skipped the
-    # same way; otherwise the name below it is never reached and the
-    # import is silently dropped. One import command takes a module
-    # list, so every name on the line (or on the wrapped line) is an
-    # edge, not only the first; a guillemet-quoted component such as
-    # `«a b»` is one name even if it contains spaces.
-    # A bare `import all` line is a wrapped header, not an import of a
-    # module named `all`.
-    import_pattern = r'^(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?(?!all$)([^\s]+)'
-    bare_pattern = r'^(?:public\s+)?(?:meta\s+)?import(?:\s+all)?\s*$'
-    import_start = r'^(?:public\s+)?(?:meta\s+)?import\b'
-    lines = content.split('\n')
-    index = 0
-    while index < len(lines):
-        line = lines[index].strip()
-        match = re.match(import_pattern, line)
-        if match:
-            imports.extend(split_module_list(line[match.start(1):]))
-            index += 1
-            continue
-        if re.match(bare_pattern, line):
-            following = index + 1
-            while following < len(lines):
-                stripped = lines[following].strip()
-                if not stripped or stripped.startswith("--"):
-                    following += 1
-                    continue
-                if stripped.startswith("/-"):
-                    # Block comment: single-line `/- ... -/` ends here;
-                    # otherwise skip through the line holding the closing
-                    # `-/` (an unterminated comment runs to end of file,
-                    # so the import is dropped exactly as before).
-                    if stripped[2:].rstrip().endswith("-/"):
-                        following += 1
-                        continue
-                    following += 1
-                    while following < len(lines) and "-/" not in lines[following]:
-                        following += 1
-                    if following < len(lines):
-                        following += 1
-                    continue
-                break
-            if following < len(lines):
-                following_line = lines[following].strip()
-                if not re.match(import_start, following_line):
-                    if not following_line.startswith(("--", "/-")):
-                        imports.extend(split_module_list(following_line))
-                    index = following + 1
-                else:
-                    index = following
-            else:
-                index = following
-            continue
-        index += 1
+    # One module name: plain or guillemet-quoted components joined by dots.
+    module_token = re.compile(
+        r"(?:«[^»]+»|[^\s.«»()\[\]{}:=;,]+)"
+        r"(?:\.(?:«[^»]+»|[^\s.«»()\[\]{}:=;,]+))*")
+    return [name for _, name in import_tokens(content, module_token.fullmatch)]
 
-    return imports
 
 def normalize_module_name(file_path: str, root_dir: str) -> str:
     """Convert file path to normalized module name."""
     # Module identity follows the path Lean imports, including a symlink alias.
     relative = os.path.relpath(str(file_path).replace("\\", "/"), str(root_dir).replace("\\", "/"))
-    return relative.replace("\\", "/").removesuffix(".lean").replace("/", ".")
+    parts = relative.replace("\\", "/").removesuffix(".lean").split("/")
+    # A path component containing a dot or space is one quoted component
+    # (`ArkLib/Foo.Bar.lean` is `ArkLib.«Foo.Bar»`), matching the spelling
+    # canonical_module_name gives the corresponding import.
+    return '.'.join(
+        f'«{part}»' if part not in ('.', '..') and ('.' in part or any(c.isspace() for c in part)) else part
+        for part in parts)
 
 
 def build_dependency_graph(lean_files: List[str], root_dir: str) -> Dict[str, List[str]]:
@@ -261,7 +360,7 @@ def build_dependency_graph(lean_files: List[str], root_dir: str) -> Dict[str, Li
         # named twice in one import list) is still one dependency edge;
         # appending it twice duplicates DOT/JSON edges and inflates the
         # dependency counts explore_dependencies.py reports.
-        for imp in dict.fromkeys(imports):
+        for imp in dict.fromkeys(canonical_module_name(i) for i in imports):
             # Handle both external (Mathlib) and internal (ArkLib) imports
             if is_internal_module(imp):
                 # Internal import: graph[imported] lists its importers. The
@@ -405,8 +504,9 @@ def generate_text_summary(graph: Dict[str, List[str]], output_file: str):
         # Group by top-level modules
         top_level = defaultdict(list)
         for module in all_modules:
-            if module.startswith('ArkLib.'):
-                parts = module_components(module)
+            canonical = canonical_module_name(module)
+            if canonical.startswith('ArkLib.'):
+                parts = module_components(canonical)
                 if len(parts) >= 2:
                     top_level[parts[1]].append(module)
 
@@ -423,12 +523,15 @@ def generate_text_summary(graph: Dict[str, List[str]], output_file: str):
         # Find modules with most dependencies
         f.write("MODULES WITH MOST DEPENDENCIES:\n")
         f.write("-" * 40 + "\n")
+        # Tie-break by name: all_modules is a set, so count-only sorting
+        # reshuffled tied modules between runs (and across the top-20
+        # cutoff), producing spurious diffs in the generated summary.
         sorted_modules = sorted(
-            ((module, deps_of.get(module, [])) for module in all_modules),
-            key=lambda x: len(x[1]), reverse=True)
+            ((module, deps_of.get(module, [])) for module in all_modules
+             if is_internal_module(module)),
+            key=lambda x: (-len(x[1]), x[0]))
         for module, deps in sorted_modules[:20]:
-            if is_internal_module(module):
-                f.write(f"{module}: {len(deps)} dependencies\n")
+            f.write(f"{module}: {len(deps)} dependencies\n")
 
 def main():
     parser = argparse.ArgumentParser(description='Generate dependency graph for ArkLib')
@@ -444,12 +547,39 @@ def main():
         parser.error(f"--root is not an existing directory: {args.root}")
     output_dir = args.output_dir
 
-    # Create output directory
-    os.makedirs(output_dir, exist_ok=True)
+    # Validate every output before writing any: an output directory
+    # squatted by a file crashed makedirs with a traceback, and one
+    # output squatted by a directory (or a symlink generation would
+    # write through) crashed mid-run after earlier graphs were already
+    # rewritten, leaving a half-updated set that looks like a fresh run.
+    if os.path.lexists(output_dir) and not os.path.isdir(output_dir):
+        parser.error(f"--output-dir is not a directory: {output_dir}")
+    outputs = []
+    if args.format in ['dot', 'all']:
+        outputs.append(os.path.join(output_dir, 'arklib_dependencies.dot'))
+    if args.format in ['json', 'all']:
+        outputs.append(os.path.join(output_dir, 'arklib_dependencies.json'))
+    if args.format in ['text', 'all']:
+        outputs.append(os.path.join(output_dir, 'arklib_dependencies.txt'))
+    try:
+        os.makedirs(output_dir, exist_ok=True)
+        for output in outputs:
+            if os.path.islink(output) or (os.path.lexists(output) and (
+                    not os.path.isfile(output) or os.stat(output).st_nlink > 1
+                    or not os.access(output, os.W_OK))):
+                parser.error(f"graph output must be an unlinked, writable regular file: {output}")
+            if not os.path.exists(output) and not os.access(output_dir, os.W_OK | os.X_OK):
+                parser.error(f"graph output directory is not writable: {output_dir}")
+    except OSError as error:
+        parser.error(f"cannot prepare graph outputs in {output_dir}: {error}")
 
     print(f"Scanning for Lean files in {root_dir}...")
     lean_files = find_lean_files(root_dir)
     print(f"Found {len(lean_files)} Lean files")
+    if not lean_files:
+        # An existing but wrong --root scanned nothing and still wrote
+        # empty graphs with a success exit.
+        parser.error(f"no Lean files found under --root: {args.root}")
 
     print("Building dependency graph...")
     graph = build_dependency_graph(lean_files, root_dir)

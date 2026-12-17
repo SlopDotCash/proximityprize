@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Certify affine dimensions of potential lists just beyond the named safe counts."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
+
 N = 2**30
 # Rate denominator, budget in units of N, errors, required rank, last certified cap.
 CASES = (

@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Certify independent complete bipartite configurations at the named list frontiers."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as Q
 from math import comb, isqrt, prod
 from probe_affine_rank_moments import CASES, N, profile

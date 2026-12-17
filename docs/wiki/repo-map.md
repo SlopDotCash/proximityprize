@@ -39,6 +39,12 @@ its generated index imports the retained campaign modules. `ArkLibTest` owns
 `ArkLib.Tests.*` and remains the `lake test` driver. The existing target IDs are
 kept for command compatibility; the source paths now share one Lean root.
 
+The [affine combiner extension](../../ArkLib/Extensions/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner.lean)
+re-exports the canonical free threshold, integer monomial count, relative fold and round checks
+along with the downstream probability lemmas.
+Use this focused import in the affine combiner tests. It keeps imports within the
+acceptance clients’ 100-character line limit.
+
 Research and acceptance clients can import the library. Production modules
 cannot import research or tests. Existing mathematical declaration namespaces,
 including `ProximityPrize.*`, remain intact; Lean import paths follow the new
@@ -51,38 +57,92 @@ research umbrella. Use the shared build wrapper described in
 
 ## Conceptual Layering
 
-- `ArkLib/Interaction/` is the interaction layer, which is meant to replace the legacy layer
-  ([README](../../README.md#two-layers)). Its `Reduction.lean` module
-  is independent of oracle, probability, and legacy protocol semantics.
-  `CompositionSoundness.lean` adds an exact append execution law and quantitative
-  soundness under lawful distribution semantics, with an explicit admissibility-error variant.
-  It quantifies over ordinary whole-tree prover strategies and uses the existing paired runner.
-- `ArkLib/Interaction/Oracle/` refines generic type trees with public/oracle positions, keeps
-  structural `BranchPath` separate from concrete `ExecutionPath` messages, and adds position-typed
-  role/interface decorations plus the minimal decorated `Oracle.Protocol` bundle.
-- `ProofSystem/Sumcheck/Interaction/Protocol.lean` defines the full interaction-layer sum-check tree,
-  restricted verifier, and direct execution through `executeStrategiesCore`. Prover memory lives
-  in ordinary strategy continuations. `ProtocolSoundness.lean` proves the final output oracle relation bound;
-  `MultivariateSoundness.lean` supplies the one-round polynomial projection bound.
-  `ProtocolCompleteness.lean` defines the honest strategy and proves support-level and
-  probability-one completeness.
-- `Interaction/Oracle/CoreRun.lean` offers `executeStrategiesCore` for ready prover strategies.
-  `executeCore` runs reduction setup and delegates to that entry point. Both retain the actual
-  input behavior, path and outputs for closing; `executeCore_eq_execute` preserves the existing
-  execution law for reduction clients. `Access.lean` supplies the common virtual-view preservation
-  law when a new message extends the available oracle signature.
-- `Interaction/Oracle/Composition.lean` supplies a separate sequential execution combinator.
-  Its explicit interface handoffs are not a substitute for a direct strategy execution theorem.
-- `Interaction/Oracle/Security/` holds interaction-layer security. `RoundByRound.lean` defines
-  ordinary round-by-round soundness on execution prefixes; `Soundness.lean` bounds the actual executor by the
-  sum of the local challenge errors (`count * error` in the uniform case). `Knowledge.lean` defines
-  witness-indexed knowledge certificates (`RoundExtractor`, `KnowledgeCertificate`);
-  `KnowledgeAppend.lean` and `KnowledgeComposition.lean` compose them along dependent append.
-  The `StateRestoration*.lean` modules prove state-restoration knowledge soundness for fixed-round
-  public-coin protocols with bound `(Q + rounds.length) * error`, with variants for oracle outputs
-  (`StateRestorationOracle`), pre-sampled private coins (`StateRestorationCoins`) and per-round
-  errors (`StateRestorationBudget`). The measured forms are described under measured extraction
-  below. `ProofSystem/Sumcheck/Interaction/RoundByRound.lean` is the interaction-layer Sumcheck client.
+- `ArkLib/Interactive/` is the interaction layer, which is meant to replace the legacy layer
+  ([README](../../README.md#two-layers)). The old generic interaction layer
+  (`ArkLib/Interaction/Oracle/`, `Reduction.lean`, `CompositionSoundness.lean` at commit
+  `8472a86f`, some of whose paths the core now reuses) has been deleted;
+  the [migration list](../design/interaction-layer/migration-list.md) records the replacement of
+  each module. Protocols are PolyFun `FreeM` trees whose roles come from the
+  `plainSig` and `oracleSig` lenses (`Signature.lean`). Each core definition has its own file:
+  `ProtocolSpec.lean`, `Transcript.lean`, `Prover.lean`, `Verifier.lean`, `Reduction.lean` and the
+  challenge sampler `Sampler.lean`. The oracle versions are in `Oracle/`: `ProtocolSpec.lean`,
+  `Message.lean` (the oracle messages of a run), `Prover.lean`, `Verifier.lean` (oracle
+  verifiers with routed input and message oracles and no ambient oracle, deciding as pure values
+  via `OracleVerifier.verifyWith`) and `Reduction.lean`. Beside each core
+  definition, a `Readable.*` definition states it from scratch, with a proof that the two agree.
+  The readable transcripts (`Readable.Transcript`, `Readable.OracleTranscript` and
+  `Readable.ViewTranscript`) store each move as a value of its own type, and the readable provers
+  and verifiers are stated on them. `ArkLib/Tests/Interactive/Readable.lean` shows them in use.
+  `Execution.lean` runs a verifier against an arbitrary prover and keeps rejection as a returned
+  verdict. `Composition.lean` appends verifiers, provers and oracle routes. `Security/` has one
+  file per security notion. `Model.lean` defines adversary models and the non-adaptive experiment.
+  `Completeness.lean` states completeness of a reduction or an oracle reduction, and
+  `Soundness.lean` states non-adaptive soundness of a verifier. `Extractor.lean` defines the
+  extraction interfaces, and `KnowledgeSoundness.lean` states non-adaptive knowledge soundness of a
+  verifier with an extractor. `RoundByRound/` holds the prefix draws (`Prefix.lean`),
+  round-by-round soundness and knowledge soundness, step-by-step inductive round-by-round soundness trees (`Tree.lean`,
+  `RBRSoundnessTree`), their knowledge counterparts (`KnowledgeTree.lean`, `RBRKnowledgeTree` and
+  `RBRKnowledgeCert`), backward extraction and local bounds (`Extraction.lean`), and measured
+  extraction.
+  `StateRestoration/` holds the state-restoration game on protocol specs (`Game.lean`, whose
+  docstring is the folder overview), its soundness and knowledge-soundness notions
+  (`Notions.lean`) and the theorems that round-by-round soundness and knowledge soundness imply
+  them (`OfRoundByRound.lean`), with one file per proof step under `OfRoundByRound/`.
+  `Measured.lean` and `MeasuredOfRoundByRound.lean` hold the cost-indexed knowledge notion and its
+  proof from a measured knowledge state function.
+  `StateRestoration/Completion.lean` and `StateRestoration/Honest.lean` hold the completion and
+  honest-run lemmas that the Fiat–Shamir compiler and extractor use. `Adaptive.lean` defines the
+  adaptive prover and the unqualified, adaptive notions `Verifier.soundness` and
+  `Verifier.knowledgeSoundness`, with their implications to the non-adaptive ones.
+  `Implications/RoundByRound.lean` proves that round-by-round soundness implies non-adaptive
+  soundness, `Implications/KnowledgeSoundness.lean` proves that round-by-round knowledge soundness
+  implies non-adaptive straight-line knowledge soundness, and `Composition/` holds the
+  composition theorems for soundness, round-by-round soundness (`RoundByRoundSoundness.lean`),
+  and round-by-round knowledge soundness.
+  `Security/Agreement.lean` transfers runs and every security notion between two oracle verifiers
+  whose decisions agree (`Agrees`), and along an equality of protocol trees. Logged runs need more
+  than `Agrees`: `runWithLog_eq_of_verify_eq` assumes equal decision programs and equal output
+  data. `Choreo/` holds oracle scopes, slots, handles, verifier computations, and
+  `Choreo.Mode` (`Context.lean`), the prover-free public part of a choreography with its
+  `verifier`, `oracleVerifier`, and `oracleAccepts` (`Public.lean`), step-by-step choreographies
+  and their verifier projections through `toPublic` (`Basic.lean`), prover and reduction projections with joint execution
+  (`Projection.lean`), and oracle-bundle erasure (`Erase.lean`). `Choreo/Composition.lean` adds
+  sequential composition (`bindPath`, `bind`) and `toOracleMode`. `Choreo/Completeness.lean`
+  composes perfect completeness. `Choreo/CompletenessError.lean` states completeness outside bad
+  events at the challenges (`CompleteOutside`), composes it, and bounds the completeness error by
+  the bad events' probabilities. Those bounds (`BadEventTree.Bounded`) are taken under the chosen
+  sampler, and a client proves them on every prefix with no earlier bad event, including prefixes
+  of probability zero. `Legacy/` embeds legacy protocol
+  specifications
+  ([legacy embedding](../design/interaction-layer/legacy-embedding.md)), including the oracle
+  tree of appended specifications (`Legacy/OracleAppend.lean`) and pure challenge slots
+  (`Legacy/PureSlots.lean`). Its acceptance tests live in `ArkLib/Tests/Interactive/`.
+  `FiatShamir/DuplexSponge/` compiles general protocol specifications into salted non-interactive
+  reductions. `Completeness.lean` covers fixed salt and sponge oracles. See the
+  [interaction-layer DSFS compiler](fiat-shamir.md#interaction-layer-duplex-sponge-compiler).
+- `ProofSystem/Sumcheck/` contains the interaction-layer Sumcheck, which states
+  Sumcheck as one `Choreo` round per variable at CompPoly carriers, over any summand.
+  `Summand.lean` presents the summand by a public statement and oracles (`Summand`, with plain
+  Sumcheck as `oracleSummand`), `Round.lean` defines the round (`Summand.round`, which sends its
+  polynomial in the clear and whose output oracles `S.fixOracle r` fix the first variable), and
+  `Loop.lean` runs the `k` rounds as a Choreo loop (`Summand.sumcheck`, one `repeat downward`
+  line), and `Checked.lean` adds the final check and the zero-check (`Summand.checkedSumcheck`,
+  `Summand.zeroCheck`). They
+  prove perfect completeness and, over a finite integral domain with uniform challenges,
+  round-by-round soundness and soundness `k * deg / |R|` for every summand; see
+  [D13](../design/interaction-rebuild/D13-choreo.md) and
+  [D14](../design/interaction-rebuild/D14-sumcheck-summands.md). The rest of the folder serves the
+  legacy layer and the computable carriers: `Spec/` is the legacy Sumcheck specification and its
+  round-polynomial lemmas (`Spec/RoundPolynomial`),
+  `Structured*` the witness-mode Sumcheck that Binary Basefold and ring switching use, `Domain`
+  the evaluation domains, and `Impl/` the CompPoly round messages (`Representation`) and honest
+  round polynomials (`IndexedProjection`). A PR of 2026-12-10 removed the earlier
+  interaction-layer Sumcheck core (`indexedVerifier` and its modules);
+  [the Sumcheck design page](../design/interaction-layer/sumcheck.md) records what it contained.
+  Tests live in `ArkLib/Tests/ProofSystem/Sumcheck/`: `Summand.lean`, `Runtime.lean` (the claims
+  that `scripts/SumcheckRuntime.lean` runs), `LegacyVerifier.lean` (regressions of the legacy
+  single-round verifier), `Spec/RoundPolynomial.lean`, `PolynomialOwners.lean` and
+  `CompositionCertificates.lean`.
 - `ArkLib/OracleReduction/` remains the conceptual center of the legacy reduction and security
   layer while protocol clients migrate. `FiatShamir/Basic.lean` owns the transform;
   `FiatShamir/Completeness.lean` adds fixed-table perfect completeness and shared lazy
@@ -91,6 +151,8 @@ research umbrella. Use the shared build wrapper described in
   round and optional-run factorization lemmas live in `Execution.lean`.
 - `ArkLib/Data/`, `ArkLib/ToMathlib/`, and `ArkLib/ToCompPoly/` support the
   core with reusable definitions and lemmas.
+- `ArkLib/Security/DuplexSponge/` supplies the shared sponge, hash and permutation oracles
+  for the two Fiat–Shamir compilers.
 - `ArkLib/Commitments/` and `ArkLib/ProofSystem/` build on top of those foundations.
 - When changing a protocol subtree, read the local subtree plus one layer of imports toward
   `Data/` or `OracleReduction/` before making architectural edits.
@@ -105,6 +167,14 @@ research umbrella. Use the shared build wrapper described in
   (`Ordinary/` for plain commit-and-open schemes whose definition comes from the VCV-io
   `CommitmentScheme`, `Functional/` for commit-plus-oracle-evaluation schemes defined by
   ArkLib's own `Commitment.Scheme` in `ArkLib/Commitments/Functional/Basic.lean`).
+- Use `ArkLib/Commitments/FunctionalCommitment/` for interaction-layer openings over
+  a shared oracle. Start with `Basic`, `Security` and `OneMessage`. The Merkle instance
+  and its birthday bound live in `Merkle` and `MerkleBinding`. The KZG instances and
+  group model bounds live in `Functional/KZG/FunctionalCommitment{,Bounds}.lean`.
+  The chained joint binding proof is in `ArkLib/Extensions/Commitments/FunctionalCommitment/`.
+- For coordinate-wise special soundness, `LayoutBlockFinder` and `LayoutTreeFinder` in
+  `ArkLib/OracleReduction/Security/CoordinateWiseSpecialSoundness/` now provide both the
+  single-block and the full tree constructions.
 - Moving reusable helper lemmas that ideally belong upstream: start in `ArkLib/ToMathlib/`,
   or `ArkLib/ToCompPoly/`, depending on the upstream project. Generic VCVio additions go upstream
   directly; ArkLib imports their public owner modules.
@@ -112,6 +182,10 @@ research umbrella. Use the shared build wrapper described in
 - Updating repository-local paper summaries, audits, or reference context: start in `docs/kb/`.
 
 ## Navigation Notes
+
+- The [dependency explorer](../../scripts/dependency_analysis/README.md)
+  accepts `info MODULE`, `category NAME`, `path FROM TO`, `top [COUNT]` and `quit`.
+  Extra words make a command invalid. For example, `quit now` leaves the session open.
 
 - `ProofSystem/Spartan/` keeps its polynomial mathematics independent of both interaction layers.
   `Algebra/Layout.lean` embeds arbitrary R1CS sizes and recovers witnesses by restriction;
@@ -800,21 +874,25 @@ research umbrella. Use the shared build wrapper described in
   per-node `MeasuredStages` and `BudgetAtMost`. Generic stages remain weighted; public
   `MeasuredKnowledgeCertificate Kind` and legacy count contracts require `[Finite Kind]` and
   standard profiles `Kind → ℕ`. Pricing coordinates is a separate justified valuation step.
-  `KnowledgeResources/Composition.lean` composes named programs on a supplied typed path:
-  `programAlong` returns the same `extractWitness`, and `programAlong_budget_le` bounds its
-  budget by `path.length • bound` under a common local bound.
-  `StateRestorationResources.lean` supplies the
-  [role-specific resource contract](../design/03a-extractor-efficiency.md#state-restoration-resource-contract),
-  including the all-witness identity to the game's `extractInputWitness`. The
+  `MeasuredStages.programAlong` composes the stage programs along a completed transcript and
+  returns the same extracted witness, and `programAlong_budget_le` bounds its budget by the
+  root bound, the step bounds along the transcript and the leaf bound.
+  The fixed-round game that supplied the [role-specific resource contract][sr-resources] was
+  removed on 2026-12-12, and that contract is now historical. Its tree version for `srGame` is
+  `Verifier.srKnowledgeSoundnessWithResources` in `StateRestoration/Measured.lean`, proved from a
+  measured knowledge state function in `StateRestoration/MeasuredOfRoundByRound.lean` and carried
+  through Fiat–Shamir in `FiatShamir/MeasuredKnowledgeSoundness.lean`. The
   [common accounting boundary](../design/03a-extractor-efficiency.md#proof-and-accounting-boundary)
   applies to every count certificate, and the
   [native composition priorities](../design/05-roadmap.md#native-resource-composition) record
   the remaining client and resource-closure proofs.
   Acceptance clients are `ArkLib/Tests/OracleReduction/MeasuredExtraction.lean` and
-  `ArkLib/Tests/Interaction/Oracle/Security/{StateRestorationBudget,MeasuredPathBudgets}.lean`.
+  `ArkLib/Tests/Interactive/Security/{MeasuredExtraction,MeasuredPathBudgets}.lean`.
   `VCVio.OracleComp.QueryTracking.DeterminedCost`
   turns the handler's recorded-cost bound into an all-path bound when every permitted response
   equals the handler's answer.
+
+  [sr-resources]: ../design/03a-extractor-efficiency.md#state-restoration-resource-contract
 - Coordinate-wise special soundness ([FMN24]/[NOZ26]) lives in
   `Security/CoordinateWiseSpecialSoundness/`: `Basic` defines the `SS(S, ℓ, k)` combinatorics
   (`CoordEq`, `IsSpecialSoundFamily`), `CWSSStructure`, `CWSSStructure.toShape`, and both forms
@@ -1042,6 +1120,22 @@ research umbrella. Use the shared build wrapper described in
   `Probability.prob_polynomial_eval_eq_le`.
 - Before assuming a file is authoritative, check whether it is source or derived output. See
   [`generated-files.md`](generated-files.md).
+
+## Binius64 extensions
+
+[Chung Thai Nguyen’s Binius64 work](https://github.com/chung-thai-nguyen/ArkLib/tree/b8131317c9d30d4fabd218c57c1d8a4a3dc1fdc8)
+lives under `ArkLib/Extensions/ProofSystem/Binius/Binius64/`. The generic Gao–Mateer basis
+is in `ArkLib/Extensions/ToCompPoly/Fields/Binary/AdditiveNTT/`. The port uses the pinned
+CompPoly field implementation and the current ArkLib protocol definitions.
+
+- Start with `Domain` and `Encoding` for the GHASH coordinate order and additive transform.
+- See `Fri/Batch` for query verification and `SingleOracle/Correctness` for honest acceptance.
+- `RingSwitchInteraction` and `BatchedInteraction` give the security statements. Check the
+  schedule, field-size and batching hypotheses before using their error estimates.
+- `PublicEvaluation` checks the public segment directly. The batched opening and the public
+  evaluation have different verifier interfaces.
+- `scripts/binius64/smoke.jsonl` is a synthetic trace. The executable compares field
+  values and oracle answers. It makes no claim about the byte encoding of a proof.
 
 ## Acceptance tests
 

@@ -4,6 +4,12 @@
 The proof and the recurrence are in docs/research/proximity-gap/pole-palette.md.
 Run this script with no arguments. Only the Python standard library is used.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: pole_palette.py")
+
 from collections import Counter, defaultdict
 from itertools import combinations
 from math import prod

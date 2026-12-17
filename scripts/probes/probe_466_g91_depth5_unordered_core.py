@@ -102,7 +102,30 @@ def main() -> None:
         ap.error("--depth must be positive (endpoint multisets of that size)")
     cells = [(8, 257), (16, 65537), (32, 1048609)]
     if args.cell:
-        cells = [tuple(map(int, x.split(","))) for x in args.cell]
+        # Validate every cell before any census: the census is over
+        # the dyadic subgroup mu_n in F_p, but a non-dyadic or
+        # trivial n, a composite p, and repeats were accepted, and
+        # malformed cells trace-backed after earlier cells printed.
+        cells = []
+        for x in args.cell:
+            parts = x.split(",")
+            try:
+                n, p = (int(parts[0]), int(parts[1])) \
+                    if len(parts) == 2 else (None, None)
+            except ValueError:
+                n, p = None, None
+            if n is None:
+                ap.error(f"--cell must be an n,p pair, got {x!r}")
+            if n < 2 or n & (n - 1):
+                ap.error(f"--cell n must be a power of two at least 2, "
+                         f"got {n}")
+            if not is_prime(p):
+                ap.error(f"--cell p must be prime, got {p}")
+            if (p - 1) % n:
+                ap.error(f"--cell n must divide p - 1, got n={n} p={p}")
+            if (n, p) in cells:
+                ap.error(f"--cell {x} repeats an earlier cell")
+            cells.append((n, p))
     for n, p in cells:
         row = census(n, p, args.depth)
         print(" ".join(f"{k}={v}" for k, v in row.items()))

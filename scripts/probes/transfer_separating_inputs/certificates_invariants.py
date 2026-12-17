@@ -13,6 +13,11 @@ For each certificate (n, d, p, g, A, B, C) this script checks the pencil in F_p 
   * Case I/II and (e_0, e_inf).
 Run: python3 certificates_invariants.py   (writes certificates_invariants.out)
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import math
 import os
 import sys

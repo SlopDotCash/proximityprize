@@ -39,6 +39,8 @@ $$
 $$
 works against **every** partner of polynomial size. The $p$ purely polynomial pencils alone are too sparse for this conclusion from (1).
 
+A [separate estimate for prescribed denominators](paley-prescribed-pencils.md) covers these polynomial pencils as well. It uses the geometric irreducibility of the first cohomology of a family of moving double covers.
+
 ## Proof of the moment theorem
 
 For an ordered $2r$-tuple $\mathbf a$ from $A$, put

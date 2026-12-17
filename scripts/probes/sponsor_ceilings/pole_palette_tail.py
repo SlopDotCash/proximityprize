@@ -4,6 +4,12 @@
 Run from this directory or from the repository root with Python 3.
 See docs/research/proximity-gap/pole-palette.md for the scope of the bound.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: pole_palette_tail.py")
+
 from collections import Counter, defaultdict
 
 from pole_palette import BLS, W, best, choices, histogram, merge

@@ -5,6 +5,12 @@ The center is 1 + X + ... + X^((s-1)*h-1), the code dimension is
 has size s-1 when h+1 > s. See docs/research/proximity-gap/PROGRESS.md for the all-length proof.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 from itertools import combinations
 
 

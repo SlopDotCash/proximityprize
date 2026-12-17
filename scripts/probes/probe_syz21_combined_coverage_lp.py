@@ -18,6 +18,12 @@ menu.  The combined optimum is therefore the full INTEGER KNAPSACK over the shar
 pool, which is >= SYZ20's single-item `mergeOpt`.  We compute it and compare to the
 survival budget B=n and to SYZ7 empirics.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 import math
 

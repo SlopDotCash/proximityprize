@@ -690,7 +690,7 @@ consistency check compares equal values FOR EVERY repetition coordinate `s`, and
 full-read low-degree check sees exactly the input codeword, which the `δ = 0` input relation
 forces into the code. -/
 theorem stirCheckingIOPRep_perfectCompleteness (M : ℕ) (φ : ι ↪ F) (deg : ℕ) (t : ℕ) :
-    OracleReduction.perfectCompleteness (Oₛₒ := fun i : Empty => nomatch i) (pure ()) isEmptyElim
+    OracleReduction.perfectCompleteness (Oₛₒ := fun i : Empty => nomatch i) (pure ()) ⟨isEmptyElim⟩
       (stirRelation deg φ 0) acceptRejectOracleRel (stirCheckingIOPRep M φ deg t) := by
   letI : Inhabited F := ⟨0⟩
   letI : ∀ q, Fintype (([((stirMultiVSpecRep M ι t).toProtocolSpec F).Challenge]ₒ' ProtocolSpec.challengeOracleInterface).Range q) :=
@@ -707,7 +707,7 @@ theorem stirCheckingIOPRep_perfectCompleteness (M : ℕ) (φ : ι ↪ F) (deg : 
   rw [@OracleReduction.unroll_n_message_reduction_perfectCompleteness
     _ _ _ _ _ _ _ _ _ Empty _ (fun _ : Empty => Unit) _ (fun i => nomatch i)
     _ _ _ _ _ (stirCheckingIOPRep M φ deg t) (stirRelation deg φ 0) acceptRejectOracleRel
-    (pure ()) isEmptyElim (OracleComp.prFail_eq_zero _)
+    (pure ()) ⟨isEmptyElim⟩ (OracleComp.prFail_eq_zero _)
     (by simp only [Set.fmap_eq_image, IsEmpty.forall_iff, implies_true])]
   intro stmtIn oStmtIn witIn h_relIn
   -- the δ = 0 input relation is genuine code membership
@@ -1429,7 +1429,7 @@ noncomputable def stirEpsStarRep (M : ℕ) (δ : ℝ≥0) (t : ℕ) :
 `stirCheckingRepRbrSoundness_genuine` below. -/
 def stirCheckingRepRbrSoundnessStatement (M : ℕ) (φ : ι ↪ F) (deg : ℕ) (δ : ℝ≥0) (t : ℕ)
     (ε_rbr : ((stirMultiVSpecRep M ι t).toProtocolSpec F).ChallengeIdx → ℝ≥0) : Prop :=
-  OracleProof.rbrKnowledgeSoundnessAveraged (pure ()) isEmptyElim
+  OracleProof.rbrKnowledgeSoundnessAveraged (pure ()) ⟨isEmptyElim⟩
     (stirRelation deg φ δ) (stirCheckingIOPRep M φ deg t).toOracleVerifier ε_rbr
 
 /-- **T1-rep — genuine rbr knowledge soundness of the t-repetition checking verifier at the
@@ -1438,7 +1438,7 @@ theorem stirCheckingRepRbrSoundness_genuine :
     stirCheckingRepRbrSoundnessStatement M φ deg δ t (stirEpsStarRep (F := F) (ι := ι) M δ t) := by
   have hcardF : (Fintype.card F : ℝ≥0) ≠ 0 := by
     exact_mod_cast Fintype.card_ne_zero (α := F)
-  refine ThresholdKSF.rbrKnowledgeSoundness_of_flipBounds (pure ()) isEmptyElim
+  refine ThresholdKSF.rbrKnowledgeSoundness_of_flipBounds (pure ()) ⟨isEmptyElim⟩
     ((stirCheckingIOPRep M φ deg t).toOracleVerifier.toVerifier
       (Oₛₒ := fun i : Empty => nomatch i))
     (stirRelation deg φ δ) acceptRejectOracleRel
@@ -1470,7 +1470,7 @@ theorem stirCheckingRepRbrSoundness_genuine :
     (fun i stmtIn witIn prover => by
       by_cases h2 : (i.1 : ℕ) = 2
       · refine le_trans
-          (stirFlipRep_le_round2 M φ deg δ t (pure ()) isEmptyElim i h2 stmtIn witIn prover) ?_
+          (stirFlipRep_le_round2 M φ deg δ t (pure ()) ⟨isEmptyElim⟩ i h2 stmtIn witIn prover) ?_
         rw [stirEpsStarRep, if_pos h2, ENNReal.coe_pow, ENNReal.coe_div hcardF]
         simp only [ENNReal.coe_natCast]
         exact le_refl _
@@ -1478,7 +1478,7 @@ theorem stirCheckingRepRbrSoundness_genuine :
         · obtain ⟨j, hj⟩ : ∃ j, (i.1 : ℕ) = 3 * j + 5 := ⟨((i.1 : ℕ) - 5) / 3, by omega⟩
           have hjM : j < M := by have := i.1.isLt; omega
           refine le_trans
-            (stirFlipRep_le_out M φ deg δ t (pure ()) isEmptyElim i j hjM hj
+            (stirFlipRep_le_out M φ deg δ t (pure ()) ⟨isEmptyElim⟩ i j hjM hj
               stmtIn witIn prover) ?_
           rw [stirEpsStarRep, if_neg h2, if_pos hmod2, ENNReal.coe_pow,
             ENNReal.coe_div hcardF]
@@ -1490,7 +1490,7 @@ theorem stirCheckingRepRbrSoundness_genuine :
             stirVSpec_dir_eq_chal_iff] at hdir
           have h0 : (i.1 : ℕ) % 3 = 0 := by omega
           refine le_trans
-            (stirFlipRep_le_zero M φ deg δ t (pure ()) isEmptyElim i h0
+            (stirFlipRep_le_zero M φ deg δ t (pure ()) ⟨isEmptyElim⟩ i h0
               stmtIn witIn prover) ?_
           rw [stirEpsStarRep, if_neg h2, if_neg hmod2]
           simp)
@@ -1532,7 +1532,7 @@ theorem stir_main_of_checkingIOP_repFixedPrefix
     (hk : ∃ p, k = 2 ^ p) (hkGe : k ≥ 4)
     (δ : ℝ≥0) (hδub : δ < 1 - 1.05 * Real.sqrt (degree / Fintype.card ι))
     (hF : FieldSizeCondition secpar φ degree)
-    (hSound : OracleProof.rbrKnowledgeSoundness (pure ()) isEmptyElim
+    (hSound : OracleProof.rbrKnowledgeSoundness (pure ()) ⟨isEmptyElim⟩
       (stirRelation degree φ δ) (stirCheckingIOPRep M φ degree t).toOracleVerifier
       (stirEpsStarRep (F := F) (ι := ι) M δ t))
     (hε : ∀ i, stirEpsStarRep (F := F) (ι := ι) M δ t i ≤ (1 : ℚ≥0) / (2 ^ secpar))

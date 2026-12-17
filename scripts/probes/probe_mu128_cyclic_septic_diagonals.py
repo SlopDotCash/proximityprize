@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Test opposite differences and adjacent-root lines over both named prime fields."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_mu128_cyclic_septic_diagonals.py")
+
 from collections import Counter
 from itertools import combinations
 

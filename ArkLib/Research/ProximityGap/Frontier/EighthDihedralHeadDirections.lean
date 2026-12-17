@@ -129,7 +129,7 @@ theorem revPoly_coeff (N : ℕ) (c : F) (P : F[X]) (i : ℕ) :
     (revPoly N c P).coeff i = if i ≤ N then c ^ (N - i) * P.coeff (N - i) else 0 := by
   unfold revPoly
   rw [finsetSum_coeff]
-  simp only [coeff_monomial]
+  simp only [coeff_monomial_apply]
   by_cases hi : i ≤ N
   · simp only [hi, ↓reduceIte]
     rw [Finset.sum_eq_single (N - i)]

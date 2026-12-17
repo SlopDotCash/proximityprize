@@ -76,10 +76,10 @@ lemma splitNth_monomial_even (a : 𝔽) (k : ℕ) :
   by_cases hdeg : k + k = j * 2
   · have hj : j = k := by omega
     subst hj
-    rw [coeff_splitNth, coeff_monomial, coeff_monomial]
+    rw [coeff_splitNth, coeff_monomial_apply, coeff_monomial_apply]
     rw [if_pos (by omega), if_pos rfl]
   · have hkj : k ≠ j := by omega
-    rw [coeff_splitNth, coeff_monomial, coeff_monomial]
+    rw [coeff_splitNth, coeff_monomial_apply, coeff_monomial_apply]
     rw [if_neg (by omega), if_neg hkj]
 
 /-- Helper lemma: the odd split of an even monomial vanishes. -/
@@ -97,10 +97,10 @@ lemma splitNth_monomial_odd (a : 𝔽) (k : ℕ) :
   by_cases hdeg : 2 * k = j * 2
   · have hj : j = k := by omega
     subst hj
-    rw [coeff_splitNth, coeff_monomial, coeff_monomial]
+    rw [coeff_splitNth, coeff_monomial_apply, coeff_monomial_apply]
     rw [if_pos (by omega), if_pos rfl]
   · have hkj : k ≠ j := by omega
-    rw [coeff_splitNth, coeff_monomial, coeff_monomial]
+    rw [coeff_splitNth, coeff_monomial_apply, coeff_monomial_apply]
     rw [if_neg (by omega), if_neg hkj]
 
 /-- Helper lemma: the even split of an odd monomial vanishes. -/

@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Four degree-seven words with sixteen agreements on every smooth length-32 domain."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 from probe_mu32_four_cubics import ZERO, multiply, root, subtract, value
 
 # The cubics in X^2 have the following root exponents relative to z^2.

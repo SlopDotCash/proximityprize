@@ -13,6 +13,12 @@ parameters only; nothing is counted inside a production-size field.
 Not exercised here: the sparse root-multiplicity lemma and the linear-independence lemma.  The
 Lean file is the proof; this script is only a regression check on small cases.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import cmath
 import math
 

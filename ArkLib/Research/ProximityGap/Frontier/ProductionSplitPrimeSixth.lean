@@ -54,6 +54,7 @@ private theorem pass_eq (a b : ℕ) : window a b \ failing a b = passing a b := 
   ext p
   by_cases h : p ∈ window a b <;> simp [failing,passing,h,not_lt]
 
+set_option maxRecDepth 4096 in
 private theorem weights {a b : ℕ} (hab : a ≤ b) (ha : 2^158 ≤ a) (hb : b ≤ 2^159)
     (hl : LeeBound) (hn : NormBound) :
     ((b:ℝ)-a)/2^29-2^92 < weight (window a b) ∧ weight (failing a b) < 2^120/50 := by
@@ -86,21 +87,27 @@ private theorem weights {a b : ℕ} (hab : a ≤ b) (ha : 2^158 ≤ a) (hb : b �
     _ ≤ (n:ℝ)^6/2*log 6 := hn S fun p h => (hS p h).2.2
     _ = _ := by norm_num [n]
 
+set_option maxRecDepth 4096 in
 /-- The sixth-moment failure fraction and passing count in the whole production band. -/
 theorem full_band (hl : LeeBound) (hn : NormBound) :
     25000*(failing (2^158) (2^159)).card < (window (2^158) (2^159)).card ∧
     2^122 < (passing (2^158) (2^159)).card := by
-  have hw := weights (a := 2^158) (b := 2^159) (by norm_num) le_rfl le_rfl hl hn
-  have hp (p : ℕ) (h : p ∈ window (2^158) (2^159)) := mem_window h
-  have hbhd : ∀ p ∈ window (2^158) (2^159), 2^158 ≤ p ∧ p ≤ 2^159 :=
-    fun p h => ⟨(hp p h).1.le,(hp p h).2.1⟩
-  have hc : (2:ℝ)^129-2^92 < weight (window (2^158) (2^159)) := by
+  generalize ha : 2^158 = a, hb : 2^159 = b
+  have hab : a ≤ b := by rw [← ha, ← hb]; norm_num
+  have hw := weights hab ha.le hb.ge hl hn
+  have hbhd : ∀ p ∈ window a b, 2^158 ≤ p ∧ p ≤ 2^159 := by
+    intro p hp
+    obtain ⟨l, u, _⟩ := mem_window hp
+    exact ⟨ha.le.trans l.le, u.trans hb.ge⟩
+  have hc : (2:ℝ)^129-2^92 < weight (window a b) := by
     convert hw.1 using 1
+    rw [← ha, ← hb]
     norm_num
+  have hs : failing a b ⊆ window a b := Finset.filter_subset ..
   rw [← pass_eq]
-  exact ⟨band_failure_fraction (Finset.filter_subset ..) hbhd hc hw.2,
-    band_passing_count (Finset.filter_subset ..) hbhd hc hw.2⟩
+  exact ⟨band_failure_fraction hs hbhd hc hw.2, band_passing_count hs hbhd hc hw.2⟩
 
+set_option maxRecDepth 4096 in
 /-- A count in each individual window, with no alignment hypothesis on its left endpoint. -/
 theorem short_window (hl : LeeBound) (hn : NormBound) (a : ℕ)
     (lo : 2^158 ≤ a) (hi : a+2^144 ≤ 2^159) :

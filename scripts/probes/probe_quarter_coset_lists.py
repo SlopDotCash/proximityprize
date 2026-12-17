@@ -4,6 +4,11 @@ Run with Python 3.8 or newer. The large-domain check works on the four
 cosets. Small instances also expand the actual polynomials at every point.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations, product
 from math import comb
 

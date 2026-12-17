@@ -7,6 +7,12 @@ and the observed/predicted totals grouped by v2(p-1) - log2(n) (0 means mu_n is 
 subgroup of F_p^*, the situation of P2; >= 1 is the situation of P1).
 Usage: python3 v2_statistics.py RAWDIR n d   (writes v2_statistics_<n>_<d>.out)
 """
+
+import sys as _sys
+
+if __name__ == "__main__" and (len(_sys.argv) != 4):
+    _sys.exit("usage: v2_statistics.py RAWDIR N D")
+
 import math
 import os
 import sys

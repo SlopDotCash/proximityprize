@@ -68,7 +68,7 @@ end SizedSubset
 
 noncomputable instance instFintypeSizedSubset [Fintype α] [DecidableEq α] :
     Fintype (SizedSubset α n) :=
-  Fintype.ofFinset ((Finset.univ : Finset α).powersetCard n) (by
+  Fintype.subtype ((Finset.univ : Finset α).powersetCard n) (by
     intro s
     change s ∈ (Finset.univ : Finset α).powersetCard n ↔ s.card = n
     simp)

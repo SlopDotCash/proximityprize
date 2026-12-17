@@ -4,6 +4,11 @@ Run python3 -B scripts/probes/probe_mca_quotient.py. Uses one C++17 process
 for the local rank sums and Python integers for all weighted accumulations.
 See docs/research/proximity-gap/mca-quotient.md for the proof and scope.
 """
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 from math import isqrt
 from pathlib import Path

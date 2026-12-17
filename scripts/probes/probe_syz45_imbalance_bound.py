@@ -54,6 +54,12 @@ max(a,b,c) >= floor((a+b+c)/2) - 1; the balanced interior needs additional, just
 hypotheses.  Lean file _SYZ45ImbalanceBound.lean formalizes the pure halves (imbalance
 reduction; linear-dependence => iota>=2 driver; the refutation skeleton) axiom-clean.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_syz45_imbalance_bound.py")
+
 import random
 from itertools import combinations
 

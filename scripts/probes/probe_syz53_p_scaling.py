@@ -70,6 +70,12 @@ n=20/22/26 not run; per-trial cost grows as C(n, s)):
   At a fixed large prime the excess stays deeply negative at n=14/16; n=18
   contributes no iota=2 witness at all in this config.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_syz53_p_scaling.py")
+
 import itertools, random, sys, os
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

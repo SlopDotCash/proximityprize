@@ -85,7 +85,7 @@ lemma curve_scalar_eq_zero {L : ℕ} {x : Fin L → F}
     RatFunc.algebraMap_injective F (by rw [map_zero]; exact h')
   intro j₀
   have hcoeff := congrArg (fun q : F[X] => q.coeff (j₀ : ℕ)) h0
-  simp only [Polynomial.finset_sum_coeff, Polynomial.coeff_zero] at hcoeff
+  simp only [Polynomial.finsetSum_coeff, Polynomial.coeff_zero] at hcoeff
   rw [Finset.sum_eq_single j₀] at hcoeff
   · simpa [Polynomial.coeff_X_pow_mul] using hcoeff
   · intro b _ hb
@@ -110,7 +110,7 @@ theorem curve_tuple_unique {L : ℕ} {a b : Fin L → F[X]}
         algebraMap F (RatFunc F) ((a j).coeff t - (b j).coeff t) = 0 := by
     intro t
     have ht := congrArg (fun q : (RatFunc F)[X] => q.coeff t) h
-    simp only [Polynomial.finset_sum_coeff, Polynomial.coeff_C_mul,
+    simp only [Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul,
       Polynomial.coeff_map] at ht
     calc ∑ j : Fin L, (RatFunc.X : RatFunc F) ^ (j : ℕ) *
           algebraMap F (RatFunc F) ((a j).coeff t - (b j).coeff t)

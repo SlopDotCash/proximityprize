@@ -19,6 +19,12 @@ finite-field coincidences not present in this certified scale audit.
 """
 from __future__ import annotations
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: g314_antipodal_relation_model.py")
+
+
 from collections import defaultdict
 from itertools import combinations
 from math import comb

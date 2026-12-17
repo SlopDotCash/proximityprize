@@ -34,6 +34,11 @@ margin-0 triples (e.g. n=28,s=19,t=4,(a,b,c)=(6,6,9), odd a+b+c, imbalance 1), s
 recorded "min margin 1 / imbalance 1 only at even a+b+c" (5542 triples) was an artifact of
 non-cover samples.
 """
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import random
 def poly_mul(a,b,p):
     r=[0]*(len(a)+len(b)-1)

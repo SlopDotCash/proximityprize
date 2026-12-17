@@ -9,6 +9,12 @@ Two parts:
      min union => per-core cost (s - k + 1)), for both the CONTINUOUS relaxation and
      the INTEGER program, and compare to budget B=n and the SYZ7 empirical maxima.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 import itertools, random
 

@@ -3,6 +3,11 @@
 The rank part excludes exactly the block minimum certificate with a cap on
 the fourth exponent. It does not assume that this rank estimate is tight.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from fractions import Fraction
 from math import prod
 

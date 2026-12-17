@@ -2,6 +2,12 @@
 """Identify the irreducible saturated (2,2)-curves on mu_8^2 over Q(zeta_8): express each normalised
 coefficient as a small Z-combination of 1, z, z^2, z^3 (z = chosen primitive 8th root mod p), and check
 the identified characteristic-0 curve at a second prime.  Usage: python3 tpc_saturated22_identify.py"""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: tpc_saturated22_identify.py")
+
 import itertools, sys
 sys.path.insert(0, __import__('os').path.dirname(__file__))
 import tpc_saturated22 as T

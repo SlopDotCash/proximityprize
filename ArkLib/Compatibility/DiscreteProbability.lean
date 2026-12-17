@@ -3,7 +3,8 @@ Copyright (c) 2026 Proximity Prize Contributors. All rights reserved.
 Released under the MIT and Apache 2.0 licenses as described in LICENSE-MIT and LICENSE.
 -/
 
-import VCVio
+import VCVio.OracleComp.EvalDist
+import VCVio.EvalDist.Instances.OptionT
 
 /-!
 # Discrete support compatibility for the native probability semantics

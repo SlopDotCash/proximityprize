@@ -18,6 +18,12 @@ This probe verifies the equivalence against direct ordered-pair enumeration and 
 large exceptional n=32 cells identified by the referee.
 Certificate checks raise ValueError on failure, including under python -O/-OO.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 from collections import Counter
 
 

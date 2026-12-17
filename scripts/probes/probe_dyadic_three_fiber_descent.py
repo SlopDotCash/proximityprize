@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
 """Check the two-shell conjugation and Fourier identities in exact dyadic test fields."""
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from itertools import combinations
 from math import prod
 

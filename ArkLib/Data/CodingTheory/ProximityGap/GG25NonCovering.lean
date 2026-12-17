@@ -82,7 +82,7 @@ theorem eq_zero_of_curve_agree_many {ℓ : ℕ} {v : A} {c : Fin (ℓ + 1) → A
     have hcoeff : P.coeff (ℓ + 1) = φ v := by
       rw [hP]
       simp only [Polynomial.coeff_sub, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
-        if_pos rfl, mul_one, Polynomial.finset_sum_coeff]
+        if_pos rfl, mul_one, Polynomial.finsetSum_coeff]
       have hz : ∀ x : Fin (ℓ + 1), (if ℓ + 1 = (x : ℕ) then (1 : F) else 0) = 0 :=
         fun x => if_neg (by omega)
       simp [hz]
@@ -97,7 +97,7 @@ theorem eq_zero_of_curve_agree_many {ℓ : ℕ} {v : A} {c : Fin (ℓ + 1) → A
     simp only [map_smul] at h
     rw [hP]
     simp only [Polynomial.IsRoot, Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_C,
-      Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_finset_sum]
+      Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_finsetSum]
     rw [sub_eq_zero]
     simpa [smul_eq_mul, mul_comm] using h
   -- Too many roots for the degree.

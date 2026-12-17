@@ -1,5 +1,11 @@
 """Independent check of n = 64 accidental pencils listed (as hex masks) by a parallel note:
 verify pencil-ness with our own code, then compute invariants (ramification, case, J(nu_+), v_p N, T)."""
+
+import sys as _sys
+
+if len(_sys.argv) < 3 or (__name__ == "__main__" and len(_sys.argv) > 3):
+    _sys.exit("usage: check64.py FN P")
+
 import sys
 from common import *
 from invariants import invariants, is_pencil_p

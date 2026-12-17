@@ -17,6 +17,16 @@ codes ([ABF26] Definition 4.3), with matching machine-checked bounds.
 
 For the general theorem required by each grand challenge, the attained-radius issue, and the reproducible Lean client, see the [full prize review](../research/proximity-gap/full-prize-review.md).
 
+## Checking the four-rate comparison
+
+Run `python3 -B scripts/probes/probe_prize_gap_summary.py` to verify the
+dated README tables and chart from their pinned commits. The checkout
+needs those commits locally. With `--compare HEAD` or another local Git
+revision, the script prints the four-rate bounds there and the change
+since the README snapshot. This mode leaves the published figures
+untouched. It reads the two research ledgers and checks arithmetic only.
+The Lean and written arguments have separate validation requirements.
+
 ## Where everything is
 
 | What | Where |

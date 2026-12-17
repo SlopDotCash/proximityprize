@@ -332,7 +332,7 @@ theorem collinearTriples_card_budget [DecidableEq I]
         s * T.card * b ^ 2 + 3 * T.card ^ 3 + s ^ 2 * T.card ^ 2 := by
     intro m
     induction m using Nat.strong_induction_on with
-    | h m ih =>
+    | ind m ih =>
       intro T hTm hcapT
       by_cases hlarge : ∃ U D, s ≤ (T.filter (OnLine gamma w U D)).card
       · obtain ⟨U,D,hline⟩ := hlarge

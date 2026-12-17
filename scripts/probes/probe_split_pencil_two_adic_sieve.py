@@ -60,8 +60,13 @@ def main(n, m):
 if __name__ == "__main__":
     if len(sys.argv) < 3:
         sys.exit("usage: probe_split_pencil_two_adic_sieve.py N M [M ...]")
-    n = int(sys.argv[1])
-    ms = [int(m) for m in sys.argv[2:]]
+    try:
+        n = int(sys.argv[1])
+        ms = [int(m) for m in sys.argv[2:]]
+    except ValueError:
+        sys.exit("usage: probe_split_pencil_two_adic_sieve.py N M [M ...]")
+    if len(set(ms)) != len(ms):
+        sys.exit("each m must not repeat an earlier m")
     # The valuation formula V_S(x) = sum 2^v2(x - s) is the 2-adic
     # potential only for n = 2^L (the unique prime above 2 in Z[zeta_n]),
     # and the exact check it feeds has the same restriction.  For n=18,

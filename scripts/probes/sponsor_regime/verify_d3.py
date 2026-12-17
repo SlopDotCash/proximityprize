@@ -1,5 +1,11 @@
 """Independent pure-integer re-check of the order-3 list certificates found by so_list_budget.py
 (blockBudget_d / sourceBudget_d from hdcore use a separate DP, not the numpy tables)."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: verify_d3.py")
+
 from hdcore import blockBudget_d, sourceBudget_d, dsip, tsub, blockBudget2, sourceBudget2
 from fractions import Fraction as Fr
 n = 2**30

@@ -158,7 +158,7 @@ lemma hξinv : ClaimA2.ξ 0 myR myH myHyp
 /-- `weight_Λ (monomial 1 (−X)) = 2 > 1`. -/
 lemma hwt : weight_Λ (Polynomial.monomial 1 (-(Polynomial.X : K[X]))) myH 2 = WithBot.some 2 := by
   rw [weight_Λ, Polynomial.support_monomial 1 (by simp : (-(Polynomial.X : K[X])) ≠ 0),
-    Finset.sup_singleton, Polynomial.coeff_monomial]
+    Finset.sup_singleton, Polynomial.coeff_monomial_apply]
   simp only [if_pos rfl]
   have hnd : (Bivariate.natDegreeY myH) = 2 := myH_natDegree
   rw [hnd]

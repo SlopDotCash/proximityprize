@@ -47,7 +47,7 @@ taken as a named hypothesis.
 Accordingly:
 
 * The **per-round** soundness is supplied here as the named hypothesis `hRound`. (The proven
-  in-tree single-round result `Sumcheck.Spec.SingleRound.Simple.oracleVerifier_rbrKnowledgeSoundness`
+  single-round result `Sumcheck.Spec.SingleRound.Simple.oracleVerifier_rbrKnowledgeSoundness`
   is RBR *knowledge* soundness of the *un-lifted* `Simple` verifier — a different predicate, with a
   `KnowledgeStateFunction` existential — so it does not give the per-round *plain* RBR soundness of
   the *context-lifted* round-`i` verifier without further framework transport. We therefore keep
@@ -58,7 +58,7 @@ Accordingly:
   proved).
 
 The main theorem `oracleVerifier_rbrSoundness` then produces the multi-round RBR soundness in the
-shape required by `hInnerRbr`, with `innerLangIn := lang 0`, output language `lang (Fin.last n)`, and
+shape for `hInnerRbr`, with `innerLangIn := lang 0`, output language `lang (Fin.last n)`, and
 the sequential-composition–indexed error. The LogUp consumer instantiates
 `lang (Fin.last n) := Set.univ` (the chosen inner output language of the lift) and the error to the
 matching indexed family.
@@ -107,7 +107,7 @@ off. -/
 theorem oracleVerifier_rbrSoundness
     (lang : (i : Fin (n + 1)) → Set (StatementRound R n i × (∀ j, OracleStatement R n deg j)))
     (rbrSoundnessError : ∀ _ : Fin n, (SingleRound.pSpec R deg).ChallengeIdx → ℝ≥0)
-    (hRound : ∀ i : Fin n,
+    (_hRound : ∀ i : Fin n,
       (SingleRound.oracleVerifier R n deg D oSpec i).rbrSoundnessAveraged init impl
         (lang i.castSucc) (lang i.succ) (rbrSoundnessError i))
     (hSeqCompose :

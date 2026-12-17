@@ -81,7 +81,7 @@ theorem linearIndependent_of_injOn_natDegree [Fintype ι] {f : ι → R[X]}
   set d : ℕ := (f i₀).natDegree with hd
   -- read off the coefficient of the vanishing combination at degree `d`
   have hcoeff : (∑ i, g i • f i).coeff d = g i₀ * (f i₀).leadingCoeff := by
-    rw [Polynomial.finset_sum_coeff]
+    rw [Polynomial.finsetSum_coeff]
     rw [Finset.sum_eq_single i₀]
     · rw [Polynomial.coeff_smul, smul_eq_mul, Polynomial.coeff_natDegree]
     · intro i _ hii

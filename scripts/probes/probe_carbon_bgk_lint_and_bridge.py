@@ -25,7 +25,12 @@ FORBIDDEN_OPTIONS = (
 
 
 def lint_lean_file(path: Path) -> list[str]:
-    text = path.read_text(encoding="utf-8")
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        # A missing/unreadable/non-UTF-8 path is a lint failure to
+        # report, not a traceback (a typo'd flag lands here too).
+        return [f"ERR_UNREADABLE: cannot read {path}: {exc}"]
     lines = text.splitlines()
     errors: list[str] = []
 

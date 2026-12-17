@@ -29,7 +29,8 @@ import json
 from pathlib import Path
 
 
-DEFAULT_WITNESS_JSON = Path("scripts/probes/_out_g139_phi_collision_witnesses.json")
+DEFAULT_WITNESS_JSON = Path(__file__).resolve().with_name(
+    "_out_g139_phi_collision_witnesses.json")
 
 
 @dataclass(frozen=True)
@@ -222,17 +223,27 @@ def verify_from_record(record: dict[str, object]) -> WitnessVerification:
 
 
 def load_witnesses(path: Path) -> list[dict[str, object]]:
-    data = json.loads(path.read_text(encoding="utf-8"), parse_float=Decimal)
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"),
+                          parse_float=Decimal)
+    except (OSError, ValueError, RecursionError) as error:
+        raise ValueError(f"cannot read witness JSON {path}: {error}") \
+            from None
     if isinstance(data, dict):
-        return [data]
-    if isinstance(data, list):
-        return data
-    raise TypeError("expected a JSON witness object or list")
+        records = [data]
+    elif isinstance(data, list):
+        records = data
+    else:
+        raise ValueError("expected a JSON witness object or list")
+    if not records or not all(isinstance(r, dict) for r in records):
+        raise ValueError("witness JSON must contain at least one "
+                         "witness object")
+    return records
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--witness-json", type=Path, default=DEFAULT_WITNESS_JSON)
+    parser.add_argument("--witness-json", type=Path, default=None)
     parser.add_argument("--n", type=int, help="Subgroup order for a custom witness.")
     parser.add_argument("--p", type=int, help="Prime modulus for a custom witness.")
     parser.add_argument("--g", type=int, help="Order-n generator for a custom witness.")
@@ -240,10 +251,17 @@ def main() -> None:
     parser.add_argument("--s", type=int, help="Second half-window exponent.")
     parser.add_argument("--u", type=int, help="Root multiplier value.")
     parser.add_argument("--u-exp", type=int, help="Exponent k with u = g^k.")
-    parser.add_argument("--label", default="custom")
+    parser.add_argument("--label", default=None)
     args = parser.parse_args()
 
     custom_names = ("n", "p", "g", "r", "s", "u", "u_exp")
+    if args.witness_json is not None and any(
+            getattr(args, name) is not None for name in custom_names):
+        raise SystemExit("--witness-json cannot be combined with custom "
+                         "witness flags")
+    if args.label is not None and not any(
+            getattr(args, name) is not None for name in custom_names):
+        raise SystemExit("--label only applies to a custom witness")
     if any(getattr(args, name) is not None for name in custom_names):
         missing = [
             name
@@ -255,20 +273,29 @@ def main() -> None:
             raise SystemExit(f"custom verification requires: {missing_flags}")
         if args.u is None and args.u_exp is None:
             raise SystemExit("custom verification requires --u or --u-exp")
-        results = [
-            verify_witness(
-                label=args.label,
-                n=args.n,
-                p=args.p,
-                generator=args.g,
-                r=args.r,
-                s=args.s,
-                u=args.u,
-                u_exponent=args.u_exp,
-            )
-        ]
+        if args.label is not None and not args.label.strip():
+            raise SystemExit("--label must not be empty")
+        if args.n < 4 or not is_power_of_two(args.n):
+            raise SystemExit("custom verification requires a power-of-two order n >= 4")
+        if args.p <= 2 or (args.p - 1) % args.n:
+            raise SystemExit("custom verification requires a prime modulus p with n | p - 1")
+        if args.r == args.s or not (1 <= args.r <= args.n // 2 and 1 <= args.s <= args.n // 2):
+            raise SystemExit("r and s must be distinct half-window exponents")
+        try:
+            results = [verify_witness(
+                label=args.label or "custom", n=args.n, p=args.p, generator=args.g,
+                r=args.r, s=args.s, u=args.u, u_exponent=args.u_exp,
+            )]
+        except (ArithmeticError, ValueError) as error:
+            raise SystemExit(f"invalid custom witness: {error}") from None
     else:
-        results = [verify_from_record(record) for record in load_witnesses(args.witness_json)]
+        try:
+            results = [verify_from_record(record)
+                       for record in load_witnesses(args.witness_json or DEFAULT_WITNESS_JSON)]
+        except (ArithmeticError, KeyError, TypeError, ValueError) as error:
+            raise SystemExit(
+                f"invalid witness JSON {args.witness_json or DEFAULT_WITNESS_JSON}: {error}"
+            ) from None
 
     for result in results:
         if not result.verified:

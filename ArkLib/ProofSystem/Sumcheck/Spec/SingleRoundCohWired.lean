@@ -9,12 +9,10 @@ import ArkLib.ProofSystem.Sumcheck.Spec.SingleRoundBridge
 
 /-! # Wiring the proven `CubeFiber` into the per-round bridge (#13)
 
-`coh_proven` (`SingleRoundFaithful`) is exactly the `hRoundFaithful` that
-`SimpleRoundCoherent.coh_of` consumes — now a theorem, not a hypothesis. So the per-round
-`LiftContextCoherent` (`coh`) is **unconditional**, and the per-round bridge
-`(oracleReduction i).toReduction = reduction i` reduces from the two residuals `{coh, hSimpleBridge}`
-down to the SINGLE Simple-level base bridge `hSimpleBridge`
-(`Simple.oracleReduction.toReduction = Simple.reduction`, the single-round verifier-fusion).
+`SingleRoundFaithful.coh_proven` supplies `hRoundFaithful` in `SimpleRoundCoherent.coh_of`.
+This proves `LiftContextCoherent` in every round. The historical wrapper for
+`(oracleReduction i).toReduction = reduction i` now needs only `hSimpleBridge`,
+the simple-round equality `Simple.oracleReduction.toReduction = Simple.reduction`.
 
 That remaining premise holds: it is canonical ArkLib's `Simple.oracleReduction_eq_reduction`, since
 both `Simple.oracleVerifier` and `Simple.verifier` read the prover message. The per-round bridge
@@ -27,11 +25,10 @@ open OracleComp OracleSpec ProtocolSpec
 namespace Sumcheck.Spec.SingleRound
 noncomputable section
 variable {R : Type} [CommSemiring R] {n : ℕ} {deg : ℕ} {m : ℕ} {D : Fin m ↪ R}
-  {ι : Type} {oSpec : OracleSpec ι} [DecidableEq R] [SampleableType R]
+  {ι : Type} {oSpec : OracleSpec ι} [DecidableEq R]
 
-/-- The per-round `LiftContextCoherent`, UNCONDITIONALLY (fed the proven `coh_proven`). The `coh`
-residual of `hPerRound` is hereby discharged. -/
-@[reducible] def coh_proven_inst (i : Fin n) :
+/-- Unconditional per-round coherence from `coh_proven`. -/
+theorem coh_proven_inst (i : Fin n) :
     OracleVerifier.LiftContextCoherent (sumcheckOracleLens R n deg D oSpec i)
       (Simple.oracleReduction R deg D oSpec).verifier :=
   simpleRound_liftContextCoherent i (coh_proven i)
@@ -41,7 +38,8 @@ residual of `hPerRound` is hereby discharged. -/
 premise `hSimpleBridge` (the Simple-level single-round verifier-fusion), which canonical ArkLib
 proves as `Simple.oracleReduction_eq_reduction`. -/
 theorem perRound_of_simpleBridge
-    (hSimpleBridge : (Simple.oracleReduction R deg D oSpec).toReduction = Simple.reduction R deg D oSpec)
+    (hSimpleBridge :
+      (Simple.oracleReduction R deg D oSpec).toReduction = Simple.reduction R deg D oSpec)
     (i : Fin n) :
     (oracleReduction R n deg D oSpec i).toReduction = reduction R n deg D oSpec i :=
   singleRound_toReduction_eq_reduction_of i (coh_proven_inst i) hSimpleBridge

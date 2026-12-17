@@ -1,7 +1,13 @@
 """Exact check of the odd-prime lemma on a reconstructed extra root beta in K = Q(zeta_32):
 N_{K/Q}(x - beta) for every grid point x.  Prediction: on the test set A3 (where V(x) = x - beta
 takes values in one coset of the S-units), the odd part of N(x - beta) is the same for all x."""
-import json, sys
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: check_oddprime.py")
+
+import json, os, sys
 from fractions import Fraction
 from beta_exact import extra_root_images, reconstruct, ratrec
 from cb_lib import prime_1_mod, primitive_nth_root
@@ -38,7 +44,7 @@ def oddpart(q):
 
 n, m = 32, 5
 h = n // 2
-S1, S2, S3 = json.load(open('sel544.json'))[0]
+S1, S2, S3 = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sel544.json')))[0]
 p = prime_1_mod(n, 2 ** 120); g = primitive_nth_root(n, p)
 beta = [ratrec(c, p) for c in reconstruct(extra_root_images(S1, S2, S3, m, n, p, g), n, p, g)]
 print("configuration", S1, S2, S3)

@@ -7,6 +7,12 @@ Run this file directly for small independent checks.
 The rank proof is in docs/research/proximity-gap/hilbert-slices.md.
 It requires characteristic zero or greater than 2*W+v+1.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: hilbert_slices.py")
+
 if __package__:
     from .repeated_derivatives import count, layer as ordinary_layer
 else:

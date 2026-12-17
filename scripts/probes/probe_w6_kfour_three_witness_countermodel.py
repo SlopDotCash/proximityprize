@@ -24,6 +24,11 @@ falling back to "every pair has <= 2 balanced witnesses" if zero-balanced
 is infeasible.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_w6_kfour_three_witness_countermodel.py")
+
 import itertools
 import random
 import sys

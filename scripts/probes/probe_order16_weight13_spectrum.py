@@ -41,6 +41,12 @@ the production regime (``n = 2^30``), about maximality of the count over all sta
 weights other than ``{1,3}``, or about ``delta*``.  Stdlib only; no floats.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_order16_weight13_spectrum.py")
+
+
 from itertools import combinations
 
 LIMIT = 20_000

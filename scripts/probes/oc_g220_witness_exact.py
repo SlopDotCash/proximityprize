@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: oc_g220_witness_exact.py")
+
 # G220 exact witness generator for the Lean certificate.
 # Emits exact integers for a set of witnesses proving:
 #  (a) A_signed = p*C - sumW*sumR  (the physical signed correlation, = p*Sum_{chi!=1} What conj(Rhat))

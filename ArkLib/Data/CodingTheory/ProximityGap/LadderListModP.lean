@@ -56,7 +56,7 @@ noncomputable def subsetFolded (ν : ℕ) (E : Finset ℕ) : Polynomial ℤ :=
 theorem subsetFolded_coeff (ν : ℕ) (E : Finset ℕ) (t : ℕ) :
     (subsetFolded ν E).coeff t
       = if t < 2 ^ (ν - 1) then ∑ a ∈ E, ind ν a t else 0 := by
-  rw [subsetFolded, finset_sum_coeff]
+  rw [subsetFolded, finsetSum_coeff]
   simp only [coeff_C_mul, coeff_X_pow, mul_ite, mul_one, mul_zero]
   by_cases ht : t < 2 ^ (ν - 1)
   · rw [if_pos ht]
@@ -86,7 +86,7 @@ theorem subsetFolded_eval {L : Type*} [Field L] {ν : ℕ} (hν : 1 ≤ ν) {ζ 
     ((subsetFolded ν E).map (Int.castRingHom L)).eval ζ = ∑ a ∈ E, ζ ^ a := by
   have hLHS : ((subsetFolded ν E).map (Int.castRingHom L)).eval ζ
       = ∑ t ∈ Finset.range (2 ^ (ν - 1)), ((∑ a ∈ E, ind ν a t : ℤ) : L) * ζ ^ t := by
-    rw [subsetFolded, Polynomial.map_sum, Polynomial.eval_finset_sum]
+    rw [subsetFolded, Polynomial.map_sum, Polynomial.eval_finsetSum]
     refine Finset.sum_congr rfl fun t _ => ?_
     rw [Polynomial.map_mul, Polynomial.map_pow, map_C, map_X, eval_mul, eval_pow,
       eval_C, eval_X]

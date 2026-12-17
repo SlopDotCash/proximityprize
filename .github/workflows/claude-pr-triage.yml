@@ -3,6 +3,7 @@
 # Flow:
 #   1. Fetch PR metadata + diff via the GitHub API (PR code is NEVER checked
 #      out or executed; the diff is treated as untrusted data).
+#      An unavailable, empty or truncated diff requires human review.
 #   2. Claude classifies the PR: malicious / auto_merge / needs_research.
 #   3. Deterministic bash steps act on the verdict:
 #        malicious      -> close the PR, label it, block the author (needs
@@ -81,25 +82,23 @@ jobs:
         run: |
           mkdir -p "$WORKDIR"
           gh pr view "$PR_NUMBER" --repo "$REPO" \
-            --json number,title,body,author,baseRefName,headRefName,isDraft,additions,deletions,changedFiles,mergeable,labels \
+            --json number,title,body,author,baseRefName,headRefName,headRefOid,isDraft,additions,deletions,changedFiles,mergeable,labels \
             > "$WORKDIR/metadata.json"
           gh api "repos/$REPO/pulls/$PR_NUMBER/files" --paginate --jq '.[] | .filename, (.previous_filename // empty)' \
             > "$WORKDIR/changed_files.txt"
-          # Cap the diff so a giant PR can't blow out the context; truncation
-          # alone disqualifies a PR from auto-merge (the prompt says so).
-          # Fetch whole, then truncate: piping into `head -c` under the
-          # runner's `bash -eo pipefail` kills this step with SIGPIPE as
-          # soon as a diff exceeds the cap.
-          gh pr diff "$PR_NUMBER" --repo "$REPO" > "$WORKDIR/diff.full.patch"
+          # GitHub can refuse large diffs (HTTP 406). Never pass partial
+          # output from a failed fetch to a model. Fetch before capping to
+          # avoid SIGPIPE under pipefail.
+          if ! gh pr diff "$PR_NUMBER" --repo "$REPO" > "$WORKDIR/diff.full.patch"; then
+            echo "::warning::Could not fetch PR diff. Manual review required."
+            : > "$WORKDIR/diff.full.patch"
+          fi
           head -c 400000 "$WORKDIR/diff.full.patch" > "$WORKDIR/diff.patch"
-          # Truncation disqualifies auto-merge deterministically, not only in
-          # the prompt: past the diff cap the tail is unseen, and past 3000
-          # changed files the files API (and thus the protected-path gate)
-          # silently drops the rest. Both merge gates consult this output.
           TRUNCATED=false
-          if [ "$(wc -c < "$WORKDIR/diff.full.patch")" -gt 400000 ]; then
+          if [ ! -s "$WORKDIR/diff.full.patch" ] || [ "$(wc -c < "$WORKDIR/diff.full.patch")" -gt 400000 ]; then
             TRUNCATED=true
           fi
+          # The files endpoint silently drops entries after the first 3000.
           if [ "$(jq -r '.changedFiles // 0' "$WORKDIR/metadata.json")" -gt 3000 ]; then
             TRUNCATED=true
           fi
@@ -108,9 +107,20 @@ jobs:
           fi
           rm -f "$WORKDIR/diff.full.patch"
           echo "AUTHOR=$(jq -r '.author.login' "$WORKDIR/metadata.json")" >> "$GITHUB_ENV"
+          HEAD_SHA=$(jq -r '.headRefOid // empty' "$WORKDIR/metadata.json")
+          if ! printf '%s' "$HEAD_SHA" | grep -Eq '^[0-9a-f]{40}$'; then
+            HEAD_SHA=invalid
+          fi
+          echo "HEAD_SHA=$HEAD_SHA" >> "$GITHUB_ENV"
+
+      - name: Require manual review for incomplete input
+        if: steps.fetch.outputs.truncated != 'false'
+        run: |
+          gh pr edit "$PR_NUMBER" --repo "$REPO" --add-label needs-human-review
 
       - name: Claude triage classification
         id: claude_triage
+        if: steps.fetch.outputs.truncated == 'false'
         continue-on-error: true
         uses: anthropics/claude-code-action@v1
         with:
@@ -127,6 +137,8 @@ jobs:
 
       - name: Parse verdict
         id: verdict
+        # No verdict means no research fallback, merge or author action.
+        if: steps.fetch.outputs.truncated == 'false'
         run: |
           VERDICT="needs_research"
           if jq -e . "$WORKDIR/verdict.json" >/dev/null 2>&1; then
@@ -191,7 +203,9 @@ jobs:
           # Prefer the auto-merge queue (merges only once required checks pass);
           # fall back to a direct merge; otherwise leave it labeled for a human.
           gh pr merge "$PR_NUMBER" --repo "$REPO" --squash --auto \
+            --match-head-commit "$HEAD_SHA" \
             || gh pr merge "$PR_NUMBER" --repo "$REPO" --squash \
+            --match-head-commit "$HEAD_SHA" \
             || { gh pr edit "$PR_NUMBER" --repo "$REPO" --add-label claude-approved;
                  echo "::warning::Merge blocked (checks pending/failing or settings); labeled claude-approved"; }
 
@@ -250,7 +264,9 @@ jobs:
               echo "::warning::Research said merge, but the diff was truncated or protected paths are touched/unreadable; left for a human."
             else
               gh pr merge "$PR_NUMBER" --repo "$REPO" --squash --auto \
+            --match-head-commit "$HEAD_SHA" \
                 || gh pr merge "$PR_NUMBER" --repo "$REPO" --squash \
+            --match-head-commit "$HEAD_SHA" \
                 || { gh pr edit "$PR_NUMBER" --repo "$REPO" --add-label claude-approved;
                      echo "::warning::Merge blocked; labeled claude-approved"; }
             fi

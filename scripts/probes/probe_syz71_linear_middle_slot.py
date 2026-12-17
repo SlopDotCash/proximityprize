@@ -24,6 +24,12 @@ Usage: python scripts/probes/probe_syz71_linear_middle_slot.py
 """
 from __future__ import annotations
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_syz71_linear_middle_slot.py")
+
+
 import random
 from itertools import combinations
 

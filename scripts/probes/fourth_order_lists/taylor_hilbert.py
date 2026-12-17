@@ -3,6 +3,11 @@
 Run python3 scripts/probes/fourth_order_lists/taylor_hilbert.py.
 See docs/research/proximity-gap/taylor-hilbert-lists.md.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from collections import Counter
 from math import comb
 

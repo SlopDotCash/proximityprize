@@ -9,6 +9,12 @@ Level 1 (section 9.1 of the report): if moreover A3 has >= 5 points in the class
 A violation of a lemma would be a census class satisfying the hypothesis but not the conclusion.
 usage: python3 check_level1.py
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: check_level1.py")
+
 from analyze_twofull_structure import load
 
 

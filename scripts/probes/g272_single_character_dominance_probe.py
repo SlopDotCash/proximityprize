@@ -38,6 +38,11 @@ and rchi2 := Rhat(chi2) = sum_j rq[j](-1)^j are EXACT INTEGERS, and the single o
 
 Exact integers only, no FFT / floats for the gate. Reuses the canonical W/R helpers.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import sys
 from math import comb
 

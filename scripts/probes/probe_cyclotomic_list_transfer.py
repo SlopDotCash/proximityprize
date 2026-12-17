@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Check the auxiliary six-row bound and the exact interval of 128-bit budgets."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 from collections import Counter
 from itertools import combinations
 from math import comb, isqrt

@@ -67,6 +67,15 @@ class ThresholdConsistency(unittest.TestCase):
                 result = probe.score(u0, u1, details=True, threshold=threshold)
                 self.assertEqual(result['bad_scalars'], expected)
 
+    def test_boolean_or_duplicate_claim_rejected(self):
+        saved = probe.score(probe.KNOWN_U0, probe.KNOWN_U1, details=True)
+        saved["witnesses"][0]["checks"][0]["nonjoint"] = 1
+        with self.assertRaises(ValueError):
+            probe.verify_certificate(saved)
+        with self.assertRaises(ValueError):
+            json.loads('{"nested":{"threshold":7,"threshold":9}}',
+                       object_pairs_hook=probe.certificate_object)
+
     def test_custom_threshold_certificate_round_trips(self):
         for threshold in (8, 10):
             result = probe.score(probe.KNOWN_U0, probe.KNOWN_U1, details=True,

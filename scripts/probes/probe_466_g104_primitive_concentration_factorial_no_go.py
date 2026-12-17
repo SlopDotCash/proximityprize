@@ -13,6 +13,11 @@ an exact lower bound on one primitive sum-fiber that exceeds both G104's
 actual s=13 threshold and its proposed uniform 4*n^(2/3) majorant.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from math import comb, factorial
 
 P = 365375409332725729550921208179070755120141565953

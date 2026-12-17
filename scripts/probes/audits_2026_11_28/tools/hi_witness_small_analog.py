@@ -7,7 +7,12 @@ degree-<k restrictions (exact interpolation test).  Usage: m p [sample]
 m must be a power of 4 (so that (m-1)/3 is an integer), p a prime = 1 mod 16m.
 """
 import sys, random
-m = int(sys.argv[1]); p = int(sys.argv[2]); sample = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+if not 3 <= len(sys.argv) <= 4:
+    sys.exit("usage: hi_witness_small_analog.py m p [sample]")
+try:
+    m = int(sys.argv[1]); p = int(sys.argv[2]); sample = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+except ValueError:
+    sys.exit("usage: hi_witness_small_analog.py m p [sample]")
 N = 16 * m; k = 4 * m; r = (m - 1) // 3; d = (m - 2) // 2
 assert 3 * r + 1 == m and (p - 1) % N == 0
 inv = lambda a: pow(a % p, p - 2, p)

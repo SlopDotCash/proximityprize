@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Check a sixteen-label attack by integer identities at eighth roots."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 from itertools import combinations, product
 
 if not __debug__:

@@ -5,8 +5,11 @@ Authors: ArkLib Contributors
 -/
 import ArkLib.Data.Probability.Notation
 import ArkLib.ToVCVio.LazyPermBridge
+import VCVio.OracleComp.QueryTracking.RandomOracle.EagerTable
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Defs
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.KeyLemmaFoundations
+
+open LegacyDuplex
 
 /-!
 # The combined lazy duplex-sponge oracle (brick 4C-1)
@@ -64,7 +67,7 @@ permutation cache). -/
 noncomputable def lazyDSImpl :
     QueryImpl (duplexSpongeChallengeOracle StmtIn U)
       (StateT (DSCache StmtIn U) ProbComp) :=
-  fun t s =>
+  ⟨fun t s =>
     match t with
     | .inl q =>
         (fun (p : Vector U SpongeSize.C × _) => (p.1, (p.2, s.2))) <$>
@@ -76,7 +79,7 @@ noncomputable def lazyDSImpl :
     | .inr (.inr sOut) =>
         (fun (p : CanonicalSpongeState U × _) => (p.1, (s.1, p.2))) <$>
           ((lazyPermImpl (.inr sOut :
-            CanonicalSpongeState U ⊕ CanonicalSpongeState U)).run s.2)
+            CanonicalSpongeState U ⊕ CanonicalSpongeState U)).run s.2)⟩
 
 /-! ### Public step exposures (the defeq `show` does not transport across files) -/
 
@@ -568,13 +571,13 @@ variable [Finite StmtIn]
 /-- A pure (carrier-determined) implementation simulates to the deterministic evaluation. -/
 private lemma simulateQ_pureFn_eq {ι : Type} {spec : OracleSpec ι} {α : Type}
     (f : (t : spec.Domain) → spec.Range t) (P : OracleComp spec α) :
-    (simulateQ (fun t => (pure (f t) : ProbComp (spec.Range t))) P : ProbComp α)
+    (simulateQ ⟨fun t => (pure (f t) : ProbComp (spec.Range t))⟩ P : ProbComp α)
       = pure (evalWithAnswerFn (QueryImpl.ofFn f) P) := by
   induction P using OracleComp.inductionOn with
   | pure a => rw [simulateQ_pure, evalWithAnswerFn_pure]
   | query_bind t k ih =>
       rw [simulateQ_bind, evalWithAnswerFn_bind]
-      have hq : (simulateQ (fun t => (pure (f t) : ProbComp (spec.Range t)))
+      have hq : (simulateQ ⟨fun t => (pure (f t) : ProbComp (spec.Range t))⟩
             (liftM (spec.query t)) : ProbComp (spec.Range t)) = pure (f t) := by
         simp only [simulateQ_query, OracleQuery.input_query, OracleQuery.cont_query, id_map]
       rw [hq, pure_bind, ih (f t)]
@@ -583,10 +586,9 @@ private lemma simulateQ_pureFn_eq {ι : Type} {spec : OracleSpec ι} {α : Type}
 /-- The `D_DS` carrier implementation is the joint overlay at empty caches. -/
 private lemma dsImpl_eq_overlay (c : (StmtIn → Vector U SpongeSize.C) ×
     Equiv.Perm (CanonicalSpongeState U)) :
-    (fun t => ((DuplexSpongeFS.KeyLemmaFoundations.D_DS StmtIn U).toImpl c t
-      : ProbComp ((duplexSpongeChallengeOracle StmtIn U).Range t)))
-      = (fun t => pure (dsOverlayFn ∅ [] c.1 c.2 t)) := by
-  funext t
+    (DuplexSpongeFS.KeyLemmaFoundations.D_DS StmtIn U).toImpl c
+      = ⟨fun t => pure (dsOverlayFn ∅ [] c.1 c.2 t)⟩ := by
+  refine QueryImpl.ext fun t => ?_
   rcases t with q | sIn | sOut
   · show (pure (c.1 q) : ProbComp _) = pure (OracleComp.tableExtending ∅ c.1 q)
     rw [OracleComp.tableExtending_empty]
@@ -628,9 +630,7 @@ theorem evalDist_DDS_eq_lazyDSImpl {α : Type} [MeasurableSpace α]
     refine congrArg (fun F => ($ᵗ _) >>= F) (funext fun π => ?_)
     erw [pure_bind]
     have := simulateQ_pureFn_eq (dsOverlayFn ∅ [] g π) P
-    rw [show ((DuplexSpongeFS.KeyLemmaFoundations.D_DS StmtIn U).toImpl (g, π)
-        : QueryImpl _ ProbComp) = (fun t => pure (dsOverlayFn ∅ [] g π t)) from
-      dsImpl_eq_overlay (g, π)]
+    rw [dsImpl_eq_overlay (g, π)]
     exact this
   rw [hprog]
 
@@ -1027,7 +1027,7 @@ to `lazyDSImpl`, with each fresh permutation pair recorded with its creation dir
 noncomputable def lazyDSImplFlavored :
     QueryImpl (duplexSpongeChallengeOracle StmtIn U)
       (StateT (DSCacheF StmtIn U) ProbComp) :=
-  fun t s =>
+  ⟨fun t s =>
     match t with
     | .inl q =>
         (fun (p : Vector U SpongeSize.C × _) => (p.1, (p.2, s.2))) <$>
@@ -1039,7 +1039,7 @@ noncomputable def lazyDSImplFlavored :
     | .inr (.inr sOut) =>
         (fun (p : CanonicalSpongeState U × _) => (p.1, (s.1, p.2))) <$>
           ((lazyPermImplFlavored (.inr sOut :
-            CanonicalSpongeState U ⊕ CanonicalSpongeState U)).run s.2)
+            CanonicalSpongeState U ⊕ CanonicalSpongeState U)).run s.2)⟩
 
 /-- **The combined forgetting bridge**: the plain combined run at the tag-projected cache
 is the tag projection of the flavored combined run. -/

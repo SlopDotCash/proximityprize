@@ -877,6 +877,7 @@ private theorem uniform_strict_count {k : ℕ} (hk : 2 ^ 26 ≤ k) (r : I → �
     Fintype.card (Monomials 400000000 170 d T) + ∑ i, ((32 - r i) * (32 - r i + 1) / 2) * 399999967
   omega
 
+set_option maxRecDepth 8192 in
 /-- Every irreducible cubic factor of a degree-`≤ 34` interpolant carries `< 5 * (16 * k) / 4 - 34`
 bad scalars uniformly for all `16 * k ≥ 2^30` and `p > 2 * (16 * k)`. -/
 theorem uniform_cubic_label_cap [Infinite K] [DecidableEq F] {k : ℕ} (hk : 2 ^ 26 ≤ k)
@@ -997,7 +998,8 @@ theorem uniform_cubic_label_cap [Infinite K] [DecidableEq F] {k : ℕ} (hk : 2 ^
         rw [← permute_section]
         apply Polynomial.ext; intro j
         rw [permute_coeff, permute_coeff, Bivariate.swap_swap_apply]
-      rwa [hperm]
+      rw [hperm]
+      exact hzero
     · rw [hf]; omega
   · have hflat := Classical.not_not.mp hproper
     have he := local_generic f hi (by omega)

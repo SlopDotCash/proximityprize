@@ -1,6 +1,12 @@
 """Accidental Case-II pencils whose two-prime element theta vanishes in characteristic 0:
 which element explains them?  epsilon_i := (pi_A - pi_B)(e_i(C) - e_i(B)) - (pi_C - pi_B)(e_i(A) - e_i(B))
 (elimination of alpha between the X^{d-1} and X^{d-i} coefficients)."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: deeper_cert.py")
+
 import json
 from common import *
 from invariants import invariants, vp

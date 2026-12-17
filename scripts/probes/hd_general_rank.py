@@ -24,6 +24,12 @@ prime field its rank may differ in either direction, so transporting a rank (or 
 threshold that uses it as an upper bound) to a different characteristic needs its own argument
 or a characteristic-independent row/column bound certificate.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: hd_general_rank.py")
+
 import math
 import sys
 from functools import lru_cache

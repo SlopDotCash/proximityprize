@@ -74,7 +74,7 @@ noncomputable def tupleToPoly {k : ℕ} (c : Fin k → F) : Polynomial F :=
 lemma tupleToPoly_coeff {k : ℕ} (c : Fin k → F) (m : ℕ) (hm : m < k) :
     (tupleToPoly c).coeff m = c ⟨m, hm⟩ := by
   unfold tupleToPoly
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   rw [Finset.sum_eq_single (⟨m, hm⟩ : Fin k)]
   · simp [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]
   · intro b _ hb
@@ -87,7 +87,7 @@ lemma tupleToPoly_coeff {k : ℕ} (c : Fin k → F) (m : ℕ) (hm : m < k) :
 lemma tupleToPoly_coeff_high {k : ℕ} (c : Fin k → F) (m : ℕ) (hm : k ≤ m) :
     (tupleToPoly c).coeff m = 0 := by
   unfold tupleToPoly
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   apply Finset.sum_eq_zero
   intro j _
   simp only [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]
@@ -106,7 +106,7 @@ the coefficient-tuple list and the honest polynomial list have equal cardinality
 lemma tupleToPoly_injective {k : ℕ} : Function.Injective (tupleToPoly (F := F) (k := k)) := by
   intro c d h
   funext j
-  have hc := congrArg (fun p => Polynomial.coeff p (j : ℕ)) h
+  have hc := congrArg (fun p => AddMonoidAlgebra.coeff p (j : ℕ)) h
   rw [tupleToPoly_coeff c j j.isLt, tupleToPoly_coeff d j j.isLt] at hc
   simpa using hc
 
@@ -114,7 +114,7 @@ lemma tupleToPoly_injective {k : ℕ} : Function.Injective (tupleToPoly (F := F)
 lemma tupleToPoly_eval {k : ℕ} (c : Fin k → F) (x : F) :
     (tupleToPoly c).eval x = ∑ j : Fin k, c j * x ^ (j : ℕ) := by
   unfold tupleToPoly
-  rw [Polynomial.eval_finset_sum]
+  rw [Polynomial.eval_finsetSum]
   apply Finset.sum_congr rfl
   intro j _; simp [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow]
 

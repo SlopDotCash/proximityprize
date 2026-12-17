@@ -23,6 +23,10 @@ def build_payload(bib_path: Path) -> dict[str, object]:
     """Build the JSON payload written to ``references.json``."""
 
     entries = sorted(load_bib_entries(bib_path), key=lambda entry: entry.key)
+    if not entries:
+        raise ValueError(
+            f"{bib_path} contains no bibliography entries; "
+            "refusing to write an empty bibliography export")
     seen: set[str] = set()
     duplicates: list[str] = []
     for entry in entries:
@@ -42,7 +46,10 @@ def build_payload(bib_path: Path) -> dict[str, object]:
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments."""
 
-    parser = argparse.ArgumentParser(description=__doc__)
+    # allow_abbrev=False: --b/--o must not be silently accepted as
+    # --bib/--output, or a truncated flag quietly reads or writes a
+    # different file than the caller spelled.
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument(
         "--bib",
         type=Path,
@@ -62,15 +69,46 @@ def main() -> int:
     """Entry point."""
 
     args = parse_args()
-    bib_path = args.bib.resolve()
-    output_path = args.output.resolve()
-    if output_path == bib_path:
+    try:
+        bib_path = args.bib.resolve()
+        output_path = args.output.resolve()
+    except (OSError, RuntimeError) as error:
+        raise SystemExit(f"Cannot resolve bibliography paths: {error}") from error
+    if output_path == bib_path or (
+        bib_path.is_file() and output_path.is_file()
+        and bib_path.samefile(output_path)
+    ):
         # Writing the JSON export over the source bibliography would
-        # destroy the only copy of the .bib it was generated from.
+        # destroy the only copy of the .bib it was generated from. A
+        # hard link to it resolves to a different path but is the same
+        # inode, so the resolved-path comparison alone let it through.
         raise SystemExit(
             f"Refusing to overwrite the source bibliography: {bib_path}")
-    payload = build_payload(bib_path)
-    write_json(output_path, payload)
+    if output_path.exists() and not output_path.is_file():
+        raise SystemExit(
+            f"Refusing non-regular bibliography export output: {output_path}")
+    if args.output.is_symlink() or (
+        output_path.is_file() and output_path.stat().st_nlink > 1
+    ):
+        raise SystemExit(f"Refusing linked bibliography export output: {args.output}")
+    if output_path.suffix.casefold() in {".lean", ".bib"}:
+        # A Lean source is a plain, unlinked, regular file, so it passes
+        # the checks above and write_json would replace it with the
+        # bibliography export. The sibling report writers (sorry_census,
+        # extract_declarations) already refuse a .lean output.
+        raise SystemExit(
+            f"Refusing to write bibliography export over a Lean or BibTeX source: {args.output}")
+    try:
+        payload = build_payload(bib_path)
+    except (OSError, ValueError) as error:
+        raise SystemExit(
+            f"Cannot read bibliography {bib_path}: {error}") from error
+    try:
+        write_json(output_path, payload)
+    except OSError as error:
+        raise SystemExit(
+            f"Cannot write bibliography export to {output_path}: {error}"
+        ) from error
     print(f"Wrote {payload['count']} bibliography entries to {args.output}")
     return 0
 

@@ -36,9 +36,10 @@ namespace ProximityGap.MCANearCapacityGK
 
 open scoped NNReal ENNReal
 
-variable {F : Type} [Field F] [Fintype F] [DecidableEq F]
+variable {F : Type} [Field F] [Fintype F]
 variable {n : ℕ}
 
+set_option maxRecDepth 4096 in
 /-- **The up-to-capacity MCA bound fails near capacity (small-field regime).** For an RS code with
 `1 ≤ k ≤ n` over a field with `|F| < (n−k)·2^128`, the MCA error at the near-capacity radius
 `δ = 1 − (k+1)/n` exceeds the prize threshold `ε* = 2^{-128}`. Hence the MCA threshold `δ*` cannot
@@ -51,20 +52,13 @@ theorem rs_mca_uptoCapacity_false_of_smallField [NeZero n] (domain : Fin n ↪ F
           (ReedSolomon.code (domain := domain) k : Set (Fin n → F))
           (1 - ((k + 1 : ℕ) : ℝ≥0) / (n : ℝ≥0)) := by
   refine lt_of_lt_of_le ?_ (epsMCA_ge_of_prefix_sunflower domain k hk hkn)
-  have hqpos : (0 : ℝ) < (Fintype.card F : ℝ) := by exact_mod_cast Fintype.card_pos
-  have hnk : (0 : ℝ) < ((n - k : ℕ) : ℝ) := by
-    by_contra h
-    push_neg at h
-    have hz : ((n - k : ℕ) : ℝ) = 0 := le_antisymm h (by positivity)
-    rw [hz, zero_mul] at hsmall
-    linarith [hqpos]
-  -- rewrite the ENNReal ratio as an `ofReal`
+  have hq : (0 : ℝ) < (Fintype.card F : ℝ) := by exact_mod_cast Fintype.card_pos
   have hratio : ((n - k : ℕ) : ℝ≥0∞) / (Fintype.card F : ℝ≥0∞)
       = ENNReal.ofReal (((n - k : ℕ) : ℝ) / (Fintype.card F : ℝ)) := by
-    rw [ENNReal.ofReal_div_of_pos hqpos, ENNReal.ofReal_natCast, ENNReal.ofReal_natCast]
-  rw [hratio, ENNReal.ofReal_lt_ofReal_iff (by positivity)]
-  rw [lt_div_iff₀ hqpos]
-  nlinarith [hsmall]
+    rw [ENNReal.ofReal_div_of_pos hq, ENNReal.ofReal_natCast, ENNReal.ofReal_natCast]
+  rw [hratio, ENNReal.ofReal_lt_ofReal_iff_of_nonneg (by positivity),
+    div_lt_div_iff₀ (by positivity) hq, one_mul]
+  exact hsmall
 
 #print axioms rs_mca_uptoCapacity_false_of_smallField
 

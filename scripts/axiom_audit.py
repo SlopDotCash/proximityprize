@@ -84,11 +84,22 @@ def inventory_command(roots: tuple[str, ...] = AUDITED_ROOTS) -> str:
 # Joining verbatim imported a different (or unparseable) module in the
 # generated audit file and never matched the inventory's module field.
 _LEAN_KEYWORDS = {
-    "abbrev", "all", "axiom", "class", "def", "end", "example", "import",
-    "inductive", "instance", "lemma", "meta", "module", "mutual",
-    "namespace", "noncomputable", "opaque", "open", "prelude", "private",
-    "protected", "public", "section", "set_option", "structure", "theorem",
-    "universe", "variable",
+    "abbrev", "all", "axiom", "by", "class", "def", "do", "else", "end",
+    "example", "fun", "if", "import", "inductive", "instance", "lemma",
+    "let", "match", "meta", "module", "mutual", "namespace", "noncomputable",
+    "opaque", "open", "prelude", "private", "protected", "public",
+    "section", "set_option", "structure", "theorem", "then", "universe",
+    "variable", "where",
+    "attribute", "export", "deriving", "syntax", "macro_rules", "scoped",
+    "local", "notation", "notation3", "macro", "elab", "elab_rules",
+    "infixl", "infixr", "infix", "prefix", "postfix", "initialize",
+    "builtin_initialize", "unsafe", "partial", "nonrec", "alias",
+    "declare_syntax_cat", "simproc", "seal", "unseal", "include", "omit",
+    "add_decl_doc", "coinductive", "variables", "universes",
+    "admit", "at", "break", "catch", "continue", "extends", "finally",
+    "for", "forall", "from", "in", "rec", "repeat", "return", "sorry",
+    "throw", "try", "unless", "until", "while", "with",
+    "have", "show", "calc", "suffices",
 }
 _PLAIN_COMPONENT = re.compile(r"[A-Za-z_][A-Za-z0-9_']*\Z")
 
@@ -118,6 +129,10 @@ def _unescape_field(field: str) -> str:
     return "".join(out)
 
 
+def _canonical_name(name: str) -> str:
+    return forbidden_tokens.canonical_name(name).removeprefix("_root_.")
+
+
 def check_inventory(output: str, pins: dict) -> tuple[list[str], list[str]]:
     """Failures and warnings from the inventory lines in Lean's `output`."""
     # Key by (name, module), not name alone: private names are printed
@@ -126,7 +141,15 @@ def check_inventory(output: str, pins: dict) -> tuple[list[str], list[str]]:
     # module's axiom from the audit.
     found: set[tuple[str, str]] = set()
     failures: list[str] = []
-    for line in output.splitlines():
+    # Split on "\n" only: IO.println terminates rows with it, while
+    # str.splitlines() also breaks on \f, \v, \x85, \u2028, ... -- all of
+    # which a «…» quoted name component may contain and `esc` prints
+    # verbatim, so splitlines() cut such a row in two and the axiom
+    # vanished behind a malformed-line failure (the trap inject_nav and
+    # revert_nav already document). A trailing "\r" is CRLF transport,
+    # never part of a field (a real one is escaped as \\r).
+    for line in output.split("\n"):
+        line = line.removesuffix("\r")
         parts = line.split("\t")
         if parts[0] != INVENTORY_TAG:
             continue
@@ -138,14 +161,20 @@ def check_inventory(output: str, pins: dict) -> tuple[list[str], list[str]]:
         # The module is the final field; rejoining the rest also keeps a
         # verbatim tab inside a quoted name component from dropping the row.
         name = _unescape_field("\t".join(parts[1:-1]))
-        found.add((forbidden_tokens.canonical_name(name),
-                   forbidden_tokens.canonical_name(_unescape_field(parts[-1]))))
+        row = (_canonical_name(name),
+               _canonical_name(_unescape_field(parts[-1])))
+        if row in found:
+            failures.append(
+                f"{row[0]}: duplicate axiom inventory row for {row[1]}; "
+                "a same-named private axiom is not the pinned residual")
+        found.add(row)
+    pins = {_canonical_name(fqn): pin for fqn, pin in pins.items()}
     for fqn, module in sorted(found):
         pin = pins.get(fqn)
         if pin is None:
             failures.append(f"{fqn}: axiom declared in {module} is not a residual pinned in "
                             f"scripts/residual_axioms.txt")
-        elif forbidden_tokens.canonical_name(module_of(pin.file)) != module:
+        elif _canonical_name(module_of(pin.file)) != module:
             failures.append(f"{fqn}: axiom declared in {module}, but its pin names {pin.file}")
     warnings = [f"{fqn}: pinned residual is not an axiom of {module_of(pin.file)} in the "
                 f"built environment (discharged? remove its entry)"
@@ -158,8 +187,13 @@ def check_inventory(output: str, pins: dict) -> tuple[list[str], list[str]]:
 # primes, so take the shortest same-line name before the closing quote.
 # A quoted axiom component may itself contain "]" (e.g. «custom]axiom»);
 # stopping at that bracket would hide every axiom listed after it.
-DEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' depends on axioms: \[((?:«[^»]*»|[^\]])*)\]")
-NODEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' does not depend on any axioms")
+# Lean wraps long reports: the break can fall inside `depends on axioms:`
+# or before the `[`, so the tokens are joined by arbitrary whitespace, not
+# single spaces (the same wrapping check-iteration-output.py handles).
+DEP_RE = re.compile(
+    r"(?<!\S)'([^\n]+?)'\s+depends\s+on\s+axioms\s*:\s*\[((?:«[^»]*»|[^\]])*)\]")
+NODEP_RE = re.compile(
+    r"(?<!\S)'([^\n]+?)'\s+does\s+not\s+depend\s+on\s+any\s+axioms")
 
 
 def split_axiom_list(text: str) -> set[str]:
@@ -190,14 +224,42 @@ def main() -> int:
         print("usage: axiom_audit.py [--print-modules]", file=sys.stderr)
         return 2
     entries: list[tuple[str, str]] = []
-    for raw in MANIFEST.read_text(encoding="utf-8").splitlines():
+    try:
+        # utf-8-sig: a BOM saved by an editor is not part of the
+        # first module name; read as plain utf-8 it prefixed that
+        # module (or hid the first comment line's "#"), so the
+        # generated audit imported a module that does not exist
+        # and failed as a compile error instead of auditing.
+        manifest_text = MANIFEST.read_text(encoding="utf-8-sig")
+    except (OSError, ValueError) as error:
+        # ValueError covers UnicodeDecodeError: a missing or non-UTF-8
+        # manifest is a clean audit failure, not a traceback.
+        print(f"axiom audit: cannot read manifest {MANIFEST}: {error}",
+              file=sys.stderr)
+        return 1
+    # "\n" only, as in check_inventory: a quoted component may contain
+    # \u2028/\f, which splitlines() would treat as a line break.
+    for raw in manifest_text.split("\n"):
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
-        # Split once: a quoted declaration component may contain spaces
-        # (e.g. `ProximityGap.«flagship bound»`), which the report
-        # parser already accepts; splitting on every space crashed here.
-        parts = line.split(None, 1)
+        # Split at the first whitespace outside a «…» component: a quoted
+        # declaration component may contain spaces (e.g.
+        # `ProximityGap.«flagship bound»`), and so may a quoted module
+        # component (`ArkLib.«Foo Bar»`); splitting on the first space
+        # truncated the module and shifted the declaration.
+        quoted = False
+        split_at = None
+        for index, char in enumerate(line):
+            if char == "«":
+                quoted = True
+            elif char == "»":
+                quoted = False
+            elif char.isspace() and not quoted:
+                split_at = index
+                break
+        parts = ([line[:split_at], line[split_at:].strip()]
+                 if split_at is not None and line[split_at:].strip() else [])
         if len(parts) != 2:
             print(f"axiom audit: malformed manifest line: {line!r}", file=sys.stderr)
             return 1
@@ -206,7 +268,12 @@ def main() -> int:
     if not entries:
         print("axiom audit: empty manifest", file=sys.stderr)
         return 1
-    pins, manifest_errors = forbidden_tokens.load_manifest(RESIDUALS)
+    try:
+        pins, manifest_errors = forbidden_tokens.load_manifest(RESIDUALS)
+    except (OSError, ValueError) as error:
+        print(f"axiom audit: cannot read residual manifest {RESIDUALS}: {error}",
+              file=sys.stderr)
+        return 1
     if manifest_errors:
         print("\n".join(manifest_errors), file=sys.stderr)
         return 1
@@ -232,6 +299,12 @@ def main() -> int:
             encoding="utf-8",
             timeout=1800,
         )
+    except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+        # A missing lake executable, non-UTF-8 output, or a compile timeout
+        # should identify the failed audit step.
+        print(f"axiom audit: cannot run lake env lean: {error}",
+              file=sys.stderr)
+        return 1
     finally:
         tmp.unlink(missing_ok=True)
     out = proc.stdout + proc.stderr
@@ -243,19 +316,19 @@ def main() -> int:
 
     reported: dict[str, set[str]] = {}
     for m in DEP_RE.finditer(out):
-        axioms = split_axiom_list(m.group(2))
+        axioms = {_canonical_name(axiom) for axiom in split_axiom_list(m.group(2))}
         # Imported diagnostics can repeat a declaration's report. No later
         # report, including a no-dependency line, may erase a forbidden axiom.
-        reported.setdefault(m.group(1), set()).update(axioms)
+        reported.setdefault(_canonical_name(m.group(1)), set()).update(axioms)
     for m in NODEP_RE.finditer(out):
-        reported.setdefault(m.group(1), set())
+        reported.setdefault(_canonical_name(m.group(1)), set())
 
     failures: list[str] = []
     for _, decl in entries:
-        if decl not in reported:
+        if _canonical_name(decl) not in reported:
             failures.append(f"{decl}: no axiom report produced")
             continue
-        extra = reported[decl] - ALLOWED
+        extra = reported[_canonical_name(decl)] - ALLOWED
         if extra:
             failures.append(f"{decl}: forbidden axioms {sorted(extra)}")
     inventory_failures, inventory_warnings = check_inventory(out, pins)
@@ -268,7 +341,7 @@ def main() -> int:
         print(f"\nAXIOM AUDIT FAILED: {len(failures)} violation(s)", file=sys.stderr)
         return 1
     for _, decl in entries:
-        axs = sorted(reported[decl]) or ["<none>"]
+        axs = sorted(reported[_canonical_name(decl)]) or ["<none>"]
         print(f"OK {decl}: {axs}")
     print(f"axiom audit: all {len(entries)} flagship declarations clean; every axiom of the "
           f"audited modules is one of the {len(pins)} pinned residual(s)")

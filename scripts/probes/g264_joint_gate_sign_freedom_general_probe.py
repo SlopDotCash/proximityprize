@@ -25,6 +25,12 @@ This probe:
 
 Exit non-zero (hard failure) if ANY asserted identity or sign is violated.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 import random
 import sys
 

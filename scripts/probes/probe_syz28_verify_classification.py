@@ -26,6 +26,12 @@ count is a conservative upper bound on the MCA-bad count of that one fully decod
 lift-test numbers are over randomly SAMPLED pencil stacks: they are evidence about those stacks
 and do not certify the whole strip.  (Audit 2026-10-28 finding L123; crosslinks T62, L122.)
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_syz28_verify_classification.py")
+
 import itertools, random
 from probe_syz28_d3_coplanar_crack import (rref_rank_nullbasis, rank, dual_basis_cached,
     A_C_basis, joint_span_dim, deficiency, sum_excess, yield_, band_sizes)

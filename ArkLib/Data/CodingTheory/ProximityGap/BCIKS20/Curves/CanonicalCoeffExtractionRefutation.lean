@@ -248,6 +248,7 @@ theorem sqrtRate_lt : (3 / 7 : ℝ≥0) < 1 - ReedSolomon.sqrtRate 2 domain7 := 
   simp only [Real.coe_sqrt, NNReal.coe_one, NNReal.coe_div, NNReal.coe_ofNat]
   linarith [sqrt_two_sevenths_le]
 
+set_option maxRecDepth 4096 in
 /-- In the strict Johnson interior the BCIKS20 error bound is strictly smaller than one, so the
 probability hypothesis `Pr > k · errorBound` is satisfiable with `Pr = 1`. -/
 theorem errorBound_lt_one : errorBound (3 / 7 : ℝ≥0) 2 domain7 < 1 := by

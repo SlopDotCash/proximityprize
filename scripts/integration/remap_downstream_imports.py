@@ -37,7 +37,10 @@ def load_json_no_duplicates(path: Path):
             result[key] = value
         return result
 
-    return json.loads(path.read_text(), object_pairs_hook=reject_duplicates)
+    try:
+        return json.loads(path.read_text(), object_pairs_hook=reject_duplicates)
+    except (OSError, ValueError, RecursionError) as error:
+        raise SystemExit(f"Cannot read {path}: {error}") from None
 
 
 def may_contain_mapped_import(text: str, mapping: dict[str, str]) -> bool:
@@ -73,17 +76,45 @@ def strip_comment_suffix(token: str) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Report stale callers without writing")
+    parser.add_argument("--check", action="store_true", help="Report candidates from the historical map without writing")
     args = parser.parse_args()
     historical = load_json_no_duplicates(ROOT / "scripts/integration/downstream-extensions.json")
+    # Validate the shapes before trusting them: a "files" string passed to
+    # set() became its characters, so no canonical path matched and the
+    # migration rewrote canonical modules it promises never to touch; a
+    # missing key or non-string mapping value tracebacked instead.
+    def module_name(value: object) -> bool:
+        return isinstance(value, str) and all(
+            part.replace("'", "_").isidentifier() for part in value.split("."))
+
+    # An empty mapping is as malformed as an empty canonical inventory
+    # (refused below): every downstream caller would be skipped by the
+    # substring filter, so --check passed and migration no-opped silently
+    # on a truncated downstream-extensions.json.
+    if not isinstance(historical, dict) or not historical or not all(
+            module_name(source) and module_name(target)
+            for source, target in historical.items()):
+        raise SystemExit(
+            "downstream-extensions.json must map module names to module names")
+    upstream = load_json_no_duplicates(ROOT / "scripts/arklib-upstream.json")
+    files = upstream.get("files") if isinstance(upstream, dict) else None
+    if not isinstance(files, list) or not files or not all(
+            isinstance(name, str) and name for name in files):
+        raise SystemExit(
+            'arklib-upstream.json must be an object with a "files" list of paths')
     # The extraction receipt describes its original integration commit. Adapt
     # destinations when reading it instead of rewriting historical provenance.
     mapping = {source: current_extension_module(target)
                for source, target in historical.items()}
-    canonical = set(load_json_no_duplicates(ROOT / "scripts/arklib-upstream.json")["files"])
+    canonical = set(files)
     paths = subprocess.check_output(
         ["git", "ls-files", "-z", "--", "ArkLib/*.lean"], cwd=ROOT
     ).decode().split("\0")
+    # Match the exact spelling Git supplies. An alias such as "./ArkLib/Foo.lean"
+    # otherwise passes the shape check but fails to protect ArkLib/Foo.lean.
+    unknown = canonical.difference(paths)
+    if unknown:
+        raise SystemExit(f"Untracked canonical paths in arklib-upstream.json: {sorted(unknown)}")
     changed = []
     for relative in paths:
         if not relative or relative in canonical:
@@ -98,18 +129,31 @@ def main() -> int:
         # text in comments or literals cannot change source.
         if not may_contain_mapped_import(original, mapping):
             continue
-        rewritten = remap_imports(original, mapping)
+        # An extension imports its canonical counterpart for the shared API.
+        # Redirecting that edge to the extension itself creates a cycle.
+        module = relative.removesuffix(".lean").replace("/", ".")
+        allowed = {src: dst for src, dst in mapping.items() if dst != module}
+        rewritten = remap_imports(original, allowed)
         if rewritten != original:
-            changed.append(relative)
-            if not args.check:
-                path.write_text(rewritten)
+            # A downstream path that is a symlink or hard link writes
+            # through to its target, which may be a canonical module this
+            # migration promises never to rewrite. Refuse it (in --check
+            # mode nothing is written, so reporting it is still correct),
+            # and defer every write until the whole scan has passed so a
+            # refusal does not leave a half-migrated tree.
+            if not args.check and (path.is_symlink() or path.stat().st_nlink > 1):
+                raise SystemExit(
+                    f"Refusing to migrate linked downstream source: {relative}")
+            changed.append((relative, path, rewritten))
     if args.check:
-        for path in changed:
-            print(path)
+        for relative, _, _ in changed:
+            print(relative)
         if changed:
-            print(f"{len(changed)} downstream callers need import migration.")
+            print(f"{len(changed)} downstream callers match the historical import map. Review their API usage.")
             return 1
     else:
+        for _, path, rewritten in changed:
+            path.write_text(rewritten)
         print(f"Migrated imports in {len(changed)} downstream source files.")
     return 0
 

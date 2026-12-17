@@ -22,6 +22,11 @@ n=64 (F_193), n=256 (F_257).
 All arithmetic exact (Python ints / numpy int64 mod p).
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import itertools
 import random
 from math import comb

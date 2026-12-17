@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Exact source, local quotient, incidence variance and candidate-count certificates."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_sixteenth_list_quotient_jets.py")
+
 from fractions import Fraction
 from math import isqrt
 

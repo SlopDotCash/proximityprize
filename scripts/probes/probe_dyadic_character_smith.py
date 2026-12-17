@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Check the dyadic lifting bound by elimination over finite residue rings."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 from math import comb
 from random import Random
 

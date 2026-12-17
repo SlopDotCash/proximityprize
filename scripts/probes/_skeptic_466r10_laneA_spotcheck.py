@@ -13,6 +13,12 @@ Checks, from scratch (NOT reusing the worker's enumerate/level engine):
 Regime discipline: proper subgroup (m>1), p==1 mod n, >=2 primes distinct v2(p-1).
 We test the WRAPAROUND-BEARING regime (small beta) exactly as the worker did, and check W_r=0 at two sampled beta=4 primes for n=8 and r in {2,3}.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: _skeptic_466r10_laneA_spotcheck.py")
+
 import math
 from collections import Counter
 from itertools import product

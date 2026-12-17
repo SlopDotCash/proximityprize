@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Certify both sixteenth-rate list budgets using declining site contact orders."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_sixteenth_factor_contact_orders.py")
+
 from fractions import Fraction as F
 
 from probe_eighth_quadratic_coefficient_contacts import middle_weights

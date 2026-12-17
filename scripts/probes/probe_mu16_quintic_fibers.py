@@ -4,6 +4,12 @@
 Runs with the Python standard library. All coefficients and norms are exact.
 The representative of zeta satisfies zeta^8 = -1.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_mu16_quintic_fibers.py")
+
 from collections import Counter
 from itertools import combinations
 from math import comb, gcd

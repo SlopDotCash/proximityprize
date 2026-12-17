@@ -4,8 +4,15 @@ n = s*h, k = (|T|-1)*h; T ranges over |T|-subsets of quotient exponents avoiding
 H vanishes on h-1 sites of the fibre -1; the whole fibre +1 gets the value of one signed mode.
 We count every candidate codeword f_T that agrees with the centre on >= (|T|+2)h - 1 + h sites, and
 compare with the mode population predicted by the in-tree counter."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: verify_one_anchor.py")
+
 import sys
-sys.path.insert(0, 'intree_copy'); sys.dont_write_bytecode = True
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent)); sys.dont_write_bytecode = True
 from probe_oriented_fiber_lists import oriented_counter
 from probe_reciprocal_fiber_lists import signature_of
 from itertools import combinations

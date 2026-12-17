@@ -15,6 +15,12 @@ on the Shaw constant by integer arithmetic. It uses the mean argument
 above instead of enumerating the large field.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 from collections import Counter
 from fractions import Fraction
 from itertools import product

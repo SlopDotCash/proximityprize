@@ -69,6 +69,10 @@ theorem isUnit_derivative_eval_C_α₀ {x₀ : F} {R : F[X][X][Y]}
   rw [hcomm]
   exact isUnit_eval_α₀_derivative_Q₀ hHyp
 
+private theorem constantCoeff_sub {K : Type} [Field K] (f g : PowerSeries K) :
+    PowerSeries.constantCoeff (f - g) = PowerSeries.constantCoeff f - PowerSeries.constantCoeff g :=
+  map_sub PowerSeries.constantCoeff f g
+
 /-- **`gammaGenuine` IS the Newton diagonal.**  Both root `Q x₀ R H` and both reduce to `α₀`
 mod `X`; Hensel root uniqueness identifies them. -/
 theorem gammaGenuine_eq_newton {x₀ : F} {R : F[X][X][Y]} (hHyp : Hypotheses x₀ R H) :
@@ -83,10 +87,10 @@ theorem gammaGenuine_eq_newton {x₀ : F} {R : F[X][X][Y]} (hHyp : Hypotheses x�
     exact eval_γ_eq_zero QΓ (α₀ H) (eval_α₀_Q₀_eq_zero hHyp)
       (isUnit_eval_α₀_derivative_Q₀ hHyp)
   · -- gammaGenuine ≡ C α₀ mod X
-    rw [Ideal.mem_span_singleton, PowerSeries.X_dvd_iff, map_sub,
+    rw [Ideal.mem_span_singleton, PowerSeries.X_dvd_iff, constantCoeff_sub,
       gammaGenuine_constantCoeff hHyp, PowerSeries.constantCoeff_C, sub_self]
   · -- the Newton diagonal ≡ C α₀ mod X
-    rw [Ideal.mem_span_singleton, PowerSeries.X_dvd_iff, map_sub,
+    rw [Ideal.mem_span_singleton, PowerSeries.X_dvd_iff, constantCoeff_sub,
       ProximityPrize.HenselSeriesCoeff.constantCoeff_γ, PowerSeries.constantCoeff_C, sub_self]
   · exact isUnit_derivative_eval_C_α₀ hHyp
 
@@ -154,8 +158,8 @@ theorem gammaGenuine_eq_trunc_of_range {x₀ : F} {R : F[X][X][Y]}
   ext t
   rw [Polynomial.coeff_coe, PowerSeries.coeff_trunc]
   by_cases ht : t < k
-  · rw [if_pos ht]
-  · rw [if_neg ht]
+  · rw [ite_eq_left ht]
+  · rw [ite_eq_right ht]
     have hcoeff : PowerSeries.coeff t (gammaGenuine x₀ R H hHyp)
         = αGenuine H x₀ R hHyp t := rfl
     rw [hcoeff, htail t (not_lt.mp ht)]

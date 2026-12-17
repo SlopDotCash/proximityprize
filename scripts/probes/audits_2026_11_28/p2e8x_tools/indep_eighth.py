@@ -1,3 +1,5 @@
+import argparse as _argparse
+_argparse.ArgumentParser(description="Independent exact recomputation of the P2 rate-1/8 safety arithmetic at e = 671088639.").parse_args()
 # Independent exact recomputation of the P2 rate-1/8 safety arithmetic at e = 671088639.
 n = 2**30; k = n//8; d = k-1; B = 2*n
 e = 671088639; t = n-e

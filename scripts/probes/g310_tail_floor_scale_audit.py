@@ -17,6 +17,12 @@ does not touch the production n=2^30 row.
 """
 from __future__ import annotations
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: g310_tail_floor_scale_audit.py")
+
+
 from collections import Counter
 from pathlib import Path
 from tempfile import gettempdir

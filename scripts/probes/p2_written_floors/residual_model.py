@@ -12,6 +12,12 @@ Pipeline (every step is meant to be kernel-checkable):
    value-linear factor costs at most L, every nonlinear factor at most
    max(L, price(W0 - 1 - (l - b) d, s2, b)) with the kernel-checked guarded polar price.
 """
+import sys
+
+if __name__ == '__main__' and len(sys.argv) > 1:
+    print('usage: residual_model.py', file=sys.stderr)
+    raise SystemExit(1)
+
 from math import comb
 from lean_prices import sub, min_guarded_price
 

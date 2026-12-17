@@ -16,6 +16,10 @@ Checks (pure integer/finite-field arithmetic, < 0.2s, passes under `python3 -O`)
 
 from __future__ import annotations
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import sys
 
 

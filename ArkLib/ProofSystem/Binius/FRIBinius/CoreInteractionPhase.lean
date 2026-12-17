@@ -388,10 +388,10 @@ theorem sumcheckFold_legacy_input_bridge_counterexample :
       BinaryBasefold.roundRelationProp
         (mp := RingSwitching_SumcheckMultParam κ L K (ringSwitchingProfile κ L K β) ℓ ℓ' h_l)
         K β (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑) 0 ((stmt, oStmt), wit) ∧
-      ¬ RingSwitching.sumcheckRoundRelation κ L K (ringSwitchingProfile κ L K β) ℓ ℓ' h_l
+      ((stmt, oStmt), { t' := wit.t, H := wit.H }) ∉
+        RingSwitching.sumcheckRoundRelation κ L K (ringSwitchingProfile κ L K β) ℓ ℓ' h_l
         (BinaryBasefoldAbstractOStmtIn (β := β) (ϑ := ϑ)
-          (h_ℓ_add_R_rate := h_ℓ_add_R_rate)) 0
-        ((stmt, oStmt), { t' := wit.t, H := wit.H }) := by
+          (h_ℓ_add_R_rate := h_ℓ_add_R_rate)) 0 := by
   let stmt : Statement (L := L) (ℓ := ℓ')
       (RingSwitchingBaseContext κ L K ℓ (ringSwitchingProfile κ L K β)) 0 := {
     ctx := { t_eval_point := 0, original_claim := 0, s_hat := 0, r_batching := 0 }
@@ -440,14 +440,10 @@ def finalSumcheckVerifierCheck
 
 /-- Pure verifier output for FRI final sumcheck step. -/
 @[reducible]
-def finalSumcheckVerifierStmtOut
+def finalSumcheckVerifierStmtOut (_h_l : ℓ = ℓ' + κ)
     (stmtIn : Statement (L := L) (ℓ := ℓ')
       (RingSwitchingBaseContext κ L K ℓ (ringSwitchingProfile κ L K β)) (Fin.last ℓ'))
     (c : L) : BinaryBasefold.FinalSumcheckStatementOut (L := L) (ℓ := ℓ') := {
-      ctx := {
-        t_eval_point := getEvaluationPointSuffix κ L ℓ ℓ' h_l stmtIn.ctx.t_eval_point
-        original_claim := stmtIn.ctx.original_claim
-      }
       sumcheck_target := stmtIn.sumcheck_target
       challenges := stmtIn.challenges
       finalConstant := c
@@ -1268,8 +1264,9 @@ theorem coreInteractionOracleRbrKnowledgeError_le :
       finalSumcheckKnowledgeError (L := L) i) = 0 := by
     simpa using BinaryBasefold.CoreInteraction.finalSumcheckKnowledgeError_sum_eq_zero (L := L)
   rw [hb, add_zero]
-  exact BinaryBasefold.CoreInteraction.sumcheckFoldKnowledgeError_le (𝔽q := K) (L := L) (β := β)
-    (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (ℓ := ℓ')
+  refine (BinaryBasefold.CoreInteraction.sumcheckFoldKnowledgeError_le (𝔽q := K) (L := L) (β := β)
+    (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (ℓ := ℓ')).trans (add_le_add_right ?_ _)
+  exact mul_le_of_le_one_left zero_le (BinaryBasefold.CoreInteraction.foldingBlockFactor_le_one ϑ)
 
 end
 end Binius.FRIBinius.CoreInteractionPhase

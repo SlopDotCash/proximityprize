@@ -1,10 +1,15 @@
 """For certified configurations, compute the map numerically over C and report the non-grid
 roots of P, Q, P - Q (with multiplicity information): are they on the unit circle, roots of
 unity, or grid points (ramification)?"""
-import sys, cmath, json, collections
+import sys
+from post import process, validate_map_inputs
+
+if __name__ == "__main__":
+    _args = validate_map_inputs(sys.argv[1:], "extra_roots.py")
+
+import cmath, json, collections
 import numpy as np
 from cb_lib import *
-from post import process
 
 def complex_map(S1, S2, S3, m, n):
     z = cmath.exp(2j * cmath.pi / n)
@@ -49,10 +54,13 @@ def extra(S1, S2, S3, m, n):
     return out, smin, s2
 
 if __name__ == "__main__":
-    n, m = int(sys.argv[1]), int(sys.argv[2])
-    files = sys.argv[3:]
+    n, m, files = _args
     p = 2013265921; g = primitive_nth_root(n, p)
-    out = process(n, m, p, g, files, verbose=False)
+    try:
+        out = process(n, m, p, g, files, verbose=False)
+    except (OSError, ValueError) as error:
+        sys.exit(str(error))
+    reported = 0
     for mr in sorted(out):
         for r, ok, key in sorted(out[mr], key=lambda z: -z[0]):
             if not ok: continue
@@ -60,4 +68,7 @@ if __name__ == "__main__":
             if sum(1 for a in prof if a == mr) != 1: continue  # one-full only
             S1, S2, S3 = [list(s) for s in key]
             ex, smin, s2 = extra(S1, S2, S3, mr, n)
+            reported += 1
             print(f"n={n} m={mr} r={r} profile {prof}: extra roots {ex}  (sv {smin:.1e}, {s2:.1e})")
+    if reported == 0:
+        sys.exit(f"n={n} m={m}: no one-full certified configurations to report")

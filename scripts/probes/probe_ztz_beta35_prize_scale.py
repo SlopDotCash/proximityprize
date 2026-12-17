@@ -11,6 +11,12 @@ screening false positive would simply fail to certify in Lean.
 Provenance: mirrors scripts/probes/probe_ztz_beta4_prize_scale.py (β = 4, [2^120, 2^121]).
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 _MR_BASES = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
 _EXTRA_BASES = tuple(range(41, 200, 4))
 _MR12_DET_LIMIT = 318665857834031151167461  # least strong pseudoprime to bases 2..37

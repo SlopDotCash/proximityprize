@@ -10,6 +10,12 @@ Checks:
      classes, equals the set of x^2-pullbacks of the characteristic-0 degree-4 classes on mu_16.
 Usage: python3 census_32_8_char0.py RAWDIR    (writes census_32_8_char0.out)
 """
+
+import sys as _sys
+
+if __name__ == "__main__" and (len(_sys.argv) != 2):
+    _sys.exit("usage: census_32_8_char0.py RAWDIR")
+
 import os
 import sys
 

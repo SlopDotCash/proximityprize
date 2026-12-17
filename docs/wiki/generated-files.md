@@ -47,6 +47,10 @@ Edit the source of truth, not the output.
 
 ## Important Notes
 
+- Give `scripts/dependency_analysis/generate_top_level_graph.py` a DOT output
+  path distinct from the input JSON, including through symlinks and hard links.
+  Existing destinations must be regular files. Directories and named pipes
+  are rejected even for graphs with no edges.
 - The generators use tracked source paths under `ArkLib/` and fail if untracked Lean files would be skipped.
   `git add` new paths before regenerating or running validation.
 - The generator wraps any `public import` that would exceed 100 characters, placing its module
@@ -65,13 +69,25 @@ Edit the source of truth, not the output.
 - The read-only KB workflow checks regeneration on relevant pull requests and pushes to `main`
   and supports manual dispatch. When an index or scaffold is stale, regenerate it in the branch
   that changes its inputs.
+- Keep generated KB indexes and reports on regular files. Citation extraction ignores
+  non-file paths ending in `.lean`. The review context resolves inferred keys against
+  the current bibliography before printing links.
+- Use a separate, unlinked regular file for build timing metadata. The generator
+  refuses the Lake manifest itself, symlinks, hard links and special files.
+- A tracked Lean module name cannot contain a line break or a closing `»`.
+  Rename such files before regenerating the import lists.
+- Run navigation injection and reversion on real directories and regular HTML
+  files. Both commands reject symlinked roots, subdirectories and pages. A failure
+  can leave other, valid pages updated. Correct the reported paths and rerun.
+- The research site export verifier checks that each referenced `/_next/` asset
+  resolves to that path on the canonical site and exists in the local export.
 - Generated site and blueprint output are for review and deployment, not authoring.
 - If a path looks derived, confirm its source of truth before editing it.
 
 ## Reusing local documentation caches
 
 The pinned local doc-gen4 backend stores collected module data in
-`.lake/build/api-docs.db`; its `.lake/build/doc-data/` files include completion markers and
+`docbuild/.lake/build/api-docs.db`. The `docbuild/.lake/build/doc-data/` files include completion markers and
 build traces. A bibliography change can invalidate dependency `docInfo` facets as well as
 ArkLib's own docs, so a warm Lean build can still need substantial documentation regeneration.
 When reusing a completed documentation cache between matching dependency/bibliography snapshots,
@@ -121,6 +137,74 @@ files with `git status --porcelain --untracked-files=all`. A plain `git diff` mi
 new paper stubs and can incorrectly pass after regeneration. Ignored local catalogs
 are intentionally excluded from this commitment check.
 
+## Running research probes
+
+Run each probe with its documented arguments. Fixed-input probes reject stray
+arguments before computing a result. For example, run
+`python3 scripts/probes/fourth_order_lists/repeated_derivatives.py` with no
+arguments. An extra flag or positional value prints usage on standard error
+and exits with a nonzero status before the computation starts.
+
+Run `python3 scripts/probes/fourth_order_lists/extended_higher.py` and
+`python3 scripts/probes/fourth_order_lists/half_tilted_trace.py` without arguments
+and with Python assertions enabled. To select a different supported agreement
+count for the first probe, import `extended_higher` and call `verify(A=...)`
+with an integer from 722382500 through 722385000.
+
+The Sum-check, toy-problem and FRI extractor
+runtime checks also take no arguments. Use a plain seed file for
+`scripts/probes/sixteen_lines/star_verify.py SEED_FILE`. Keep generated reports
+separate from Lean sources and use ordinary files for outputs.
+
+Run `python3 scripts/probes/g316_antipodal_closed_formula.py` without arguments
+to compare the antipodal formula with the brute-force model. The probe writes
+`arklib-reports/g316_antipodal_closed_formula.out` under the system temporary
+directory. Extra arguments stop the probe before it opens the report, so a
+previous report can remain after a failed invocation.
+
+Some fixed-input probes read from the working directory. In
+`scripts/probes/transfer_norms/`, run `python3 theta_norms.py` from a directory
+containing the scan data, including `scan16_a.json` and `scan16_b.json`.
+The cross-check `python3 cmp16.py` requires `./penc` for a full run.
+Use `python3 cmp16.py --help` to check its invocation without launching the enumerator.
+Abbreviated help flags such as `--he` are rejected.
+
+Use the exact number of positional arguments shown by each probe. For
+example, `transfer_norms/scan16.py LO HI DEGREES OUTNAME` takes a
+comma-separated list of distinct degrees from 2 through 5. Both this scan
+and `transfer_norms/verify_lemmas.py` read `char0_pencils16.json` from the
+working directory. Use `verify_lemmas.py --help` without the data file.
+
+From the repository root, try these small runs.
+
+```bash
+python3 scripts/probes/fourth_order_lists/order2_search.py 2 246 common 10
+python3 scripts/probes/transfer_point_counting/tpc_deg2.py 8 17
+python3 scripts/probes/transfer_wall_referee/census_small_p.py 8 2 17
+python3 scripts/probes/probe_fsmf_predecessor_m10_threeline.py --help
+```
+
+The order-2 search accepts `common` and `tiered` modes. For the two
+finite-field examples, supply a power of two N and primes congruent to
+1 modulo N. The m=10 probe samples by default. Pass `--full` to run the
+complete census.
+
+Under `scripts/probes/audits_2026_11_28/`, both `ctx.py` tools take a regular
+expression, a nonnegative context width and optional file paths.
+Run `python3 l16/closure16.py ROOT START [START...]` with the repository
+root and at least one existing dotted Lean module name. The scanner follows
+local ArkLib imports including `import all`. Its text matches are a review
+aid. Use Lean to check actual theorem dependencies.
+
+Run `python3 scripts/probes/audits_2026_11_28/tools/namecheck.py FILE [ARKLIB_DIR]`
+to list possibly missing Lean names. A nonempty `NAMECHECK_ROOTS` overrides
+all discovery and the positional directory. Separate directories with the
+platform path separator. Every explicitly selected root must be a directory,
+even with a warm cache. An absent or empty cache is rebuilt and replaced
+atomically. Use a separate `NAMECHECK_CACHE` file for each set of roots,
+and remove it after editing declarations to force a fresh scan. The output
+is heuristic. Verify findings with Lean.
+
 ## Research evidence retention
 
 Research evidence lives in `scripts/probes/` and `docs/research/`. The root
@@ -136,8 +220,13 @@ remaining evidence.
 
 Run `python3 scripts/kb/audit_probe_retention.py --output /tmp/probe-retention.json`
 from a clean snapshot with every tracked file present (use a fresh worktree if
-local deletions are pending). The command reads working-tree contents and fails
-if a tracked file is missing; it does not reconstruct deleted files from Git.
+local deletions are pending). Choose a new path or a regular file with a
+single hard link. Keep the output outside the retained evidence directories.
+The inventory command rejects symlinked outputs, directories and named pipes
+before scanning the tree. It creates new output files exclusively and checks
+an existing file again before truncating it. It reads working-tree contents
+and fails if a tracked file is missing.
+It does not reconstruct deleted files from Git.
 It produces a tracked-file inventory with byte counts, SHA-256 fingerprints, and direct
 filename-reference pointers from the current tree. It does not run the probes or
 certify their mathematical claims. All entries have an explicit retain disposition;

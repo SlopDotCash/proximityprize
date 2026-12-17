@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Grid construction on mu_32, k = 2: w(zeta^m) = zeta^(m mod a), a in {4, 8}; exact list at agreement 3..8."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from itertools import combinations
 from pgtools import Fld, P62
 F = Fld(P62, 32); p = F.p; z = F.z

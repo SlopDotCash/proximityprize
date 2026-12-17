@@ -25,6 +25,12 @@ Loop via G80Z consumer: M <= 2*pi*n/K + 2*K*Delta -- continuous AM-GM minimum ov
 Small-ball rigidity (Part 2): no dilate b*mu_n inside any circular interval of
   length V when 2V^2 < p (integer-lift multiplicativity argument).
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import numpy as np, math
 
 def eta_all(p, pts):

@@ -2,6 +2,11 @@
 """Task 2: plain-family first-failure upper bounds for several budgets, n = 2^30.
 For each budget B: smallest error count e such that the unreserved family U(s) (e = n-k-h)
 or the reserved family R(s) (e = n-k-2h+1) has more than B members (exact class counts)."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from staircase import count_unreserved, count_reserved, max_class, n
 from math import comb, log2
 RATES = [(1, 2), (1, 4), (1, 8), (1, 16)]

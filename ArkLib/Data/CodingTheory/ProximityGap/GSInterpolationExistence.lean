@@ -103,17 +103,17 @@ noncomputable def coeffPoly (S : Finset (ℕ × ℕ)) (c' : ℕ × ℕ → F) :
 lemma coeffPoly_coeff (S : Finset (ℕ × ℕ)) (c' : ℕ × ℕ → F) (i j : ℕ) :
     ((coeffPoly S c').coeff j).coeff i = if (i, j) ∈ S then c' (i, j) else 0 := by
   unfold coeffPoly
-  rw [Polynomial.finset_sum_coeff, Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff, Polynomial.finsetSum_coeff]
   have step : ∀ p ∈ S,
       ((Polynomial.monomial p.2 (Polynomial.monomial p.1 (c' p))).coeff j).coeff i
         = if p = (i, j) then c' p else 0 := by
     intro p _
     rcases eq_or_ne p.2 j with h2 | h2
-    · rw [Polynomial.coeff_monomial, if_pos h2, Polynomial.coeff_monomial]
+    · rw [Polynomial.coeff_monomial_apply, if_pos h2, Polynomial.coeff_monomial_apply]
       rcases eq_or_ne p.1 i with h1 | h1
       · rw [if_pos h1, if_pos (by rw [← h1, ← h2])]
       · rw [if_neg h1, if_neg fun hpe => h1 (by rw [hpe])]
-    · rw [Polynomial.coeff_monomial, if_neg h2, Polynomial.coeff_zero,
+    · rw [Polynomial.coeff_monomial_apply, if_neg h2, Polynomial.coeff_zero,
         if_neg fun hpe => h2 (by rw [hpe])]
   rw [Finset.sum_congr rfl step, Finset.sum_ite_eq' S (i, j) fun p => c' p]
 
@@ -121,7 +121,7 @@ lemma coeffPoly_evalEval (S : Finset (ℕ × ℕ)) (c' : ℕ × ℕ → F) (a b 
     ((coeffPoly S c').eval (Polynomial.C b)).eval a
       = ∑ p ∈ S, c' p * (a ^ p.1 * b ^ p.2) := by
   unfold coeffPoly
-  rw [Polynomial.eval_finset_sum, Polynomial.eval_finset_sum]
+  rw [Polynomial.eval_finsetSum, Polynomial.eval_finsetSum]
   refine Finset.sum_congr rfl fun p _ => ?_
   simp only [Polynomial.eval_monomial, Polynomial.eval_mul, Polynomial.eval_pow,
     Polynomial.eval_C]

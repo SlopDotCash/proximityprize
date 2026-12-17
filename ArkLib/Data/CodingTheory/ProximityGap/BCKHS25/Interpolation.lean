@@ -7,7 +7,7 @@ Authors: ArkLib Contributors
 import CompPoly.ToMathlib.Polynomial.BivariateDegree
 import ArkLib.Data.CodingTheory.PolishchukSpielman
 import ArkLib.Extensions.Data.CodingTheory.ProximityGap.BCIKS20.ListDecoding.Guruswami
-import ArkLib.ToMathlib.Polynomial.EvalExt
+import ArkLib.Compatibility.PolynomialEvalExt
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Tactic.Choose
@@ -48,7 +48,7 @@ theorem eq_zero_of_degreeX_lt_card_of_evalX_eq_zero {f : F[X][Y]}
     {s : Finset F} (hdeg : degreeX f < s.card)
     (h : ∀ a ∈ s, evalX a f = 0) : f = 0 := by
   classical
-  ext j : 1
+  ext j : 2
   show f.coeff j = (0 : F[X][Y]).coeff j
   rw [Polynomial.coeff_zero]
   -- the j-th Y-coefficient vanishes at every point of s
@@ -56,7 +56,7 @@ theorem eq_zero_of_degreeX_lt_card_of_evalX_eq_zero {f : F[X][Y]}
     intro a ha
     have h0 := h a ha
     have hcoeff : (evalX a f).coeff j = (f.coeff j).eval a := by
-      simp [evalX, Polynomial.coeff]
+      simp [evalX]
     rw [h0] at hcoeff
     simpa using hcoeff.symm
   by_cases hj : j ∈ f.support
@@ -131,7 +131,7 @@ lemma coeff_evalX_toPolyB {da za db zb : ℕ} (v : BWIdx da za db zb → F)
       = if h : j < zb then
           (∑ i : Fin db, Polynomial.C (v (Sum.inr (i, ⟨j, h⟩))) * Polynomial.X ^ (i : ℕ))
         else 0 := by
-    simp only [toPolyB, Polynomial.finset_sum_coeff, Polynomial.coeff_monomial]
+    simp only [toPolyB, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial]
     by_cases h : j < zb
     · rw [dif_pos h, Finset.sum_eq_single (⟨j, h⟩ : Fin zb)]
       · simp
@@ -145,11 +145,11 @@ lemma coeff_evalX_toPolyB {da za db zb : ℕ} (v : BWIdx da za db zb → F)
       have hne : (j : ℕ) ≠ ((b : Fin _) : ℕ) := fun heq => h (heq ▸ b.isLt)
       simp [hne.symm]
   have : (evalX a (toPolyB v)).coeff j = ((toPolyB v).coeff j).eval a := by
-    simp [evalX, Polynomial.coeff]
+    simp [evalX]
   rw [this, hcoeff]
   by_cases h : j < zb
   · rw [dif_pos h, dif_pos h]
-    simp [Polynomial.eval_finset_sum]
+    simp [Polynomial.eval_finsetSum]
   · rw [dif_neg h, dif_neg h]
     simp
 
@@ -163,7 +163,7 @@ lemma coeff_evalX_toPolyA {da za db zb : ℕ} (v : BWIdx da za db zb → F)
       = if h : j < za then
           (∑ i : Fin da, Polynomial.C (v (Sum.inl (i, ⟨j, h⟩))) * Polynomial.X ^ (i : ℕ))
         else 0 := by
-    simp only [toPolyA, Polynomial.finset_sum_coeff, Polynomial.coeff_monomial]
+    simp only [toPolyA, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial]
     by_cases h : j < za
     · rw [dif_pos h, Finset.sum_eq_single (⟨j, h⟩ : Fin za)]
       · simp
@@ -177,11 +177,11 @@ lemma coeff_evalX_toPolyA {da za db zb : ℕ} (v : BWIdx da za db zb → F)
       have hne : (j : ℕ) ≠ ((b : Fin _) : ℕ) := fun heq => h (heq ▸ b.isLt)
       simp [hne.symm]
   have : (evalX a (toPolyA v)).coeff j = ((toPolyA v).coeff j).eval a := by
-    simp [evalX, Polynomial.coeff]
+    simp [evalX]
   rw [this, hcoeff]
   by_cases h : j < za
   · rw [dif_pos h, dif_pos h]
-    simp [Polynomial.eval_finset_sum]
+    simp [Polynomial.eval_finsetSum]
   · rw [dif_neg h, dif_neg h]
     simp
 
@@ -194,7 +194,7 @@ lemma coeff_coeff_toPolyA {da za db zb : ℕ} (v : BWIdx da za db zb → F)
   -- compute the Y-coefficient, then its X-coefficient
   have hYcoeff : (toPolyA v).coeff (j : ℕ)
       = ∑ i' : Fin da, Polynomial.C (v (Sum.inl (i', j))) * Polynomial.X ^ (i' : ℕ) := by
-    simp only [toPolyA, Polynomial.finset_sum_coeff, Polynomial.coeff_monomial]
+    simp only [toPolyA, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial]
     rw [Finset.sum_eq_single j]
     · simp
     · intro b _ hb
@@ -202,7 +202,7 @@ lemma coeff_coeff_toPolyA {da za db zb : ℕ} (v : BWIdx da za db zb → F)
       simp [hne.symm]
     · intro habs
       exact absurd (Finset.mem_univ _) habs
-  rw [hYcoeff, Polynomial.finset_sum_coeff]
+  rw [hYcoeff, Polynomial.finsetSum_coeff]
   rw [Finset.sum_eq_single i]
   · simp
   · intro b _ hb
@@ -217,7 +217,7 @@ lemma coeff_coeff_toPolyB {da za db zb : ℕ} (v : BWIdx da za db zb → F)
   classical
   have hYcoeff : (toPolyB v).coeff (j : ℕ)
       = ∑ i' : Fin db, Polynomial.C (v (Sum.inr (i', j))) * Polynomial.X ^ (i' : ℕ) := by
-    simp only [toPolyB, Polynomial.finset_sum_coeff, Polynomial.coeff_monomial]
+    simp only [toPolyB, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial]
     rw [Finset.sum_eq_single j]
     · simp
     · intro b _ hb
@@ -225,7 +225,7 @@ lemma coeff_coeff_toPolyB {da za db zb : ℕ} (v : BWIdx da za db zb → F)
       simp [hne.symm]
     · intro habs
       exact absurd (Finset.mem_univ _) habs
-  rw [hYcoeff, Polynomial.finset_sum_coeff]
+  rw [hYcoeff, Polynomial.finsetSum_coeff]
   rw [Finset.sum_eq_single i]
   · simp
   · intro b _ hb
@@ -244,7 +244,7 @@ lemma identity_of_mulVec_eq_zero {da za db zb : ℕ} (hzb : zb = za + 1)
       = (Polynomial.C (u₀ x) + Polynomial.C (u₁ x) * Polynomial.X)
           * evalX (domain x) (toPolyA v) := by
   classical
-  ext j : 1
+  ext j : 2
   -- RHS coefficient: u₀·a_j + u₁·a_{j−1}
   have hrhs : ((Polynomial.C (u₀ x) + Polynomial.C (u₁ x) * Polynomial.X)
       * evalX (domain x) (toPolyA v)).coeff j
@@ -382,7 +382,7 @@ private lemma coeff_toPolyA {da za db zb : ℕ} (v : BWIdx da za db zb → F)
     (toPolyA v).coeff j
       = ∑ i : Fin da, Polynomial.C (v (Sum.inl (i, ⟨j, hjza⟩))) * Polynomial.X ^ (i : ℕ) := by
   classical
-  simp only [toPolyA, Polynomial.finset_sum_coeff, Polynomial.coeff_monomial]
+  simp only [toPolyA, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial]
   rw [Finset.sum_eq_single (⟨j, hjza⟩ : Fin za)]
   · simp
   · intro b _ hb
@@ -396,7 +396,7 @@ private lemma coeff_toPolyB {da za db zb : ℕ} (v : BWIdx da za db zb → F)
     (toPolyB v).coeff j
       = ∑ i : Fin db, Polynomial.C (v (Sum.inr (i, ⟨j, hjzb⟩))) * Polynomial.X ^ (i : ℕ) := by
   classical
-  simp only [toPolyB, Polynomial.finset_sum_coeff, Polynomial.coeff_monomial]
+  simp only [toPolyB, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial]
   rw [Finset.sum_eq_single (⟨j, hjzb⟩ : Fin zb)]
   · simp
   · intro b _ hb
@@ -409,7 +409,7 @@ private lemma coeff_toPolyB {da za db zb : ℕ} (v : BWIdx da za db zb → F)
 private lemma coeff_toPolyA_eq_zero {da za db zb : ℕ} (v : BWIdx da za db zb → F)
     {j : ℕ} (hjza : ¬ j < za) : (toPolyA v).coeff j = 0 := by
   classical
-  simp only [toPolyA, Polynomial.finset_sum_coeff, Polynomial.coeff_monomial]
+  simp only [toPolyA, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial]
   refine Finset.sum_eq_zero fun b _ => ?_
   have hne : (j : ℕ) ≠ ((b : Fin za) : ℕ) := fun heq => hjza (heq ▸ b.isLt)
   simp [hne.symm]
@@ -417,7 +417,7 @@ private lemma coeff_toPolyA_eq_zero {da za db zb : ℕ} (v : BWIdx da za db zb �
 private lemma coeff_toPolyB_eq_zero {da za db zb : ℕ} (v : BWIdx da za db zb → F)
     {j : ℕ} (hjzb : ¬ j < zb) : (toPolyB v).coeff j = 0 := by
   classical
-  simp only [toPolyB, Polynomial.finset_sum_coeff, Polynomial.coeff_monomial]
+  simp only [toPolyB, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial]
   refine Finset.sum_eq_zero fun b _ => ?_
   have hne : (j : ℕ) ≠ ((b : Fin zb) : ℕ) := fun heq => hjzb (heq ▸ b.isLt)
   simp [hne.symm]
@@ -731,7 +731,7 @@ theorem exists_joint_proximate (k e h DZ : ℕ)
     simp only [hinv] at heq
     have hcoeff_eval : ∀ j : ℕ, (evalX (domain x) P).coeff j = (P.coeff j).eval (domain x) := by
       intro j
-      simp [evalX, Polynomial.coeff]
+      simp [evalX]
     constructor
     · have hc0 : (evalX (domain x) P).coeff 0
           = (Polynomial.C (u₀ x) + Polynomial.C (u₁ x) * Polynomial.X).coeff 0 := by

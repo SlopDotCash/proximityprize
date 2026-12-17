@@ -663,7 +663,7 @@ noncomputable def sumcheckOracleLens (i : Fin n) :
   projStmt := fun stmtIn => stmtIn.target
   liftStmt := fun outerStmtIn innerStmtOut =>
     { target := innerStmtOut.1, challenges := Fin.snoc outerStmtIn.challenges innerStmtOut.2 }
-  simOStmt := fun q =>
+  simOStmt := .mk fun q =>
     match q with
     | ⟨(), pt⟩ => ReaderT.mk fun stmtIn =>
       (((univ.map D) ^ᶠ (n - 1 - i)).toList).foldlM

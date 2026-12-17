@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Reconstruct all four personal capacities over the second named prime at k=4."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_four_head_extension_sharpness.py")
+
 from itertools import combinations, count
 from math import comb, factorial, isqrt, prod
 

@@ -108,8 +108,8 @@ private theorem nonsquare_scalar (f : K[X][X][X]) (hi : Irreducible f) (hd : f.n
   by_contra hB
   let r := B.map (C : K →+* K[X])
   let w := A.map (C : K →+* K[X]) * V
-  let _ : CommRing (K[X][X]) := Polynomial.commRing
-  let _ : CommRing (K[X][X][X]) := Polynomial.commRing
+  let _ : CommRing (K[X][X]) := inferInstance
+  let _ : CommRing (K[X][X][X]) := inferInstance
   have hr : r ≠ 0 := fun hr => hB (Polynomial.map_injective C C_injective (by simpa [r] using hr))
   have h2 : f.coeff 2 ≠ 0 := hd ▸ leadingCoeff_ne_zero.mpr hi.ne_zero
   have hR2 : (2 : Polynomial K[X]) ≠ 0 := by
@@ -129,7 +129,9 @@ private theorem nonsquare_scalar (f : K[X][X][X]) (hi : Irreducible f) (hd : f.n
     dsimp [L]
     simp only [map_mul,map_pow,map_ofNat]
     linear_combination -he
-  have dv : f ∣ (L-C w)*(L+C w) := by rw [hmul]; exact dvd_mul_left _ _
+  have dv : f ∣ (L-C w)*(L+C w) := by
+    rw [hmul]
+    exact dvd_mul_left f (C (4*r^2*f.coeff 2))
   have hL : L.natDegree ≤ 1 := (natDegree_add_le ..).trans
     (max_le (by rw [natDegree_C]; omega) ((natDegree_mul_le ..).trans (by
       rw [natDegree_C,natDegree_X])))
@@ -138,7 +140,8 @@ private theorem nonsquare_scalar (f : K[X][X][X]) (hi : Irreducible f) (hd : f.n
     intro hz
     have hh := congrArg (fun g : K[X][X][X] => g.coeff 1) hz
     simp [mul_ne_zero (mul_ne_zero hR2 hr) h2] at hh
-  rcases hi.prime.dvd_or_dvd dv with hm | hp
+  have hf : Prime f := hi.prime
+  rcases hf.dvd_or_dvd (a := L - C w) (b := L + C w) dv with hm | hp
   · have hne : L-C w ≠ 0 := by
       convert hn (r*f.coeff 1-w) using 1
       simp only [L,map_sub]

@@ -87,6 +87,11 @@ Scope: diagnostic test oracle (T62); see also the rank/generation residuals.
 Run:  python3 scripts/probes/probe_syz19_lp_dual_certificate.py
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as F
 import math
 

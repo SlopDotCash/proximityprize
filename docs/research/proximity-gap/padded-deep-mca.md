@@ -63,6 +63,26 @@ The argument works over every finite field in the indicated range on which the s
 
 [SponsorPaddedDeepMca.production](../../../ArkLib/Research/ProximityGap/Frontier/SponsorPaddedDeepMca.lean) checks the four numerical failures directly against the interleaved prize predicate. Its proof uses [PaddedDeepMca.transfer](../../../ArkLib/Research/ProximityGap/Frontier/PaddedDeepMca.lean) and the quotient counts above. Both axiom reports contain only `propext`, `Classical.choice` and `Quot.sound`.
 
+### Bad-label density at the same four radii
+
+At the four error counts in the table, in descending rate order,
+[SponsorPaddedDeepMca.production_density](../../../ArkLib/Research/ProximityGap/Frontier/SponsorPaddedDeepMca.lean)
+gives $\varepsilon_{\rm MCA}>2^{-r}$ for $r=125,58,124,89$, respectively.
+The field and width assumptions are unchanged. This strengthens the density
+estimate and leaves the first-failure upper bounds unchanged.
+
+Let $N$ be the displayed depth-five product including its factor of four
+at half rate, and $\binom ht$ otherwise. Set $A=\lfloor(N-1)/h\rfloor$,
+$B=\lfloor q/2^r\rfloor$ and $L=B+\lfloor B/8\rfloor$. In each row
+$hL<(A+1)(h-t)$ even with $B$ replaced by $2^{256-r}$. Thus we retain
+$L+1$ candidates. For $B>0$, $8j(2B+1)\le q-h$ since $4096B\le q$,
+$j\le128$ and $h\le512$. Therefore
+$$
+8j\binom{L+1}{2}\le 8j(2B+1)B\le(q-h)B<8(q-h)(L+1-B).
+$$
+For $B=0$ there are no collisions. The transfer gives at least $B+1$
+bad labels, so their fraction exceeds $2^{-r}$.
+
 ## Control and obstruction to a second division
 
 Run `python3 scripts/probes/probe_padded_deep_mca.py`. It replays the window recurrence, checks the four counts, and interpolates the folded row and direction independently on eight grids of size 32. At dimension eight each has five distinct bad labels at 13 errors. These controls check the implementation. The production argument is the count and root proof above.

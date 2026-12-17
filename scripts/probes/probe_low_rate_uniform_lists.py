@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Verify length-independent list bounds at rates one eighth and one sixteenth."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as F
 
 from probe_half_list_coefficient_derivatives import content_and_order, dual_proposal

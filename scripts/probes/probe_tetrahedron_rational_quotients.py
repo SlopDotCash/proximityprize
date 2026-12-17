@@ -5,6 +5,12 @@ The existing C++ fingerprint sieve screens all dihedral orbits. Every surviving
 ratio is then evaluated on the entire quotient in the actual prime field.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_tetrahedron_rational_quotients.py")
+
+
 from collections import Counter
 from functools import lru_cache
 from math import prod

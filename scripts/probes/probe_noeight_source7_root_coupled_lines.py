@@ -301,4 +301,8 @@ if __name__ == "__main__":
     parser.add_argument("--batch-size", type=int, default=200)
     parser.add_argument("--seed", type=int, default=20260710)
     args = parser.parse_args()
+    if args.samples < 1 or args.batch_size < 1:
+        parser.error("--samples and --batch-size must be positive")
+    if args.seed < 0:
+        parser.error("--seed must be non-negative")
     raise SystemExit(0 if run(args.samples, args.batch_size, args.seed) else 1)

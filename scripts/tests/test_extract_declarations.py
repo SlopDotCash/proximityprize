@@ -57,7 +57,7 @@ class DeclarationNameTests(unittest.TestCase):
             "namespace Ns\n\n" "def «foo».bar : Nat := 0\n"
         )
         self.assertEqual(len(decls), 1)
-        self.assertEqual(decls[0]["short_name"], "foo.bar")
+        self.assertEqual(decls[0]["short_name"], "bar")
         self.assertEqual(decls[0]["name"], "Ns.foo.bar")
         self.assertEqual(decls[0]["signature"], "def foo.bar : Nat := 0")
 
@@ -68,7 +68,7 @@ class DeclarationNameTests(unittest.TestCase):
             "namespace Ns\n\n" "def Foo.«public» : Nat := 0\n"
         )
         self.assertEqual(len(decls), 1)
-        self.assertEqual(decls[0]["short_name"], "Foo.public")
+        self.assertEqual(decls[0]["short_name"], "public")
         self.assertEqual(decls[0]["name"], "Ns.Foo.public")
         self.assertEqual(decls[0]["signature"], "def Foo.public : Nat := 0")
 
@@ -77,7 +77,7 @@ class DeclarationNameTests(unittest.TestCase):
             "namespace Ns\n\n" "theorem «foo».«bar» : True := trivial\n"
         )
         self.assertEqual(len(decls), 1)
-        self.assertEqual(decls[0]["short_name"], "foo.bar")
+        self.assertEqual(decls[0]["short_name"], "bar")
         self.assertEqual(decls[0]["name"], "Ns.foo.bar")
 
     def test_quoted_component_containing_a_dot(self):
@@ -88,7 +88,7 @@ class DeclarationNameTests(unittest.TestCase):
             "namespace Ns\n\n" "def «a.b».c : Nat := 0\n"
         )
         self.assertEqual(len(decls), 1)
-        self.assertEqual(decls[0]["short_name"], "«a.b».c")
+        self.assertEqual(decls[0]["short_name"], "c")
         self.assertEqual(decls[0]["name"], "Ns.«a.b».c")
 
     def test_plain_qualified_name_unchanged(self):
@@ -96,7 +96,7 @@ class DeclarationNameTests(unittest.TestCase):
             "namespace Ns\n\n" "def Foo.bar (x : Nat) : Nat := x\n"
         )
         self.assertEqual(len(decls), 1)
-        self.assertEqual(decls[0]["short_name"], "Foo.bar")
+        self.assertEqual(decls[0]["short_name"], "bar")
         self.assertEqual(decls[0]["name"], "Ns.Foo.bar")
 
     def test_quoted_qualified_name_wrapped_onto_next_line(self):
@@ -107,7 +107,7 @@ class DeclarationNameTests(unittest.TestCase):
             "  x\n"
         )
         self.assertEqual(len(decls), 1)
-        self.assertEqual(decls[0]["short_name"], "foo.bar")
+        self.assertEqual(decls[0]["short_name"], "bar")
         self.assertEqual(decls[0]["name"], "Ns.foo.bar")
 
     def test_quoted_name_wrapped_onto_next_line(self):
@@ -218,6 +218,24 @@ class TrailingCommentScopeTests(unittest.TestCase):
         self.assertEqual(
             [(d["short_name"], d["namespace"]) for d in decls],
             [("u", "A"), ("v", "A")],
+        )
+
+    def test_private_section_is_tracked_like_other_sections(self):
+        # The module system lets `private` negate an enclosing
+        # `public section` for a whole block (`private section`), so the
+        # opener is a section like `public section`: leaving it untracked
+        # made its `end` pop the enclosing namespace instead.
+        decls = self.parse(
+            "namespace N\n"
+            "private section S\n"
+            "theorem u : True := trivial\n"
+            "end S\n"
+            "theorem v : True := trivial\n"
+            "end N\n"
+        )
+        self.assertEqual(
+            [(d["short_name"], d["namespace"]) for d in decls],
+            [("u", "N"), ("v", "N")],
         )
 
     def test_namespace_with_trailing_comment_is_tracked(self):

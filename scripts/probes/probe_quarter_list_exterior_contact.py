@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Quarter-rate list certificate with the contact deficit of a word outside an equation."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from fractions import Fraction
 from math import isqrt
 

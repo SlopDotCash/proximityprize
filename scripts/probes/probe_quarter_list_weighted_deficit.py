@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Verify the weighted fourth-mass anchor floor and the large-list contradiction."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from fractions import Fraction as F
 from math import isqrt
 

@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 # G217 witness generator of record: emits and CROSS-CHECKS the exact integer constants
 # recorded in Frontier/_G217PhaseCoherenceNoGo.lean.
 #

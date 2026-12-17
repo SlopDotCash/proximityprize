@@ -1,4 +1,9 @@
 """Check dyadic compression cutoffs and translated power/projectivity matches."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from itertools import product
 from math import isqrt
 

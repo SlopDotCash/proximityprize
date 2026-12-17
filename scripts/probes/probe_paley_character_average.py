@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Check complete character fourth moments by counting products in each translated domain."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from collections import Counter
 from itertools import combinations, product
 

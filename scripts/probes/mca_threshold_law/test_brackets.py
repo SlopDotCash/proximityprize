@@ -1,5 +1,11 @@
 """Bracket consistency: where the tree only proves an interval for e*, DHCL must lie inside it.
 Also prints DHCL predictions for a few budgets without tree values."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: test_brackets.py")
+
 import random
 from dhcl import dhcl_lp
 

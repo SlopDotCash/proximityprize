@@ -1,35 +1,30 @@
 /-
-Downstream additions retained during the ArkLib integration.
-Initial source and revision: scripts/integration/downstream-extension-audit.json.
-Shared declarations come from the canonical ArkLib modules.
-Checked-in source owns later API ports. Generate separate review candidates with:
-scripts/integration/extract_downstream_extensions.py --output-dir <directory>.
--/
-import ArkLib.Data.GroupTheory.PrimeOrder
-
-/-
 Copyright (c) 2025 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
 -/
-
 import Mathlib.GroupTheory.SpecificGroups.Cyclic
 
-/-! # Prime Order Groups
+/-!
+# Prime-order compatibility for multiplicative group representations
 
-This file defines the `PrimeOrder` type class, which asserts that a group has some prime order `p`.
+The historical representation API needs the cardinality of the basis group
+to recover the modulus from the group. Commutativity is local to the compatibility
+proofs. The current VCVio group model uses additive groups directly.
 
-We also define the unbundled version, `PrimeOrderWith`, which has the prime order `p` as an explicit
-output parameter. -/
+The cardinality field follows ArkLib 31ff7ddf, Data/GroupTheory/PrimeOrder.lean.
+-/
 
-namespace PrimeOrder
-
-variable {G : Type*} [Group G] [PrimeOrder G]
-
-end PrimeOrder
+/-- The cardinality of the multiplicative group determines the scalar modulus. -/
+class PrimeOrderWith (G : Type*) [Group G] (p : outParam ℕ) [Fact (Nat.Prime p)] where
+  hCard : Nat.card G = p
 
 namespace PrimeOrderWith
 
-variable {G : Type*} [Group G] {p : outParam ℕ} [Fact (Nat.Prime p)] [PrimeOrderWith G p]
+variable {G : Type*} [Group G] {p : ℕ} [Fact (Nat.Prime p)] [PrimeOrderWith G p]
+
+scoped instance : IsCyclic G := isCyclic_of_prime_card (PrimeOrderWith.hCard (G := G))
+
+scoped instance : CommGroup G := IsCyclic.commGroup
 
 end PrimeOrderWith

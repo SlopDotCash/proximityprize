@@ -5,6 +5,12 @@ Moment orders above three are research inequalities, not Lean theorems.
 All certificate checks remain active under Python optimization.
 Author: Mikhail Izhutkin (@mashingaan).
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 from math import factorial
 import json

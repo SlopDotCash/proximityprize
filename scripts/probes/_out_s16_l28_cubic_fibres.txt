@@ -1,0 +1,32 @@
+# s16_l28_cubic_fibres.c: max number of fibres of one degree-3 rational map inside mu_n
+# (mod the 61-bit prime 2305843009213704193; reduction can only merge, so these are char-0 upper bounds;
+#  the value 3 is attained in char 0: the in-tree N=16 census lists 36 cubic triples)
+n=8 p=2305843009213704193 max fibres of a degree-3 map in mu_n (mod p): 2
+histogram (lines through a fibre containing 0, counted per base fibre): 2:210
+n=16 p=2305843009213704193 max fibres of a degree-3 map in mu_n (mod p): 3
+histogram (lines through a fibre containing 0, counted per base fibre): 2:29958 3:36
+n=32 p=2305843009213704193 max fibres of a degree-3 map in mu_n (mod p): 3
+histogram (lines through a fibre containing 0, counted per base fibre): 2:1698030 3:540
+n=64 p=2305843009213704193 max fibres of a degree-3 map in mu_n (mod p): 3
+histogram (lines through a fibre containing 0, counted per base fibre): 2:70281918 3:3276
+n=128 p=2305843009213704193 max fibres of a degree-3 map in mu_n (mod p): 3
+histogram (lines through a fibre containing 0, counted per base fibre): 2:2542286430 3:15660
+
+# small-prime sweep at n = 16 (every prime p = 1 mod 16 below 10^6): primes where the maximum differs from 3
+17 5
+# number of primes checked: 9761
+# small-prime sweep at n = 32 (primes p = 1 mod 32 below 2*10^5, as far as run): primes where the maximum differs from 3
+97 6
+193 5
+257 5
+353 4
+449 4
+577 4
+641 4
+673 4
+769 4
+929 4
+1217 4
+1249 4
+2657 4
+# number of primes checked: 1109, largest 199873

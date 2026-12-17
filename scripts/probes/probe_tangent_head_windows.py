@@ -24,6 +24,12 @@ valid when t^2 > n d.  The script
 All arithmetic is exact.  Checks are explicit calls, so the script also runs
 under `python3 -O`.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_tangent_head_windows.py")
+
 from fractions import Fraction
 from itertools import combinations_with_replacement
 

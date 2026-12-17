@@ -7,6 +7,8 @@ Authors: Quang Dao, Chung Thai Nguyen
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Defs
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.TraceDataStructures
 
+open LegacyDuplex
+
 /-!
 # Lookahead Sequence Family and Extraction Procedure
 

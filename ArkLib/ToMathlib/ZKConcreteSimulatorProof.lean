@@ -115,8 +115,8 @@ theorem not_forall_isHVZK :
         (rel : Set (StmtIn × WitIn)) (R : Reduction oSpec StmtIn WitIn StmtOut WitOut pSpec),
         Reduction.isHVZK init impl rel R) := by
   intro H
-  exact leakReduction_not_isHVZK (pure ()) default
-    (H (pure ()) default Set.univ leakReduction)
+  exact leakReduction_not_isHVZK (pure ()) ⟨isEmptyElim⟩
+    (H (pure ()) ⟨isEmptyElim⟩ Set.univ leakReduction)
 
 end ZK112Refutation
 

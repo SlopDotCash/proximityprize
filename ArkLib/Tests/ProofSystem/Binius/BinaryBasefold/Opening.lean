@@ -11,6 +11,7 @@ import Mathlib.FieldTheory.Finite.GaloisField
 
 open OracleSpec OracleComp ProtocolSpec AdditiveNTT MvPolynomial
 open Binius.BinaryBasefold RingSwitching Sumcheck.Structured Binius.BinaryBasefold.Opening
+open Binius.BinaryBasefold.ProductClaim (openingError openingError_sum_le_concrete)
 open scoped NNReal
 noncomputable section
 namespace BbfOpeningControls
@@ -103,10 +104,10 @@ theorem error_backend (γ : ℕ)
 example (Context : Type) (ctx : Context) (point : Fin ℓ → L) (claim : L)
     (ost : ∀ j, OracleStatement K β (ϑ := ϑ) (h_ℓ_add_R_rate := h_rate) 0 j)
     (tr : (!p[] : ProtocolSpec 0).FullTranscript) :
-    (frontVerifier K β (contextualQuery (L := L) (ℓ := ℓ) Context)
+    (ProductClaim.frontVerifier K β (toProductClaim ∘ contextualQuery (L := L) (ℓ := ℓ) Context)
       (ϑ := ϑ) (h_rate := h_rate)).toVerifier.verify ((ctx, (point, claim)), ost) tr =
         pure (statement (⟨point, claim⟩ : MLPEvalStatement L ℓ), ost) :=
-  (frontGuard K β (contextualQuery Context)).verify_eq _ _
+  (ProductClaim.frontGuard K β (toProductClaim ∘ contextualQuery Context)).verify_eq _ _
 
 -- The contextual contract uses the displayed evaluation point and the same packed source.
 example (Context : Type) (ctx : Context) (point : Fin ℓ → L) (claim : L)
@@ -161,16 +162,18 @@ theorem card_gf16 : Fintype.card Gf16 = 16 := by
   exact GaloisField.card 2 4 (by decide)
 
 example :
-    FullBinaryBasefold.concreteBinaryBasefoldKnowledgeError Gf16 1 1 8 =
+    FullBinaryBasefold.concreteBinaryBasefoldKnowledgeError Gf16 1 1 1 8 =
       (6 / 16 + (3 / 4 : ℝ≥0)^8) ∧
-    FullBinaryBasefold.concreteBinaryBasefoldKnowledgeError Gf16 1 1 8 < 1 := by
-  norm_num [FullBinaryBasefold.concreteBinaryBasefoldKnowledgeError, card_gf16]
+    FullBinaryBasefold.concreteBinaryBasefoldKnowledgeError Gf16 1 1 1 8 < 1 := by
+  norm_num [FullBinaryBasefold.concreteBinaryBasefoldKnowledgeError,
+    CoreInteraction.foldingBlockFactor_one, card_gf16]
 example :
     (∑ j, openingError (ZMod 2) betaBasis 8 (ℓ := 1) (ϑ := 1) (R := 1)
       (h_rate := by decide) j) < 1 := by
   refine lt_of_le_of_lt (openingError_sum_le_concrete (ZMod 2) betaBasis 8
     (ℓ := 1) (ϑ := 1) (R := 1) (h_rate := by decide)) ?_
-  norm_num [FullBinaryBasefold.concreteBinaryBasefoldKnowledgeError, card_gf16]
+  norm_num [FullBinaryBasefold.concreteBinaryBasefoldKnowledgeError,
+    CoreInteraction.foldingBlockFactor_one, card_gf16]
 
 example {σ : Type} (init : ProbComp σ) (impl : QueryImpl []ₒ (StateT σ ProbComp)) :=
   BbfOpeningControls.honest_probability (ZMod 2) betaBasis 8

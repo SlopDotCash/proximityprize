@@ -178,12 +178,12 @@ theorem recMatrix_mulVec (j w : ℕ) (γ : F)
           v (Sum.inl t) * (((domZ dom * X ^ (t : ℕ)) %ₘ (ℓ₀ * ℓ₁)).coeff r))
         - (∑ s : Fin (w + 1), v (Sum.inr s)
             * ((((ℓ₁ * R₀ + C γ * (ℓ₀ * R₁)) * X ^ (s : ℕ)) %ₘ (ℓ₀ * ℓ₁)).coeff r)) := by
-    rw [sub_modByMonic, hsum1, hsum2, coeff_sub, finset_sum_coeff, finset_sum_coeff]
+    rw [sub_modByMonic, hsum1, hsum2, coeff_sub, finsetSum_coeff, finsetSum_coeff]
     congr 1
     · refine Finset.sum_congr rfl fun t _ => ?_
-      rw [← smul_eq_C_mul, smul_modByMonic, coeff_smul, smul_eq_mul]
+      rw [← smul_eq_C_mul, smul_modByMonic, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
     · refine Finset.sum_congr rfl fun s _ => ?_
-      rw [← smul_eq_C_mul, smul_modByMonic, coeff_smul, smul_eq_mul]
+      rw [← smul_eq_C_mul, smul_modByMonic, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
   have hLHS : (recMatrix dom ℓ₀ ℓ₁ R₀ R₁ j w γ).mulVec v r
       = (∑ t : Fin (j + 1),
           v (Sum.inl t) * (((domZ dom * X ^ (t : ℕ)) %ₘ (ℓ₀ * ℓ₁)).coeff r))
@@ -282,7 +282,7 @@ theorem recDetPoly_eval (j w : ℕ) (hmonic : (ℓ₀ * ℓ₁).Monic)
       congr 1
       rw [smul_eq_C_mul]
       ring
-    rw [hlin, coeff_add, coeff_smul, smul_eq_mul]
+    rw [hlin, coeff_add, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The determinant polynomial has degree at most `w + 1` (only the `Z`-block

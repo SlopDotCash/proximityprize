@@ -13,6 +13,12 @@ houses, discriminants and Mahler measures come from floating NumPy root finding;
 diagnostics that need exact certification (e.g. Sturm sequences) before claiming
 all-real-rooted witnesses or rigorous extrema.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_g96_integrality.py")
+
 import numpy as np
 from itertools import product
 from fractions import Fraction

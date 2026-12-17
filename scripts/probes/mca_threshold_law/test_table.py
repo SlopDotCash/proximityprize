@@ -4,6 +4,12 @@ Each record: (label, n, k or list of k, B-range (lo,hi) or single, exact rule, s
 Range records are tested at both endpoints, at all integer points if the range is short, and
 at 20000 random interior points otherwise.  Prints a markdown table.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: test_table.py")
+
 import random
 from math import comb
 from dhcl import dhcl, dhcl_lp

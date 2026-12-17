@@ -1,4 +1,10 @@
 """First-order squarefree MCA optimum at n = 2^30 under bad-scalar budget B (float screen + exact)."""
+
+import sys as _sys
+
+if __name__ == "__main__" and (len(_sys.argv) < 6):
+    _sys.exit("usage: fo_mca_opt.py LOGB SPEC1 SPEC2 SPEC3 SPEC4")
+
 import sys
 import numpy as np
 from fo_fast import arrays, exact_mca, a1, beta1, RATES, n
@@ -38,6 +44,8 @@ def best_m(k, m, B, Mw=None, mustep=None):
         for mu in range(M+1, tmax+1, ms):
             A = feas_A(k, m, M, mu, ar, B)
             if A is not None and (best is None or A < best[0]): best = (A, M, mu)
+    if best is None:
+        return None
     # local refinement in (M, mu)
     A, M, mu = best
     improved = True
@@ -57,10 +65,19 @@ def best_m(k, m, B, Mw=None, mustep=None):
     return A, m, M, mu
 
 if __name__ == "__main__":
-    logB = int(sys.argv[1]); B = 2.0**logB
-    spec = sys.argv[2:]
+    if len(sys.argv) != 6:
+        sys.exit("usage: fo_mca_opt.py LOGB SPEC1 SPEC2 SPEC3 SPEC4")
+    try:
+        logB = int(sys.argv[1]); B = 2.0**logB
+        specs = [[int(x) for x in spec.split(':')] for spec in sys.argv[2:]]
+        if any(len(spec) != 3 for spec in specs):
+            raise ValueError
+        if any(lo < 1 or lo > hi or st < 1 for lo, hi, st in specs):
+            raise ValueError
+    except (ValueError, OverflowError):
+        sys.exit("usage: fo_mca_opt.py LOGB SPEC1 SPEC2 SPEC3 SPEC4")
     for i, (den, k) in enumerate(RATES):
-        lo, hi, st = [int(x) for x in spec[i].split(':')]
+        lo, hi, st = specs[i]
         best = None
         for m in range(lo, hi+1, st):
             r = best_m(k, m, B)

@@ -16,6 +16,12 @@ assertions, that:
 Exact integer arithmetic for every covariance. FFT is not used.
 """
 from __future__ import annotations
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 import math
 
 

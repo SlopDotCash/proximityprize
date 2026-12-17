@@ -2,6 +2,11 @@
 """Rational-type lists on mu_s: classes of t-subsets S by (bottom a, top b) coefficients of Z_S,
 a + b = r + 1, r = t - k.  For the best class of each type, build the centre w = W~/X^a and compute
 its exact list (all codewords, all agreement sizes >= t)."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: rational_classes.py")
 import sys
 from itertools import combinations
 from collections import Counter

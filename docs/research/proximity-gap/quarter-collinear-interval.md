@@ -1,5 +1,7 @@
 # The same split pencil controls 33,554,431 quarter-rate error counts
 
+The [fourth-word reduction](quarter-fourth-word.md) extends the decision by three or four heads through **474,924,268 errors**. A single extra fold is the only remaining alternative and requires a three-head score of 4 modulo 6.
+
 Let $n=2^{30}$, $k=n/4$, $d=k-1$, and $e_0=447392428$. Work on the specified subgroup in the first designated prime, and let $M(e)$ be the maximum number of genuinely bad scalar labels of a received pair at $e$ errors. Write $j=e-e_0$.
 
 For **all 33,554,431 error counts** from $e_0$ through **480946858**, the predecessor of the known attack,

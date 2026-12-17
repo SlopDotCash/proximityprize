@@ -1,3 +1,10 @@
+"""Exact lo-witness arithmetic (n = 2^30, k = 2^28, e = 447392427); takes no arguments."""
+
+if __name__ == "__main__":
+    import argparse
+
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 n=2**30; k=2**28; d=k-1; e=447392427; t=n-e
 print("t",t, t==626349397)
 D=3*t-3*d-n; print("Delta",D)

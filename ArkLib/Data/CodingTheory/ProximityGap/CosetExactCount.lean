@@ -82,7 +82,7 @@ theorem prod_X_sub_C_eq_X_pow_sub_C {S : Finset F} {h : ℕ} (hh : 0 < h) (hcard
   have hPdeg : P.natDegree = h := by
     rw [hP, natDegree_multiset_prod_X_sub_C_eq_card]; simpa using hcard
   have hQmonic : (X ^ h - C c : F[X]).Monic := monic_X_pow_sub_C c hh.ne'
-  have hQdeg : (X ^ h - C c : F[X]).natDegree = h := natDegree_X_pow_sub_C
+  have hQdeg : (X ^ h - C c : F[X]).natDegree = h := natDegree_X_pow_sub_C _
   have hQ0 : (X ^ h - C c : F[X]) ≠ 0 := hQmonic.ne_zero
   have hval : S.val ≤ (X ^ h - C c : F[X]).roots := by
     rw [Finset.val_le_iff_val_subset]

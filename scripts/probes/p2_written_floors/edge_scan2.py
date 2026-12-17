@@ -1,3 +1,6 @@
+import sys
+if len(sys.argv) > 1:
+    sys.exit('usage: edge_scan2.py')
 from mirror import N, sub
 from optimize_mirror import min_s
 rate = 2

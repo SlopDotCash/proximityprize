@@ -1,5 +1,10 @@
 """Hölder bound and an extra-anchor obstruction. See new-quotient-limits.md."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from functools import cache
 

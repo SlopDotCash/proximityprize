@@ -1,3 +1,9 @@
+
+import sys as _sys
+
+if len(_sys.argv) < 7 or (__name__ == "__main__" and len(_sys.argv) > 7):
+    _sys.exit("usage: brute_gf.py P M N K E MODE")
+
 # Same exhaustive count as brute_secant.py but over GF(p^m) via tables (char 2, 3, 5 tests).
 import itertools, sys, random
 p = int(sys.argv[1]); m = int(sys.argv[2]); n, k, e = int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5])

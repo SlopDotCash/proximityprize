@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exact primary-interpolation surplus with the kernel-checked exact local rank
 (PrimeHDQuotientContact.exactRankD1 / exactDimD1, transcribed literally), at n = 2^30, rate 1/2."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from math import isqrt
 n = 2**30
 d = 2**29 - 1          # message degree bound w (natDegree <= w)

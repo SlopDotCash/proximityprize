@@ -6,7 +6,8 @@ New contributions are released under the MIT and Apache 2.0 licenses as describe
 LICENSE-MIT and LICENSE.
 -/
 
-import VCVio
+import VCVio.OracleComp.SimSemantics.StateT.Basic
+import VCVio.OracleComp.EvalDist
 
 /-!
 # State-preserving simulation and native commutation

@@ -10,6 +10,12 @@
    and K4 clique certificates at B2 = 2^31 (Rate 1/2: 74.07% -> K4,
    Rate 1/16: 68.75% -> K4, Rate 1/8 J+2: 32.90%).
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 from collections import defaultdict
 import math

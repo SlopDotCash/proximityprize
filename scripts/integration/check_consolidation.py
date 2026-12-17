@@ -19,42 +19,35 @@ import sys
 
 from extract_downstream_extensions import lexical_mask
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from lean_lexer import import_tokens
+
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE_ROOTS = ("ArkLib",)
 # Keep recognizing obsolete local roots so a stale import fails rather than being
 # mistaken for an external dependency after the source directories disappear.
 LOCAL_IMPORT_ROOTS = SOURCE_ROOTS + ("ArkLibTest", "Research", "ProximityPrize")
-# An `import` line: optional `public`/`meta` modifiers, the `import` keyword,
-# an optional `all`, then the module names on that line (possibly none: the
-# list may continue on the following lines). Mirrors the `IMPORT` in
-# scripts/audit-changed-modules.py (open PR #873).
-IMPORT = re.compile(
-    r"[ \t]*(?:(?:public|meta)[ \t]+)*import(?:[ \t]+all(?=\s|$))?[ \t]*(.*)$"
-)
-# A continuation line that starts with one of these is the next command, not
-# another module name. Same list as scripts/check-research-boundary.py.
-# `attribute`, `export`, `deriving`, `syntax` and `macro_rules` head commands
-# whose arguments may name a local module (e.g. `attribute [simp]
-# ArkLib.Research.Foo`), and a leading `@[...]` line is an attribute, never
-# a module name; without them the walk swallows those tokens as imports.
-# The declaration modifiers `unsafe`/`partial`/`nonrec` and the `alias`
-# command (both in extract_downstream_extensions' own vocabulary, and both
-# present in the corpus: `private partial def`, `alias UDR := ...`) were
-# missing, so `unsafe def foo : ArkLib.Research.Foo := ...` right after an
-# import was swallowed whole and ArkLib.Research.Foo was reported as an
-# import -- a false canonical-imports-downstream / missing-import error.
-NEXT_COMMAND = re.compile(
-    r"(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|"
-    r"opaque|abbrev|noncomputable|private|protected|instance|example|inductive|"
-    r"structure|class|mutual|variable|variables|universe|universes|prelude|module|set_option|#|"
-    r"attribute|export|deriving|syntax|macro_rules|scoped|local|notation3?|macro|elab|elab_rules|"
-    r"infixl|infixr|infix|prefix|postfix|initialize|builtin_initialize|declare_syntax_cat|"
-    r"simproc|seal|unseal|include|omit|unsafe|partial|nonrec|alias)\b)")
+# A continuation line is still part of the import list only when every token
+# on it is name-shaped (letters, digits, `_`, primes, `«»` quotes and dots).
+# A command whose head is an ordinary identifier -- `register_option foo :
+# Bool := true`, `proof_wanted theorem t : ArkLib.Research.Foo := by sorry`
+# -- starts with no keyword above, so without this guard the walk swallowed
+# it whole and reported the module it names as an import. Ill-formed local
+# names (`ArkLib..Foo`) stay name-shaped, so they are still collected and
+# the lookup below fails closed on them.
+NAME_SHAPED = re.compile(r"[\w'!?«».]+")
+QUOTED_PART = re.compile(r"«[^»\n]*»")
+
+
+def module_component(part: str) -> str:
+    if "." in part or any(char.isspace() for char in part):
+        return f"«{part}»"
+    return part
 
 
 def module_name(path: str) -> str:
-    return path.removesuffix(".lean").replace("/", ".")
+    return ".".join(module_component(part) for part in path.removesuffix(".lean").split("/"))
 
 
 def imports(text: str) -> list[str]:
@@ -67,30 +60,8 @@ def imports(text: str) -> list[str]:
     lines until a line starting with a command keyword.
     """
     masked, _ = lexical_mask(text)
-    lines = masked.splitlines()
-    found: list[str] = []
-    for index, line in enumerate(lines):
-        match = IMPORT.match(line)
-        if not match:
-            continue
-        tokens = match.group(1).split()
-        if tokens and tokens[0] == "all":
-            tokens = tokens[1:]
-        found.extend(tokens)
-        cursor = index + 1
-        while cursor < len(lines):
-            stripped = lines[cursor].strip()
-            if not stripped:
-                cursor += 1
-                continue
-            if NEXT_COMMAND.match(stripped):
-                break
-            tokens = stripped.split()
-            if tokens and tokens[0] == "all":
-                tokens = tokens[1:]
-            found.extend(tokens)
-            cursor += 1
-    return found
+    return [module for _, module in import_tokens(
+        masked, lambda token: NAME_SHAPED.fullmatch(QUOTED_PART.sub("Q", token)))]
 
 
 def local_import_target(token: str) -> str | None:
@@ -99,7 +70,9 @@ def local_import_target(token: str) -> str | None:
     Lean treats a dot-free quoted component as that component's plain name, so
     `«ArkLib».Foo` and `ArkLib.«Foo»` are both the module `ArkLib.Foo`. A quoted
     component whose text contains a dot is one atomic name, not a path:
-    `«ArkLib.Foo».Bar` is not `ArkLib.Foo.Bar`. An ill-formed token whose first
+    `«ArkLib.Foo».Bar` is not `ArkLib.Foo.Bar`, and `ArkLib.«Foo.Bar»` and
+    `«ArkLib».«Foo.Bar»` both name the module `ArkLib.«Foo.Bar»`, returned
+    re-quoted to match `module_name`. An ill-formed token whose first
     component is still a local root is returned unchanged so the lookup fails
     closed instead of treating it as an external dependency.
     """
@@ -114,10 +87,10 @@ def local_import_target(token: str) -> str | None:
         if text[index] == "«":
             end = text.find("»", index + 1)
             inner = "" if end < 0 else text[index + 1:end]
-            if end < 0 or not inner or "." in inner or any(ch.isspace() for ch in inner):
+            if end < 0 or not inner:
                 well_formed = False
                 break
-            parts.append(inner)
+            parts.append(module_component(inner))
             index = end + 1
         else:
             end = index
@@ -151,6 +124,15 @@ def local_import_target(token: str) -> str | None:
     return ".".join(parts)
 
 
+def _no_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r} in upstream manifest")
+        result[key] = value
+    return result
+
+
 def pinned_blobs(revision: str) -> dict[str, str]:
     tree = subprocess.check_output(
         ["git", "ls-tree", "-rz", "--full-tree", revision, "ArkLib"], cwd=ROOT
@@ -165,7 +147,30 @@ def pinned_blobs(revision: str) -> dict[str, str]:
 
 
 def check(require_ancestor: bool = False) -> tuple[list[str], dict[str, int]]:
-    manifest = json.loads((ROOT / "scripts/arklib-upstream.json").read_text())
+    counts = {"canonical_modules": 0, "downstream_adaptations": 0,
+              "local_modules": 0, "local_import_edges": 0}
+    try:
+        manifest = json.loads((ROOT / "scripts/arklib-upstream.json").read_text(),
+                              object_pairs_hook=_no_duplicate_keys)
+    except (OSError, ValueError, RecursionError) as error:
+        return ([f"Cannot read upstream manifest: {error}"], counts)
+    # Validate the shape before indexing it: a missing key tracebacked,
+    # and a "files" string passed to set() became its characters, so the
+    # inventory comparison ran against single-character paths.
+    if not isinstance(manifest, dict) \
+            or not isinstance(manifest.get("revision"), str) \
+            or not re.fullmatch(r"[0-9a-f]{40}", manifest["revision"]) \
+            or not isinstance(manifest.get("files"), list) or not manifest["files"] \
+            or not all(isinstance(name, str) and name.startswith("ArkLib/")
+                       and name.endswith(".lean") and Path(name).as_posix() == name
+                       and ".." not in Path(name).parts for name in manifest["files"]) \
+            or not isinstance(manifest.get("downstream_adaptations", []), list) \
+            or not all(isinstance(entry, dict)
+                       and isinstance(entry.get("path"), str)
+                       for entry in manifest.get("downstream_adaptations", [])):
+        return (["Malformed upstream manifest: expected a revision, a "
+                 '"files" list of paths, and adaptation objects with paths'],
+                counts)
     revision = manifest["revision"]
     canonical = set(manifest["files"])
     if len(canonical) != len(manifest["files"]):
@@ -177,7 +182,10 @@ def check(require_ancestor: bool = False) -> tuple[list[str], dict[str, int]]:
         return ([f"Duplicate canonical inventory entries: {duplicates}"],
                 {"canonical_modules": len(canonical), "downstream_adaptations": 0,
                  "local_modules": 0, "local_import_edges": 0})
-    blobs = pinned_blobs(revision)
+    try:
+        blobs = pinned_blobs(revision)
+    except (OSError, subprocess.CalledProcessError) as error:
+        return ([f"Cannot read pinned revision {revision} from upstream manifest: {error}"], counts)
     expected = {p for p in blobs if p.endswith(".lean")}
     errors = []
     adaptations = {}
@@ -242,8 +250,12 @@ def check(require_ancestor: bool = False) -> tuple[list[str], dict[str, int]]:
             if name in canonical_modules and target not in canonical_modules:
                 errors.append(f"Canonical module imports downstream/test source: {relative} -> {target}")
 
-    umbrella = [local_import_target(token) or token
-                for token in imports((ROOT / "ArkLib.lean").read_text())]
+    if (ROOT / "ArkLib.lean").is_file():
+        umbrella = [local_import_target(token) or token
+                    for token in imports((ROOT / "ArkLib.lean").read_text())]
+    else:
+        errors.append("Missing ArkLib.lean umbrella")
+        umbrella = []
     counts = Counter(umbrella)
     if set(umbrella) != canonical_modules - {"ArkLib"} or any(n != 1 for n in counts.values()):
         errors.append("ArkLib.lean must re-export every canonical module exactly once")

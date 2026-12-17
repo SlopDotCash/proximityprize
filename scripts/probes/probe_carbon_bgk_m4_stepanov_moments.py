@@ -3,6 +3,10 @@
 
 from __future__ import annotations
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import re
 from pathlib import Path
 
@@ -81,7 +85,7 @@ def check_stepanov_and_moments() -> None:
         check(lhs > rhs)
 
     # 6. Check relative markdown links in companion note:
-    md_path = Path("docs/research/proximity-gap/carbon-bgk-m4-confluent-stepanov-and-moments.md")
+    md_path = Path(__file__).resolve().parents[2] / "docs/research/proximity-gap/carbon-bgk-m4-confluent-stepanov-and-moments.md"
     text = md_path.read_text(encoding="utf-8")
     for match in re.finditer(r"\]\(([^)]+)\)", text):
         link = match.group(1)

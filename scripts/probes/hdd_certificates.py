@@ -14,6 +14,12 @@ Records (2026-09-06 session; n = 2^18):
   rate 1/2 : d=12 m=128 wedge(102,205) A=173563  -> delta = 0.33791  (Johnson 0.29289)
   rate 1/16: d=6  m=128 wedge(102,205) A=50264   -> delta = 0.80826  (Johnson 0.75)
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: hdd_certificates.py")
+
 import sys
 import os
 

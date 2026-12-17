@@ -564,7 +564,7 @@ private theorem aeval_X_sub_C_pow_monomial {F : Type*} [CommRing F] (u : F) (m :
     Polynomial.aeval (shiftEnd F) ((X - C u) ^ (m + 1))
       (fun j : ℕ => u ^ j * (j : F) ^ m) = 0 := by
   induction m using Nat.strong_induction_on with
-  | h m ih =>
+  | ind m ih =>
     let g (s : ℕ) : ℕ → F := fun j => u ^ j * (j : F) ^ s
     have hstep : Polynomial.aeval (shiftEnd F) (X - C u) (g m) =
         ∑ s ∈ Finset.range m, ((m.choose s : F) * u) • g s := by
@@ -617,7 +617,7 @@ private theorem monic_shift_propagate {F : Type*} [CommRing F] {M : F[X]} (hM : 
     ∀ n : ℕ, f n = 0 := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     by_cases hlt : n < M.natDegree
     · exact hinit n hlt
     · let j := n - M.natDegree

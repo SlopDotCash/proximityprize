@@ -8,6 +8,11 @@ envelope omits the independent ordering of the common padding on the second endp
 All arithmetic below is exact Python integer arithmetic; no FFT or floating count is used.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import itertools
 import math
 

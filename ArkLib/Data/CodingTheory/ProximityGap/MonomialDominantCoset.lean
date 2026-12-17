@@ -171,7 +171,7 @@ theorem card_locus_le (dom : Fin n ↪ F) {d : ℕ} (hd : 1 ≤ d) (A : F) :
   have hPne : (X ^ (2 * d) - C (A ^ 2) : Polynomial F) ≠ 0 := by
     intro h
     have h2 : (X ^ (2 * d) - C (A ^ 2) : Polynomial F).natDegree = 2 * d :=
-      Polynomial.natDegree_X_pow_sub_C
+      Polynomial.natDegree_X_pow_sub_C _
     rw [h, Polynomial.natDegree_zero] at h2
     omega
   have hmap : ∀ i ∈ Finset.univ.filter
@@ -191,7 +191,7 @@ theorem card_locus_le (dom : Fin n ↪ F) {d : ℕ} (hd : 1 ≤ d) (A : F) :
         Multiset.toFinset_card_le _
     _ ≤ (X ^ (2 * d) - C (A ^ 2) : Polynomial F).natDegree :=
         Polynomial.card_roots' _
-    _ = 2 * d := Polynomial.natDegree_X_pow_sub_C
+    _ = 2 * d := Polynomial.natDegree_X_pow_sub_C _
 
 open Classical in
 /-- **The interior divisor floor**: at the slice `(1−δ)·n ≤ d+1`, any `d`-point

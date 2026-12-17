@@ -2,6 +2,12 @@
 """All 540 maximal 6-lists (k = 2, agreement 5, mu_16): for every torus-anchored decomposition (a, c, W) with
 a + c >= 2, |W| <= 6 and degree a + c + |W| <= N - 2, test D-shapedness of the list.  Counts lists that are D-shaped
 for at least one decomposition."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: dshape_all.py")
+
 from pgtools import Fld, P62, exact_list
 import torus_anchored_test as TAT
 from dshape_test import shape

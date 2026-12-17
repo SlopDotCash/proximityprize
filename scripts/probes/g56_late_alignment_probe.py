@@ -10,6 +10,12 @@ accepted only after integral rounding and exact mass/nonnegativity checks; small
 cells are also checked against quadratic correlation.
 """
 from __future__ import annotations
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: g56_late_alignment_probe.py")
+
 import math
 import numpy as np
 

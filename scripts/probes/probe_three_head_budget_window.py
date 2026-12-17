@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Verify the endpoint arithmetic and reconstruct three-head witnesses on small domains."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 from math import prod
 
 from probe_second_prime_intrinsic_quartic import require

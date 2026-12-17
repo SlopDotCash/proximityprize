@@ -59,6 +59,11 @@ crosscheck re-derives the maximizers and a sample directly.  Stdlib only,
 deterministic, integer arithmetic only.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_n128_below_ceiling_max.py")
+
 import sys
 import time
 from math import gcd

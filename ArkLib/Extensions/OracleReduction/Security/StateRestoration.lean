@@ -52,7 +52,7 @@ variable {oSpec : OracleSpec ι}
 
 namespace Verifier
 
-namespace StateRestoration
+namespace LegacyStateRestoration
 
 omit [DecidableEq StmtIn] [∀ i, DecidableEq (pSpec.Message i)]
   [∀ i, DecidableEq (pSpec.Challenge i)] in
@@ -173,7 +173,7 @@ theorem knowledgeSoundness.mono_relations_error
 #print axioms knowledgeSoundness.mono_relations
 #print axioms knowledgeSoundness.mono_relations_error
 
-end StateRestoration
+end LegacyStateRestoration
 
 end Verifier
 

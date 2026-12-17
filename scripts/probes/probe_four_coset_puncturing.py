@@ -6,6 +6,12 @@ At every retained point the three heads other than its own coset must agree.
 There is only a common head exactly when the constraint matrix has full rank.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 from itertools import combinations
 
 

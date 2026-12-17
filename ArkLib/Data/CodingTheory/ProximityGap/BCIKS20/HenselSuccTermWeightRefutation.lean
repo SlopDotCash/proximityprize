@@ -91,7 +91,7 @@ lemma weight_β₀ (N : ℕ) (hH : 0 < myH.natDegree) (D : ℕ) :
     rw [myH_tilde_degree, Polynomial.degree_X]; decide
   rw [βHensel_zero, weight_Λ_over_𝒪_mk_eq_self_of_degree_lt hH hdeg, weight_Λ,
     ← Polynomial.monomial_one_one_eq_X, Polynomial.support_monomial 1 one_ne_zero,
-    Finset.sup_singleton, Polynomial.coeff_monomial, ite_eq_left rfl]
+    Finset.sup_singleton, Polynomial.coeff_monomial_apply, ite_eq_left rfl]
   have hnd : Bivariate.natDegreeY myH = 2 := myH_natDegree
   rw [hnd]
   simp
@@ -122,7 +122,7 @@ lemma weight_term (N : ℕ) (hH : 0 < myH.natDegree) (D : ℕ)
   rw [weight_Λ_over_𝒪_mk_eq_self_of_degree_lt hH hdeg, weight_Λ,
     ← Polynomial.monomial_zero_left,
     Polynomial.support_monomial 0 (pow_ne_zero N Polynomial.X_ne_zero),
-    Finset.sup_singleton, Polynomial.coeff_monomial, ite_eq_left rfl]
+    Finset.sup_singleton, Polynomial.coeff_monomial_apply, ite_eq_left rfl]
   simp
 
 /-- `R = myRN N` is in the `2 ≤ d_R` regime of both residuals. -/

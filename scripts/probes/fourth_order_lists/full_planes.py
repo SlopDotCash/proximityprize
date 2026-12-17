@@ -5,6 +5,12 @@ blocks for an additional *proved bound*, never a statistical estimate. Other
 blocks retain the adaptive bound, and competing savings are combined by maximum.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: full_planes.py")
+
+
 import os
 import subprocess
 from contextlib import contextmanager

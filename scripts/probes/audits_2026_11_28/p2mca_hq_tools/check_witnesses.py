@@ -1,3 +1,8 @@
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: check_witnesses.py")
+
 # Independent re-check of the decide/+kernel facts behind
 # SecondPrimeCyclicCubics.half (rate 1/2, 380,283,564) and SecondPrimePlanarQuartet.quarter (rate 1/4, 553,648,129).
 P=730750818665451459101842416358141509841924915201

@@ -10,6 +10,8 @@ import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Defs
 import ArkLib.Extensions.OracleReduction.Security.Basic
 import ArkLib.Extensions.OracleReduction.Security.Rewinding
 
+open LegacyDuplex
+
 /-!
 # Substrate for Duplex-Sponge Fiat-Shamir
 
@@ -232,15 +234,15 @@ end NARG
 /-! ## Section 4 -/
 
 /-- Paper-facing alias for CO25 Definition 4.1 codecs. -/
-abbrev Codec {n : ℕ} (pSpec : ProtocolSpec n) (U : Type) := ProtocolSpec.Codec pSpec U
+abbrev Codec {n : ℕ} (pSpec : ProtocolSpec n) (U : Type) := ProtocolSpec.LegacyCodec pSpec U
 
 /-- Paper-facing alias for the semantic codec obligations from CO25 Definition 4.1.
 
 `IsLawful` is a `Prop`-valued class taking the `Codec` as an instance argument, so the codec
 is passed via `(c := codec)`. -/
 abbrev LawfulCodec {n : ℕ} {pSpec : ProtocolSpec n} {U : Type}
-    (codec : ProtocolSpec.Codec pSpec U) : Prop :=
-  ProtocolSpec.Codec.IsLawful (c := codec)
+    (codec : ProtocolSpec.LegacyCodec pSpec U) : Prop :=
+  ProtocolSpec.LegacyCodec.IsLawful (c := codec)
 
 section Section4
 
@@ -274,7 +276,7 @@ variable {n : ℕ} {pSpec : ProtocolSpec n} {ι : Type} {oSpec : OracleSpec ι}
 /-- Paper-facing alias for the unsalted DSFS transform from Section 4. -/
 abbrev duplexSpongeFiatShamir
     (R : Reduction oSpec StmtIn WitIn StmtOut WitOut pSpec) :=
-  Reduction.duplexSpongeFiatShamir (U := U) R
+  Reduction.legacyDuplexSpongeFiatShamir (U := U) R
 
 /-- Paper-facing alias for the salted DSFS transform from CO25 Construction 4.3. -/
 abbrev duplexSpongeFiatShamirSalted {δ : Nat}

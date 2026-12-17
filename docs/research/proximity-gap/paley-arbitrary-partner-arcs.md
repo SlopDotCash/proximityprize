@@ -10,6 +10,11 @@ The good-generator set may depend on $Y$. At a good generator one may choose the
 
 In the split case one can also admit either or both torus-fixed sites as rows. Removing them leaves at least $n-2$ regular sites, and the same proof applies with $n-2\ge p^\epsilon/2$ for large $p$. Their two restored rows have norm at most $\sqrt{2H}$, adding at most $\sqrt{2/n}$ to the normalized bound.
 
+The [adaptive row theorem](paley-geometric-adaptive.md) also
+allows $Y$ itself to be chosen after seeing $g$ when
+$nH\ge p^{1/4+\epsilon}$. It applies to both split and
+nonsplit tori and to arbitrary weights on both sides.
+
 ## A matrix inequality for repeated column labels
 
 Let $v_j$ be the columns of an $n$-by-$L$ matrix with $\|v_j\|_2^2\le n$. Write $Q_j=v_jv_j^*$, $S=\sum_j Q_j$, $R=\|S\|/(nL)$ and

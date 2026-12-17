@@ -34,7 +34,7 @@ private theorem psum_of_esymm (f g : I → K) (r : ℕ)
     ∀ d, 0 < d → d ≤ r → aeval f (psum I K d) = aeval g (psum I K d) := by
   intro d
   induction d using Nat.strong_induction_on with
-  | h d ih =>
+  | ind d ih =>
     intro hd hr
     rw [psum_eq_mul_esymm_sub_sum I K d hd]
     simp only [map_sub, map_sum, map_mul, map_pow, map_neg, map_one, map_natCast]

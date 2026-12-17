@@ -2,6 +2,12 @@
 """For non-toric Mobius graphs y = sigma(x) on mu_N^2 (char-0 proxy: large p), tabulate the point
 count P against |S| (places with x or y in {0, inf}); chi = |S| - 2.  Reports max P for each |S|.
 Usage: python3 tpc_mobius_S.py N p"""
+
+import sys as _sys
+
+if len(_sys.argv) < 3 or (__name__ == "__main__" and len(_sys.argv) > 3):
+    _sys.exit("usage: tpc_mobius_S.py N P")
+
 import sys
 sys.path.insert(0, __import__('os').path.dirname(__file__))
 from tpc_mobius import root_of_unity, mobius_through

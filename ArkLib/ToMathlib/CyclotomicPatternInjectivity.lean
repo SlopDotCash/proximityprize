@@ -79,7 +79,7 @@ theorem pattern_sum_injective {k : ℕ} {ζ : F} (hζ : IsPrimitiveRoot ζ (2 ^ 
     exact absurd hmin (not_le.mpr hdegP)
   intro j hj
   have hcoeff : P.coeff j = ((ε j - ε' j : ℤ) : ℚ) := by
-    rw [hPdef, finset_sum_coeff]
+    rw [hPdef, finsetSum_coeff]
     rw [sum_congr rfl fun j' _ => coeff_C_mul_X_pow ((ε j' - ε' j' : ℤ) : ℚ) j' j]
     rw [Finset.sum_ite_eq (range (2 ^ k)) j fun j' => ((ε j' - ε' j' : ℤ) : ℚ)]
     rw [if_pos (mem_range.mpr hj)]

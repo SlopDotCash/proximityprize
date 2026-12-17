@@ -101,6 +101,7 @@ import bisect
 import hashlib
 import re
 import json
+import os
 import re
 import subprocess
 import sys
@@ -112,9 +113,13 @@ import lean_lexer
 from lean_lexer import COMMENT, CODE, ID_FIRST, ID_REST, Reading
 
 # Native reduction primitives can be called directly without a tactic spelling.
+# Boundaries are Lean's identifier characters, not `\b`: `'`/`!`/`?` continue
+# a Lean name, so `native_decide'` is an ordinary declaration, not the tactic.
+# A preceding `.` still matches, so qualified `Lean.ofReduceBool` is caught.
 TOKEN_RE = re.compile(
-    r"\b(native_decide|bv_decide|unsafeCast|implemented_by"
-    r"|ofReduceBool|ofReduceNat|trustCompiler|reduceBool|reduceNat)\b"
+    "(?<![" + ID_REST + r"])(native_decide|bv_decide|unsafeCast|implemented_by"
+    r"|ofReduceBool|ofReduceNat|trustCompiler|reduceBool|reduceNat)"
+    + lean_lexer.ID_END
 )
 # Meta code can add a kernel declaration without the `axiom` keyword, e.g.
 # `run_cmd liftCoreM <| addDecl (.axiomDecl { name := `w, type := mkConst ``False, .. })`.
@@ -123,8 +128,10 @@ TOKEN_RE = re.compile(
 # proof and can close a goal with `sorryAx` built from a string name, which no
 # `sorry` token reveals.
 META_DECL_RE = re.compile(
-    r"(?<![\w.'])(run_cmd|run_elab|run_meta|run_tac|by_elab)\b"
-    r"|\b(add(?:Decl\w*|AndCompile)|axiomDecl)\b"
+    "(?<![" + ID_REST + r".])(run_cmd|run_elab|run_meta|run_tac|by_elab)"
+    + lean_lexer.ID_END
+    + r"|(?<![" + ID_REST + r"])(add(?:Decl\w*|AndCompile)|axiomDecl)"
+    + lean_lexer.ID_END
 )
 # `#exit` ends elaboration of the file: later text is never checked or declared,
 # but text-based gates (residual_census.py, sorry_census.py) still read it. `#` is
@@ -155,7 +162,7 @@ _NAME = lean_lexer.NAME
 UNSAFE_DECL_RE = re.compile(
     _ID_START + r"unsafe" + _ID_END + r"\s+"
     r"(?:(?:public|protected|private|scoped|noncomputable|partial|nonrec|meta|local)\s+)*"
-    r"(?:theorem|lemma|def|abbrev|opaque|constant|axiom|instance|structure|inductive|class|example)\b"
+    r"(?:theorem|lemma|def|abbrev|opaque|constant|axiom|instance|structure|inductive|coinductive|class|example)\b"
 )
 
 _ID_FIRST_RE = re.compile("[" + ID_FIRST + "]")
@@ -437,6 +444,11 @@ AXIOM_ANTIQUOT_RE = re.compile(_ID_START + r"axiom" + _ID_END + r"\s*\$")
 DECL_RE = re.compile(
     _ID_START + r"(axiom|theorem|lemma|def|abbrev|opaque)" + _ID_END + r"\s*(" + _NAME + r")"
 )
+# Named instances can have an explicit priority before the name.
+INSTANCE_DECL_RE = re.compile(
+    _ID_START + r"(instance)" + _ID_END
+    + r"\s*(?:\(\s*priority\s*:=\s*[^()]*\)\s*)?(" + _NAME + r")"
+)
 # `constant` is not a Lean 4 keyword (it is an ordinary identifier), so only a
 # line-start head is treated as a declaration.
 CONSTANT_DECL_RE = re.compile(
@@ -642,7 +654,14 @@ def load_manifest(path: Path) -> tuple[dict[str, Pin], list[str]]:
     errors: list[str] = []
     if not path.exists():
         return pins, errors
-    for number, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    # Split on "\n" only (stripping a CRLF "\r"): str.splitlines() also
+    # breaks on \f, \v, \x85, \u2028, ..., which a «…» quoted name
+    # component may contain, so such a pin could not be written at all --
+    # it arrived as two malformed fragments. axiom_audit's inventory
+    # reader splits the same way.
+    lines = [line.removesuffix("\r")
+             for line in path.read_text(encoding="utf-8").split("\n")]
+    for number, raw in enumerate(lines, 1):
         stripped = raw.strip()
         if not stripped or stripped.startswith("#"):
             continue
@@ -676,9 +695,24 @@ def scan_plan(args: list[str], root: Path = REPO_ROOT) -> tuple[list[Path], bool
     cwd-relative `ArkLib` silently scanned zero files (and reported
     clean) when the precheck was invoked from a subdirectory.
     """
+    def lean_sources(directory: Path, exclude_tests: bool = False) -> set[Path]:
+        tests = (directory / "Tests").resolve() if exclude_tests else None
+        sources: set[Path] = set()
+        visited: set[Path] = set()
+        for current, dirnames, filenames in os.walk(directory, followlinks=True):
+            resolved = Path(current).resolve()
+            if resolved in visited or resolved == tests:
+                dirnames[:] = []
+                continue
+            visited.add(resolved)
+            if exclude_tests and Path(current) == directory:
+                dirnames[:] = [name for name in dirnames if name != "Tests"]
+            sources.update(Path(current) / name for name in filenames
+                           if name.endswith(".lean"))
+        return sources
+
     def proof_sources(directory: Path) -> set[Path]:
-        return {file for file in directory.rglob("*.lean")
-                if not file.is_relative_to(directory / "Tests")}
+        return lean_sources(directory, exclude_tests=True)
 
     if not args:
         arklib = root / "ArkLib"
@@ -707,14 +741,18 @@ def scan_plan(args: list[str], root: Path = REPO_ROOT) -> tuple[list[Path], bool
 
         nested_arklib = path / "ArkLib"
         if nested_arklib.is_dir():
-            files.update(proof_sources(nested_arklib))
+            found = proof_sources(nested_arklib)
+            full_arklib_scan = True
+        elif is_library_root(path, root):
+            found = proof_sources(path)
             full_arklib_scan = True
         else:
-            if is_library_root(path, root):
-                files.update(proof_sources(path))
-                full_arklib_scan = True
-            else:
-                files.update(path.rglob("*.lean"))
+            found = lean_sources(path)
+        if not found:
+            errors.append(f"{path}: no Lean proof sources found under "
+                          "this directory; refusing to report a clean "
+                          "scan of nothing")
+        files.update(found)
 
     return sorted(files), full_arklib_scan, errors
 
@@ -787,8 +825,8 @@ def outside_quoted(offset: int, quoted: list[tuple[int, int]]) -> bool:
 
 
 def declaration_heads(code: str, reading: Reading) -> list[re.Match]:
-    """Live declaration heads in source order (`DECL_RE` and `CONSTANT_DECL_RE`)."""
-    heads = [m for rx in (DECL_RE, CONSTANT_DECL_RE) for m in rx.finditer(code)
+    """Live declaration heads in source order, including named instances."""
+    heads = [m for rx in (DECL_RE, CONSTANT_DECL_RE, INSTANCE_DECL_RE) for m in rx.finditer(code)
              if outside_quoted(m.start(), reading.quoted)]
     return sorted(heads, key=lambda m: m.start())
 
@@ -1382,7 +1420,7 @@ _SCOPE_CMD_RE = re.compile(
 _TRUE_DECL_SCOPED_RE = re.compile(
     r"(?m)^[ \t]*(?:@\[[^\]]*\]\s*)*"
     r"((?:(?:public|private|protected|noncomputable|unsafe|partial|nonrec|meta)\s+)*)"
-    r"(?:def|abbrev|theorem|lemma|axiom|opaque|constant|structure|class|inductive|instance)"
+    r"(?:def|abbrev|theorem|lemma|axiom|opaque|constant|structure|class|inductive|coinductive|instance)"
     + _ID_END + r"\s*((?:" + _COMP + r"\.)*)(?:True|«True»)(?![" + ID_REST + r".])"
 )
 
@@ -1541,6 +1579,7 @@ def find_true_placebos(reading: Reading, live: str | None = None) -> list[tuple[
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
+        allow_abbrev=False,
         description="Reject axiom-laundering tokens in live Lean source (CI gate 1).")
     parser.add_argument("paths", nargs="*",
                         help="Lean files or directories "
@@ -1706,6 +1745,7 @@ def main() -> int:
             next_decl_start = decls[decl_index + 1].start() if decl_index + 1 < len(decls) else None
             if kind in OPAQUE_KINDS:
                 limit = next_decl_start if next_decl_start is not None else len(live_text)
+                # Bodied opaques still need the vacuous-result check below.
                 if not opaque_has_body(live_text, dm.end(), limit, base.quoted):
                     line = text.count("\n", 0, dm.start()) + 1
                     failures.append(
@@ -1715,7 +1755,7 @@ def main() -> int:
                         f"complex result type, or state the "
                         f"obligation as an explicit Prop or a tracked sorry"
                     )
-                continue
+                    continue
             if kind in {"theorem", "lemma"}:
                 continue
             if not is_residual_like(name, residual_names):

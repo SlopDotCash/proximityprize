@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Reconstruct the saturated three-head example and check its folded witnesses."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 from math import ceil, comb, prod
 

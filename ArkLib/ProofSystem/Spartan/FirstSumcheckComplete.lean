@@ -191,7 +191,7 @@ theorem firstSumcheck_rbrSoundness
 
 /-- The honest pullback input relation used by the first sum-check rbr knowledge transfer. It says
 that the projected inner sum-check round-`0` claim holds. -/
-def firstSumcheckHonestRelIn :
+noncomputable def firstSumcheckHonestRelIn :
     Set (((Statement.AfterFirstChallenge R pp ×
         (∀ i, OracleStatement.AfterFirstChallenge R pp i)) × Unit)) :=
   Extractor.Lens.Honest.pullbackRelIn
@@ -201,7 +201,7 @@ def firstSumcheckHonestRelIn :
 /-- The honest transported output relation used by the first sum-check rbr knowledge transfer. It
 is the canonical outer relation induced by the inner final sum-check relation and the first
 sum-check lens. -/
-def firstSumcheckHonestRelOut :
+noncomputable def firstSumcheckHonestRelOut :
     Set (((Statement.AfterFirstSumcheck R pp ×
         (∀ i, OracleStatement.AfterFirstSumcheck R pp i)) × Unit)) :=
   Extractor.Lens.Honest.transportedRelOut

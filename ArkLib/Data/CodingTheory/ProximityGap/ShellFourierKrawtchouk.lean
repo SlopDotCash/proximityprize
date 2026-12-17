@@ -95,7 +95,7 @@ theorem shellGenFun_eq (ψ : AddChar (ι → F) ℂ) :
 weight-`k` shell. -/
 theorem coeff_shellGenFun (ψ : AddChar (ι → F) ℂ) (k : ℕ) :
     (shellGenFun ψ).coeff k = ∑ e ∈ Finset.univ.filter (fun e => hammingNorm e = k), ψ e := by
-  rw [shellGenFun, Polynomial.finset_sum_coeff, Finset.sum_filter]
+  rw [shellGenFun, Polynomial.finsetSum_coeff, Finset.sum_filter]
   refine Finset.sum_congr rfl (fun e _ => ?_)
   rw [Polynomial.coeff_smul, Polynomial.coeff_X_pow, smul_eq_mul]
   by_cases h : hammingNorm e = k

@@ -8,6 +8,12 @@ space (mod the code) is one-dimensional, the list is the set of all t-sets whose
 there.  The true list of the resulting word is then computed exactly.  Exact mod a 61-bit prime;
 the best words are re-verified modulo P1 by the caller if needed.
 """
+
+import sys as _sys
+
+if __name__ == "__main__" and (len(_sys.argv) != 5):
+    _sys.exit("usage: closure_search.py S K R TRIALS")
+
 import random, sys
 from itertools import combinations
 from smallq import Field, word_list_fast

@@ -126,7 +126,7 @@ theorem fiberUnion_vanishing_poly (hm : 1 ≤ m)
   · exact monic_prod_of_monic _ _ fun t _ => monic_X_pow_sub_C t (by omega)
   · rw [natDegree_prod_of_monic _ _ fun t _ => monic_X_pow_sub_C t (by omega)]
     calc ∑ t ∈ T, (X ^ m - C t : Polynomial F).natDegree = ∑ _t ∈ T, m :=
-          Finset.sum_congr rfl fun t _ => natDegree_X_pow_sub_C
+          Finset.sum_congr rfl fun t _ => natDegree_X_pow_sub_C _
       _ = T.card * m := by simp [Finset.sum_const, smul_eq_mul]
   · rw [fiberUnion_card hcard hroot]
   · intro x hx

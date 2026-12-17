@@ -14,6 +14,12 @@ Hence  rank <= sum_blocks min(#rows, #cols)  =: rank_bound, and
 hd_general_rank.py shows the true blocks are within ~1% of full rank, so this bound is nearly
 tight; it needs no elimination and scales to m ~ 10^2-10^3 and d up to ~5.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: hd_fast_bound.py")
+
 import math
 import sys
 import os

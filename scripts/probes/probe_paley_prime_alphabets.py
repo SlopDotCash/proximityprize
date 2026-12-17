@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exact minimum distances from generator matrices over fields of order 3 and 9."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations, product
 
 from probe_paley_shift_multiplicities import require

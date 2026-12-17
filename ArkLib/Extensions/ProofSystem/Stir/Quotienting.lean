@@ -38,35 +38,31 @@ variable {n : ℕ}
          {F : Type*} [Field F] [DecidableEq F]
          {ι : Finset F}
 
+/-- Downstream name for the nodal polynomial used by STIR. -/
+noncomputable abbrev vanishingPoly (S : Finset F) : Polynomial F :=
+  Lagrange.nodal S id
+
 omit [DecidableEq F] in
 /-- The vanishing polynomial vanishes at every point of `S`. -/
 lemma vanishingPoly_eval_eq_zero {S : Finset F} {s : F} (hs : s ∈ S) :
-    (vanishingPoly S).eval s = 0 := by
-  unfold vanishingPoly
-  rw [Polynomial.eval_prod]
-  exact Finset.prod_eq_zero hs (by simp)
+    (vanishingPoly S).eval s = 0 :=
+  Lagrange.eval_nodal_at_node (v := id) hs
 
 omit [DecidableEq F] in
 /-- The vanishing polynomial is nonzero off `S`. -/
 lemma vanishingPoly_eval_ne_zero {S : Finset F} {s : F} (hs : s ∉ S) :
-    (vanishingPoly S).eval s ≠ 0 := by
-  unfold vanishingPoly
-  rw [Polynomial.eval_prod]
-  refine Finset.prod_ne_zero_iff.mpr fun a ha => ?_
-  simp only [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C]
-  exact sub_ne_zero_of_ne (fun h => hs (h ▸ ha))
+    (vanishingPoly S).eval s ≠ 0 :=
+  Lagrange.eval_nodal_not_at_node (fun _ ha h => hs (h ▸ ha))
 
 omit [DecidableEq F] in
 /-- The vanishing polynomial is monic. -/
 lemma vanishingPoly_monic (S : Finset F) : (vanishingPoly S).Monic :=
-  Polynomial.monic_prod_of_monic _ _ (fun s _ => Polynomial.monic_X_sub_C s)
+  Lagrange.nodal_monic
 
 omit [DecidableEq F] in
 /-- The vanishing polynomial has degree exactly `|S|`. -/
-lemma vanishingPoly_natDegree (S : Finset F) : (vanishingPoly S).natDegree = S.card := by
-  unfold vanishingPoly
-  rw [Polynomial.natDegree_prod_of_monic _ _ (fun s _ => Polynomial.monic_X_sub_C s)]
-  simp
+lemma vanishingPoly_natDegree (S : Finset F) : (vanishingPoly S).natDegree = S.card :=
+  Lagrange.natDegree_nodal
 
 /-- The answer polynomial has degree below `|S|`. -/
 lemma ansPoly_degree_lt (S : Finset F) (Ans : S → F) :
@@ -162,12 +158,12 @@ def cpolyVanishingPoly (S : Finset F) : CompPoly.CPolynomial F :=
 @[simp]
 lemma cpolyVanishingPoly_toPoly (S : Finset F) :
     (cpolyVanishingPoly S).toPoly = vanishingPoly S := by
-  unfold cpolyVanishingPoly vanishingPoly
+  unfold cpolyVanishingPoly vanishingPoly Lagrange.nodal
   rw [CompPoly.CPolynomial.toPoly_prod]
   refine Finset.prod_congr rfl ?_
   intro s _
   rw [CompPoly.CPolynomial.toPoly_sub, CompPoly.CPolynomial.X_toPoly,
-      CompPoly.CPolynomial.C_toPoly]
+      CompPoly.CPolynomial.C_toPoly, id_eq]
 
 /-- Computable version of `funcQuotient`. Uses the cpoly versions of `ansPoly` and
 `vanishingPoly` for the off-`S` branch; the on-`S` branch is identical to the Mathlib spec. -/

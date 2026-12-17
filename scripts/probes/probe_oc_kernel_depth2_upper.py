@@ -13,6 +13,12 @@ So j-i = m (mod n) is FORCED — no accidental extra solutions possible, EVER, i
 characteristic, because -1 has a unique preimage under the injective map t|->g^t on Fin n.
 => S0(2) = n EXACTLY, all p, all even n. Verify exhaustively incl. tiny p.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 
 def is_prime(x):

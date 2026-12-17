@@ -14,6 +14,12 @@ with exact integer weights.  They are predeclared, row-labelled, and distinct fr
 character truncations: Fourier analysis is on the kernel input u, before u -> (2-u)G.
 """
 from __future__ import annotations
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 import importlib.util
 from math import comb
 from pathlib import Path

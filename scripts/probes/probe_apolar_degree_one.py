@@ -1,5 +1,11 @@
 """Check odd-exponent half-rate examples and the possible one-zero fibers."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
+
 # At n = 2^i, p = u * 2^116 + 1, the chosen budget is n/4.
 CASES = (
     (7, 131125, 3), (9, 524377, 3), (11, 2097295, 3),

@@ -34,9 +34,7 @@ theorem pg_eval_on_Z_eval_eval_eq_evalEval_evalX
   classical
   have evalX_eq_map {R : Type} [CommSemiring R] (a : R) (f : Polynomial (Polynomial R)) :
       Bivariate.evalX a f = f.map (Polynomial.evalRingHom a) := by
-    ext n
-    simp [Bivariate.evalX, Polynomial.coeff_map]
-    simp [Polynomial.coeff]
+    exact Bivariate.evalX_eq_map _ _
   let fZ : F[X] →+* F := Polynomial.evalRingHom z
   let q : F[Z][X] := P.map (Polynomial.C)
   let r : F[X] := Polynomial.C x₀

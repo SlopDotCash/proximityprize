@@ -3,6 +3,11 @@
 Here: n = 16, w(zeta^m) = zeta^(m mod 4).  Codewords: the constants zeta^i (agreement = coset zeta^i mu_4) and the
 lines zeta^(-4j) x (agreement = {zeta^(4j), ..., zeta^(4j+3)}).  Exact list at agreement >= t, apolar structure,
 in two primes; plus a few variants (other block partitions)."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from itertools import combinations
 from pgtools import Fld, P62, P61, structure
 from analyze_k2_configs import exact_list_lines

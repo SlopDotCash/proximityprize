@@ -94,6 +94,7 @@ import argparse
 import json
 import os
 import re
+import stat
 import sys
 import tempfile
 from pathlib import Path
@@ -127,12 +128,24 @@ DECL_RE = re.compile(
     r"(?:public\s+|private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+|meta\s+|local\s+)*"
     r"(theorem|lemma|def|instance|abbrev|opaque)\s+" + DECL_NAME
 )
+# An instance needs no name (`instance : FooResidual := ...`) and may carry
+# a priority (`instance (priority := low) foo : FooResidual`); both forms
+# occur in the tree and were invisible to DECL_RE, which requires a name
+# immediately after the keyword.  The name group is optional here; an
+# anonymous instance is recorded under a synthetic name in parse_file.
+INSTANCE_RE = re.compile(
+    r"^\s*(?:@\[[^\]]*\]\s*)*"
+    r"(?:public\s+|private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+|meta\s+|local\s+)*"
+    r"instance\s+(?:\(priority\s*:=[^)]*\)\s*)?"
+    r"(?:" + DECL_NAME + r")?"
+    r"(?=[\s({\[:⦃]|$)"
+)
 # Type-forming declarations are scanned only to learn which names denote
 # propositions (`structure Foo : Prop`, `class Bar : Prop`, ...).
 TYPE_DECL_RE = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)*"
     r"(?:public\s+|private\s+|protected\s+|noncomputable\s+|unsafe\s+|local\s+)*"
-    r"(class\s+inductive|class|structure|inductive)\s+" + DECL_NAME
+    r"(class\s+inductive|class|structure|inductive|coinductive)\s+" + DECL_NAME
 )
 # A trailing `--` comment after the name is common in the tree
 # (`end FoldRelayRound -- foldRound + relay`); requiring end-of-line right
@@ -143,7 +156,9 @@ NAMESPACE_RE = re.compile(
     r"^\s*namespace\s+(" + _NAME_COMPONENT + r"(?:\." + _NAME_COMPONENT + r")*)"
     + _TRAILING_COMMENT)
 SECTION_RE = re.compile(
-    r"^\s*(?:noncomputable\s+)?section(?:\s+(\S+))?" + _TRAILING_COMMENT)
+    r"^\s*(?:@\[[^\]]*\]\s*)*"
+    r"(?:public\s+|meta\s+|noncomputable\s+)*section(?:\s+(" + _NAME_COMPONENT
+    + r"(?:\." + _NAME_COMPONENT + r")*))?" + _TRAILING_COMMENT)
 END_RE = re.compile(
     r"^\s*end(?:\s+(" + _NAME_COMPONENT + r"(?:\." + _NAME_COMPONENT + r")*))?"
     + _TRAILING_COMMENT)
@@ -166,7 +181,7 @@ PROVIDER_KINDS = {"theorem", "lemma", "def", "instance"}
 # Lean includes.  Theorems include section variables only through the header,
 # `include`, and instance dependencies.
 DEF_LIKE_KINDS = {"def", "abbrev", "instance", "opaque"}
-PROP_DECL_KINDS = {"def", "abbrev", "opaque", "structure", "class", "class inductive", "inductive"}
+PROP_DECL_KINDS = {"def", "abbrev", "opaque", "structure", "class", "class inductive", "inductive", "coinductive"}
 
 CAMPAIGN_ADDENDUM_PREFIX = "> **Campaign addendum"
 
@@ -472,13 +487,30 @@ def unquote_name(name: str) -> str:
     return re.sub(r"«([^»]*)»", r"\1", name)
 
 
+def _head_and_rest(s: str) -> tuple[str, int]:
+    """Head identifier of `s` and the index just past it.
+
+    An explicit universe suffix (`FooResidual.{u} α`) is not part of the
+    name: the bare head scan stops at the `{`, leaving a trailing dot whose
+    last component is empty, so such an application matched no census row.
+    """
+    m = HEAD_IDENT_RE.match(s)
+    if not m:
+        return "", 0
+    head, end = m.group(0), m.end()
+    if head.endswith(".") and end < len(s) and s[end] == "{":
+        close = matching_close(s, end)
+        if close is not None:
+            return unquote_name(head[:-1]), close + 1
+    return unquote_name(head), end
+
+
 def atom_head(text: str) -> str:
     """Head identifier of an application, ignoring a leading `@`."""
     s = strip_outer_parens(text)
     if s.startswith("@"):
         s = s[1:]
-    m = HEAD_IDENT_RE.match(s)
-    return unquote_name(m.group(0)) if m else ""
+    return _head_and_rest(s)[0]
 
 
 def result_head(result: str) -> str:
@@ -508,7 +540,10 @@ def mentions_word(text: str, word: str) -> bool:
             return False
         before = text[idx - 1] if idx > 0 else " "
         after = text[idx + len(word)] if idx + len(word) < len(text) else " "
-        if not is_ident_char(before) and not is_ident_char(after) and after != ".":
+        # A following `.{...}` is a universe suffix on this very name, not a
+        # namespace qualification of a longer name.
+        universe = after == "." and text[idx + len(word) + 1 : idx + len(word) + 2] == "{"
+        if not is_ident_char(before) and not is_ident_char(after) and (after != "." or universe):
             return True
         start = idx + 1
 
@@ -608,7 +643,7 @@ def own_entries(binders: str) -> list[dict]:
 # do not match.
 BARE_EQUAL_RE = re.compile(r"(?<![=:])=(?![=>])")
 COMPARISON_RE = re.compile(r"(?<=\s)[<>≤≥](?=\s)")
-PROPOSITION_MARKERS = ("≠", "∈", "∉", "↔", "∨", "∧")
+PROPOSITION_MARKERS = ("≠", "∈", "∉", "⊆", "⊂", "⊇", "⊃", "↔", "∨", "∧")
 
 
 def is_proposition_shaped(typ: str) -> bool:
@@ -921,10 +956,10 @@ def residual_arguments(atom: str) -> list[tuple[str | None, str]]:
     s = strip_outer_parens(atom)
     if s.startswith("@"):
         s = s[1:]
-    m = HEAD_IDENT_RE.match(s)
-    if not m:
+    head, head_end = _head_and_rest(s)
+    if not head:
         return []
-    rest = s[m.end() :]
+    rest = s[head_end:]
     args: list[tuple[str | None, str]] = []
     i = 0
     while i < len(rest):
@@ -1124,6 +1159,37 @@ def _dedupe_vars(entries: list[dict]) -> list[dict]:
     return out
 
 
+def _strip_attributes(line: str) -> tuple[str, int]:
+    r"""`line` past any leading `@[...]` attributes, and the offset skipped.
+
+    Attribute arguments may nest brackets (`@[simp [Foo.bar]]`,
+    `@[aesop (rule_sets := [Foo])]`); a `[^\]]*` regex stops at the inner
+    `]`, so a declaration sharing the line with such an attribute was
+    invisible.  Literals and comments are already blanked by the caller,
+    so a plain bracket-depth scan is exact.
+    """
+    i = 0
+    while True:
+        j = i
+        while j < len(line) and line[j] in " \t":
+            j += 1
+        if not line.startswith("@[", j):
+            return line[i:], i
+        depth = 0
+        k = j + 1
+        while k < len(line):
+            if line[k] == "[":
+                depth += 1
+            elif line[k] == "]":
+                depth -= 1
+                if depth == 0:
+                    break
+            k += 1
+        if k >= len(line):
+            return line[i:], i
+        i = k + 1
+
+
 def parse_file(path: Path, root: Path) -> list[dict]:
     """All top-level-ish declarations in one file, with parsed signatures.
 
@@ -1167,7 +1233,8 @@ def parse_file(path: Path, root: Path) -> list[dict]:
         ln = raw.rstrip("\n")
         m = NAMESPACE_RE.match(ln)
         if m:
-            ns_stack.append(new_frame("namespace", m.group(1)))
+            for part in re.findall(_NAME_COMPONENT, m.group(1)):
+                ns_stack.append(new_frame("namespace", part))
             continue
         if SECTION_RE.match(ln):
             ns_stack.append(new_frame("section", None))
@@ -1175,9 +1242,15 @@ def parse_file(path: Path, root: Path) -> list[dict]:
         if MUTUAL_RE.match(ln):
             ns_stack.append(new_frame("mutual", None))
             continue
-        if END_RE.match(ln):
-            if ns_stack:
-                ns_stack.pop()
+        m = END_RE.match(ln)
+        if m:
+            parts = re.findall(_NAME_COMPONENT, m.group(1)) if m.group(1) else []
+            count = len(parts) if parts and len(parts) <= len(ns_stack) and all(
+                frame["kind"] == "namespace" and unquote_name(frame["name"]) == unquote_name(part)
+                for frame, part in zip(ns_stack[-len(parts):], parts)) else 1
+            for _ in range(count):
+                if ns_stack:
+                    ns_stack.pop()
             continue
         frame = ns_stack[-1] if ns_stack else file_frame
         m = VARIABLE_RE.match(ln)
@@ -1200,15 +1273,22 @@ def parse_file(path: Path, root: Path) -> list[dict]:
                         target["omit_types"].add(norm_space(content))
                 target["omit_names"].update(IDENT_RE.findall(flatten_top_level(body)))
             continue
-        m = DECL_RE.match(ln)
+        rest, attr_offset = _strip_attributes(ln)
+        m = DECL_RE.match(rest)
         kind = name = None
         if m:
-            kind, name, end_name = m.group(1), unquote_name(m.group(2)), m.end()
+            kind, name = m.group(1), unquote_name(m.group(2))
+            end_name = attr_offset + m.end()
+        elif (m := INSTANCE_RE.match(rest)) is not None:
+            kind = "instance"
+            name = unquote_name(m.group(1)) if m.group(1) else f"_instance_{idx + 1}"
+            end_name = attr_offset + m.end()
         else:
-            m = TYPE_DECL_RE.match(ln)
+            m = TYPE_DECL_RE.match(rest)
             if m:
                 kind = " ".join(m.group(1).split())
-                name, end_name = unquote_name(m.group(2)), m.end()
+                name = unquote_name(m.group(2))
+                end_name = attr_offset + m.end()
         if kind is None:
             continue
         frames = [file_frame] + ns_stack
@@ -1239,7 +1319,7 @@ def parse_file(path: Path, root: Path) -> list[dict]:
     for i, h in enumerate(headers):
         window_end = headers[i + 1]["start"] if i + 1 < len(headers) else len(code)
         window = code[h["sig_from"] : window_end]
-        if h["kind"] in {"structure", "class", "class inductive", "inductive"}:
+        if h["kind"] in {"structure", "class", "class inductive", "inductive", "coinductive"}:
             binders, result, body = "", type_declaration_result(window), ""
         else:
             binders, result, body = split_declaration(window)
@@ -1269,7 +1349,7 @@ def is_prop_valued(result: str) -> bool:
     """True when a declaration's result type is `Prop` or a `Prop`-valued family."""
     s = strip_forall_prefix(norm_space(result))
     parts = split_top_level(s, "→")
-    return re.match(r"Prop(?![\w'])", parts[-1].strip()) is not None
+    return re.match(r"Prop(?![\w'])", strip_outer_parens(parts[-1])) is not None
 
 
 def collect(root: Path) -> tuple[list[dict], list[dict], list[dict]]:
@@ -1285,11 +1365,29 @@ def collect(root: Path) -> tuple[list[dict], list[dict], list[dict]]:
     # Relocated classic production declarations and their providers retain the
     # same census status after canonical ownership moves to ArkLib. Research is
     # deliberately outside this historical production-residual census.
-    for f in sorted((root / "ArkLib").rglob("*.lean")):
+    files: list[Path] = []
+    visited: set[Path] = set()
+    for directory, dirnames, filenames in os.walk(
+            root / "ArkLib", followlinks=True):
+        resolved = Path(directory).resolve()
+        if resolved in visited:
+            dirnames[:] = []
+            continue
+        visited.add(resolved)
+        if Path(directory) == root / "ArkLib":
+            dirnames[:] = [name for name in dirnames
+                           if name not in ("Research", "Tests")]
+        dirnames.sort(
+            key=lambda name: (Path(directory, name).is_symlink(), name))
+        files.extend(Path(directory) / name for name in filenames
+                     if name.endswith(".lean"))
+    for f in sorted(files):
         if ".lake" in f.parts or f.relative_to(root).parts[:2] in {
             ("ArkLib", "Research"), ("ArkLib", "Tests"),
         }:
             continue
+        if not f.is_file():
+            raise ValueError(f"{f.relative_to(root).as_posix()}: not a regular file")
         # A non-UTF-8 filename arrives with surrogate escapes; it cannot be
         # written to the JSON/wiki outputs, so fail before any output is
         # truncated instead of crashing in the writer.
@@ -1311,7 +1409,8 @@ def collect(root: Path) -> tuple[list[dict], list[dict], list[dict]]:
         if "Residual" not in last and "residual" not in last:
             continue
         result_norm = " ".join(d["result"].split())
-        strict = d["kind"] == "def" and last.endswith("Residual") and result_norm == "Prop"
+        strict = (d["kind"] == "def" and last.endswith("Residual")
+                  and strip_outer_parens(result_norm) == "Prop")
         if strict:
             residuals.append(
                 {
@@ -1969,24 +2068,39 @@ def extract_campaign_addenda(path: Path) -> list[str]:
     """Hand-maintained "Campaign addendum" blockquotes from the ledger currently
     at `path`, carried forward so regeneration does not silently erase them.
 
-    A blockquote is a contiguous run of `>`-prefixed lines; only runs whose
+    Include lazy paragraph continuations in a blockquote. Only runs whose
     first line starts with `CAMPAIGN_ADDENDUM_PREFIX` are kept, in file order.
     Other blockquotes (for example a dated "Regeneration note") are specific
     to the run that produced them and are correctly left to be dropped.
     """
     if not path.is_file():
         return []
+    # Markdown allows up to three leading spaces before the blockquote
+    # marker; an addendum indented that way renders identically and must
+    # not be erased by regeneration for want of a column-0 `>`.
+    def quoted(line: str) -> str | None:
+        stripped = line.lstrip(" ")
+        if len(line) - len(stripped) <= 3 and stripped.startswith(">"):
+            return stripped
+        return None
+
     blocks: list[str] = []
     current: list[str] = []
     for line in path.read_text(encoding="utf-8").splitlines():
-        if line.startswith(">"):
+        if quoted(line) is not None:
+            current.append(line)
+            continue
+        # A wrapped paragraph may omit the quote marker. Leave later lists,
+        # headings, thematic breaks and code fences in the generated body.
+        if (current and line.strip()
+                and not re.match(r"^\s*(?:#|~{3}|```|(?:[-+*]|1[.)])\s|[-_*]{3,}\s*$)", line)):
             current.append(line)
             continue
         if current:
-            if current[0].startswith(CAMPAIGN_ADDENDUM_PREFIX):
+            if (quoted(current[0]) or "").startswith(CAMPAIGN_ADDENDUM_PREFIX):
                 blocks.append("\n".join(current))
             current = []
-    if current and current[0].startswith(CAMPAIGN_ADDENDUM_PREFIX):
+    if current and (quoted(current[0]) or "").startswith(CAMPAIGN_ADDENDUM_PREFIX):
         blocks.append("\n".join(current))
     return blocks
 
@@ -2052,6 +2166,19 @@ def atomic_write_text(path: Path, text: str) -> None:
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
             handle.write(text)
+        # mkstemp creates the temp file 0600; renaming it over a repo file
+        # would silently make the generated census owner-only.  Keep the
+        # replaced file's mode, defaulting to a readable 0644.
+        # Replace a symlink without borrowing its target's permissions.
+        mode = 0o644
+        try:
+            previous = path.lstat().st_mode
+        except FileNotFoundError:
+            pass
+        else:
+            if stat.S_ISREG(previous):
+                mode = previous & 0o777
+        os.chmod(tmp_name, mode)
         os.replace(tmp_name, path)
     except BaseException:
         try:
@@ -2121,8 +2248,52 @@ def main() -> int:
     )
     args = ap.parse_args()
 
-    root = args.root.expanduser().resolve()
-    out_path = args.out or root / "scripts" / "residual_census.json"
+    try:
+        root = args.root.expanduser().resolve()
+        out_path = args.out.expanduser() if args.out else root / "scripts" / "residual_census.json"
+        wiki_out = args.wiki_out.expanduser() if args.wiki_out is not None else None
+        if wiki_out is not None and not wiki_out.is_absolute():
+            wiki_out = root / wiki_out
+    except (OSError, RuntimeError) as error:
+        ap.error(f"cannot resolve census paths: {error}")
+    # An output naming a scanned source (or the other output) would be
+    # silently replaced by census text, and a directory squatting on an
+    # output tracebacked from the atomic rename. Refuse before collecting
+    # or writing anything.
+    outputs = [("--out", out_path)]
+    if wiki_out is not None:
+        outputs.append(("--wiki-out", wiki_out))
+    resolved = []
+    for flag, output in outputs:
+        try:
+            # Atomic rename replaces the directory entry itself. Check this
+            # path as well as its target, e.g. a Lean file that's a symlink.
+            entry = output.parent.resolve() / output.name
+            target = output.resolve()
+            resolved.append(entry)
+            if any(path.suffix.casefold() == ".lean" or path.is_relative_to(root / "ArkLib")
+                   for path in (entry, target)):
+                ap.error(f"{flag} would overwrite a Lean source: {output}")
+            if output.exists() and not output.is_file():
+                ap.error(f"{flag} must be a regular file: {output}")
+            parent = output.absolute().parent
+            while not parent.exists() and parent != parent.parent:
+                if parent.is_symlink():
+                    ap.error(f"{flag} parent is a dangling symlink: {parent}")
+                parent = parent.parent
+            if not parent.is_dir() or not os.access(parent, os.W_OK | os.X_OK):
+                ap.error(f"{flag} parent is not a writable directory: {output}")
+        except (OSError, RuntimeError) as error:
+            ap.error(f"cannot check {flag}: {error}")
+    if len(resolved) == 2:
+        left, right = resolved
+        if left.is_relative_to(right) or right.is_relative_to(left):
+            ap.error("--out and --wiki-out cannot overlap")
+        try:
+            if out_path.exists() and wiki_out.exists() and out_path.samefile(wiki_out):
+                ap.error("--out and --wiki-out name the same file")
+        except OSError as error:
+            ap.error(f"cannot compare census outputs: {error}")
 
     try:
         all_decls, residuals, near_misses = collect(root)
@@ -2151,12 +2322,7 @@ def main() -> int:
     # Render every output before publishing any of them: rendering the wiki
     # reads addenda from the old ledger, and a failure there must not leave
     # a new JSON census beside a stale wiki ledger.
-    wiki_out = None
     wiki_text = None
-    if args.wiki_out is not None:
-        wiki_out = args.wiki_out
-        if not wiki_out.is_absolute():
-            wiki_out = root / wiki_out
     try:
         json_text = json.dumps(payload, indent=1, ensure_ascii=False) + "\n"
         if wiki_out is not None:
@@ -2166,9 +2332,14 @@ def main() -> int:
         print(f"residual census: cannot render outputs: {error}",
               file=sys.stderr)
         return 2
-    atomic_write_text(out_path, json_text)
-    if wiki_out is not None and wiki_text is not None:
-        atomic_write_text(wiki_out, wiki_text)
+    try:
+        atomic_write_text(out_path, json_text)
+        if wiki_out is not None and wiki_text is not None:
+            atomic_write_text(wiki_out, wiki_text)
+    except OSError as error:
+        print(f"residual census: cannot write outputs: {error}",
+              file=sys.stderr)
+        return 2
 
     print(
         f"residual census ({SCOPE}; syntactic heuristic, not a verified ledger): "

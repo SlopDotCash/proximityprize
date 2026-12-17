@@ -14,6 +14,12 @@ is scale-sensitive here, not that the production n=2^30 problem is solved.
 """
 from __future__ import annotations
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: g312_carry_scale_audit.py")
+
+
 from collections import defaultdict
 from itertools import combinations
 from math import ceil, comb, floor

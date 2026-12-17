@@ -60,7 +60,7 @@ theorem pays {s : ℚ} (h : 0 ≤ s) (hl : s+1 ≤ T) :
     unfold value
     rw [min_eq_left hl, min_eq_left low]
     field_simp
-    <;> ring
+    ring
   rw [id]
   have : 1 ≤ N-s := by unfold N T at *; linarith
   linarith

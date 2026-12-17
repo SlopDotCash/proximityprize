@@ -1,5 +1,11 @@
 """C_d(t, L) = #{x in N^d : sum x <= t, sum_i i x_i < L} for all t <= tmax, via Gaussian
 binomials: #{sum x = t, sum i x_i = s} = [q^(s-t)] binom(t+d-1, d-1)_q."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: prefix_tables.py")
+
 import numpy as np
 
 

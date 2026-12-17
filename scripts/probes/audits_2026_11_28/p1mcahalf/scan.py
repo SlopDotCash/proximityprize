@@ -1,3 +1,9 @@
+
+import sys as _sys
+
+if len(_sys.argv) < 2 or (__name__ == "__main__" and len(_sys.argv) > 2):
+    _sys.exit("usage: scan.py LISTFILE")
+
 import sys, re
 TOK = re.compile(r'\b(sorry|admit|axiom|native_decide|implemented_by|extern|skipKernelTC|ofReduceBool|reduceBool|trustCompiler|addDecl|addDeclCore|sorryAx|debug\.skipKernelTC|Lean\.ofReduceBool|unsafe)\b')
 def strip(src):

@@ -1,5 +1,11 @@
 """Exact quotient losses and hit frequencies. See hit-miss-contact.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: hit_miss_contact.py")
+
+
 from fractions import Fraction
 from math import ceil
 from itertools import product
@@ -26,12 +32,16 @@ PROFILES = (
 )
 
 
-def loss(board, A, D, d, w, q, gap, *, shift=0):
-    """Number of X coefficients in the difference of the two cutoffs."""
+def loss(board, A, D, d, w, q, gap, *, shift=0, degree_excess=0):
+    """Number of X coefficients in the difference of the two cutoffs.
+
+    degree_excess is a certified lower bound on Delta - (D*d-w).
+    """
+    assert degree_excess >= 0
     total = 0
     for i in range(1, min(board.v // d, board.W // w, board.c // q) + 1):
         v, W, c = board.v - i * d, board.W - i * w, board.c - i * q
-        L = board.m * A + shift - i * (D * d + gap)
+        L = board.m * A + shift - i * (D * d + degree_excess + gap)
         if L + gap <= 0:
             break
         hi = min(v, (L + gap - 1) // D)

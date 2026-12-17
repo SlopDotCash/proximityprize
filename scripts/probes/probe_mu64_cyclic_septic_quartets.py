@@ -1,4 +1,10 @@
 """Test quarter-turn and two reflection families of saturated septics on the named μ64."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_mu64_cyclic_septic_quartets.py")
+
 from collections import Counter, defaultdict
 from itertools import combinations, product
 from math import prod

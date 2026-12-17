@@ -124,7 +124,7 @@ theorem eval_grandSumCheckPoly (oStmt : ∀ i, OStmtIn F n M i) (v : F) :
             then (lookupMultiplicityCount oStmt a : F) else 0) *
           ∏ b ∈ Finset.univ.erase a, (v + b) := by
   unfold grandSumCheckPoly
-  rw [Polynomial.eval_finset_sum]
+  rw [Polynomial.eval_finsetSum]
   refine Finset.sum_congr rfl (fun a _ => ?_)
   rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_prod]
   congr 1

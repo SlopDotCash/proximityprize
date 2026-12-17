@@ -8,6 +8,12 @@ theta_1   = refined remainder for one anchor y: R ranges over (e-2)-sets avoidin
             [3 C(n-1,e-2) + 2 max(h-3,0) C(n-1,e-3)/(e-2)] / C(e,2)
 L2bound   = sum_{r>=2} C(n, e_r - 2)/C(e_r, 2), e_r = n-k-r  (members at agreement >= k+2; Lemma R2)
 Formulas for the class counts are checked against a direct dynamic programme for n <= 64."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: theoremA_constants.py")
+
 from math import comb, gcd
 from fractions import Fraction
 import sys

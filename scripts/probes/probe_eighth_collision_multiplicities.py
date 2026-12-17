@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """First-prime eighth-rate bound with simple radial and two-slope collision classes."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from fractions import Fraction as F
 
 from probe_eighth_coupled_cofactor import D, degree_six_exterior, finish, individual_exterior, large_products

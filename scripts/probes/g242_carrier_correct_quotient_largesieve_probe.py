@@ -1,3 +1,9 @@
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 # G242 probe: verify the CARRIER-CORRECT fiber large-sieve for the quotient-Jacobi object.
 # Fable G241 showed G240's l2_mass_floor_of_quotient_fibers has a carrier bug: fiber map is over G
 # (where cls collapses to trivial class) but hInputParseval demands n*m*||a||^2 (which lives on Fp^*).

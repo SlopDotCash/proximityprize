@@ -1,5 +1,10 @@
 """Bound all odd prime divisors of the pair-compatibility minors on mu_16."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations
 from math import prod
 

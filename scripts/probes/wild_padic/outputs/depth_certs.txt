@@ -1,0 +1,28 @@
+accident certificates (n, d, p): depth, residual valuations, Jacobian ranks
+  (64,11,193): depth 1; v_p of residual coefficients [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 6]; free rank 11 of 11; rigid rank 34 of 34 columns; char-0 pencil False
+      first obstruction class (E/p mod p, pivot coefficient 10 set to 0): [13, 109, 19, 103, 135, 122, 182, 123, 132, 116, 0]
+  (64,11,257): depth 1; v_p of residual coefficients [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 6]; free rank 11 of 11; rigid rank 34 of 34 columns; char-0 pencil False
+      first obstruction class (E/p mod p, pivot coefficient 10 set to 0): [29, 213, 214, 18, 42, 243, 147, 36, 228, 219, 0]
+  (64,11,449): depth 1; v_p of residual coefficients [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 6]; free rank 11 of 11; rigid rank 34 of 34 columns; char-0 pencil False
+      first obstruction class (E/p mod p, pivot coefficient 10 set to 0): [206, 96, 193, 86, 342, 357, 375, 174, 321, 60, 0]
+  (64,14,193): depth 1; v_p of residual coefficients [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 6]; free rank 14 of 14; rigid rank 43 of 43 columns; char-0 pencil False
+      first obstruction class (E/p mod p, pivot coefficient 13 set to 0): [177, 175, 166, 150, 114, 108, 93, 172, 27, 110, 115, 137, 108, 0]
+  (32,7,193): depth 1; v_p of residual coefficients [1, 1, 1, 1, 1, 1, 6]; free rank 7 of 7; rigid rank 22 of 22 columns; char-0 pencil False
+      first obstruction class (E/p mod p, pivot coefficient 6 set to 0): [67, 23, 23, 164, 139, 148, 0]
+  (32,7,257): depth 1; v_p of residual coefficients [1, 1, 1, 1, 1, 1, 6]; free rank 7 of 7; rigid rank 22 of 22 columns; char-0 pencil False
+      first obstruction class (E/p mod p, pivot coefficient 6 set to 0): [29, 187, 65, 181, 186, 38, 0]
+  (32,7,353): depth 1; v_p of residual coefficients [1, 1, 1, 1, 1, 1, 6]; free rank 7 of 7; rigid rank 22 of 22 columns; char-0 pencil False
+      first obstruction class (E/p mod p, pivot coefficient 6 set to 0): [24, 308, 18, 31, 26, 47, 0]
+  (32,6,97): depth 1; v_p of residual coefficients [1, 1, 1, 1, 1, 6]; free rank 6 of 6; rigid rank 19 of 19 columns; char-0 pencil False
+      first obstruction class (E/p mod p, pivot coefficient 5 set to 0): [7, 29, 13, 93, 83, 0]
+characteristic-0 controls reduced at several primes
+  x^4 - c on mu_16 at p=17: depth >= 6; free rank 4 of 4; rigid rank 13 of 13
+  x^4 - c on mu_16 at p=97: depth >= 6; free rank 4 of 4; rigid rank 13 of 13
+  x^4 - c on mu_16 at p=113: depth >= 6; free rank 4 of 4; rigid rank 13 of 13
+  x^4 - c on mu_16 at p=193: depth >= 6; free rank 4 of 4; rigid rank 13 of 13
+  x^8 - c on mu_32 at p=97: depth >= 6; free rank 8 of 8; rigid rank 25 of 25
+  x^8 - c on mu_32 at p=193: depth >= 6; free rank 8 of 8; rigid rank 25 of 25
+  x^8 - c on mu_32 at p=257: depth >= 6; free rank 8 of 8; rigid rank 25 of 25
+  x^8 - c on mu_32 at p=353: depth >= 6; free rank 8 of 8; rigid rank 25 of 25
+OK: Jacobian ranks are full at accidents and at characteristic-0 pencils alike;
+    the accidents are the points of depth 1.

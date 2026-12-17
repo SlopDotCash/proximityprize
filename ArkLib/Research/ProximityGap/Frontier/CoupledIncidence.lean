@@ -18,9 +18,11 @@ namespace ProximityGap.CoupledIncidence
 open TelescopingQuotient
 
 /-- The parameters d and w0 are the final degrees. The numerator and denominator
-give the multiplier for the last chart. The deleted factors use the remaining degrees. -/
-def check (den A m W v l b L r z4 p4 mAux Waux vaux Raux jets moment weight loss
-    d w0 num denom extra : Nat) : Bool :=
+give the multiplier for the last chart. The deleted factors use the remaining degrees.
+The last two arguments enlarge only the deletion caps when the auxiliary
+polynomial is multiplied by a further factor. -/
+def checkWithPadding (den A m W v l b L r z4 p4 mAux Waux vaux Raux jets moment weight loss
+    d w0 num denom extra dv dw : Nat) : Bool :=
   let n := 2 ^ 30
   let k := n / den
   let J := 10 * v + b * W
@@ -39,20 +41,27 @@ def check (den A m W v l b L r z4 p4 mAux Waux vaux Raux jets moment weight loss
   let t := W / l - w0
   let a := 2 * (s - 1)
   let f := 2 * t - 7
-  let deletion := f ^ 2 * (12 * f * (s * Waux + vaux * t) + (36 * a - 25 * f) * t * Waux)
+  let deletion := f ^ 2 * (12 * f * (s * (Waux + dw) + (vaux + dv) * t) +
+    (36 * a - 25 * f) * t * (Waux + dw))
   let scale := 288 * denom
   let charge := 2 * z * n ^ 3 * A * scale + M *
     (deletion * (k * n) ^ 3 * A * denom + 288 * num * (k * n) ^ 4 + scale * extra * A ^ 4)
   let D0 := k - 1
   decide (n % den = 0 ∧ 6 ≤ k ∧ k < A ∧ A < n ∧ 4 ≤ l ∧ l ≤ m ∧
     l ^ 3 ≤ 108 * (l - 3) ^ 2 ∧ 10 ≤ b ∧ 2 ≤ V ∧ w ≤ j ∧
-    max (l * J) (max n (2 * Waux + vaux + 1)) < bls ∧
+    max (l * J) (max n (2 * (Waux + dw) + (vaux + dv) + 1)) < bls ∧
     D0 * v < L ∧ L + (l - 1) * (A - D0) ≤ m * A ∧ n * r + L + D0 * p4 < L * z4 ∧
     D0 * vaux ≤ mAux * A ∧ weight ≤ Waux * jets ∧
     D0 * moment + n * Raux + loss < mAux * A * jets + weight ∧
     d + 2 ≤ v / l ∧ w0 + 4 ≤ W / l ∧ f ≤ a ∧ 0 < denom ∧
     charge < bls * M * scale * A ^ 4 ∧
     (extra = 0 ∨ (1 + W / l) * n ^ 2 ≤ extra))
+
+/-- The original check uses the auxiliary support directly for deletion. -/
+def check (den A m W v l b L r z4 p4 mAux Waux vaux Raux jets moment weight loss
+    d w0 num denom extra : Nat) : Bool :=
+  checkWithPadding den A m W v l b L r z4 p4 mAux Waux vaux Raux jets moment weight loss
+    d w0 num denom extra 0 0
 
 theorem rate_2 :
     check 2 724493539 2330 1601 3110 39 50 1680770730503

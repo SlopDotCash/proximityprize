@@ -15,8 +15,8 @@ parameters used by existing downstream calls. -/
 open OracleComp OracleSpec ProtocolSpec
 namespace Sumcheck.Spec
 noncomputable section
-variable {R : Type} [CommSemiring R] [DecidableEq R] [SampleableType R] [Fintype R] [Inhabited R]
-  {n : ℕ} {deg : ℕ} {m : ℕ} {D : Fin m ↪ R} {ι : Type} {oSpec : OracleSpec ι} [∀ q, Fintype (oSpec.Range q)] [∀ q, Inhabited (oSpec.Range q)]
+variable {R : Type} [CommSemiring R] [DecidableEq R] [SampleableType R]
+  {n : ℕ} {deg : ℕ} {m : ℕ} {D : Fin m ↪ R} {ι : Type} {oSpec : OracleSpec ι}
   {σ : Type} {init : ProbComp σ} {impl : QueryImpl oSpec (StateT σ ProbComp)}
 
 /-- Oracle sum-check completeness with the historical data parameters. -/

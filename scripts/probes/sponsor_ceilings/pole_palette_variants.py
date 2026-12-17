@@ -3,6 +3,11 @@
 The search fixes a cost cutoff of five and charges each difference vector
 two labels. See pole-palette.md for the scope of this negative result.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: pole_palette_variants.py")
 from collections import Counter, defaultdict
 
 if __package__:

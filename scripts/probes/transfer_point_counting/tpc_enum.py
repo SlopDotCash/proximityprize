@@ -16,7 +16,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from tpc_cyclo import Cyc
+from tpc_cyclo import Cyc, valid_field
 
 
 def root_of_unity(N, p):
@@ -60,8 +60,32 @@ def canon(fibres, N):
 
 
 def main():
-    N, d, p = map(int, sys.argv[1:4])
+    if len(sys.argv) != 5:
+        sys.exit("usage: tpc_enum.py N d p out.jsonl")
+    try:
+        N, d, p = map(int, sys.argv[1:4])
+    except ValueError:
+        sys.exit("N, d and p must be integers")
     out = sys.argv[4]
+    if not valid_field(N, p):
+        sys.exit("N must be a power of two >= 2, and p a prime congruent to 1 mod N")
+    if d < 3 or 3 * d > N:
+        sys.exit("d must be at least 3 with 3d <= N: three disjoint full "
+                 "fibres cannot fit otherwise")
+    protected = {os.path.realpath(__file__),
+                 os.path.realpath(os.path.join(
+                     os.path.dirname(os.path.abspath(__file__)),
+                     "tpc_cyclo.py"))}
+    if (not out or out.endswith(os.sep) or os.path.islink(out)
+            or os.path.realpath(out) in protected
+            or (os.path.lexists(out) and (not os.path.isfile(out)
+                                           or os.stat(out).st_nlink > 1))):
+        sys.exit(f"output path must be a file other than the source: {out!r}")
+    parent = os.path.dirname(out) or "."
+    if not os.path.isdir(parent) or not os.access(parent, os.W_OK):
+        sys.exit(f"output parent directory is not writable: {parent}")
+    if os.path.lexists(out) and not os.access(out, os.W_OK):
+        sys.exit(f"output file is not writable: {out}")
     z = root_of_unity(N, p)
     dom = [pow(z, i, p) for i in range(N)]
     C = Cyc(N)

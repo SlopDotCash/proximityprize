@@ -41,6 +41,16 @@ class ExecutableBitScan(unittest.TestCase):
         return subprocess.run(["bash", "scripts/lint-style.sh"], cwd=root,
                               capture_output=True, text=True, check=False)
 
+    def test_empty_selection_fails_before_xargs_can_skip_the_linter(self):
+        with tempfile.TemporaryDirectory(prefix="lint-style-test-") as directory:
+            root = Path(directory)
+            self.make_repo(root)
+            (root / "scripts/arklib-upstream.json").write_text(
+                '{"files":["ArkLib/Foo.lean"]}\n')
+            result = self.run_lint(root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("No classic Lean sources", result.stderr)
+
     def test_untracked_executable_lean_files_do_not_fail(self):
         with tempfile.TemporaryDirectory(prefix="lint-style-test-") as directory:
             root = Path(directory)

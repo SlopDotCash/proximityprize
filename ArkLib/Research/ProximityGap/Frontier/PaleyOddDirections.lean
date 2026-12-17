@@ -125,7 +125,7 @@ theorem interpolate (T : Finset (ZMod p)) (G : ℕ → (ZMod p)[X])
   classical
   let R : (ZMod p)[X] := ∑ i ∈ Finset.range (m + 1), monomial i (F.coeff i)
   have hc (i : ℕ) : R.coeff i = if i < m + 1 then F.coeff i else 0 := by
-    simp [R, finsetSum_coeff, coeff_monomial, Finset.sum_ite_eq']
+    simp [R, Finsupp.single_apply, Finset.sum_ite_eq']
   refine ⟨R, ?_, natDegree_le_iff_coeff_eq_zero.mpr ?_, X_pow_dvd_iff.mpr ?_⟩
   · intro hz
     have hu := hc 0

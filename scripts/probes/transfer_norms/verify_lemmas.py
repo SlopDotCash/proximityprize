@@ -1,5 +1,14 @@
 """Exact checks of Lemma 1 (Case I/II, cyclotomic cross ratio), Lemma 2 (nu_+ / theta),
 and Lemma 3 (generic linear shadow: no forced linear relation at frequencies 2..d-1)."""
+import argparse as _argparse
+
+if __name__ == "__main__":
+    _argparse.ArgumentParser(
+        allow_abbrev=False,
+        description="Exact checks of Lemmas 1-3 for transfer-norm pencils on mu_16.",
+        epilog="Run without arguments from the directory containing char0_pencils16.json.",
+    ).parse_args()
+
 import json, random
 from common import *
 from invariants import nu_plus, theta_elt

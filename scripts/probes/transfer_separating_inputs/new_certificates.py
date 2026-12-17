@@ -8,6 +8,11 @@ pencil on mu_32 is antipodal, so these violate the antipodal dichotomy at a prod
 Checks for each class: p prime, g of order exactly n; disjoint d-sets; F_p dependence; no
 Z[zeta_n] dependence; no fibre antipodal; fibres not in one coset of mu_{n/2}.  Standard library only.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import math
 import os
 import sys

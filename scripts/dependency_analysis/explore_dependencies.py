@@ -7,13 +7,74 @@ import json
 import argparse
 from collections import defaultdict
 
+if __package__:
+    from .generate_dependency_graph import canonical_module_name, is_internal_module, split_module_list
+else:
+    from generate_dependency_graph import canonical_module_name, is_internal_module, split_module_list
+
+
 def load_dependencies(json_file: str):
-    """Load dependency data from JSON file."""
+    """Load dependency data from JSON file.
+
+    Raises ValueError on a syntactically valid file of the wrong shape:
+    every mode below indexes nodes/edges and their id/type/source/target
+    fields directly, so a malformed graph otherwise crashed with a
+    KeyError/TypeError traceback instead of a clean error.
+
+    Quoted spellings of one module (`«ArkLib».Foo`, `ArkLib.«Foo»`)
+    are canonicalised the way the generator canonicalises its graph
+    nodes, so a lookup by either spelling finds the module and
+    duplicate spellings merge into one node.
+    """
     with open(json_file, 'r', encoding='utf-8') as f:
-        return json.load(f)
+        try:
+            data = json.load(f)
+        except RecursionError:
+            # Report nesting errors through the same path as malformed graphs.
+            raise ValueError(
+                f"malformed dependency graph: {json_file!r}") from None
+    if not isinstance(data, dict) \
+            or not isinstance(data.get('nodes'), list) \
+            or not isinstance(data.get('edges'), list) \
+            or not all(isinstance(node, dict)
+                       and isinstance(node.get('id'), str)
+                       and isinstance(node.get('type'), str)
+                       for node in data['nodes']) \
+            or not all(isinstance(edge, dict)
+                       and isinstance(edge.get('source'), str)
+                       and isinstance(edge.get('target'), str)
+                       for edge in data['edges']) \
+            or len({node['id'] for node in data['nodes']}) != len(data['nodes']):
+        # Duplicate node ids too: the generator emits each module once, and
+        # a duplicated id listed the module twice in the category view
+        # with an inflated count.
+        raise ValueError(f"malformed dependency graph: {json_file!r}")
+    nodes = {}
+    for node in data['nodes']:
+        canonical = canonical_module_name(node['id'])
+        nodes.setdefault(canonical,
+                         {'id': canonical, 'type': node['type']})
+    # Edges that differed only in quoting become one edge, as the
+    # nodes do above.
+    edges = []
+    seen = set()
+    for edge in data['edges']:
+        pair = (canonical_module_name(edge['source']),
+                canonical_module_name(edge['target']))
+        if pair not in seen:
+            seen.add(pair)
+            edges.append({'source': pair[0], 'target': pair[1]})
+    return {'nodes': list(nodes.values()), 'edges': edges}
 
 def normalize_module_name(name: str) -> str:
-    """Prefix short names with ArkLib., keeping the root module as-is."""
+    """Prefix short names with ArkLib., keeping the root module as-is.
+
+    Canonicalise quoted components the way the generator does: a quoted
+    component with no dot or space is its plain name (`«ArkLib».Foo` and
+    `ArkLib.«Foo»` both name the `ArkLib.Foo` node), while a dotted
+    component keeps its quotes (`ArkLib.«Foo.Bar»` is a different module).
+    """
+    name = canonical_module_name(name)
     if name == 'ArkLib' or name.startswith('ArkLib.'):
         return name
     return f"ArkLib.{name}"
@@ -36,25 +97,31 @@ def show_module_info(data, module_name: str) -> bool:
     # Generator edges run imported module -> importer
     # (build_dependency_graph keys the graph by the imported module), so
     # this module's dependencies are the sources of edges targeting it.
-    dependencies = []
-    for edge in data['edges']:
-        if edge['target'] == module_name:
-            dependencies.append(edge['source'])
+    # A duplicated edge is still one dependency (as the top list already
+    # counts it); listing it twice inflated both counts in this view.
+    # A self-edge is not a dependency and an endpoint missing from
+    # `nodes` is not a module this graph knows (the top list already
+    # excludes both); listing either inflated the counts here.
+    node_ids = {node['id'] for node in data['nodes']}
+    dependencies = sorted({edge['source'] for edge in data['edges']
+                           if edge['target'] == module_name
+                           and edge['source'] != module_name
+                           and edge['source'] in node_ids})
 
     # Find dependents (what imports this module)
-    dependents = []
-    for edge in data['edges']:
-        if edge['source'] == module_name:
-            dependents.append(edge['target'])
+    dependents = sorted({edge['target'] for edge in data['edges']
+                         if edge['source'] == module_name
+                         and edge['target'] != module_name
+                         and edge['target'] in node_ids})
 
     print(f"\nModule: {module_name}")
     print(f"Type: {module_node['type']}")
     print(f"Dependencies ({len(dependencies)}):")
-    for dep in sorted(dependencies):
+    for dep in dependencies:
         print(f"  -> {dep}")
 
     print(f"\nDependents ({len(dependents)}):")
-    for dep in sorted(dependents):
+    for dep in dependents:
         print(f"  -> {dep}")
     return True
 
@@ -62,6 +129,7 @@ def show_category_summary(data, category: str) -> bool:
     """Show summary for a specific category."""
     category = normalize_module_name(category)
 
+    node_ids = {node['id'] for node in data['nodes']}
     modules = []
     for node in data['nodes']:
         # A category is a whole name component: `Data` must not also list
@@ -78,7 +146,10 @@ def show_category_summary(data, category: str) -> bool:
     print(f"Modules ({len(modules)}):")
     for module in sorted(modules):
         # Count dependencies
-        deps = sum(1 for edge in data['edges'] if edge['target'] == module)
+        deps = len({edge['source'] for edge in data['edges']
+                    if edge['target'] == module
+                    and edge['source'] != module
+                    and edge['source'] in node_ids})
         print(f"  {module} ({deps} dependencies)")
     return True
 
@@ -87,11 +158,19 @@ def show_top_dependencies(data, limit: int = 10):
     if limit < 0:
         raise ValueError("limit must be non-negative")
     dep_counts = defaultdict(int)
-    for edge in data['edges']:
-        if edge['target'] == 'ArkLib' or edge['target'].startswith('ArkLib.'):
-            dep_counts[edge['target']] += 1
+    # A duplicated edge is still one dependency, and ties break by name
+    # so the list is stable regardless of edge order in the JSON.
+    node_ids = {node['id'] for node in data['nodes']}
+    for source, target in {(edge['source'], edge['target'])
+                           for edge in data['edges']}:
+        # A self-edge is not a dependency, and an edge endpoint missing
+        # from `nodes` is not a module this graph can rank: counting
+        # either put a phantom (or the module itself) in the top list.
+        if (source != target and source in node_ids and target in node_ids
+                and is_internal_module(target)):
+            dep_counts[target] += 1
 
-    sorted_modules = sorted(dep_counts.items(), key=lambda x: x[1], reverse=True)
+    sorted_modules = sorted(dep_counts.items(), key=lambda x: (-x[1], x[0]))
 
     print(f"\nTop {limit} modules by dependency count:")
     print("-" * 50)
@@ -108,27 +187,25 @@ def show_dependency_path(data, source: str, target: str) -> bool:
             print(f"Module '{module_name}' not found.")
             return False
 
-    # Simple BFS to find path
-    visited = set()
-    queue = [(source, [source])]
+    dependencies = {}
+    for edge in data['edges']:
+        if edge['source'] in node_ids:
+            dependencies.setdefault(edge['target'], []).append(edge['source'])
 
-    while queue:
-        current, path = queue.pop(0)
+    visited = {source}
+    queue = [(source, [source])]
+    head = 0
+    while head < len(queue):
+        current, path = queue[head]
+        head += 1
         if current == target:
             print(f"\nDependency path from {source} to {target}:")
             print(" -> ".join(path))
             return True
-
-        if current in visited:
-            continue
-
-        visited.add(current)
-
-        for edge in data['edges']:
-            if edge['target'] == current:
-                next_module = edge['source']
-                if next_module not in visited:
-                    queue.append((next_module, path + [next_module]))
+        for next_module in dependencies.get(current, []):
+            if next_module not in visited:
+                visited.add(next_module)
+                queue.append((next_module, path + [next_module]))
 
     print(f"No dependency path found from {source} to {target}")
     return True
@@ -147,20 +224,24 @@ def interactive_mode(data):
 
     while True:
         try:
-            cmd = input("> ").strip().split()
+            cmd = split_module_list(input("> "), strip_qualifier=False)
             if not cmd:
                 continue
 
-            if cmd[0] == 'quit':
+            # Exact arity per command: a trailing token was silently
+            # dropped, so `info ArkLib.Foo ArkLib.Bar` reported only
+            # the first module and `quit now` quit -- the interactive
+            # twin of the combined-flag drop the CLI dispatch refuses.
+            if cmd[0] == 'quit' and len(cmd) == 1:
                 break
-            elif cmd[0] == 'info' and len(cmd) > 1:
+            elif cmd[0] == 'info' and len(cmd) == 2:
                 show_module_info(data, cmd[1])
-            elif cmd[0] == 'category' and len(cmd) > 1:
+            elif cmd[0] == 'category' and len(cmd) == 2:
                 show_category_summary(data, cmd[1])
-            elif cmd[0] == 'top':
-                limit = int(cmd[1]) if len(cmd) > 1 else 10
+            elif cmd[0] == 'top' and len(cmd) <= 2:
+                limit = nonnegative_int(cmd[1]) if len(cmd) > 1 else 10
                 show_top_dependencies(data, limit)
-            elif cmd[0] == 'path' and len(cmd) > 2:
+            elif cmd[0] == 'path' and len(cmd) == 3:
                 show_dependency_path(data, cmd[1], cmd[2])
             else:
                 print("Invalid command. Type 'quit' to exit.")
@@ -181,11 +262,15 @@ def nonnegative_int(value: str) -> int:
 def main():
     parser = argparse.ArgumentParser(description='Explore ArkLib dependencies')
     parser.add_argument('json_file', help='JSON dependency file')
-    parser.add_argument('--info', help='Show info for specific module')
-    parser.add_argument('--category', help='Show summary for specific category')
-    parser.add_argument('--top', type=nonnegative_int, help='Show top N modules by dependencies')
-    parser.add_argument('--path', nargs=2, help='Show dependency path between two modules')
-    parser.add_argument('--interactive', '-i', action='store_true', help='Run interactive mode')
+    # The dispatch below runs exactly one mode; without mutual exclusion a
+    # second mode flag was silently dropped and the run exited 0, even when
+    # the dropped mode named a module or category that does not exist.
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--info', help='Show info for specific module')
+    modes.add_argument('--category', help='Show summary for specific category')
+    modes.add_argument('--top', type=nonnegative_int, help='Show top N modules by dependencies')
+    modes.add_argument('--path', nargs=2, help='Show dependency path between two modules')
+    modes.add_argument('--interactive', '-i', action='store_true', help='Run interactive mode')
 
     args = parser.parse_args()
 
@@ -193,9 +278,11 @@ def main():
         data = load_dependencies(args.json_file)
         print(f"Loaded {len(data['nodes'])} nodes and {len(data['edges'])} edges")
 
-        if args.info:
+        # `is not None`, not truthiness: an empty --info/--category fell
+        # through to the usage hint and exited 0 with no lookup done.
+        if args.info is not None:
             return 0 if show_module_info(data, args.info) else 1
-        elif args.category:
+        elif args.category is not None:
             return 0 if show_category_summary(data, args.category) else 1
         elif args.top is not None:
             show_top_dependencies(data, args.top)
@@ -209,8 +296,11 @@ def main():
     except FileNotFoundError:
         print(f"Error: File '{args.json_file}' not found.")
         return 1
-    except json.JSONDecodeError:
+    except (json.JSONDecodeError, UnicodeDecodeError):
         print(f"Error: Invalid JSON file '{args.json_file}'.")
+        return 1
+    except (OSError, ValueError) as error:
+        print(f"Error: {error}")
         return 1
     return 0
 

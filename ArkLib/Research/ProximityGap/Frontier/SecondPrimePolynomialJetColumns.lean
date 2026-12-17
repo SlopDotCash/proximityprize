@@ -28,7 +28,7 @@ theorem multiplyJet_apply (f : K[X][X]) (n μ : ℕ) (v : Jet n → K) (y : Jet 
     multiplyJet f n μ v y = ∑ x : Jet n, v x * entry f x.val y.val := by
   classical
   change ((f * ∑ x : Jet n, v x • monomial x.val.1 (monomial x.val.2 1)).coeff _).coeff _ = _
-  simp only [Finset.mul_sum, mul_smul_comm, finsetSum_coeff, coeff_smul, shift_coeff, smul_eq_mul]
+  simp only [Finset.mul_sum, mul_smul_comm, finsetSum_coeff, AddMonoidAlgebra.coeff_smul_apply, shift_coeff, smul_eq_mul]
 
 /-- Scalar localization, retaining both axes of the joint jet. -/
 noncomputable def generic (p : K[X][X][X]) : (RatFunc K)[X][X] :=

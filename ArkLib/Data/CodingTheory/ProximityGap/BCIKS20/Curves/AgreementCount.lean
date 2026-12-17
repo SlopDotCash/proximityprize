@@ -56,7 +56,7 @@ private noncomputable def colPoly {k : ℕ} (u : Fin (k + 1) → ι → F) (i : 
 
 private lemma colPoly_eval {k : ℕ} (u : Fin (k + 1) → ι → F) (i : ι) (z : F) :
     (colPoly u i).eval z = ∑ t : Fin (k + 1), z ^ (t : ℕ) * u t i := by
-  rw [colPoly, Polynomial.eval_finset_sum]
+  rw [colPoly, Polynomial.eval_finsetSum]
   refine Finset.sum_congr rfl (fun t _ => ?_)
   rw [Polynomial.eval_monomial]; ring
 

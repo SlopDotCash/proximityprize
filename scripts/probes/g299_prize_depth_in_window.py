@@ -13,6 +13,12 @@ Production parameters (from the repo, CumulantOrderThreshold.lean / BadPrimeNorm
 Window (G296): W(n) = Icc 2 (n-1) = { r : 2 <= r <= n-1 }.
 Reflection (G295/G296): sigma(n, r) = n + 1 - r.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 import sys
 
 def fail(msg):

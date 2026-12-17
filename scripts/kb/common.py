@@ -19,6 +19,116 @@ DEFAULT_LEAN_ROOT = REPO_ROOT / "ArkLib"
 DEFAULT_LEAN_ROOTS = [DEFAULT_LEAN_ROOT]
 
 
+def _matching_brace(value: str, open_index: int) -> int:
+    """Index of the unescaped ``}`` matching the ``{`` at ``open_index``.
+
+    Returns -1 when the braces never balance.
+    """
+    depth = 0
+    for index in range(open_index, len(value)):
+        if _is_escaped(value, index):
+            continue
+        if value[index] == "{":
+            depth += 1
+        elif value[index] == "}":
+            depth -= 1
+            if depth == 0:
+                return index
+    return -1
+
+
+def _unwrap_latex_url(value: str) -> str:
+    """Strip LaTeX/BibTeX wrappers from a url or doi field value.
+
+    Exports spell the field ``\\url{https://...}``,
+    ``\\href{https://...}{text}``, or protect it with an extra brace
+    layer (``{{https://...}}``, preserved by the bib parser as a
+    leading ``{``); the wrapper is markup, not part of the reference.
+    Only a wrapper spanning the whole value is stripped: a trailing
+    braced group after ``\\url{...}`` / ``\\href{...}{...}`` is not
+    part of the wrapper, and folding it into the reference (the old
+    greedy ``\\url`` match emitted ``https://...} {mirror``) invents
+    a URL that resolves nowhere, where the same field with unbraced
+    trailing text was already left literal.
+    """
+    value = value.strip()
+    while True:
+        # Brace-balanced scan: the URL itself may carry a braced
+        # segment (https://example.com/a{b}), which a [^{}]+
+        # pattern refused, emitting the whole \href literally.
+        href = re.match(r"\\href\s*\{", value)
+        if href:
+            close = _matching_brace(value, href.end() - 1)
+            if close != -1:
+                rest = value[close + 1:].lstrip()
+                if rest.startswith("{"):
+                    text_close = _matching_brace(
+                        value, len(value) - len(rest))
+                    if text_close == len(value) - 1:
+                        value = value[href.end():close].strip()
+                        continue
+            return value
+        url = re.match(r"\\url\s*\{", value)
+        if url:
+            close = _matching_brace(value, url.end() - 1)
+            if close == len(value) - 1:
+                value = value[url.end():close].strip()
+                continue
+            return value
+        if value.startswith("{") and _matching_brace(value, 0) == len(value) - 1:
+            value = value[1:-1].strip()
+            continue
+        return value
+
+
+def resolve_bib_key(key: str, entries: dict) -> str | None:
+    """Prefer an exact key, then a single match under BibTeX ASCII case folding."""
+    if key in entries:
+        return key
+    folded = key.translate(_ASCII_LOWER)
+    matches = [name for name in entries if name.translate(_ASCII_LOWER) == folded]
+    if len(matches) > 1:
+        raise SystemExit(f"Ambiguous BibTeX key {key!r}: {', '.join(sorted(matches))}")
+    return matches[0] if matches else None
+
+
+def canonical_url(entry: dict[str, object]) -> str:
+    """Use the unwrapped URL or, when absent, the DOI resolver for the entry."""
+    # Only a string field names a reference: a null/number/list url or
+    # doi in a malformed references payload otherwise stringified into
+    # a published link (`None`, `https://doi.org/True`) instead of
+    # falling through to the other field or to no reference at all.
+    raw_url = entry.get("url", "")
+    url = _unwrap_latex_url(raw_url) if isinstance(raw_url, str) else ""
+    doi_prefix = re.match(
+        r"(?:(?:urn:)?doi:\s*|(?:https?://)?(?:www\.|dx\.)?doi\.org/)+",
+        url,
+        flags=re.IGNORECASE,
+    )
+    if doi_prefix:
+        doi_rest = url[doi_prefix.end():]
+        if doi_rest:
+            return f"https://doi.org/{doi_rest}"
+        url = ""
+    if url:
+        if re.match(r"www\.", url, flags=re.IGNORECASE):
+            return f"https://{url}"
+        return url
+    raw_doi = entry.get("doi", "")
+    doi = _unwrap_latex_url(raw_doi) if isinstance(raw_doi, str) else ""
+    while True:
+        stripped = re.sub(
+            r"^(?:https?://)?(?:www\.|dx\.)?doi\.org/|^(?:urn:)?doi:\s*",
+            "",
+            doi,
+            flags=re.IGNORECASE,
+        )
+        if stripped == doi:
+            break
+        doi = stripped
+    return f"https://doi.org/{doi}" if doi else ""
+
+
 @dataclass(frozen=True)
 class BibEntry:
     """Structured view of one BibTeX entry."""
@@ -45,6 +155,11 @@ class BibEntry:
         return result
 
 
+_ASCII_LOWER = str.maketrans(
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz"
+)
+
+
 def split_authors(authors_text: str) -> list[str]:
     """Split a BibTeX author list on top-level ``and`` separators only.
 
@@ -66,17 +181,50 @@ def split_authors(authors_text: str) -> list[str]:
             depth += 1
         elif char == "}" and depth:
             depth -= 1
-        elif depth == 0 and authors_text.startswith(" and ", i):
-            authors.append(authors_text[start:i].strip())
-            i += len(" and ")
-            start = i
-            continue
+        elif depth == 0 and char in " \t\r\n\f\v":
+            # The BibTeX separator is whitespace + "and" + whitespace,
+            # and any ASCII whitespace counts: a wrapped author list
+            # ("Smith, John\nand Doe, Jane", tab- or CRLF-separated)
+            # is two authors, not one author whose name contains the
+            # separator. Only ASCII whitespace is BibTeX layout (see
+            # normalize_space), so a non-breaking space stays content.
+            separator = re.match(r"[ \t\r\n\f\v]+(?i:and)[ \t\r\n\f\v]+",
+                                 authors_text[i:])
+            if separator:
+                authors.append(authors_text[start:i].strip())
+                i += separator.end()
+                start = i
+                continue
         i += 1
     authors.append(authors_text[start:].strip())
+    # Some exporters brace the trailing et-al marker. A standalone
+    # braced name, or one followed by another author, stays literal.
+    if len(authors) > 1:
+        last = authors[-1]
+        if (last.startswith("{") and last.endswith("}")
+                and last[1:-1].strip().casefold() == "others"):
+            authors.pop()
     # BibTeX's `and others` is an et-al marker, not an author named
     # "others" (the committed bibliography uses it for Guruswami et al.,
     # which references.json listed with a fictitious second author).
-    return [author for author in authors if author and author != "others"]
+    return [author for author in authors
+            if author and author.casefold() != "others"]
+
+
+def _is_escaped(text: str, index: int) -> bool:
+    """True when the character at ``index`` is backslash-escaped.
+
+    Parity matters: in ``title={a \\}`` the doubled backslash is itself
+    escaped, so the ``}`` closes the value; checking only the previous
+    character treated that brace as escaped and swallowed the entry.
+    """
+
+    backslashes = 0
+    i = index - 1
+    while i >= 0 and text[i] == "\\":
+        backslashes += 1
+        i -= 1
+    return backslashes % 2 == 1
 
 
 def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
@@ -119,6 +267,12 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
         # @article(key, ...). Requiring "{" silently dropped such entries.
         if i >= len(text) or text[i] not in "{(":
             continue
+        if not entry_type or not entry_type[0].isalpha():
+            # `@{k, ...}` / `@123{k, ...}` is not a BibTeX entry; it was
+            # catalogued with entry_type "" / "123" and exported as such.
+            raise ValueError(
+                f"BibTeX entry type missing or invalid: @{entry_type}{{...}}"
+            )
         closer = "}" if text[i] == "{" else ")"
         i += 1
         if entry_type in {"comment", "preamble", "string"}:
@@ -133,19 +287,48 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
             body_start = i
             depth = 0
             closed = False
+            # Scan the directive body the way the entry scan below scans
+            # an entry body: an escaped brace is literal text, and a
+            # brace inside a quoted value (depth 0) is content, not
+            # structure. Counting braces blindly ended @string at the
+            # "}" of "a}b" (cataloguing the macro truncated) and never
+            # closed @string{foo = {a \{ b}}, whose \{ it counted as
+            # an opener. @comment text is not a value, so its quotes
+            # stay literal; only its escaped braces are honoured.
+            in_quote = False
+            quote_depth = 0
             while i < len(text):
-                if text[i] == "{":
-                    depth += 1
-                elif text[i] == "}":
-                    if closer == "}" and depth == 0:
+                char = text[i]
+                if in_quote:
+                    if _is_escaped(text, i):
+                        pass
+                    elif char == "{":
+                        quote_depth += 1
+                    elif char == "}" and quote_depth:
+                        quote_depth -= 1
+                    elif char == '"' and not quote_depth:
+                        in_quote = False
+                elif (
+                    entry_type != "comment"
+                    and char == '"'
+                    and not _is_escaped(text, i)
+                    and depth == 0
+                ):
+                    in_quote = True
+                    quote_depth = 0
+                elif not _is_escaped(text, i):
+                    if char == "{":
+                        depth += 1
+                    elif char == "}":
+                        if closer == "}" and depth == 0:
+                            i += 1
+                            closed = True
+                            break
+                        depth = max(0, depth - 1)
+                    elif char == closer and depth == 0:
                         i += 1
                         closed = True
                         break
-                    depth = max(0, depth - 1)
-                elif text[i] == closer and depth == 0:
-                    i += 1
-                    closed = True
-                    break
                 i += 1
             if not closed:
                 # A truncated directive would otherwise swallow every
@@ -166,6 +349,12 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
         key = text[key_start:i].strip()
         if i >= len(text):
             raise ValueError(f"Unterminated BibTeX entry: {key or '<missing key>'}")
+        if any(char in '{}()#%~\"' + "'" + '=' for char in key):
+            # BibTeX keys cannot contain braces/parens or the other
+            # structural characters. `ke{y}` otherwise ends the entry
+            # at the inner `}`, cataloguing a fieldless entry under a
+            # bogus key and silently dropping every real field.
+            raise ValueError(f"BibTeX key contains a structural character: {key!r}")
         if any(char.isspace() for char in key):
             # BibTeX keys cannot contain whitespace; cataloguing one
             # creates an entry no citation can ever name (the citation
@@ -192,7 +381,7 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
                 # Braces protect quote characters inside a quoted value
                 # ("The {"}quoted{"} word"); only an unbraced, unescaped
                 # quote ends it. Escaped braces are literal text.
-                if prev == "\\":
+                if _is_escaped(text, i):
                     pass
                 elif char == "{":
                     quote_depth += 1
@@ -206,12 +395,12 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
                 # scanning on would swallow it into this entry's body.
                 raise ValueError(
                     f"Unterminated BibTeX entry: {key or '<missing key>'}")
-            elif char == '"' and prev != "\\" and brace_depth == 0:
+            elif char == '"' and not _is_escaped(text, i) and brace_depth == 0:
                 # Only a top-level quote opens a quoted value; quotes inside
                 # a braced value are literal text.
                 in_quote = True
                 quote_depth = 0
-            elif prev != "\\":
+            elif not _is_escaped(text, i):
                 # An escaped brace (\{ or \}) is literal text, not structure.
                 if char == "{":
                     brace_depth += 1
@@ -235,13 +424,21 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
             raise ValueError(f"BibTeX entry with empty key: @{entry_type}{{, ...}}")
         entries.append(BibEntry(key=key, entry_type=entry_type, fields=fields))
     # Callers key entries by BibTeX key, so a duplicate would silently keep
-    # only the last. Report every duplicated key at once.
-    seen_keys: set[str] = set()
+    # only the last. Report every duplicated key at once. BibTeX matches
+    # citation keys case-insensitively and reports a repeated entry for
+    # keys differing only by case (Smith2020/smith2020), keeping only one,
+    # so the comparison folds ASCII case too.
+    seen_keys: dict[str, str] = {}
     duplicates: list[str] = []
     for entry in entries:
-        if entry.key in seen_keys and entry.key not in duplicates:
-            duplicates.append(entry.key)
-        seen_keys.add(entry.key)
+        folded = entry.key.translate(_ASCII_LOWER)
+        first = seen_keys.get(folded)
+        if first is not None:
+            label = entry.key if first == entry.key else f"{first} / {entry.key}"
+            if label not in duplicates:
+                duplicates.append(label)
+        else:
+            seen_keys[folded] = entry.key
     if duplicates:
         raise ValueError(f"Duplicate BibTeX key(s): {', '.join(duplicates)}")
     return entries
@@ -252,18 +449,45 @@ def parse_bib_fields(body: str, macros: dict[str, str] | None = None) -> dict[st
 
     fields: dict[str, str] = {}
     i = 0
+    expect_field = True
     while i < len(body):
-        while i < len(body) and (body[i].isspace() or body[i] == ","):
+        while i < len(body) and body[i].isspace():
             i += 1
         if i >= len(body):
             break
+        if body[i] == ",":
+            # A leading or doubled comma is a syntax error in BibTeX;
+            # skipping commas wherever they appeared catalogued it
+            # silently. A trailing comma (expect_field at the end of
+            # the body) stays valid.
+            if expect_field:
+                raise ValueError(
+                    "BibTeX field list contains a stray comma")
+            expect_field = True
+            i += 1
+            continue
+        if not expect_field:
+            raise ValueError(
+                "BibTeX fields must be comma-separated: "
+                f"{body[i:i + 20]!r}")
+        expect_field = False
 
         name_start = i
         while i < len(body) and (body[i].isalnum() or body[i] in "_-"):
             i += 1
         name = body[name_start:i].strip().lower()
         if not name:
-            break
+            # A character that cannot start a field name (`;`, `!`, ...)
+            # is junk in the field list. Stopping here returned the
+            # fields parsed so far and silently dropped every following
+            # one, cataloguing the entry incomplete.
+            raise ValueError(
+                f"BibTeX field list contains junk: {body[i:i + 20]!r}")
+        if not name[0].isalpha():
+            # A field name is a name (title, year, ...); `123 = {x}` is
+            # not a field BibTeX would read, so cataloguing it as one
+            # exports a field no consumer can use.
+            raise ValueError(f"Invalid BibTeX field name: {name!r}")
 
         while i < len(body) and body[i].isspace():
             i += 1
@@ -303,11 +527,14 @@ def parse_bib_value(
     """
     parts: list[str] = []
     i = start
+    after_hash = False
     while True:
         while i < len(text) and text[i].isspace():
             i += 1
         if i >= len(text):
-            if not parts:
+            if not parts or after_hash:
+                # `title = {C} #` at the end of the entry is a dangling
+                # concatenation, not the value "C".
                 raise ValueError("BibTeX field with no value")
             break
         char = text[i]
@@ -320,6 +547,13 @@ def parse_bib_value(
             while i < len(text) and text[i] not in ",\n#":
                 i += 1
             part = text[part_start:i].strip()
+            if part and (any(char.isspace() for char in part) or part[0] in '={}"'):
+                # A bare BibTeX value is one token (a number or a @string
+                # macro name). `title = hello world` or `title == {A}`
+                # is a syntax error there; cataloguing the whole run as
+                # a literal title silently exports a value no BibTeX
+                # reader would produce.
+                raise ValueError(f"BibTeX bare value is not a single token: {part!r}")
             if not part:
                 # `title = ,` is not an empty title (that is `title = {}`);
                 # it is a syntax error BibTeX rejects.
@@ -338,10 +572,12 @@ def parse_bib_value(
                 # is an error there, not a literal venue name.
                 raise ValueError(f"Undefined BibTeX @string macro: {part}")
         parts.append(part)
+        after_hash = False
         while i < len(text) and text[i].isspace():
             i += 1
         if i < len(text) and text[i] == "#":
             i += 1
+            after_hash = True
             continue
         break
     return "".join(parts), i
@@ -355,7 +591,7 @@ def parse_braced_value(text: str, start: int) -> tuple[str, int]:
     chunk_start = start + 1
     while i < len(text):
         char = text[i]
-        if i > start and text[i - 1] == "\\":
+        if i > start and _is_escaped(text, i):
             i += 1
             continue
         if char == "{":
@@ -376,7 +612,7 @@ def parse_quoted_value(text: str, start: int) -> tuple[str, int]:
     depth = 0
     while i < len(text):
         char = text[i]
-        if text[i - 1] == "\\":
+        if _is_escaped(text, i):
             pass
         elif char == "{":
             depth += 1
@@ -389,9 +625,14 @@ def parse_quoted_value(text: str, start: int) -> tuple[str, int]:
 
 
 def normalize_space(text: str) -> str:
-    """Collapse internal whitespace without altering non-whitespace characters."""
+    r"""Collapse BibTeX whitespace without altering other characters.
 
-    return re.sub(r"\s+", " ", text).strip()
+    Only ASCII whitespace is BibTeX layout: a non-breaking space
+    (U+00A0) or other Unicode space in a title is content, and
+    Python's Unicode-aware ``\s`` collapsed it to a plain space.
+    """
+
+    return re.sub(r"[ \t\r\n\f\v]+", " ", text).strip(" \t\r\n\f\v")
 
 
 def ensure_parent_dir(path: Path) -> None:

@@ -46,9 +46,9 @@ instance [Oₘ : ∀ i, OracleInterface (pSpec.Message i)] :
     ∀ i, OracleInterface ((pSpec.addSalt Salt).Message i) :=
   fun i => {
     Query := (Oₘ i).Query
-    toOC.spec := (Oₘ i).Response
-    toOC.impl q := by
-      refine ReaderT.mk fun msg => ((Oₘ i).toOC.impl q).run ?_
+    spec := (Oₘ i).spec
+    answer msg q := by
+      refine (Oₘ i).answer ?_ q
       simp only [Message, addSalt, addSalt_dir, Subtype.coe_eta] at msg
       split at msg
       · refine msg.1

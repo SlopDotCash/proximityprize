@@ -1,5 +1,11 @@
 """Referee: (32,6,p) census files at p = 257, 353, 449 read as data, every class re-verified as an
 F_p pencil; counts of accidental classes with no antipodal fibre (and none in one parity class)."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: antipodal_counts2.py")
+
 from rt_lib import Cyc, is_pencil_exps, char0_dependent, order_mod
 N = 32
 cy = Cyc(N)

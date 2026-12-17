@@ -89,7 +89,7 @@ theorem lowHalf_powers_linearIndependent {a : ℕ} (ha : 1 ≤ a) {ζ : F}
     exact absurd (lt_of_le_of_lt hle hPdeg) (lt_irrefl _)
   intro j hj
   have hcoeff : P.coeff j = c j := by
-    rw [hP, finset_sum_coeff]
+    rw [hP, finsetSum_coeff]
     simp only [coeff_C_mul, coeff_X_pow]
     rw [Finset.sum_eq_single j]
     · simp

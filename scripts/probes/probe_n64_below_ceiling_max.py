@@ -77,6 +77,12 @@ four rungs is an observed pattern in finite data, not a theorem in ``n``.
 Stdlib only, deterministic, integer arithmetic only.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_n64_below_ceiling_max.py")
+
+
 from itertools import combinations
 
 T_CEIL = 3

@@ -18,6 +18,12 @@ The prime, generator, and exact expected integers are the same as the main probe
   ceiling (x^3, x^2) at t = 3  ->  40
   below-ceiling max over monomial pencils at t = 4  ->  9 at (a,b) = (4,3).
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_k2_interior_ceiling_prize_scale_crosscheck.py")
+
 import itertools
 import sys
 

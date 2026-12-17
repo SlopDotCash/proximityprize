@@ -10,6 +10,12 @@ Cases by the product distance j = delta_P(w) (distance from x*w to RS[k+2]):
   j >= e-2 (no decomposition): |list| <= theta_far + L2bound
   3 <= j <= e-3      : not covered (possible second decomposition; see report).
 where theta_j uses only (e-2)-sets R not containing W.  PC(G\\W) is computed exactly by DP for every W up to symmetry."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: theoremA_uniqueness.py")
+
 from math import comb
 from fractions import Fraction
 from theoremA_constants import PC, theta_far, L2bound

@@ -5,6 +5,12 @@ LIST: minimise A s.t. C0(A) > R0 (slot surplus as h -> infinity, all columns pos
 MCA : minimise A s.t. exists h with slot surplus at height h and squarefree charge <= B
       (ScaledSquarefreeSafety.charge at b = 1, N0 = n).
 """
+
+import sys as _sys
+
+if __name__ == "__main__" and (len(_sys.argv) != 4):
+    _sys.exit("usage: fo_fast.py MODE CMAX MS")
+
 import sys
 import numpy as np
 from fractions import Fraction as Fr

@@ -1,7 +1,13 @@
-import sys
-src = open('/tmp/claude-1000/-home-shaw-Work-proximityprize/9f99de5c-9ef9-41ce-a1ab-8576d47d5ad2/scratchpad/audit/l16/mine/indep_lower.py').read().split('# 2. site-adapted')[0]
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: cmp_rank.py")
+
+import os, sys
+src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'indep_lower.py')).read().split('# 2. site-adapted')[0]
 exec(src)
-sys.path.insert(0,'/tmp/claude-1000/-home-shaw-Work-proximityprize/9f99de5c-9ef9-41ce-a1ab-8576d47d5ad2/scratchpad/audit/l16/probes')
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
 from probe_sixteenth_list_adaptive_quotient import rank
 bad=0
 for r in list(range(0,40))+[2999,3000,3001,6000]:

@@ -24,6 +24,11 @@ This script measures raw vs centered M3 for real subgroups mu_n in F_p, n ~ p^{1
 verifies the exact degenerate-mass formula N3deg(a) = (3n - 3) * 1_{a in H} for even n.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import math
 from collections import Counter
 

@@ -1,3 +1,9 @@
+
+import sys as _sys
+
+if len(_sys.argv) < 3:
+    _sys.exit("usage: closure.py ROOT START [TARGET...]")
+
 import os, re, sys
 root = sys.argv[1]
 start = sys.argv[2]

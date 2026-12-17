@@ -100,7 +100,7 @@ theorem eq_zero_of_pow_dvd_sparse (e : Fin m → ℕ) (c : Fin m → R) (α : R)
     have heval : ((Polynomial.derivative^[(i:ℕ)]) (∑ k, C (c k) * X ^ (e k))).eval α = 0 :=
       Polynomial.dvd_iff_isRoot.mp hd
     rw [Pi.zero_apply, Matrix.mulVec, dotProduct]
-    rw [iterate_derivative_sum, Polynomial.eval_finset_sum] at heval
+    rw [iterate_derivative_sum, Polynomial.eval_finsetSum] at heval
     rw [← heval]
     refine Finset.sum_congr rfl (fun k _ => ?_)
     rw [iterate_derivative_C_mul, iterate_derivative_X_pow_eq_C_mul, hB, Matrix.of_apply,

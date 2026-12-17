@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Certify the joint-occupancy half-rate bounds, including the quartic denominator."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 from collections import Counter
 from dataclasses import dataclass
 from fractions import Fraction as F

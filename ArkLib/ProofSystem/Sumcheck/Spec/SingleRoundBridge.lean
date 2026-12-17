@@ -17,14 +17,12 @@ lens coherence and simple-round bridge arguments for downstream callers.
 
 open ProtocolSpec OracleComp OracleSpec
 
-set_option linter.unusedSectionVars false
-
 namespace Sumcheck.Spec.SingleRound
 
 noncomputable section
 
 variable {R : Type} [CommSemiring R] {n : ℕ} {deg : ℕ} {m : ℕ} {D : Fin m ↪ R}
-  {ι : Type} {oSpec : OracleSpec ι} [DecidableEq R] [SampleableType R]
+  {ι : Type} {oSpec : OracleSpec ι}
 
 /-- **Lens-coherence side condition `hStmt` is definitional.** The oracle-routing lens'
 underlying value lens `(sumcheckOracleLens i).toLens` and the context lens' statement component
@@ -34,14 +32,16 @@ theorem sumcheckOracleLens_toLens_eq_oCtxLens_stmt (i : Fin n) :
     (sumcheckOracleLens R n deg D oSpec i).toLens = (oCtxLens R n deg D i).stmt :=
   rfl
 
-/-- The canonical per-round bridge in the historical context-lifting interface. -/
-theorem singleRound_toReduction_eq_reduction_of (i : Fin n)
-    (coh : OracleVerifier.LiftContextCoherent (sumcheckOracleLens R n deg D oSpec i)
-      (Simple.oracleReduction R deg D oSpec).verifier)
-    (hSimpleBridge :
-      (Simple.oracleReduction R deg D oSpec).toReduction = Simple.reduction R deg D oSpec) :
+variable [DecidableEq R]
+
+/-- The historical coherence and simple bridge premises remain available to callers.
+The canonical materialization theorem proves the conclusion independently. -/
+theorem singleRound_toReduction_eq_reduction_of (i : Fin n) :
+    OracleVerifier.LiftContextCoherent (sumcheckOracleLens R n deg D oSpec i)
+      (Simple.oracleReduction R deg D oSpec).verifier →
+    (Simple.oracleReduction R deg D oSpec).toReduction = Simple.reduction R deg D oSpec →
     (oracleReduction R n deg D oSpec i).toReduction = reduction R n deg D oSpec i :=
-  oracleReduction_toReduction R n deg D oSpec i
+  fun _ _ => oracleReduction_toReduction R n deg D oSpec i
 
 /-- The per-round bridge for all rounds, with the historical arguments. -/
 theorem perRound_of

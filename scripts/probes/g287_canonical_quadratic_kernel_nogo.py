@@ -9,6 +9,12 @@ and quadratic (11-cell) feature spaces.  Floating LP is discovery/diagnostic onl
 reported obstructions are exact integer identities.
 """
 from __future__ import annotations
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 import importlib.util
 import math
 from itertools import combinations_with_replacement

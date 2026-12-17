@@ -24,6 +24,7 @@ noncomputable section
 
 def weight (P : Finset ℕ) : ℝ := ∑ p ∈ P, Real.log (p : ℝ)
 
+set_option maxRecDepth 4096 in
 /-- The sixth-moment norm budget divided by the minimum cost of an exceptional prime. -/
 theorem bad_weight {B : Finset ℕ}
     (h : (45*(2^30:ℝ)^2 - 40*2^30)*weight B ≤ (2^30:ℝ)^6/2 * log 6) :
@@ -81,10 +82,12 @@ theorem lee_endpoint_error {x err : ℝ} (lo : (2:ℝ)^158 ≤ x) (hi : x ≤ 2^
     _ ≤ 15 * 2^80 * 111 := by gcongr
     _ < _ := by norm_num
 
+set_option maxRecDepth 4096 in
 /-- Lee's theta main term on a window, after two endpoint errors. -/
 theorem window_weight {a b t₁ t₂ : ℝ} (h₁ : t₁ - a/2^29 < 2^91)
     (h₂ : b/2^29 - t₂ < 2^91) : (b-a)/2^29-2^92 < t₂-t₁ := by linarith
 
+set_option maxRecDepth 4096 in
 /-- Over the full dyadic prime band fewer than one in 25,000 primes can fail. -/
 theorem band_failure_fraction {P B : Finset ℕ} (hsub : B ⊆ P)
     (hp : ∀ p ∈ P, 2^158 ≤ p ∧ p ≤ 2^159)
@@ -103,6 +106,7 @@ private theorem count_from_mass {P B : Finset ℕ} (hsub : B ⊆ P)
   have ub := (weight_bounds (P := P \ B) (fun p h => hp p (Finset.mem_sdiff.mp h).1)).2
   exact_mod_cast (show (M:ℝ) < ((P \ B).card:ℝ) by linarith)
 
+set_option maxRecDepth 4096 in
 /-- More than two to the 122 passing primes in the full band. -/
 theorem band_passing_count {P B : Finset ℕ} (hsub : B ⊆ P)
     (hp : ∀ p ∈ P, 2^158 ≤ p ∧ p ≤ 2^159)
@@ -112,6 +116,7 @@ theorem band_passing_count {P B : Finset ℕ} (hsub : B ⊆ P)
   push_cast
   linarith
 
+set_option maxRecDepth 4096 in
 /-- Every subinterval of width two to the 144th has more than two to the 106th
 passing primes under the same global exceptional-mass bound. -/
 theorem narrow_passing_count {P B : Finset ℕ} (hsub : B ⊆ P)

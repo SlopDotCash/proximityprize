@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Alexander Hicks, Aleph
+Authors: Alexander Hicks
 -/
 module
 
@@ -19,6 +19,8 @@ interpolation, and initial incidence estimates consumed by `CapacityBounds.Power
 ## References
 
 - [BCGM25] Bafna, Choudhary, Guruswami, and Mardia. Theorem 8.2 and Definition 8.1.
+
+Parts of this file were produced with Aleph (Logical Intelligence).
 -/
 
 @[expose] public section
@@ -101,7 +103,7 @@ def powers_bad_seed_embedding
 open scoped BigOperators in
 noncomputable def powers_bad_witness_of_is_mca
     {ι : Type} [Fintype ι]
-    {F : Type} [Field F] [Fintype F]
+    {F : Type} [Field F]
     {A : Type} [AddCommMonoid A] [Module F A]
     (C : ModuleCode ι F A) (k : ℕ)
     (U : Fin (k + 1) → ι → A) (x : F) (δ : ℝ)
@@ -125,7 +127,7 @@ noncomputable def powers_bad_witness_of_is_mca
 open scoped BigOperators in
 noncomputable def powers_bad_witness_of_bad_seed_subtype
     {ι : Type} [Fintype ι]
-    {F : Type} [Field F] [Fintype F]
+    {F : Type} [Field F]
     {A : Type} [AddCommMonoid A] [Module F A]
     (C : ModuleCode ι F A) (k : ℕ) (U : Fin (k + 1) → ι → A)
     (δ : ℝ) (B : Finset F)
@@ -278,7 +280,7 @@ theorem powers_alpha_pow_relation
         powers_radius_base (δmin : ℝ) (η : ℝ) := by
     rw [one_div]
     convert Real.rpow_inv_natCast_pow (n := k + 2) hr (by omega) using 1
-    all_goals norm_num
+    norm_num
   have hδmul : (δmin : ℝ) * (Fintype.card ι : ℝ) =
       (Code.minDist (C : Set (ι → A)) : ℝ) := by
     calc

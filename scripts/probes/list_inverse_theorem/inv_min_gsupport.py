@@ -3,6 +3,12 @@
 Phi in span(ev_0^{(<a)}, ev_inf^{(<c)}, ev_y (y in E)), E subset mu_n  (ev_0^{(i)} = i-th coefficient,
 ev_inf^{(i)} = coefficient of X^{N-1-i}).  A centre is (1,E)-rational with type (a,c) iff it has such a
 representation.  Exhaustive over all (a, c, E) with l <= lmax.  Usage: file.jsonl n k r lmax"""
+
+import sys as _sys
+
+if len(_sys.argv) < 6 or (__name__ == "__main__" and len(_sys.argv) > 6):
+    _sys.exit("usage: inv_min_gsupport.py FN N K R LMAX")
+
 import sys, json
 from itertools import combinations
 from inv_census_lib import Census

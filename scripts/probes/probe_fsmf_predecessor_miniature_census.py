@@ -49,6 +49,7 @@ Deterministic; numpy required; runtime ~ a few minutes.
 
 from __future__ import annotations
 
+import argparse
 import itertools
 import json
 import random
@@ -675,4 +676,5 @@ def main():
 
 
 if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
     main()

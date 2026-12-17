@@ -51,7 +51,7 @@ private def sumPoly {R : Type*} [Semiring R] {w : ℕ} (f : Fin w → R) : R[X] 
 private theorem hcoeff {R : Type*} [Semiring R] {w : ℕ} (f : Fin w → R) (i : Fin w) :
     (sumPoly f).coeff i.val = f i := by
   classical
-  simp [sumPoly,finsetSum_coeff,coeff_monomial,Fin.val_inj]
+  simp [sumPoly,Finsupp.single_apply,Fin.val_inj]
 
 private theorem read_coefficient (c : Monomials s v d t → F) (m : Monomials s v d t) :
     (((surface c).coeff m.1.val).coeff m.2.1.val).coeff m.2.2.val = c m := by

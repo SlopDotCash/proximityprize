@@ -231,7 +231,7 @@ theorem weighted_triple_budget [DecidableEq I]
         s*Q.card*b^2*(D0-b) + D0*(3*Q.card^3+s^2*Q.card^2) := by
     intro m
     induction m using Nat.strong_induction_on with
-    | h m ih =>
+    | ind m ih =>
       intro Q hQm hQS
       have hcapQ : ∀ U D, (Q.filter (OnLine gamma w U D)).card ≤ b := by
         intro U D

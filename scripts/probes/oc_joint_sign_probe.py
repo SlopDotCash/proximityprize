@@ -25,6 +25,12 @@ If it is violated with a clean arithmetic predictor, that predictor is the
 new joint invariant. Either outcome is theorem-level information.
 """
 from __future__ import annotations
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: oc_joint_sign_probe.py")
+
 import math, numpy as np
 
 def factor(n):

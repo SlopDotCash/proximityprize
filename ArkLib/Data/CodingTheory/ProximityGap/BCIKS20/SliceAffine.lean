@@ -75,7 +75,7 @@ theorem affinePencil_natDegree_lt (x₀ : F) (c : ℕ → F) {n : ℕ} (hn : 0 <
 = ∑_{t<n} c t·(ω−x₀)^t`. -/
 theorem affinePencil_eval (x₀ : F) (c : ℕ → F) (n : ℕ) (ω : F) :
     (affinePencil x₀ c n).eval ω = ∑ t ∈ Finset.range n, c t * (ω - x₀) ^ t := by
-  rw [affinePencil, Polynomial.eval_finset_sum]
+  rw [affinePencil, Polynomial.eval_finsetSum]
   refine Finset.sum_congr rfl fun t _ => ?_
   rw [Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_C, Polynomial.eval_sub,
     Polynomial.eval_X, Polynomial.eval_C]
@@ -114,7 +114,7 @@ theorem slice_eq_affinePencil_of_heavy
       rw [hT, Polynomial.taylor_eval, ← Polynomial.C_add]
       congr 2
       ring
-    rw [← h1, heval, Polynomial.eval_finset_sum]
+    rw [← h1, heval, Polynomial.eval_finsetSum]
     refine Finset.sum_congr rfl fun t _ => ?_
     rw [Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_C]
   -- substitute the affine coefficient streams

@@ -31,6 +31,11 @@ exhibits the exact lossy step mcaEvent_filter_subset_lineBadScalars.
 Exit 0 iff all assertions hold.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_w9_lowprofile_pencil_saturation.py")
+
 import itertools
 import sys
 

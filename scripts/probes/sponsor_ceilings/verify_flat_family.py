@@ -11,6 +11,11 @@ for every node of multiplicity 1.  The member also contains 192.  Checks, on ran
       chosen exponents j >= 128 and the d-vector lists, for each sibling block pair (c, 32-c),
       the two internal differences x_C1 - x_C2 and the root difference x_P - x_P'.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import random
 p = 12289
 # primitive 512th root of unity

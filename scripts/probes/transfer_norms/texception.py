@@ -1,4 +1,10 @@
 """The two accidental n=32, d=6, p=97 pencils with T != {+-1}: structure of kE."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: texception.py")
+
 from common import *
 from invariants import invariants, pencil_coeffs, solve_alpha
 n, p = 32, 97

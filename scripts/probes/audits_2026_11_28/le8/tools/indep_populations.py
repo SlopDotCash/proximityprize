@@ -2,6 +2,12 @@
 """Independent recomputation of signed-mode populations and the selected incidence totals
 for the ten-fiber eighth-rate witness (staggered-locator-anchors.md).
 Written from the note's description, not from the repository verifier."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: indep_populations.py")
+
 from functools import lru_cache
 from collections import defaultdict
 import sys

@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Verify the six fully split polynomial differences construction in Z[z]/(z^8+1)."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations
 from math import comb
 

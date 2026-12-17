@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Exact common-occupancy and variance-bin certificates at the second sixteenth rate."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as F
 
 from probe_quarter_coset_lists import require

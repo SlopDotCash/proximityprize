@@ -1,4 +1,10 @@
 """DHCL profile at n = 2^30: active family as a function of B in [0, 2n] (bands)."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: profile.py")
+
 from dhcl import dhcl_lp
 n = 2 ** 30
 def band(c, steps=400):

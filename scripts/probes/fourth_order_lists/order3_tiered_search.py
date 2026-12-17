@@ -102,7 +102,25 @@ def search(den, bkey, mode, mlo, mhi, wlo, whi, verbose=True):
 
 
 if __name__ == "__main__":
+    # Refuse impossible parameters before printing the command line:
+    # an unknown MODE silently ran the tiered bound under the bogus
+    # label, an unsupported rate or budget tracebacked with KeyError,
+    # extra arguments were dropped, and an empty m/W window reported
+    # "0 feasible" for a search that never ran.
+    if len(sys.argv) != 8:
+        sys.exit("usage: order3_tiered_search.py RATE BUDGET MODE MLO MHI WLO WHI")
+    try:
+        den = int(sys.argv[1]); bkey = sys.argv[2]; mode = sys.argv[3]
+        mlo, mhi, wlo, whi = map(int, sys.argv[4:8])
+    except ValueError:
+        sys.exit(f"RATE and the windows must be integers, got {sys.argv[1:]!r}")
+    if den not in (2, 4, 8, 16):
+        sys.exit(f"RATE must be one of 2, 4, 8, 16, got {den}")
+    if bkey not in BUDGETS:
+        sys.exit(f"BUDGET must be one of {sorted(BUDGETS)}, got {bkey!r}")
+    if mode not in ("tiered", "common"):
+        sys.exit(f"MODE must be 'tiered' or 'common', got {mode!r}")
+    if mlo < 1 or mlo > mhi or wlo < 0 or wlo > whi:
+        sys.exit(f"need 1 <= MLO <= MHI and 0 <= WLO <= WHI, got m=[{mlo},{mhi}] W=[{wlo},{whi}]")
     print("command: python3 " + " ".join([__import__("os").path.basename(sys.argv[0])] + sys.argv[1:]))
-    den = int(sys.argv[1]); bkey = sys.argv[2]; mode = sys.argv[3]
-    mlo, mhi, wlo, whi = map(int, sys.argv[4:8])
     search(den, bkey, mode, mlo, mhi, wlo, whi)

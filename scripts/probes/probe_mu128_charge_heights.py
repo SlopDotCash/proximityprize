@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Check that the two-error heavy charge comparisons on mu_128 lift for p>=2^115."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_mu128_charge_heights.py")
+
+
 from bisect import bisect_left
 from collections import defaultdict
 from functools import cache

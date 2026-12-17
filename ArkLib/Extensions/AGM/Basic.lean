@@ -2,19 +2,50 @@
 Copyright (c) 2025-2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import ArkLib.AGM.Basic
+import ArkLib.Extensions.Data.GroupTheory.PrimeOrder
+import VCVio.CryptoFoundations.GroupModel.Typed
 import ArkLib.Compatibility.AGM
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.List.OfFn
 
 /-!
-# Canonical finite-basis representation facts and the exact-length list bridge
+# Multiplicative finite-basis representations and the VCVio bridge
 
-The representation type is supplied by ArkLib.AGM.Basic. Broader historical list/truncation
+The finite-basis product presentation and its modular exponent lemma come from
+Quang Dao, ArkLib 31ff7ddf, AGM/Basic.lean. The bridge below interprets each product
+as a VCVio algebraic point. Broader historical list/truncation
 results and the completed handle interpreter live in ProximityPrize.Compatibility.AGM.
 -/
 
 open scoped BigOperators
+
+open scoped PrimeOrderWith
+
+namespace AGM
+
+/-- A representation has exactly one scalar per basis index in a group of prime order `p`.
+The order hypothesis makes natural lifts of `ZMod p` scalars respect modular arithmetic;
+it also supplies commutativity, so the finite product does not depend on an enumeration. -/
+@[ext]
+structure GroupRepresentation {G : Type*} [Group G] {p : ℕ} [Fact (Nat.Prime p)]
+    [PrimeOrderWith G p] {ι : Type*} [Fintype ι] (basis : ι → G) (target : G) where
+  exponents : ι → ZMod p
+  hEq : (∏ i, basis i ^ (exponents i).val) = target
+
+namespace GroupRepresentation
+
+variable {G : Type*} [Group G] {p : ℕ} [Fact (Nat.Prime p)] [PrimeOrderWith G p]
+
+/-- Every group element, including the identity, respects addition of modular scalars. -/
+theorem pow_val_add (g : G) (a b : ZMod p) :
+    g ^ (a + b).val = g ^ a.val * g ^ b.val := by
+  have hpow : g ^ ((a.val + b.val) % p) = g ^ (a.val + b.val) := by
+    simpa only [PrimeOrderWith.hCard (G := G)] using pow_mod_natCard g (a.val + b.val)
+  rw [ZMod.val_add, hpow, pow_add]
+
+end GroupRepresentation
+
+end AGM
 
 namespace AGM.GroupRepresentation
 
@@ -80,6 +111,42 @@ def inv (repr : GroupRepresentation basis target) :
 
 end AGM.GroupRepresentation
 
+namespace AGM.GroupRepresentation
+
+section Typed
+
+variable {G : Type} [Group G] {p : ℕ} [Fact (Nat.Prime p)] [PrimeOrderWith G p]
+    {ι : Type} [Fintype ι] {basis : ι → G} {target : G}
+
+/-- Scalar action on a multiplicative group expressed in additive notation. -/
+abbrev powerAction (G : Type) [Group G] (p : ℕ) : SMul (ZMod p) (Additive G) :=
+  ⟨fun a x => Additive.ofMul (x.toMul ^ a.val)⟩
+
+local instance : SMul (ZMod p) (Additive G) := powerAction G p
+
+/-- Interpret a multiplicative certificate as a typed VCVio output, keeping the entire
+coefficient vector. The equality follows from the product equation in additive notation. -/
+def toAlgebraicPoint (r : GroupRepresentation basis target) :
+    GroupModel.AlgebraicPoint (ZMod p) (fun i => Additive.ofMul (basis i)) where
+  point := Additive.ofMul target
+  coeffs := r.exponents
+  eval_eq := congrArg Additive.ofMul r.hEq
+
+/-- Multiplicative presentation of a VCVio output over the power action. -/
+def ofAlgebraicPoint (a : GroupModel.AlgebraicPoint (ZMod p)
+    (fun i => Additive.ofMul (basis i))) :
+    GroupRepresentation basis a.point.toMul where
+  exponents := a.coeffs
+  hEq := congrArg Additive.toMul a.eval_eq
+
+/-- Translating a certificate to VCVio and back preserves the certificate. -/
+theorem of_toAlgebraicPoint (r : GroupRepresentation basis target) :
+    ofAlgebraicPoint (basis := basis) r.toAlgebraicPoint = r := rfl
+
+end Typed
+
+end AGM.GroupRepresentation
+
 namespace ProximityPrize.Compatibility.AGM
 
 /-- Zipping equal-length enumerated functions is pointwise enumeration. -/
@@ -138,5 +205,6 @@ end ProximityPrize.Compatibility.AGM
 #print axioms AGM.GroupRepresentation.map
 #print axioms AGM.GroupRepresentation.mul
 #print axioms AGM.GroupRepresentation.inv
+#print axioms AGM.GroupRepresentation.of_toAlgebraicPoint
 #print axioms ProximityPrize.Compatibility.AGM.ListRepresentation.toCanonical
 #print axioms ProximityPrize.Compatibility.AGM.ListRepresentation.ofCanonical

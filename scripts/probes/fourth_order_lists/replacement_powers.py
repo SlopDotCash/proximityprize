@@ -3,6 +3,12 @@
 Run after cross_order.py and contact_relations.py for the existing budgets.
 See docs/research/proximity-gap/replacement-powers.md for the rank argument.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: replacement_powers.py")
+
 from itertools import product
 from math import comb
 

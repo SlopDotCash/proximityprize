@@ -5,6 +5,12 @@ This checks the interpolation inequalities and the final field-size arithmetic.
 The algebraic argument is in sponsor-mca-interpolation-progress.md.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_sponsor_mca_shortened_jets.py")
+
+
 from fractions import Fraction
 from math import comb
 

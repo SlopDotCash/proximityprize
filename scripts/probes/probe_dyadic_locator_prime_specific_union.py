@@ -1,5 +1,9 @@
 """Check product-conditioned dyadic norm bounds and the named-field locator unions."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from collections import defaultdict
 from itertools import combinations
 

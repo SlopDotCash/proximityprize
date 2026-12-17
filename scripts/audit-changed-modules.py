@@ -20,8 +20,8 @@ of the cache, so later modules see the fresh ones. The shared `.lake` is only re
 
 `--work DIR` gives every run a new subdirectory of DIR. `--keep DIR` uses DIR itself and
 keeps it for the next run, one run at a time. A later run there skips a changed module it
-already compiled from the current source text, compiles again every module that failed,
-and finishes an interrupted run.
+already compiled from the current source text with matching cache inputs, compiles again
+every module that failed, and finishes an interrupted run.
 
 `--axioms` then runs the repository's axiom sweep, `scripts/AxiomSweep.lean`, on the
 covered modules through the same mirror. It fails when a declaration there depends on
@@ -45,7 +45,7 @@ from __future__ import annotations
 import argparse
 import concurrent.futures as futures
 import fcntl
-import glob
+import hashlib
 import importlib.util
 import json
 import os
@@ -61,31 +61,14 @@ import lean_lexer
 
 SCRIPTS = Path(__file__).resolve().parent
 DEFAULT_TREES = ("ArkLib/Research/", "ArkLib/Tests/ProximityPrize/")
-# An `import` line: optional `public`/`meta` modifiers, the `import` keyword,
-# an optional `all`, then the module names on that line (possibly none: the
-# list may continue on the following lines). Mirrors the `_IMPORT_LINE` in
-# scripts/check-research-boundary.py.
-IMPORT = re.compile(
-    r"[ \t]*(?:(?:public|meta)[ \t]+)*import(?:[ \t]+all(?=\s|$))?[ \t]*(.*)$")
-# A continuation line that starts with one of these is the next command, not
-# another module name. `attribute`, `export`, `deriving`, `syntax` and
-# `macro_rules` head commands whose arguments may name a local module
-# (e.g. `attribute [simp] ArkLib.Foo.bar`), and a leading `@[...]` line is
-# an attribute, never a module name; without them the walk swallows those
-# tokens as imports. Same list as scripts/check-research-boundary.py.
-NEXT_COMMAND = re.compile(
-    r"(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|"
-    r"opaque|abbrev|noncomputable|private|protected|instance|example|inductive|"
-    r"structure|class|mutual|variable|universe|prelude|module|set_option|#|"
-    r"attribute|export|deriving|syntax|macro_rules|scoped|local|notation|macro|elab|"
-    r"infixl|infixr|infix|prefix|postfix|initialize)\b)")
-# A line is still part of an import list only when every token on it is a
-# Lean name (a possibly qualified module name); anything else ends the list.
-MODULE_TOKEN = re.compile(lean_lexer.NAME)
 MASK = (1 << 64) - 1
 MURMUR = 0xC6A4A7935BD1E995
 SIDECAR = ".source-hash"
 FAILED = ".audit-failed"
+# Lean 4.36 writes both .ir and .ir.sig. The cache mirror and the stale
+# output cleanup must agree on which files belong to a single module.
+OUTPUT_SUFFIXES = (".olean.private", ".olean.server", ".setup.json", ".olean",
+                   ".ilean", ".trace", ".ir.sig", ".ir", ".c", ".o")
 STANDARD_AXIOMS = frozenset({"propext", "Classical.choice", "Quot.sound"})
 
 
@@ -146,31 +129,7 @@ def parse_imports(text: str) -> list[str]:
     until a line starting with a command keyword.
     """
     live, _ = lean_lexer.live_text(text)
-    lines = live.splitlines()
-    found: list[str] = []
-    for index, line in enumerate(lines):
-        match = IMPORT.match(line)
-        if not match:
-            continue
-        tokens = match.group(1).split()
-        if tokens and tokens[0] == "all":
-            tokens = tokens[1:]
-        found.extend(tokens)
-        cursor = index + 1
-        while cursor < len(lines):
-            stripped = lines[cursor].strip()
-            if not stripped:
-                cursor += 1
-                continue
-            if NEXT_COMMAND.match(stripped):
-                break
-            tokens = stripped.split()
-            if tokens and tokens[0] == "all":
-                tokens = tokens[1:]
-            if not all(MODULE_TOKEN.fullmatch(token) for token in tokens):
-                break
-            found.extend(tokens)
-            cursor += 1
+    found = (module for _, module in lean_lexer.import_tokens(live))
     # A dot-free quoted component is that component's plain name, so an
     # escaped root (`«ArkLib».Foo`) imports the same module as `ArkLib.Foo`;
     # `«ArkLib.Foo».Bar` is one atomic component and is not a local import.
@@ -211,16 +170,27 @@ def recorded_source_hash(trace: Path, source: str) -> str | None:
         inputs = json.loads(trace.read_text(encoding="utf-8")).get("inputs")
     except (OSError, ValueError, AttributeError):
         return None
+    # An exact path match is the module's own source; a mere suffix match
+    # (an absolute trace path) is only a fallback, since another checkout's
+    # or package's same-suffix file may also appear among the inputs and
+    # its hash must not be read as this module's.
+    exact_hashes: set[str] = set()
+    suffix_hashes: set[str] = set()
     stack = [inputs]
     while stack:
         node = stack.pop()
         if not isinstance(node, list):
             continue
-        if (len(node) == 2 and isinstance(node[0], str) and isinstance(node[1], str)
-                and (node[0] == source or node[0].endswith("/" + source))):
-            return node[1]
-        stack.extend(node)
-    return None
+        if len(node) == 2 and isinstance(node[0], str) and isinstance(node[1], str):
+            if node[0] == source:
+                exact_hashes.add(node[1])
+            elif node[0].endswith("/" + source):
+                suffix_hashes.add(node[1])
+        stack.extend(reversed(node))
+    if exact_hashes:
+        return exact_hashes.pop() if len(exact_hashes) == 1 else None
+    # Conflicting suffix matches cannot establish freshness. Rebuild.
+    return suffix_hashes.pop() if len(suffix_hashes) == 1 else None
 
 
 def compiled_here(mirror: Path, source: str) -> bool:
@@ -229,7 +199,42 @@ def compiled_here(mirror: Path, source: str) -> bool:
     return private.is_file() and not private.is_symlink()
 
 
-def cached_source_hash(library: Path, mirror: Path, source: str) -> str | None:
+def cache_inputs(root: Path, lake: Path, imports: dict[str, list[str]]) -> dict[str, str]:
+    """Bind private outputs to the cache and pins used to compile their imports.
+
+    Check the direct ArkLib cache files once per dependency, without reading
+    large oleans. A replaced file invalidates its private clients, and select()
+    propagates that change to their importers. Checking the shared file even
+    for a private override can cause an extra rebuild, never extra trust.
+    """
+    context = hashlib.sha256(os.fsencode(lake.resolve()))
+    for name in ("lean-toolchain", "lake-manifest.json"):
+        path = root / name
+        pin = hashlib.sha256(path.read_bytes()).digest() if path.is_file() else b"missing"
+        context.update(b"\0" + pin)
+    library = lake / "build" / "lib" / "lean"
+    versions = {}
+    for dep in {dep for deps in imports.values() for dep in deps}:
+        files = []
+        for suffix in (".olean", ".olean.private", ".ir", ".ir.sig"):
+            try:
+                stat = (library / (dep[:-5] + suffix)).stat()
+            except FileNotFoundError:
+                files.append(None)
+            else:
+                files.append((stat.st_dev, stat.st_ino, stat.st_size,
+                              stat.st_mtime_ns, stat.st_ctime_ns))
+        versions[dep] = files
+    stamps = {}
+    for source, deps in imports.items():
+        stamp = context.copy()
+        stamp.update(json.dumps([(dep, versions[dep]) for dep in deps]).encode())
+        stamps[source] = stamp.hexdigest()
+    return stamps
+
+
+def cached_source_hash(library: Path, mirror: Path, source: str,
+                       inputs: str | None = None) -> str | None:
     """Hash of the source text the usable compiled module was built from.
 
     A module this tool compiled earlier into the mirror carries a sidecar file; a module
@@ -239,8 +244,12 @@ def cached_source_hash(library: Path, mirror: Path, source: str) -> str | None:
     stem = source[:-5]
     if compiled_here(mirror, source):
         try:
-            return (mirror / (stem + SIDECAR)).read_text(encoding="utf-8").strip() or None
-        except OSError:
+            record = (mirror / (stem + SIDECAR)).read_text(encoding="utf-8").splitlines()
+            # Old single-line sidecars have no evidence about the imports.
+            if inputs is not None and record[1:] != [inputs]:
+                return None
+            return record[0] if record else None
+        except (OSError, UnicodeError):
             return None
     if not (library / (stem + ".olean")).exists():
         return None
@@ -298,11 +307,18 @@ def sweep_roots(imports: dict[str, list[str]]) -> list[str]:
     # ArkLib/Foo.Bar.lean is ArkLib.«Foo.Bar», not ArkLib.Foo.Bar (which
     # names ArkLib/Foo/Bar.lean), and ArkLib/3Fold.lean is ArkLib.«3Fold».
     keywords = {
-        "abbrev", "all", "axiom", "class", "def", "end", "example", "import",
-        "inductive", "instance", "lemma", "meta", "module", "mutual",
-        "namespace", "noncomputable", "opaque", "open", "prelude", "private",
-        "protected", "public", "section", "set_option", "structure",
-        "theorem", "universe", "variable",
+        "abbrev", "add_decl_doc", "alias", "all", "attribute", "axiom", "by",
+        "builtin_initialize", "class", "coinductive", "declare_syntax_cat",
+        "def", "deriving", "do", "elab", "elab_rules", "else", "end", "example",
+        "export", "fun", "if", "import", "include", "inductive", "infix",
+        "infixl", "infixr", "initialize", "instance", "lemma", "let", "local",
+        "macro", "macro_rules", "match", "meta", "module", "mutual",
+        "namespace", "noncomputable", "nonrec", "notation", "notation3",
+        "omit", "opaque", "open", "partial", "postfix", "prefix", "prelude",
+        "private", "protected", "public", "scoped", "seal", "section",
+        "set_option", "simproc", "structure", "syntax", "theorem", "then",
+        "universe", "universes", "unseal", "unsafe", "variable", "variables",
+        "where",
     }
     plain = re.compile(r"[A-Za-z_][A-Za-z0-9_']*\Z")
 
@@ -323,12 +339,31 @@ def sweep_roots(imports: dict[str, list[str]]) -> list[str]:
 
 
 def tainted(report: dict) -> list[dict]:
-    """Declarations of a sweep report that depend on an axiom outside the standard three."""
+    """Declarations of a sweep report that depend on an axiom outside the standard three.
+
+    Raises ValueError on a report of the wrong shape: a string `axioms`
+    field would otherwise be read as a set of characters, inventing
+    one-letter axioms, and a non-object entry would crash the audit
+    instead of failing it closed.
+    """
+    declarations = report.get("declarations")
+    if not isinstance(declarations, list):
+        raise ValueError("sweep report declarations is not a list")
     found = []
-    for declaration in report.get("declarations", []):
-        extra = sorted(set(declaration.get("axioms", [])) - STANDARD_AXIOMS)
+    for declaration in declarations:
+        if (
+            not isinstance(declaration, dict)
+            or not isinstance(declaration.get("name"), str)
+            or not declaration["name"]
+            or not isinstance(declaration.get("module"), str)
+            or not declaration["module"]
+            or not isinstance(declaration.get("axioms"), list)
+            or not all(isinstance(a, str) and a for a in declaration["axioms"])
+        ):
+            raise ValueError("sweep report declaration is malformed")
+        extra = sorted(set(declaration["axioms"]) - STANDARD_AXIOMS)
         if extra:
-            found.append({"name": declaration.get("name"), "module": declaration.get("module"),
+            found.append({"name": declaration["name"], "module": declaration["module"],
                           "axioms": extra})
     return found
 
@@ -354,7 +389,18 @@ def axiom_sweep(root: Path, env: dict[str, str], modules: list[str],
     if done.returncode != 0 or not isinstance(report, dict):
         print("axiom sweep: did not finish\n" + (done.stdout + done.stderr)[-2000:], flush=True)
         return None
-    return int(report.get("declarationCount", 0)), tainted(report)
+    try:
+        # AxiomSweep.lean writes the number of entries beside the full
+        # array. Missing fields or a truncated array cannot certify success.
+        bad = tainted(report)
+        count = report.get("declarationCount")
+        if type(count) is not int or count != len(report["declarations"]):
+            raise ValueError("sweep declaration count does not match its entries")
+        return count, bad
+    except (TypeError, ValueError):
+        print("axiom sweep: malformed report\n" + (done.stdout + done.stderr)[-2000:],
+              flush=True)
+        return None
 
 
 def git(root: Path, *args: str) -> str:
@@ -384,7 +430,21 @@ def mirror_cache(library: Path, mirror: Path, rebuilding: set[str]) -> None:
     pruned and restored) cannot compile against the previous cache's oleans.
     """
 
+    # Relinking files present in both caches cannot remove old-only modules
+    # or sidecars such as .ir.sig. Record the links we manage, leaving private
+    # files alone. A link is current only when this pass visits it again.
+    stale: set[Path] = set()
+    for directory, folders, files in os.walk(mirror):
+        parent = Path(directory)
+        if parent == mirror:
+            folders[:] = [name for name in folders if name == "ArkLib"]
+        for name in files:
+            path = parent / name
+            if path.is_symlink():
+                stale.add(path)
+
     def mirror_link(link: Path, target: Path) -> None:
+        stale.discard(link)
         if link.is_symlink():
             if os.readlink(link) != str(target):
                 link.unlink()
@@ -398,12 +458,9 @@ def mirror_cache(library: Path, mirror: Path, rebuilding: set[str]) -> None:
     # ArkLib.«Foo.Bar») splitting at the first dot named ArkLib/Foo.lean, so
     # the stale Foo.Bar.* cache files were linked into the mirror even when
     # Foo.Bar was being rebuilt or already compiled privately there.
-    suffixes = (".olean.private", ".olean.server", ".setup.json", ".olean",
-                ".ilean", ".trace", ".ir", ".c", ".o")
-
     def source_of(relative: Path, name: str) -> str:
         stem = name
-        for suffix in suffixes:
+        for suffix in OUTPUT_SUFFIXES:
             if stem.endswith(suffix):
                 stem = stem[:-len(suffix)]
                 break
@@ -418,17 +475,26 @@ def mirror_cache(library: Path, mirror: Path, rebuilding: set[str]) -> None:
                 continue
             mirror_link(mirror / relative / name, Path(directory) / name)
     for entry in library.iterdir():
-        if source_of(Path(), entry.name) in rebuilding:
+        source = source_of(Path(), entry.name)
+        if source in rebuilding or compiled_here(mirror, source):
             continue
         if entry.is_file():
             mirror_link(mirror / entry.name, entry)
+    for link in stale:
+        if link.is_symlink():
+            link.unlink()
 
 
 def compile_module(root: Path, source: str, mirror: Path, logs: Path, env: dict[str, str],
-                   timeout: int) -> tuple[str, int, float, list[str]]:
+                   timeout: int, inputs: str | None = None) -> tuple[str, int, float, list[str]]:
     target = mirror / source[:-5]
     target.parent.mkdir(parents=True, exist_ok=True)
-    for stale in target.parent.glob(glob.escape(target.name) + ".*"):
+    # Clear only this module's own outputs, by known suffix: a `Foo.Bar.*`
+    # glob for the dotted stem of ArkLib/Foo.Bar.lean also matches
+    # Foo.Bar.Baz.olean, the compiled module of ArkLib.«Foo.Bar.Baz» sharing
+    # the mirror directory, and deleting it loses that module.
+    for suffix in (*OUTPUT_SUFFIXES, SIDECAR, FAILED):
+        stale = Path(str(target) + suffix)
         if stale.is_symlink() or stale.is_file():
             stale.unlink()   # a kept mirror: never write through a link into the cache
     try:
@@ -446,9 +512,16 @@ def compile_module(root: Path, source: str, mirror: Path, logs: Path, env: dict[
         partial = b"".join(value for value in (expired.stdout, expired.stderr) if value)
         code, output = 124, partial.decode(errors="replace") + "\naudit: timed out"
     if text_hash is not None:
+        if code == 0 and inputs is not None:
+            text_hash += "\n" + inputs
         Path(str(target) + (SIDECAR if code == 0 else FAILED)).write_text(
             text_hash + "\n", encoding="utf-8")
-    (logs / (source[:-5].replace("/", ".") + ".log")).write_text(output, encoding="utf-8")
+    # Mirror the source tree: flattening "/" to "." made the dotted stem
+    # ArkLib/Foo.Bar.lean and the nested ArkLib/Foo/Bar.lean share one log,
+    # so parallel compiles overwrote each other's compiler output.
+    log = logs / (source[:-5] + ".log")
+    log.parent.mkdir(parents=True, exist_ok=True)
+    log.write_text(output, encoding="utf-8")
     errors = [line for line in output.splitlines() if ": error" in line or "timed out" in line]
     return source, code, time.time() - start, errors[:3]
 
@@ -471,10 +544,39 @@ def outside_mismatches(root: Path, library: Path, covered: set[str]) -> list[str
 
 def run(root: Path, base: str, lake: Path, work: Path, jobs: int, trees: tuple[str, ...],
         timeout: int, keep: bool = False, axioms: bool = False) -> int:
+    work.mkdir(parents=True, exist_ok=True)
+    if keep:
+        with (work / ".lock").open("a", encoding="utf-8") as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                print(f"ERROR: another audit is using {work}", file=sys.stderr)
+                return 2
+            return _run(root, base, lake, work, jobs, trees, timeout, axioms, keep=True)
+    # Every run owns its output, including when two audits share --work.
+    work = Path(tempfile.mkdtemp(prefix="run-", dir=work))
+    return _run(root, base, lake, work, jobs, trees, timeout, axioms)
+
+
+def _run(root: Path, base: str, lake: Path, work: Path, jobs: int, trees: tuple[str, ...],
+         timeout: int, axioms: bool, keep: bool = False) -> int:
     excluded = research_exclusions()
     imports = {path: parse_imports((root / path).read_text(encoding="utf-8"))
                for path in git_paths(root, "ls-files", "-z", "--", *trees)
                if path.endswith(".lean") and (root / path).is_file()}
+    for tree in trees:
+        # git ls-files emits root-relative paths even for ./prefix,
+        # a trailing slash, the repository root or an absolute path.
+        relative = os.path.relpath(root / tree, root)
+        prefix = "" if relative == "." else relative + "/"
+        if not any(path == relative or path.startswith(prefix)
+                   for path in imports):
+            # A mistyped --tree matched nothing and the audit returned
+            # clean over zero modules; beside a valid tree it silently
+            # narrowed the gate instead.
+            print(f"ERROR: audited tree matches no tracked Lean "
+                  f"sources: {tree}", file=sys.stderr)
+            return 2
     covered = audited(imports, excluded)
     imports = {path: imports[path] for path in covered}
     tracked = sorted(covered)
@@ -487,23 +589,13 @@ def run(root: Path, base: str, lake: Path, work: Path, jobs: int, trees: tuple[s
               f"sources, for example {outside[0]}")
 
     library = lake / "build" / "lib" / "lean"
-    work.mkdir(parents=True, exist_ok=True)
-    if keep:
-        lock = open(work / ".lock", "w", encoding="utf-8")   # held until the process exits
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
-            print(f"ERROR: another audit is using {work}", file=sys.stderr)
-            return 2
-    else:
-        # Every run owns its output, including when two audits share --work.
-        work = Path(tempfile.mkdtemp(prefix="run-", dir=work))
     mirror, logs = work / "mirror", work / "logs"
     mirror.mkdir(parents=True, exist_ok=True)
     logs.mkdir(parents=True, exist_ok=True)
 
     current = {path: lake_text_hash((root / path).read_bytes()) for path in tracked}
-    origin = {path: cached_source_hash(library, mirror, path) for path in tracked}
+    inputs = cache_inputs(root, lake, imports) if keep else {}
+    origin = {path: cached_source_hash(library, mirror, path, inputs.get(path)) for path in tracked}
     present = {path for path in tracked if compiled_here(mirror, path)
                or (library / (path[:-5] + ".olean")).exists()}
     mismatched = {path for path in present if origin[path] != current[path]}
@@ -516,11 +608,12 @@ def run(root: Path, base: str, lake: Path, work: Path, jobs: int, trees: tuple[s
     sourceless = {path: missing for path, missing in sourceless.items() if missing}
     todo = select(imports, (changed - set(here)) | mismatched | failed_before
                   | set(sourceless) | outdated(imports, here), compiled)
-    if todo:
+    # Even an empty compile queue can run a sweep through a kept mirror.
+    if todo or axioms:
         mirror_cache(library, mirror, todo)
     print(f"{len(changed)} sources changed since {base} "
           f"({len((changed & set(here)) - todo)} already compiled in this work directory), "
-          f"{len(mismatched)} compiled modules built from another source text, "
+          f"{len(mismatched)} compiled modules with different source or cache inputs, "
           f"{len(failed_before)} failed here before, {len(todo)} modules to compile, "
           f"logs in {logs}", flush=True)
     foreign = outside_mismatches(root, library, covered)
@@ -559,7 +652,7 @@ def run(root: Path, base: str, lake: Path, work: Path, jobs: int, trees: tuple[s
             for source in [s for s, deps in waiting.items()
                            if all(status.get(d) == "ok" for d in deps)]:
                 running[pool.submit(compile_module, root, source, mirror, logs, env,
-                                    timeout)] = source
+                                    timeout, inputs.get(source))] = source
                 del waiting[source]
             if not running:
                 if waiting and not any(

@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Exact-integer check of the mixed-jet room radii at the two second-prime Johnson pivots
 (CarbonMCAP2PivotRank.lean).  Runs in well under a second."""
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import random
 
 N = 2**30

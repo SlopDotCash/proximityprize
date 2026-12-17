@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Check the agreement slice certificates and constant-weight obstructions."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 from itertools import combinations
 from math import comb
 

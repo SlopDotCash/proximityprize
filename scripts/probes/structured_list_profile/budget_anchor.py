@@ -3,7 +3,8 @@
 of one product class (from a pool of the most populated unsigned leaf vectors) hold more than B
 candidates; then e = n - (size+1)h + 1 - floor(h/K).  Exact integer counts (in-tree counters)."""
 import sys, time
-sys.path.insert(0, 'intree_copy'); sys.dont_write_bytecode = True
+import os
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.dont_write_bytecode = True
 from probe_oriented_fiber_lists import signature_pool, oriented_counter
 n = 1 << 30
 def run(order, size, levels, dev, limit, B):
@@ -34,5 +35,12 @@ def run(order, size, levels, dev, limit, B):
     g = h // K
     print(f"order {order} size {size} B=2^{B.bit_length()-1}: K = {K} modes (class {r}), words {acc:,}, gain floor(h/K) = {g:,}, errors {n-(size+1)*h+1-g:,}  [pool {len(pool)}, {time.time()-t0:.0f}s]")
 if __name__ == "__main__":
-    order, size, lo, hi, dev, limit, bl = map(int, sys.argv[1:8])
+    if len(sys.argv) != 8:
+        sys.exit("usage: budget_anchor.py ORDER SIZE LO HI DEV LIMIT BL")
+    try:
+        order, size, lo, hi, dev, limit, bl = map(int, sys.argv[1:8])
+    except ValueError:
+        sys.exit("usage: budget_anchor.py ORDER SIZE LO HI DEV LIMIT BL")
+    if bl < 0:
+        sys.exit("usage: budget_anchor.py ORDER SIZE LO HI DEV LIMIT BL (BL must be >= 0)")
     run(order, size, range(lo, hi), dev, limit, 1 << bl)

@@ -44,6 +44,11 @@ is a production-regime statement, a ``delta*`` claim, or a step toward the
 prize.  Stdlib only, deterministic, integer arithmetic only.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_n256_t3_multi_prize.py")
+
 import hashlib
 import time
 from math import gcd

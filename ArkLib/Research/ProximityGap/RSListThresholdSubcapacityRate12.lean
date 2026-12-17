@@ -29,6 +29,7 @@ open ListDecodable
 open CodingTheory
 
 set_option maxHeartbeats 800000 in
+set_option maxRecDepth 8192 in
 -- The concrete `j = 127` entropy identity carries large integer powers through `norm_num`/`ring`.
 /-- **Rate-`1/2` entropy-volume overflow at index `127`, for smaller fields.**  For
 `RS[F, α, 128]` on `Fin 256`, if `263·2^128 ≤ |F| ≤ 2^160`, then at radius
@@ -79,21 +80,21 @@ theorem rs_lambda_gt_rate12_j127_n256_of_card_le_pow160
       have hpos : (0 : ℝ) < (256 : ℝ) ^ 127 := by positivity
       have hmul : q ^ 127 * 256 ^ 127 ≤ 2 * (q - 1) ^ 127 * 256 ^ 127 := by
         calc
-        q ^ 127 * 256 ^ 127 = 256 ^ 127 * q ^ 127 := by ring
+        q ^ 127 * 256 ^ 127 = 256 ^ 127 * q ^ 127 := mul_comm _ _
         _ ≤ 257 ^ 127 * (q - 1) ^ 127 := hratio_pow
         _ ≤ (2 * 256 ^ 127) * (q - 1) ^ 127 := by
-          gcongr
-        _ = 2 * (q - 1) ^ 127 * 256 ^ 127 := by ring
-      nlinarith
+          exact mul_le_mul_of_nonneg_right hratio_num.le (pow_nonneg hqm1pos.le _)
+        _ = 2 * (q - 1) ^ 127 * 256 ^ 127 := mul_right_comm _ _ _
+      exact le_of_mul_le_mul_right hmul hpos
     have hq2_le : q ^ 2 ≤ (2 : ℝ) ^ 320 := by
       calc
         q ^ 2 ≤ ((2 : ℝ) ^ 160) ^ 2 := pow_le_pow_left₀ (le_of_lt hqpos) hqhi 2
         _ = (2 : ℝ) ^ 320 := by rw [← pow_mul]
     have hmain :
         (257 : ℝ) * q * ((127 : ℝ) ^ 127 * 129 ^ 129 * q ^ 128)
-          < (2 : ℝ) ^ 2176 * (q - 1) ^ 127 := by
+          < (2 : ℝ) ^ 128 * 256 ^ 256 * (q - 1) ^ 127 := by
       have hnum :
-          (257 : ℝ) * 127 ^ 127 * 129 ^ 129 * 2 ^ 320 * 2 < 2 ^ 2176 := by
+          (257 : ℝ) * 127 ^ 127 * 129 ^ 129 * 2 ^ 320 * 2 < 2 ^ 128 * 256 ^ 256 := by
         norm_num
       have hq129 : q * q ^ 128 = q ^ 2 * q ^ 127 := by ring
       calc
@@ -102,14 +103,15 @@ theorem rs_lambda_gt_rate12_j127_n256_of_card_le_pow160
         _ = 257 * 127 ^ 127 * 129 ^ 129 * (q ^ 2 * q ^ 127) := by rw [hq129]
         _ ≤ 257 * 127 ^ 127 * 129 ^ 129 *
               ((2 : ℝ) ^ 320 * (2 * (q - 1) ^ 127)) := by
-            gcongr
+            exact mul_le_mul_of_nonneg_left
+              (mul_le_mul hq2_le hqpow_le (by positivity) (by positivity)) (by positivity)
         _ = (257 * 127 ^ 127 * 129 ^ 129 * 2 ^ 320 * 2) * (q - 1) ^ 127 := by
-            ring
-        _ < 2 ^ 2176 * (q - 1) ^ 127 := by
+            simp only [mul_assoc]
+        _ < 2 ^ 128 * 256 ^ 256 * (q - 1) ^ 127 := by
             exact mul_lt_mul_of_pos_right hnum (pow_pos hqm1pos 127)
     have harglt :
         (257 : ℝ) * ((((1 : ℝ≥0) / 2 ^ 128 : ℝ≥0) : ℝ) * q)
-          < (((2 : ℝ) ^ 2048 * (q - 1) ^ 127) /
+          < (((256 : ℝ) ^ 256 * (q - 1) ^ 127) /
               ((127 : ℝ) ^ 127 * 129 ^ 129 * q ^ 128)) := by
       have hdenpos : 0 < (127 : ℝ) ^ 127 * 129 ^ 129 * q ^ 128 := by positivity
       rw [show (((1 : ℝ≥0) / 2 ^ 128 : ℝ≥0) : ℝ) = (1 : ℝ) / 2 ^ 128 by
@@ -122,17 +124,16 @@ theorem rs_lambda_gt_rate12_j127_n256_of_card_le_pow160
             ((127 : ℝ) ^ 127 * 129 ^ 129 * q ^ 128))
             = 257 * q * ((127 : ℝ) ^ 127 * 129 ^ 129 * q ^ 128) := by
               field_simp [pow_ne_zero 128 (by norm_num : (2 : ℝ) ≠ 0)]
-        _ < (2 : ℝ) ^ 2176 * (q - 1) ^ 127 := hmain
-        _ = (2 : ℝ) ^ 128 * ((2 : ℝ) ^ 2048 * (q - 1) ^ 127) := by
-              rw [show 2176 = 128 + 2048 by norm_num, pow_add]
-              ring
+        _ < (2 : ℝ) ^ 128 * 256 ^ 256 * (q - 1) ^ 127 := hmain
+        _ = (2 : ℝ) ^ 128 * ((256 : ℝ) ^ 256 * (q - 1) ^ 127) := by
+              rw [mul_assoc]
     have hE :
         (Fintype.card (Fin 256) : ℝ) * qEntropy (Fintype.card F)
             ((⌊(127 / 256 : ℝ) * (Fintype.card (Fin 256) : ℝ)⌋₊ : ℝ) /
               (Fintype.card (Fin 256) : ℝ))
           - ((Fintype.card (Fin 256) : ℝ) - (128 : ℝ))
         = Real.logb (Fintype.card F)
-            ((((2 : ℝ) ^ 2048 * (q - 1) ^ 127) /
+            ((((256 : ℝ) ^ 256 * (q - 1) ^ 127) /
               ((127 : ℝ) ^ 127 * 129 ^ 129 * q ^ 128))) := by
       have hqcard : (Fintype.card F : ℝ) = q := by rw [hqdef]
       have hfloor : ((⌊(127 / 256 : ℝ) * (256 : ℝ)⌋₊ : ℝ) / (256 : ℝ)) =
@@ -144,7 +145,7 @@ theorem rs_lambda_gt_rate12_j127_n256_of_card_le_pow160
           ((⌊(127 / 256 : ℝ) * (256 : ℝ)⌋₊ : ℝ) / (256 : ℝ))
         - ((256 : ℝ) - (128 : ℝ))
         = Real.logb (Fintype.card F)
-            ((((2 : ℝ) ^ 2048 * (q - 1) ^ 127) /
+            ((((256 : ℝ) ^ 256 * (q - 1) ^ 127) /
               ((127 : ℝ) ^ 127 * 129 ^ 129 * q ^ 128)))
       rw [hfloor, hsub]
       rw [CodingTheory.qEntropy_eq_logb_form]
@@ -154,8 +155,7 @@ theorem rs_lambda_gt_rate12_j127_n256_of_card_le_pow160
       have h127ne : (127 : ℝ) ≠ 0 := by norm_num
       have h129ne : (129 : ℝ) ≠ 0 := by norm_num
       have h256ne : (256 : ℝ) ≠ 0 := by norm_num
-      have h2ne : (2 : ℝ) ≠ 0 := by norm_num
-      have h2powne : (2 : ℝ) ^ 2048 ≠ 0 := pow_ne_zero _ h2ne
+      have h256powne : (256 : ℝ) ^ 256 ≠ 0 := pow_ne_zero _ h256ne
       have hqm1powne : (q - 1) ^ 127 ≠ 0 := pow_ne_zero _ hqm1ne
       have h127powne : (127 : ℝ) ^ 127 ≠ 0 := pow_ne_zero _ h127ne
       have h129powne : (129 : ℝ) ^ 129 ≠ 0 := pow_ne_zero _ h129ne
@@ -164,12 +164,9 @@ theorem rs_lambda_gt_rate12_j127_n256_of_card_le_pow160
       have hlogqpow : Real.logb q (q ^ 128) = (128 : ℝ) * Real.logb q q := by
         rw [Real.logb_pow]
         norm_num
-      have hlog256 : Real.logb q (256 : ℝ) = (8 : ℝ) * Real.logb q (2 : ℝ) := by
-        rw [show (256 : ℝ) = (2 : ℝ) ^ 8 by norm_num, Real.logb_pow]
-        norm_num
-      rw [Real.logb_div (mul_ne_zero h2powne hqm1powne)
+      rw [Real.logb_div (mul_ne_zero h256powne hqm1powne)
           (mul_ne_zero (mul_ne_zero h127powne h129powne) hqpowne),
-        Real.logb_mul h2powne hqm1powne,
+        Real.logb_mul h256powne hqm1powne,
         Real.logb_mul (mul_ne_zero h127powne h129powne) hqpowne,
         Real.logb_mul h127powne h129powne,
         hlogqpow, hlogq,
@@ -179,8 +176,7 @@ theorem rs_lambda_gt_rate12_j127_n256_of_card_le_pow160
           rw [Real.logb_div h127ne h256ne],
         show Real.logb q ((129 : ℝ) / 256) =
             Real.logb q (129 : ℝ) - Real.logb q (256 : ℝ) by
-          rw [Real.logb_div h129ne h256ne],
-        hlog256]
+          rw [Real.logb_div h129ne h256ne]]
       norm_num
       ring
     have hargpos : 0 < (257 : ℝ) *

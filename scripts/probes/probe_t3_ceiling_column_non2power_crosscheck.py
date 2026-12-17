@@ -32,6 +32,11 @@ threshold on ``mu_n``, not a theorem, not ``t >= 4``, not another column, not a 
 not the production regime, not ``delta*``, not the prize.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_t3_ceiling_column_non2power_crosscheck.py")
+
 import hashlib
 from itertools import combinations
 from math import gcd

@@ -12,6 +12,7 @@ r=1,...,6. K is a tolerance count within 1e-6 of the computed maximum, not an
 exact multiplicity or certified orbit size. No exact census identities or
 universal proximity-gap theorem are checked by this numerical replay.
 """
+import argparse
 import cmath
 import math
 
@@ -50,6 +51,8 @@ def v2(m):
         c += 1
     return c
 
+
+argparse.ArgumentParser(description=__doc__).parse_args()
 
 cells = [(8, 257), (16, 257), (16, 65537), (32, 257), (32, 193), (32, 577)]
 print("  n      p  v2    n      M   n>=M?  K(tol)  |  "

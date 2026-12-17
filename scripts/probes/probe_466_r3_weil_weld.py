@@ -14,6 +14,11 @@ CHECKS: (W1) master identity r = 1..4 (machine precision, small m);
 both should sit just below 1 (sub-Gaussian).
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import cmath, math, sys
 
 def primitive_root(p):

@@ -4,6 +4,12 @@ Determines whether the Newton PAR- parity packet is sign-forced (theorem) or a
 finite-size coincidence. Exact-integer: coeffs cleared by global lcm L_r; all
 convolutions via numpy FFT then np.rint (exact since values are bounded ints).
 Cross-checked: PAR+ + PAR- == A (exact int) on every cell."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import math
 from collections import Counter
 from fractions import Fraction

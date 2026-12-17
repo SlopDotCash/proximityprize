@@ -1,6 +1,12 @@
 """Characteristic-0 census of split pencils (three full fibres) on mu_16.
 Enumerate over a prime p > 2^89 (p = 1 mod 16; norm transfer threshold 2^{(2d+1)16/2} <= 2^88
 for d <= 5), then verify every configuration exactly in Z[zeta_16]."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: char0_census16.py")
+
 import json, time
 from common import *
 n = 16

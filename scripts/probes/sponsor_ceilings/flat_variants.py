@@ -6,6 +6,11 @@ V2: block pairs with equal roots forced, cost = |d1| + |d2|
 V3: every block has root multiplicity 1, cost = |d| per block (18 coordinates)
 For each variant: family size, and for cost balls m: N(D_m), |D_m| (all vectors of cost <= m,
 odd costs included), g = floor(2^22 / (2 |D_m|)), list/MCA requirement checks."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from math import log2
 from itertools import product
 from flat_partial_anchor import block_states

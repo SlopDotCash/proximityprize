@@ -40,6 +40,11 @@ Deterministic, dependency-free, runtime a few seconds.
 
 from __future__ import annotations
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import itertools
 
 Q = 37

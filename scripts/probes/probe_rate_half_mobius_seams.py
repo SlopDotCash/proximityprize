@@ -6,6 +6,11 @@ At small lengths this probe instead enumerates every group element, constructs
 both received words and checks every claimed mixed-word witness on its core.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations
 
 P = 365375409332725729550921208179070755120141565953

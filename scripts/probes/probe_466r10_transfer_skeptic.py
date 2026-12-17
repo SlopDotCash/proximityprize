@@ -14,6 +14,12 @@ Three targeted checks the worker's probes did NOT decisively make:
  (C) Sanity: reproduce the transient ratios at n=128 for one deep prime, independent code path.
 Regime: proper subgroup mu_n < F_p^*, p>=n^4, p==1 mod n, multiple primes, exclude X^{n/2}=+-1 dirs.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_466r10_transfer_skeptic.py")
+
 import math, cmath
 import numpy as np
 

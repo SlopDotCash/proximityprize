@@ -115,7 +115,7 @@ theorem pair_finset_sum {σ : Type} (T : Finset σ) (f : σ → F[X]) (s : ℕ �
   calc ∑ n ∈ Finset.range m, (∑ k ∈ T, f k).coeff n * s n
       = ∑ n ∈ Finset.range m, ∑ k ∈ T, (f k).coeff n * s n := by
         refine Finset.sum_congr rfl fun n _ => ?_
-        rw [Polynomial.finset_sum_coeff, Finset.sum_mul]
+        rw [Polynomial.finsetSum_coeff, Finset.sum_mul]
     _ = ∑ k ∈ T, ∑ n ∈ Finset.range m, (f k).coeff n * s n := Finset.sum_comm
 
 /-- The pairing vanishes on every multiple `u·A` staying below the window. -/

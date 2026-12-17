@@ -424,7 +424,9 @@ theorem epsStar_lt_epsMCA_one_of_field_small (domain : ι ↪ F) (k : ℕ)
     -- goal: `(2^128)⁻¹ * q < (n - k)`
     have hpow_pos : (0 : ℝ≥0∞) < 2 ^ (128 : ℕ) := by positivity
     have hpow_ne_zero : (2 ^ (128 : ℕ) : ℝ≥0∞) ≠ 0 := hpow_pos.ne'
-    have hpow_ne_top : (2 ^ (128 : ℕ) : ℝ≥0∞) ≠ ⊤ := by finiteness
+    have hpow_ne_top : (2 ^ (128 : ℕ) : ℝ≥0∞) ≠ ⊤ := by
+      apply ENNReal.pow_ne_top
+      norm_num
     have hq_lt : (q : ℝ≥0∞) < (2 ^ (128 : ℕ) : ℝ≥0∞) * ((n - k : ℕ) : ℝ≥0∞) := by
       have hcast : (q : ℝ≥0∞) < ((2 ^ (128 : ℕ) * (n - k) : ℕ) : ℝ≥0∞) := by
         exact_mod_cast hsmall

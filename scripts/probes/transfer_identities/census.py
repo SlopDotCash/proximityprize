@@ -8,9 +8,16 @@ report: number of dihedral classes, how many are reductions of characteristic-ze
 import sys, json
 from pencil_lib import primes_1_mod, run_enum, char0_pencil, mask_to_set, antipodal, same_parity
 
-N, d, lo, hi = map(int, sys.argv[1:5])
-maxp = int(sys.argv[5]) if len(sys.argv) > 5 else 10**9
-th = int(sys.argv[6]) if len(sys.argv) > 6 else 8
+if not 5 <= len(sys.argv) <= 7:
+    sys.exit("usage: census.py N d pmin pmax [maxprimes] [threads]")
+try:
+    N, d, lo, hi = map(int, sys.argv[1:5])
+    maxp = int(sys.argv[5]) if len(sys.argv) > 5 else 10**9
+    th = int(sys.argv[6]) if len(sys.argv) > 6 else 8
+except ValueError:
+    sys.exit("usage: census.py N d pmin pmax [maxprimes] [threads]")
+if maxp < 0 or th <= 0:
+    sys.exit("usage: census.py N d pmin pmax [maxprimes] [threads]")
 cache = {}
 res = []
 for p in primes_1_mod(N, lo, hi)[:maxp]:

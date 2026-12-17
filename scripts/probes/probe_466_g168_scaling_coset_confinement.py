@@ -17,6 +17,11 @@ order-d scaling has size exactly d.
 
 Exit non-zero on any violation.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import sys
 from itertools import combinations
 

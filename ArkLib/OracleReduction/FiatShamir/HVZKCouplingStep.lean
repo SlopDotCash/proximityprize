@@ -74,18 +74,19 @@ theorem processRound_step_coupling (impl : QueryImpl oSpec (StateT σ ProbComp))
         -- The challenge draw is independent of the prover's receive step. Native measure
         -- commutation swaps the draws; the canonical transcript-view lemma reconciles messages.
         simp only [simulateQ_bind, simulateQ_map, StateT.run_bind, StateT.run_map, map_bind,
-          _root_.map_pure, bind_pure_comp, Function.comp,
+          LawfulApplicative.map_pure, bind_pure_comp, Function.comp,
           simulateQ_addLift_fsChallengeUniform_query_run,
           simulateQ_addLift_challengeQueryImpl_getChallenge_run]
         simp only [QueryImpl.addLift_def, QueryImpl.liftTarget_self,
           QueryImpl.simulateQ_add_liftComp_left, ← OracleComp.liftComp_eq_liftM,
           fsChallengeUniformImpl, challengeQueryImpl, StateT.run, StateT.run_map, map_bind,
-          _root_.map_pure, bind_pure_comp, Function.comp]
+          LawfulApplicative.map_pure, bind_pure_comp, Function.comp]
         simp only [Functor.map_map, Function.comp, ← bind_pure_comp, bind_assoc, pure_bind]
         have hext : ∀ (cc : pSpec.Challenge ⟨j, hDirInt⟩),
             (Transcript.concat cc t).toMessagesUpTo = t.toMessagesUpTo.extend hDirFS :=
           fun cc => Transcript.toMessagesUpTo_concat_challenge t hDirFS cc
         dsimp only [ProtocolSpec.fsChallengeOracle, ProtocolSpec.srChallengeOracle,
+          ProtocolSpec.fsVerifierMessageOracle, ProtocolSpec.srVerifierMessageOracle,
           OracleSpec.ofFn, OracleSpec.Range, OracleInterface.toOracleSpec,
           OracleInterface.Response, ProtocolSpec.challengeOracleInterfaceSR]
         simp only [map_eq_bind_pure_comp, bind_assoc, pure_bind, Function.comp_apply, hext]
@@ -102,7 +103,7 @@ theorem processRound_step_coupling (impl : QueryImpl oSpec (StateT σ ProbComp))
         simp only [QueryImpl.addLift_def, QueryImpl.liftTarget_self, ← OracleComp.liftComp_eq_liftM,
           QueryImpl.simulateQ_add_liftComp_left, simulateQ_bind, simulateQ_pure, simulateQ_map,
           StateT.run_bind, StateT.run_pure, StateT.run_map, evalDist_bind, evalDist_pure,
-          evalDist_map, map_bind, _root_.map_pure, Function.comp, bind_pure_comp]
+          evalDist_map, map_bind, LawfulApplicative.map_pure, Function.comp, bind_pure_comp]
         simp only [Functor.map_map, Function.comp]
         congr 2
         funext p

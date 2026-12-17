@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Check the quarter-rate interpolation orders and residual factor allocations."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from functools import cache
 
 from probe_tangent_head_windows import N, Window, check, tangent_cap

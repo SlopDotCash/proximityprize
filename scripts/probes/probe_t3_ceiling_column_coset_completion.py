@@ -55,6 +55,11 @@ any census, the production regime ``n = 2^30 / 2^32``, ``delta*`` and the prize 
 ``count <= m*C(n-1,2) + 1`` is a counting bound on this enumeration, not a complexity statement.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_t3_ceiling_column_coset_completion.py")
+
 import hashlib
 from math import gcd, isqrt
 

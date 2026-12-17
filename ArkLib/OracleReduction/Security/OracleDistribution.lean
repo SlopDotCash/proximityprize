@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chung Thai Nguyen
 -/
 
+import ArkLib.Compatibility.VerifierMessageOracle
 import ArkLib.Extensions.OracleReduction.Execution
 import VCVio.OracleComp.Constructions.SampleableType.Measure
 
@@ -47,7 +48,7 @@ abbrev OracleFamily (spec : OracleSpec ι) : Type _ := (q : spec.Domain) → spe
 /-- Promote a deterministic answer table to a `QueryImpl spec ProbComp`. -/
 @[reducible]
 def tableQueryImpl {spec : OracleSpec ι} (g : OracleFamily spec) :
-    QueryImpl spec ProbComp := fun q => pure (g q)
+    QueryImpl spec ProbComp := ⟨fun q => pure (g q)⟩
 
 /-- Noncomputable bridge from `VCVCompatible` to `FinEnum`.
 
@@ -104,9 +105,9 @@ Turns a stateless `toImpl` bound to a specific carrier into a `StateT` querying 
 that reads the pre-sampled carrier from the state. -/
 def eagerImpl (D : OracleDistribution spec) :
     QueryImpl spec (StateT D.Carrier ProbComp) :=
-  fun q => do
+  ⟨fun q => do
     let k ← StateT.get
-    StateT.lift (D.toImpl k q)
+    StateT.lift (D.toImpl k q)⟩
 
 /-- The function-table realization (random-function oracles).
 Used for `D_ROM`, `D_IP`, `D_Σ`, , etc. -/
@@ -142,10 +143,7 @@ def prod {ι₁ ι₂ : Type} {spec₁ : OracleSpec ι₁} {spec₂ : OracleSpec
     let c₁ ← D₁.sample
     let c₂ ← D₂.sample
     pure (c₁, c₂)
-  toImpl := fun c q =>
-    match q with
-    | Sum.inl q₁ => D₁.toImpl c.1 q₁
-    | Sum.inr q₂ => D₂.toImpl c.2 q₂
+  toImpl := fun c => D₁.toImpl c.1 + D₂.toImpl c.2
 
 end OracleDistribution
 

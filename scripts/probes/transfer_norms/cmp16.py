@@ -1,4 +1,14 @@
 # cross-check C enumerator against Python enumerator at n=16
+
+import argparse as _argparse
+
+if __name__ == "__main__":
+    _argparse.ArgumentParser(
+        allow_abbrev=False,
+        description="Cross-check C enumerator against Python enumerator at n=16.",
+        epilog="Run without arguments from the directory containing the ./penc executable.",
+    ).parse_args()
+
 from common import *
 import sys
 n=16

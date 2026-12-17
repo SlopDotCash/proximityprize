@@ -34,6 +34,29 @@ while (( $# )); do
   esac
 done
 
+# The JSON report is written with a plain open(..., "w") below, so refuse
+# an output that is not an unlinked report file of its own, exactly as
+# scripts/sorry_census.py guards its --out: `--json ArkLib/Clean.lean`
+# overwrote the scanned source with the census JSON (and still exited 0
+# on a clean tree), a symlink or hard link wrote through to its target,
+# and a FIFO blocked the write forever. Check before scanning so a
+# refused output fails fast instead of after the census ran.
+if [[ -n "$JSON_OUT" ]]; then
+  if ! python3 -c '
+import sys
+from pathlib import Path
+
+out = Path(sys.argv[1])
+if out.is_symlink() or out.suffix.casefold() == ".lean" or (
+        out.exists() and (not out.is_file() or out.stat().st_nlink > 1)):
+    print(f"ERROR: --json must be an unlinked report file: {out}",
+          file=sys.stderr)
+    raise SystemExit(1)
+' "$JSON_OUT"; then
+    exit 1
+  fi
+fi
+
 # ---------------------------------------------------------------------------
 # Strip comments from a Lean file and search for sorry/admit tokens.
 # Returns NUL-terminated records in the format: filename:line_number:token
@@ -88,7 +111,7 @@ HOLES=()
 FILE_LIST="$(mktemp)"
 SCAN_OUT="$(mktemp)"
 trap 'rm -f "$FILE_LIST" "$SCAN_OUT"' EXIT
-if ! find ArkLib -name '*.lean' -print0 | sort -z > "$FILE_LIST"; then
+if ! find -L ArkLib -type f -name '*.lean' -print0 | sort -z > "$FILE_LIST"; then
   echo "ERROR: failed to enumerate ArkLib/*.lean files" >&2
   exit 1
 fi

@@ -1,4 +1,10 @@
 """Replay in-tree certificates with hdcore to validate the replicas."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: validate.py")
+
 from hdcore import *
 from fractions import Fraction as Fr
 

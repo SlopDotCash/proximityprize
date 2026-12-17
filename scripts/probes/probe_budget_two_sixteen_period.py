@@ -24,6 +24,11 @@ same algebraic number. Every discarded coefficient or frequency has
 a certified reason. The frequency-zero (principal) period is excluded.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 from itertools import product
 from math import gcd, isqrt

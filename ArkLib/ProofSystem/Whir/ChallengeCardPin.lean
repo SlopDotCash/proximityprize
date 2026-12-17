@@ -155,7 +155,7 @@ theorem whir_rbr_soundness_of_checkedVectorIOP_rbr_unitFold
         (1 - h.δ (Fin.last M))^(P.repeatParam (Fin.last M)) ≤ ε_fin)
     (d' : ℕ)
     (hSum : (∑ i, P.foldingParam i) = 1)
-    (hSound : OracleProof.rbrKnowledgeSoundnessAveraged (pure ()) isEmptyElim
+    (hSound : OracleProof.rbrKnowledgeSoundnessAveraged (pure ()) ⟨isEmptyElim⟩
       (whirRelation m_0 (P.φ 0) (h.δ 0))
       (paperTranscriptOracleVerifier P d' (whirVerifyChecked P d'))
       (fun _ => whirRbrBudgetValue P ε_fold ε_out ε_shift ε_fin)) :

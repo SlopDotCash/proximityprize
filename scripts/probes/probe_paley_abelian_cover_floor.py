@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exact first-prize spectral floor from a test function on the abelian cover."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+
 from fractions import Fraction
 from itertools import combinations, product
 from math import comb

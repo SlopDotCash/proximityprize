@@ -1,6 +1,12 @@
 """Fraction of two-full classes (exact censuses, mu_32 |A3|>=4, mu_64 |A3|>=6) whose stabiliser
 contains a twisted sigma: i -> (1 + n/2) i + b with b in {0, n/2} (fibres fixed), split by
 pullback / primitive and by the parity split of A3.  usage: python3 twofull_symmetry_stats.py"""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: twofull_symmetry_stats.py")
+
 from collections import Counter
 from analyze_twofull_structure import load
 

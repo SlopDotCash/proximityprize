@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Verify the second named quarter-rate budget at the order-twelve primary pivot."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as F
 
 from probe_joint_list_contact_boards import BOARDS, adaptive, linear

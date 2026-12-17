@@ -6,7 +6,9 @@ Authors: ArkLib Contributors
 import ArkLib.Data.Probability.Notation
 import ArkLib.ToVCVio.LazyPermMarginal
 import ArkLib.Data.Hash.DuplexSponge
-import VCVio
+import VCVio.OracleComp.Constructions.RandomPermutation.Conditioning
+import VCVio.OracleComp.Constructions.UniformSelectMeasure
+import VCVio.OracleComp.EvalDist
 import Mathlib.Probability.ProbabilityMassFunction.Constructions
 import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
 
@@ -82,9 +84,9 @@ variable {X : Type} [DecidableEq X] [Inhabited X]
 /-- Answer both directions of the permutation oracle through a fixed permutation. -/
 noncomputable def eagerPermImpl (π : Equiv.Perm X) :
     QueryImpl ((X ⊕ X) →ₒ X) ProbComp :=
-  fun t => pure (match t with
+  ⟨fun t => pure (match t with
     | .inl a => π a
-    | .inr b => π.symm b)
+    | .inr b => π.symm b)⟩
 
 /-- Uniformly sample an element of a list (junk default on the empty list, which is
 unreachable from realizable caches). -/
@@ -109,7 +111,7 @@ noncomputable def unusedKeysList (c : List (X × X)) : List X := by
 queries draw uniformly from the unused side and record the new pair. -/
 noncomputable def lazyPermImpl :
     QueryImpl ((X ⊕ X) →ₒ X) (StateT (List (X × X)) ProbComp) :=
-  fun t c =>
+  ⟨fun t c =>
     match t with
     | .inl a =>
         match c.find? (fun p => p.1 = a) with
@@ -118,7 +120,7 @@ noncomputable def lazyPermImpl :
     | .inr b =>
         match c.find? (fun p => p.2 = b) with
         | some p => pure (p.1, c)
-        | none => (fun a => (a, c.concat (a, b))) <$> sampleUnused (unusedKeysList c)
+        | none => (fun a => (a, c.concat (a, b))) <$> sampleUnused (unusedKeysList c)⟩
 
 section Facts
 
@@ -260,7 +262,7 @@ implementation by projecting tags away. -/
 with each fresh pair recorded together with its creation direction. -/
 noncomputable def lazyPermImplFlavored :
     QueryImpl ((X ⊕ X) →ₒ X) (StateT (List ((X × X) × Bool)) ProbComp) :=
-  fun t c =>
+  ⟨fun t c =>
     match t with
     | .inl a =>
         match (c.map Prod.fst).find? (fun p => p.1 = a) with
@@ -271,7 +273,7 @@ noncomputable def lazyPermImplFlavored :
         match (c.map Prod.fst).find? (fun p => p.2 = b) with
         | some p => pure (p.1, c)
         | none => (fun a => (a, c.concat ((a, b), true))) <$>
-            sampleUnused (unusedKeysList (c.map Prod.fst))
+            sampleUnused (unusedKeysList (c.map Prod.fst))⟩
 
 /-- **The forgetting bridge**: projecting the tags away maps the flavored run onto the
 plain run, state and all. -/

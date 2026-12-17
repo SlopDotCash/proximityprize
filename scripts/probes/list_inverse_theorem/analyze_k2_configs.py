@@ -53,8 +53,13 @@ def exact_list_lines(F, w, T):
     return found
 
 def main():
-    fn, T = sys.argv[1], int(sys.argv[2])
-    mx = int(sys.argv[3]) if len(sys.argv) > 3 else 10 ** 9
+    if not 3 <= len(sys.argv) <= 4:
+        sys.exit("usage: analyze_k2_configs.py file t [max]")
+    try:
+        fn, T = sys.argv[1], int(sys.argv[2])
+        mx = int(sys.argv[3]) if len(sys.argv) > 3 else 10 ** 9
+    except ValueError:
+        sys.exit("usage: analyze_k2_configs.py file t [max]")
     F = Fld(P62, S)
     p = F.p
     k = 2

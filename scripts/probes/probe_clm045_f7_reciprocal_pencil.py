@@ -13,6 +13,11 @@ All arithmetic is exact. Every advertised value is protected by a hard
 assertion; a successful run prints the certificate and exits with status 0.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from itertools import product
 from math import comb, prod

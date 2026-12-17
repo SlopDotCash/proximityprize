@@ -1,5 +1,11 @@
 """Test dihedrally equivariant sextic quotient candidates in the second prime field."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_tetrahedron_sextic_symmetry.py")
+
+
 from collections import Counter
 from itertools import combinations, product
 from math import prod

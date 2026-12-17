@@ -60,7 +60,7 @@ integer coefficients `(mᵢ : ℂ)`. -/
 theorem weightedSparse_eq_lincomb {k : ℕ} (ω : ℂ) (m : Fin k → ℤ) (e : Fin k → ℕ) (t : ℕ) :
     (weightedSparse m e).eval₂ (algebraMap ℤ ℂ) (ω ^ t)
       = ∑ i : Fin k, ((m i : ℂ)) * (weightedVals ω e i) ^ t := by
-  simp only [weightedSparse, eval₂_finset_sum, eval₂_mul, eval₂_C, eval₂_pow, eval₂_X,
+  simp only [weightedSparse, eval₂_finsetSum, eval₂_mul, eval₂_C, eval₂_pow, eval₂_X,
     weightedVals]
   refine Finset.sum_congr rfl (fun i _ => ?_)
   rw [← pow_mul, ← pow_mul, mul_comm (e i) t]

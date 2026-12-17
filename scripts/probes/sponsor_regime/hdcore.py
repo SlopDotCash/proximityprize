@@ -22,6 +22,12 @@ Sources (paths relative to the reference checkout):
   ArkLib/Research/ProximityGap/Frontier/StratifiedSecondOrderProduction.lean
       stageUnit
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: hdcore.py")
+
 from fractions import Fraction as Fr
 from functools import lru_cache
 

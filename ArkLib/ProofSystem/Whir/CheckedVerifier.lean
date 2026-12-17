@@ -923,13 +923,14 @@ final zero-sum check reads the all-zero final polynomial. -/
 theorem whirCheckedVectorIOP_perfectCompleteness (P : Params ιs F) (d : ℕ)
     (relation : Set ((Unit × ∀ u : Unit, OracleStatement (ιs 0) F u) × Unit)) :
     (whirCheckedVectorIOP P d).perfectCompleteness
-      (pure ()) isEmptyElim relation := by
-  show OracleReduction.perfectCompleteness (Oₛₒ := fun i : Empty => nomatch i) (pure ()) isEmptyElim relation acceptRejectOracleRel
+      (pure ()) ⟨isEmptyElim⟩ relation := by
+  show OracleReduction.perfectCompleteness (Oₛₒ := fun i : Empty => nomatch i)
+    (pure ()) ⟨isEmptyElim⟩ relation acceptRejectOracleRel
     (paperTranscriptVectorIOP P d (whirMakeTranscript P d) (whirVerifyChecked P d))
   rw [@OracleReduction.unroll_n_message_reduction_perfectCompleteness
     _ _ _ _ _ _ _ _ _ _ _ _ _ (fun i : Empty => (nomatch i : OracleInterface Unit))
     _ _ _ _ _ (paperTranscriptVectorIOP P d (whirMakeTranscript P d) (whirVerifyChecked P d))
-    relation acceptRejectOracleRel (pure ()) isEmptyElim
+    relation acceptRejectOracleRel (pure ()) ⟨isEmptyElim⟩
     (by exact OracleComp.prFail_eq_zero _)
     (by intro β q s; exact nomatch q.1)]
   intro stmtIn oStmtIn witIn _h_relIn
@@ -990,7 +991,7 @@ theorem whirCheckedVectorIOP_perfectCompleteness (P : Params ιs F) (d : ℕ)
 relation (the analogue of `whirVectorIOP_perfectCompleteness` for the CHECKING verifier). -/
 theorem whirCheckedVectorIOP_perfectCompleteness_whirRelation (P : Params ιs F) (d : ℕ)
     {m0 : ℕ} [ReedSolomon.Smooth (P.φ 0)] [Nonempty (ιs 0)] :
-    (whirCheckedVectorIOP P d).perfectCompleteness (pure ()) isEmptyElim
+    (whirCheckedVectorIOP P d).perfectCompleteness (pure ()) ⟨isEmptyElim⟩
       (whirRelation m0 (P.φ 0) 0) :=
   whirCheckedVectorIOP_perfectCompleteness P d (whirRelation m0 (P.φ 0) 0)
 
@@ -998,7 +999,7 @@ theorem whirCheckedVectorIOP_perfectCompleteness_whirRelation (P : Params ιs F)
 theorem whirCheckedVectorIOP_isSecureWithGap_of_rbr (P : Params ιs F) (d : ℕ) {m0 : ℕ}
     [ReedSolomon.Smooth (P.φ 0)] [Nonempty (ιs 0)] (δ : ℝ≥0)
     (εRbr : (whirPaperTranscriptVectorSpec P d).ChallengeIdx → ℝ≥0)
-    (hSound : OracleProof.rbrKnowledgeSoundnessAveraged (pure ()) isEmptyElim
+    (hSound : OracleProof.rbrKnowledgeSoundnessAveraged (pure ()) ⟨isEmptyElim⟩
       (whirRelation m0 (P.φ 0) δ)
       (paperTranscriptOracleVerifier P d (whirVerifyChecked P d)) εRbr) :
     VectorIOP.IsSecureWithGapAveraged (whirRelation m0 (P.φ 0) 0) (whirRelation m0 (P.φ 0) δ)
@@ -1011,7 +1012,7 @@ theorem whirCheckedVectorIOP_isSecureWithGap_of_rbr (P : Params ιs F) (d : ℕ)
 theorem whirCheckedVectorIOP_isSecureWithGap_fixedPrefix_of_rbr (P : Params ιs F) (d : ℕ) {m0 : ℕ}
     [ReedSolomon.Smooth (P.φ 0)] [Nonempty (ιs 0)] (δ : ℝ≥0)
     (εRbr : (whirPaperTranscriptVectorSpec P d).ChallengeIdx → ℝ≥0)
-    (hSound : OracleProof.rbrKnowledgeSoundness (pure ()) isEmptyElim
+    (hSound : OracleProof.rbrKnowledgeSoundness (pure ()) ⟨isEmptyElim⟩
       (whirRelation m0 (P.φ 0) δ)
       (paperTranscriptOracleVerifier P d (whirVerifyChecked P d)) εRbr) :
     VectorIOP.IsSecureWithGap (whirRelation m0 (P.φ 0) 0) (whirRelation m0 (P.φ 0) δ)

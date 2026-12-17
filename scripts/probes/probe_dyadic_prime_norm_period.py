@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Reconstruct two dyadic prime-norm periods with integer arithmetic."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from dataclasses import dataclass
 
 

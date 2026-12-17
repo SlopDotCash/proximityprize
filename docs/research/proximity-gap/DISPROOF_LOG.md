@@ -1,5 +1,1444 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-17 · Lowering the agreement count with fixed terminal profiles
+
+At 727,690,000 agreements, the old grouped test for
+$(w,d,\ell,t_0,j,\lambda)=(4,11,1,13,2,0)$ at $h=11$ with caps
+$(1626624800,8136,3900,1020,10200)$ and intercept 5991 gives
+normalized surplus
+
+    −89121313003164598227126965512 / 445632251189935842046041.
+
+Its floor drops from 11 to −199,989. This refutes direct reuse of
+the [previous comparison](mca-two-mark-bounds.md) at the new count.
+The earlier endpoint is unaffected. The
+[new calculation](mca-polar-terminal.md) changes the choices and
+separates the remaining cases.
+
+An initial search for index-five resultant weights also failed the
+content extension test. For degree 14, $t_0=17$, coprime degree 11,
+case A, the proposed weight $4427724/10^8$ spent $48704964/10^8$
+of the whole excess, above the 0.27 limit used by the replay.
+Retaining an unadjusted content term would count part of the excess
+twice. The [corrected argument](mca-polar-resultants.md) discounts
+that term and checks the rank slope at both heights.
+
+## 2026-12-17 · Large degrees alone permit mixed rank 16
+
+The [mixed-cut controls](mixed-cut-rank.md#reproduction-and-scope)
+use cuspidal systems of dimensions 67 and 68 with degree excesses
+8 and 16. Even after independent generic shortening to five, each
+contains a four-dimensional consecutive block up to multiplication
+by a fixed factor. Their product spans seven dimensions, so the total
+rank is at most 16. This blocks a degree-only proof of rank 21.
+The spaces supply no marked list on a common received word.
+
+## 2026-12-17 · Two fixed families of cubic path sums
+
+For a degree-seven denominator on 512 quotient sites,
+[rotating the two trees independently](mca-rotated-cubics.md) gives
+too few masks. Even with arbitrary extra hits at both poles, at most
+94.88% of the BLS label budget can be reached with one fixed pair
+of path vectors and one candidate pair per mask. Pooling different
+targets or varying the ordinary patch requires a separate argument.
+
+## 2026-12-17 · Changing the phase of a calibrated 131-fibre fold
+
+When the two received rows admit representatives on the calibration
+patches, the top coefficient block forces the quotient even for a new
+choice of 131 complete ordinary fibres. Thus a nonexceptional label
+cannot change the three anchor values in the same chart. Parallel
+pole sites also fail to decrease the total incidence requirement for
+the full fixed-phase family under the [calibration hypotheses](mca-calibrated.md).
+This leaves uncalibrated words and incomplete patches open.
+## 2026-12-17 · A quartic where the discriminant misses the chosen comparison
+
+At 727,890,000 agreements use index five, degree 16, last exponent
+one, top grade 19, shortest length three, removed degree one and
+a single quartic group of multiplicity three. With section caps
+$(291330836,10940,5615,1539,13995)$, intercept 8408 and exact inner
+rank, the normalized minimum is **−398,477** for the three ordinary
+discriminant credits. The [same replay](../../../scripts/probes/probe_mca_two_mark_bounds.py)
+changes the minimum to **632,602** with one fifth of the credit from
+[evaluation at the mean](mca-two-mark-bounds.md). This rules out
+the original numerical choice only. It leaves other discriminant
+profiles possible.
+
+## 2026-12-17 · Coprime residual equations can lose their affine base locus
+
+The span of x and y has gcd one and both coordinate minima zero.
+Its Newton segment misses the origin. Refining by that segment can
+remove the codimension-two center whose order must be counted.
+In [the moving intersection](mca-clipped-rank.md) translate the
+whole incidence problem by a constant vector where some residual
+member is nonzero, after forming the derivative tests. All caps
+are downward closed, so this preserves their maxima and restores
+the required affine chart.
+
+## 2026-12-17 · Fixed-word rank does not pass to the two independent cuts
+
+[Four and six sites](fixed-word-prolongation.md#why-independent-cuts-lose-the-word)
+give stable parent and child dimensions $(2,1,0)$ and $(3,1,0)$.
+In the latter example both shortened polynomial spaces are nonzero,
+but the locator cut has no nonzero stable sequence. The projection
+bound is valid on the marked list itself. Independent cuts need not
+preserve its word equations. The unlifted Pascal contraction survives.
+
+## 2026-12-17 · Repeated grid poles restrict moving cofactors at BLS
+
+The [two-jet bound](moving-cofactor.md) rules out overflow on 256 sites
+with a repeated grid pole, nonzero corrected value there and at most
+5,093,564 cofactor jet pairs. This includes monic cubics with all roots
+in one 256-element alphabet. On 512 sites, linear cofactors with a zero
+pole and a repeated grid pole of nonzero corrected value cannot overflow
+using only 68-subsets with at most sixteen unpaired roots. With
+opposite double poles and nonzero corrected values at both poles,
+the combined cost of all supports with at most three or at least 25
+antipodal pairs stays below budget. Overflow needs at least one support with four through 24 pairs.
+Other denominators and those intermediate cases remain open.
+
+## 2026-12-17 · Subtracting predictable poles does not force a proper determinant
+
+For [the contact observable](contact-observable.md), $H=z^2-Y_3^3$
+gives rank one or zero in the unmasked test. Even with the prescribed
+mask, $H=z^2-X$ yields a short recurrence at the 722 million window.
+These examples obstruct a universal properness proof. They need not
+occur among the actual residuals.
+## 2026-12-17 · Singleton lists on one line can give every boundary label
+
+The [explicit eight-site grid](pp26-lines.md) has list size three at
+three errors and a received line with 56 bad scalars. Each successful
+fold has a singleton list and no five sites have a joint explanation.
+Even a cover by arbitrary affine codeword lines needs exactly 14 lines.
+At half rate generic grids can separate the two counts exponentially
+at gap $1/n$. The factor-of-length bound at this gap holds for smooth
+cosets.
+
+## 2026-12-17 · Three restored derivative powers can be too few
+
+In [partial restoration](mca-partial-restoration.md) with 20 delayed
+divisions and initial order 121, order six of the primary factor and
+one of the remaining factor meet the exact initial requirement.
+Restoring three powers permits a product of orders of just 96,
+short of the required 101. Four suffice at every positive order.
+The [Lean control](../../../ArkLib/Research/ProximityGap/Frontier/McaPartialRestoration.lean)
+checks both claims about this inequality. Separately the fixed
+index-five, degree-16 signed comparison loses positivity when A
+falls by 111. Neither test exhibits an unsafe word.
+
+## 2026-12-17 · The primary count runs out before the signed comparisons
+
+In the [full variation calculation](mca-full-variations.md) hold
+the height 6469 and all other choices fixed. At 728,959,976
+agreements the primary surplus is −439248767186. The signed
+comparisons still have slack there. The first one to fail as the
+agreement count decreases has index six, degree and height 16,
+third exponent one and site order 12. Its surplus goes from
+2353273154489606950 to −13007046310734323106 between 728,959,599
+and 728,959,598 agreements. These tests only rule out extending
+the fixed numerical certificate by substitution.
+
+## 2026-12-17 · Paired supports cannot supply a uniform moving-cofactor witness
+
+With a fixed denominator, common residue and one reserved site,
+[corrected locators](moving-locator.md) sharing $m$ ordinary roots coincide.
+At half rate, 131-sets containing at least 64 complete antipodal pairs
+contribute at most $\binom{127}{64}$ distinct products. At eighth rate,
+fully paired 68-sets contribute at most
+$\lfloor\binom{255}{34}/7515\rfloor$ by radius-one packing. Both counts
+are below $2^{128}$ for every cofactor degree. The eighth-rate count
+exceeds the BLS budget. These exclusions leave other supports open.
+
+## 2026-12-17 · The cubic norm height cannot bound coefficient energy
+
+The [order-16 quartet](pp26-sharpheight.md#the-unrestricted-four-row-bound-and-its-limitation)
+with exponent triples (11,2,4), (3,10,12), (0,14,7) and (15,8,6)
+has determinant coefficient energy 4,864, exceeding the proposed
+upper bound of 2,304. The uniform norm bound survives because it
+controls the product of conjugate magnitudes. At order eight four
+rotates of (0,1,3) attain the norm height of 48.
+
+## 2026-12-17 · Where the index-three section stops
+
+The [moving primary proof](mca-moving-primary.md) at 729,172,631
+agreements leaves a positive Newton comparison even though the
+minimum floor after division by its slope is zero. At 729,172,630
+agreements the same numerator becomes −1232616698891641564770.
+The failing row has index three, degree and height 13, and one
+selected factor with zero offset in the Newton test. This limits
+the displayed profiles. It gives no unsafe witness.
+
+## 2026-12-17 · Arbitrary injective 32-site grids can exceed 1128 four-hit labels
+
+An [elliptic configuration](four-hit-elliptic-obstruction.md) gives 1136
+distinct finite nonjoint labels in dimension two on an explicitly
+constructed grid over the degree-eight extension of the field with
+65537 elements. Each witness has exactly four hits. This rules out a
+1128 upper bound based solely on injectivity and the corresponding
+448-ordinary-plane lower bound. The smooth-grid question remains open.
+
+## 2026-12-17 · A polynomial bound p > n^C does not exclude production-shape accidents for C <= 2.65
+
+On $\mu_{32}\subset\mathbb F_{9697}$ the triple $A=\{0,2,6,16,26,30\}$,
+$B=\{1,3,7,15,22,28\}$, $C=\{4,10,17,25,29,31\}$ (exponents of $g=2741$)
+has linearly dependent locators, but is not a characteristic-zero pencil.
+Its degree is $6=n/4-2$, the production shape. The reflection $x\mapsto-x$
+fixes $A$ and exchanges $B$ and $C$, which halves the number of
+conditions. Any transfer hypothesis of the form "$p>n^C$ implies the
+characteristic-zero classification" is false for $C\le\log 9697/\log 32=2.65$
+(previously 2.03). Complete lists over all primes for every symmetric
+stratum are in [the accident census](split-pencil-accident-census.md);
+`scripts/probes/transfer_overdetermined/verify_certs.py` checks the triple.
+
+
+## 2026-12-17 · The coset dichotomy for the subspace-design minor on mu_n (D05) is false
+
+Target D05 proposed that an over-budget closed-ball list on `mu_n` either has a
+poly-log root concentration of the Yuan-Zhu minor (giving list `n^{O(1)}`) or has
+coset-structured agreement sets (equivalently a nonempty `n`-core). Instantiating
+the in-tree over-budget construction (all `(k+1)`-subsets of `mu_n` with a fixed
+`e_1`) exactly on `mu_n` and verifying end to end (received word + codewords,
+agreement checked) shows the largest beyond-Johnson list has **non-coset**
+agreement sets, robustly across a prime sweep to saturation (`n=16`: `L=35 >> 16`,
+all non-coset, up to `p=61441`; `n=32`: `574`; `n=64`: `504`). The rectangle
+`n`-core (`RectNCore`) is nonempty for every such list yet does not imply coset
+agreement sets, so D05(ii)'s "equivalently" is false; and the lists are `L >> n`
+and super-polynomial, beyond any single `n x n` GM-MDS / `n`-core shape, so D05(i)
+fails too. See [d05-coset-dichotomy-refuted.md](d05-coset-dichotomy-refuted.md);
+probes `scripts/probes/regular_stage/d05_coset_dichotomy.py` and `capacity_spike.py`.
+The list count on `mu_n` is governed by additive level sets of elementary symmetric
+functions, not by GM-MDS shapes; the open quantity is `SubJohnsonListBound`'s `L`.
+
+## 2026-12-17 · Parity changes the cubic coefficient of a proper cut
+
+At body $(10,7,4,2)$, factor $(6,5,6,3)$ and auxiliary $(13,9,9,5)$,
+the third difference with step six of the four-term lattice count is
+2,322,000. The continuous Hessian predicts only 2,301,480. The
+[exact count](retained-cascade.md) shows that two odd shifts can
+expose the degree-three parity term. Enlarging the auxiliary cap to
+the next even integer for pricing suffices.
+
+## 2026-12-17 · A normalized pair count need not count distinct neighbors
+
+On $x=z^2+1$, $y=1+z(z^2-1)$ over $\mathbb F_{17}$, the two parameters
+$z=1,-1$ give distinct branches above the same point of $\mu_8^2$.
+Both coordinate maps are unramified there. An orbit estimate using
+one neighbor per normalized point would need an extra injectivity
+hypothesis. The [weighted estimate](apolar-orbit-weights.md) instead
+charges repeated pairs to the arithmetic genus defect. The example
+refutes the general counting step alone and has no asserted MCA family.
+
+## 2026-12-17 · Four residual roots need not give five conditions per step
+
+The [denominator multiplicity bound](pp26-bundles.md) gives
+$\dim W_a(U_2,V_j)\le(j-4a)_+$ in its high-degree case.
+[Two sparse series](pp26-anchorcurve.md) satisfy the degree and
+growth assumptions of that example, yet at $(a,j)=(2,13)$ the
+dimension is four, above the proposed bound of three. Every
+nonconstant rational pencil grows by at least three on the locator
+space. Any stronger argument must use additional information such as
+the connection between messages and marked agreements.
+
+## 2026-12-17 · Dropping arbitrary coefficient heights invalidates the pivot count
+
+For first jets at order three with cap one, allowing only $H^2$ at
+height one gives rank one. A termwise truncation would give zero because
+it assumes the missing $HY$ column. The
+[interval formula](finite-jet-heights.md) handles holes. Its compatible
+height condition restores the triangular calculation. At the
+[new half-rate marking](combined-722349.md), the initial site is already
+saturated, and changing only the height slope still leaves a negative
+margin of 47,401. Changing the support as well is essential to this proof.
+
+## 2026-12-17 · Generator equality can fail with $q+1$ seeds
+
+The [projective-line example](conic-generator.md) refutes exact
+interleaving invariance for arbitrary generators, even over a scalar
+alphabet. Using the three differences in each block requires two
+distinct linear factors per difference. A square side in block $i$
+would witness the missing point of $W_i$ using just two erased sites
+and make the scalar error one as well. Checking only full blocks misses
+this obstruction. The example leaves the positive affine theorem intact.
+
+## 2026-12-14 · Two failed estimates at combined dimension 132
+
+For a message linear series of degree $d_U=r+2$, the two multiples
+of the received word add up to two further dimensions. The plane
+estimate has upper binomial index $s+d_U+3=r+s+5$. Using $r+s+4$
+there loses one dimension. The correct expression exceeds the BLS
+budget at $(r,s)=(64,68)$. Passing that degree to the pencil
+argument leaves only four residual points on the message side.
+The old recurrence then gives
+$158373771541557517359297260966894256600$ at $(66,66)$, again
+too large. The [two concavity arguments](secant-rank.md#two-applications-of-concavity)
+remove one unit from the tensor count at $(3,4)$ and close the gap.
+
+A separate failure in the first iterated overlap calculation came
+from evaluating slopes per grid tick at unscaled coordinates.
+The [corrected check](iterated-sublists.md) verifies the interpolants
+at their defining vertices. Only the corrected thresholds are used.
+
+## 2026-12-17 · Counting signs and correlated strides
+
+The [quarter-target count](mca-quarter-slots.md) requires 207,737
+distinct sign slots in its counting model. The 21st extra agreement
+would permit only 199,728. At [one prime](mca-pole-obstruction.md), arbitrary observations on both pole fibres still cannot supply that agreement for the external evaluation construction.
+For Paley, the [short-stride model](paley-stride-obstruction.md)
+matches the moment bounds while allowing large row correlations
+on each individual arc. It lacks the shared-row sign identities of
+an actual Paley matrix.
+
+## 2026-12-14 · Two limits on counting arguments
+
+The [constant-seven mask count](mca-pole-limit.md) falls short of
+gain 21 even with the best 99,864 patterns under its uniform
+two-value charge. Other target choices and a count of actual values
+remain possible. For Paley, a [rational construction](paley-corner-obstruction.md)
+retains density $1/8$ under the corner restrictions. Iterating those
+restrictions alone misses the prime-field input needed for a power saving.
+
+## 2026-12-14 · Two limits of the derivative product estimate
+
+In the [projected volume formula](mca-derivative-products.md) §3
+each successive product in the telescoping series has strictly
+higher minimum degree. Only the quadratic contributes after the
+first graph and two base directions. A third product of the same
+form gives no further saving when the residual caps stay in the
+same closed chamber. This is specific to the displayed allocation
+of weights.
+
+One fewer agreement (729,192,938) forces the primary height up
+by one in the same interpolation profile. Its index-62 count
+then exceeds the budget by 28,322,015,478,054,258,637,078,608,829,881,232.
+The failed estimate gives no example of unsafe MCA.
+
+## 2026-12-13 · The old degree cutoffs fail at five weights
+
+With $722350000$ half-rate hits and the [previous supports](extended-722382.md),
+the margins for $(w,d)=(8,37),(9,34),(10,31),(11,28),(12,24)$
+at slope $1/3$ are $-262171,-1963604,-2373808,-1194243,-655644$.
+These failures concern those particular degree tests. The
+[68-case proof](combined-722350.md) retains extra triples,
+uses actual degree in the quotient, and bounds excess at grade
+96 to handle two coefficient patterns. The [four-block test](four-observables.md)
+has a separate obstruction when the leading symbols are dependent.
+
+## 2026-12-14 · Two failures when counting derivatives and labels
+
+In the [mixed graph calculation](mca-mixed-graph.md) giving R weight
+two in the bound on t+x fails to save one in the recurrence. For
+$M=U_3+U_0^{96}U_1^{34}+U_1^{55}$ the mixed degree is 164 and
+two shifts give the term $96·95 U_0^{94}U_1^{36}$ of degree 166.
+The R partial then saves only two. Weight three gives the needed
+saving and still bounds every single shift by one.
+
+Counting each removed ordinate root once also fails. The zero
+polynomial alone can explain $n-A+1$ different bad labels on
+different supports. Section 4 counts labels by a differential
+resultant or by the extra hits outside the common sites.
+
+## 2026-12-13 · Changing the quotient mask cannot always rescue a lift
+
+For [one BLS choice of translations](mca-quotient-choice.md), even
+replacing all source polynomials within the quotient family forces
+global target rows in every other admissible characteristic. Merely
+changing the locator mask to one outside the retained palette does
+not bypass the restriction. Competing polynomials outside this
+family with dispersed hit sets are still possible in principle.
+
+## 2026-12-13 · A wider cap need not help both signed comparisons
+
+At 729,550,000 agreements the direct signed comparison for index
+three, degree 14 with caps (4000,100000000,5440,2720,720) and the
+standard offset from [the reservation argument](mca-reserved-degree.md)
+has minimum normalized floor −94,875. Raising the index cap to 2960
+gives 691,280. At index four the same enlargement fails with the
+unadjusted slope. The successful comparison there keeps 2720 and
+subtracts two from the slope. At index six the proof uses two
+height intervals. A negative test concerns a chosen section and
+slope, leaving the MCA statement open at smaller agreement counts.
+
+## 2026-12-13 · Small orders survive in the three-parameter moment
+
+In the [geometric Gram calculation](paley-geometric-gram.md#two-additional-moments)
+the order restriction in (5) is essential. At $u=1$ alone,
+$(p-1)^2$ parameter choices give normalized norm one. For
+$H=\lfloor p^{1/4}\rfloor$ and $r>4$ this exceeds the
+proposed bound for the whole moment without the restriction.
+
+## 2026-12-13 · Choosing a subset of the hits need not allow a lift
+
+The earlier characteristic obstruction allowed some extra hits, so a
+different subset of the same size could discard the addition table.
+In the [new construction](mca-exact-supports.md) every designated
+polynomial has exactly the required number of hits. Sharing all but
+four additional hits and moving 1388 zeros forces global target rows.
+Changing the source polynomials or the entire family remains open.
+## 2026-12-13 · Keeping one last derivative per shift can lose a grade
+
+At 722,382,500 agreements with the [degree-27 support](extended-higher.md#the-quadratic-degree-27-test),
+replacing $b_4+2l\le c$ by $b_4+l\le c$ in the grade-87 test
+at slope $1/3$ increases the shifted mass to
+$1656955289761507962539006770084087575978$. The same surplus
+then gives margin $-15235$ instead of $376865$.
+This fails for that particular relaxation. With slope $19/55$
+even the relaxed test has margin $11434$. The [58-case proof](extended-722382.md)
+uses slope $1/3$ and the actual last degree where needed.
+
+## 2026-12-13 · Saturation does not make a Hankel section proper
+
+The [degree-27 example](contact-deficit.md#failure-of-nonvanishing-at-exact-saturation)
+has a nonconstant separant, zero contact deficit at a regular
+polynomial solution, and four independent Taylor tail differentials.
+Its second invariant vanishes identically on the entire equation.
+This refutes the proposed implication for a single trajectory.
+The [quadratic trace method](half-tilted-trace.md) counts certain
+equations even when all the chosen determinant tests fail.
+
+At 722,389,251 half-rate hits, the original affine charge on
+$(q,w,d)=(1,10,26)$ also fails with normalized floor $-1049$.
+[Doubling the support and the price](retained-722389.md#closing-all-55-cases)
+gives floor 705. At weight twelve, allowing grade increment ten
+requires including retained degree 22 in the moment calculation.
+
+## 2026-12-13 · Prescribing a sign-preserving pole before sampling
+
+Every individual edge has positive probability under exact
+marginals. Thus a fixed pole must already preserve every
+parent sign. At zero, one square and one nonsquare on the row
+side contradict this for any nonzero column. A two-edge
+conflict also has positive probability under the two-by-two
+law. See the [selection order](paley-pole-spectrum.md#why-fixing-the-poles-first-can-fail).
+
+## 2026-12-13 · A marked bound cannot replace a whole-grid sum
+
+In the [signed determinant](mca-shared-price.md#2-the-signed-comparisons),
+the upper bound on the sum of contact orders on a witness applies
+only at its marked sites. Fixing the cutoff and trying to use this
+bound to control the inner rank correction at all sites loses the
+marks. Even the abstract implication fails for orders zero at every
+mark and positive on the complement. The successful comparison uses
+$q=m+o-ug$ so the marked terms carry the contact cost, and tests the
+rank difference for every site order. At small indices testing only
+the extreme orders of the omitted copies is also insufficient when
+the supporting slope varies. The verifier checks every integer order.
+
+## 2026-12-13 · Preserving the agreement sets can force the characteristic
+
+At the [BLS ceiling](mca-characteristic.md), one pair has $B+1$
+nonjoint marks at 520,091,245 errors. On every corresponding smooth
+grid in a different characteristic all simultaneous fits force global
+rows, even after changing labels and allowing joint fits. A binary
+addition table on 1,029 sites forces $p(c_1-c_0)=0$ unless the anchor
+pairs coincide. The [small exact examples](mca-forced-lift.md) also
+block a support-by-support lift throughout the unresolved interval.
+This rules out a universal support-preserving transfer. It leaves
+open transferring existence alone, choosing different marks or using
+minimality at first failure.
+
+## 2026-12-13 · Identical copies at the cube-root length
+
+Even for a geometric progression and two distinct singleton
+parents, the [complete sixth moment and pair multiplicity](paley-translated-energy.md#a-limitation-at-the-cube-root-length)
+make the displayed Cauchy–Schwarz upper estimate at least a
+constant when the length is $\lceil p^{1/3}\rceil$. Removing
+all overlaps between different copies would still leave
+that contribution. This does not give a biased rectangle.
+
+## 2026-12-13 · Independent witnesses avoid adding two cofactor costs
+
+At 722,394,512 agreements the two largest individual cofactor
+bounds sum to more than the required population. Subtracting
+both does not guarantee a common witness. [Testing each grade
+separately](focused-grades.md) gives a witness for each necessary
+condition on the same equation. The original signed rows for
+$(d,r)=(25,8),(26,6)$ at weight eleven also lose positivity.
+Doubling their support caps restores both strict comparisons.
+
+## 2026-12-13 · Small rank covers fail one agreement above the BLS example
+
+At 549,453,955 hits an [explicit binary family](binary-pole-rank.md)
+needs at least $2^{96}+1$ pieces of rank at most 21, even allowing
+8,388,607 hit deletions per row and a separate representation per
+piece. A second family forces full-support rank $2^{26}$, but one
+deletion can remove its private-site minor. These refute small
+uniform cover hypotheses. Neither list exceeds the BLS budget.
+
+## 2026-12-13 · Enough labels detect the chosen poles
+
+For any fixed $0<\beta<1/2$ and integer $d$ with $\beta d>1/2$,
+the [pole score](paley-sign-cell-limit.md) gives disjoint
+parents admitting no exact $d$-by-$d$ law at $n=2^km$ for
+$m=\lceil p^\beta\rceil$ and suitable $k$ of order $\log p$.
+Every sign-preserving restriction has score $k+o(1)$ while
+the parents have score $o(1)$. This rules out arbitrarily
+high moment transfer on one selection at a fixed exponent.
+
+## 2026-12-13 · Two-by-two sampling need not preserve the third moment
+
+In the [six-label example](paley-sign-cells.md#an-exact-finite-check)
+a change to the probability of a pair of transversals leaves
+all two-by-two inclusion masses unchanged. Each supported
+rectangle has two admissible sign-preserving inversions.
+The third raw moment of the edge sum changes by $-144/400$
+at 65537 and $240/400$ at 65539. The implied transfer to
+order three from order two alone is false.
+
+## 2026-12-13 · Either fixed Taylor chart can miss a local test
+
+In the [half-rate comparison](mca-local-charts.md#5-summing-the-estimates)
+fix $s=r=a=7$, $b=c=0$ and $e=6$. If $g\le\mu$ the normalized
+floors for the original and free charts are $3087247,-335018$.
+If $g=\mu+1$ they are $-597515,64636$ using the discriminant
+bonus. Neither choice alone clears the same sufficient inequalities
+on both inputs. The two choices concern the same determinant and can
+be selected locally. This countercheck rules out the fixed profile
+comparison only. It does not assert realizability of either numerical
+input by a global bad family. [Exact control](../../../scripts/probes/probe_mca_local_chart_checks.py)
+
+## 2026-12-13 · The ungraded order at weight eight loses degree 23
+
+Lowering the marking from 722500000 to 722400000 drops the
+previous degree-23 floor from 74367 to $-25633$. This refutes
+reuse of that row alone. The [graded replacement](eight-7224.md)
+caps $2t+x$ at 429000 and subtracts its actual maximum on the
+factor from the multiplier cap. The least floor over all nine
+grades is 107523. At weight twelve the
+[original grade](higher-7224.md) already excludes retained degree
+22, since it would require at least 72 and the upper bound is 70.
+
+## 2026-12-13 · Matching centers cannot be charged as distinct shifts
+
+The [translated union formula](paley-translated-unions.md)
+makes the residual at equal centers explicit. With a single
+identical center on each side the residual coefficient is one.
+Thus counting the exceptional generators uniformly over the
+parents, even down to a subpolynomial number near the square-root
+length for logarithmic cancellation, does not justify a uniform
+claim for a prescribed generator.
+
+## 2026-12-12 · A uniform shift loses four weight-eleven rows
+
+For the 722,500,000 hit test, variance $1/10000$ and a 4,000,000
+deficit cutoff leave four length-six or length-eight partitions
+without the required moment inequality. A top coefficient with
+retained degree $d_0$ and length $r$ forces grade at least $3d_0+2r$.
+[Using this shift](eleven-middle.md) gives uniform sections at
+$d_0=23$ and at $d_0=22,r\ge8$. At degree 22 the remaining 174
+partitions use two intervals. The inherited weight-nine estimate
+needs up to 59 sections, including at retained degree 20.
+
+## 2026-12-13 · Simultaneous sign preservation has a limit
+
+A fixed sequence of poles puts all surviving rows in a single
+sign cell when every retained edge keeps its original sign.
+The [cell count](paley-pole-marginals.md#a-sharp-upper-limit-on-the-leading-constant)
+and a random parent rule out a larger leading constant than
+$\log_2(n/m)$, even for adaptive pole choices. Moreover every
+four-cycle product is unchanged by common inversion. The
+different charts do not give independent tests of that product.
+
+## 2026-12-12 · Separate factor bounds leave 148 pairs at half rate
+
+At 722 million hits, summing the individual regular population
+bounds leaves 27 possible total triples from 148 pairs. At the low
+end the moment test by itself misses the retained partition with
+four copies of multiplicity three and positive length three.
+[Charging unequal powers simultaneously](residual-synthesis.md#unequal-powers-in-the-same-space)
+forces larger minimum excesses at degrees 8, 12 and 15. With these
+lower endpoints the lighter factor fits three sections in every case.
+The count carries the full remaining population through the deletion.
+
+## 2026-12-12 · The common translate is too sparse
+
+The ordinary [sumset estimate](paley-geometric-sumsets.md)
+allows the entire contribution from equal exponent indices.
+For singleton parents, selecting one row and matching its
+column signs already gives weighted discrepancy at least
+$(H-1)/H^2$ for $2\le H\le(p-1)/2$. Consequently even the
+best general estimate for bounded weights cannot give a
+power saving after a loss of $H$ by this argument. This
+rules out that normalization step alone.
+
+## 2026-12-12 · A proposed length rule fails the row test
+
+To extrapolate [the higher-weight calculation](higher-weights.md),
+try the formula $L_r(u)=\lceil r/(u+1)\rceil$. At $w=r=11$ and
+$u=4$ this asks for loss three. The weight-eleven row of length
+eleven is independent of the forced rows in the relaxed expansion
+with $V$-weights 9 through 11. The same test fails for proposed
+loss two at $u=7,8,9$. This refutes the direct span argument in
+the relaxed space. Using losses $2,1,1,1$ at these four positions
+gives the verified bands.
+
+## 2026-12-12 · Two numerical failures at 723 million agreements
+
+At $(q,w,d)=(1,10,11)$ and grade 33, transferring the previous
+degree-ten profile $(5008000,3100000,570000,23975000)$ with centre 8
+and scale 640 gives a normalized signed floor of $-2588$ at
+contact 9. This test cannot certify the new hit count.
+[The length-ten moment comparison](terminal-below-half.md) covers
+all grades without that constraint.
+
+At weight nine, keeping the gap at 13 million and raising the
+height allowance to 630 million gives minimum normalized margin
+$-3253574$ for length seven and seven simple roots. The combination
+of 12.5 million and 610 million gives $429929$ for this test and
+still leaves positive interpolation surpluses. Both failures concern
+the inequalities alone.
+
+## 2026-12-12 · The unshifted bias can exceed the shifted scale
+
+For a polynomial-size genuine grid, select columns all having
+the same sign sum near $\frac12\sqrt{m\log p}$. The
+[block comparison](paley-progression-shifts.md#short-blocks-of-shifts-and-a-lower-bound-at-zero)
+then has normalized excess asymptotic to $(\log p)/(8m)$ at
+zero, for every tested block and every nonzero rank-one shift.
+This excludes a transfer with the same exponent. A weaker
+fixed-power estimate would still suffice.
+
+## 2026-12-12 · Shifted cancellation can coexist with constant sign
+
+In the [shifted progression proof](paley-progression-shifts.md)
+one can also exclude the finitely many powers of a chosen
+nonsquare as short products. Switch nonsquare differences by
+that factor. The short relation test and all shifted estimates
+still hold, while the unshifted character is constant. This
+excludes a comparison based only on the bounded multiplicative
+relations. The switched array need not be an additive grid.
+
+## 2026-12-12 · Two injective multiplication maps can give maximal bias
+
+Start with $8\ell$ rows for $\ell=\lfloor(\log_2 p)/16\rfloor$.
+Pigeonhole the column sign vectors and choose a monochromatic
+$4\ell$ by $4\ell$ rectangle. The [square cover](paley-square-cover.md)
+admits a balanced inversion pole without any conflicting pairs
+at this scale. Pass to a single sign block of size at least
+$\ell$ per side. Both multiplication maps are injective, but
+the common image has twice the unbiased size. This rules out
+an argument using just the two individual product-set sizes.
+The example has logarithmic sides.
+
+## 2026-12-12 · Even sharp list sizes permit a constant sign
+
+The [noisy product theorem](paley-noisy-products.md) is sharp
+with every edge corrected into the nonzero squares. Fix a
+nonsquare and multiply only nonsquare differences by it. All
+bounded edge-multiset distinctions survive generic restriction
+and the extremal component-counting example survives as well.
+The correction is a product of separate edge choices.
+
+One cannot extend the same fixed list size to an independent
+uniform square multiplier. Each output accounts for at most
+one multiplier per proposed tuple, so covering half the inputs
+requires at least a quarter of the entire tuple domain per list.
+This leaves the specific uncorrected quadratic coefficient open.
+
+## 2026-12-12 · Where the old primary support stops
+
+In [the earlier primary test](primary-w-half.md) with support
+$(2539,1879,3399,342,11958)$, the multiplicity-40 exclusion of
+the shift $(69,4,1)$ requires a positive numerator
+`limit * z - cost - bonus * first - G * total`.
+At 723,058,370 agreements it is $15863758226966556$.
+At 723,058,369 it is $-124511277116562926$, and at 723,050,000
+it is $-1175154033663660376089$. This rules out continuing with
+that test unchanged. It gives no large list. The
+[replacement support](primary-next-half.md) restores the exclusion
+at 723,050,000 agreements.
+
+## 2026-12-12 · Unique products can have arbitrary quadratic signs
+
+**Test.** Could reconstruction of labeled edges from products
+force a small fourth trace? On the same restriction take a fixed
+nonsquare $\nu$ and allow a correction from $\{1,\nu\}$ for each
+tuple. Switch exactly where the original sign differs from the
+desired one. All products can be squares while the
+[reconstruction bound](paley-product-fibers.md) still holds.
+One may even switch consistently on each labeled edge set so
+that every four-cycle still has its four equivalent orderings.
+
+**Scope.** With no corrections, a sign-selected half of the
+edges still satisfies the matching entropy estimate. Neither
+example is a counterexample for the full independent rectangle.
+A proof needs control of the actual quadratic coset weights.
+
+## 2026-12-12 · Two failed bounds on the projected coefficients
+
+At 723,060,000 agreements the original uniform spacing price in
+[the quadratic covariance calculation](short-tuples-half.md#the-range-of-a-perturbation)
+has floor $-10786$ at ordinate degree thirteen. Restricting the
+falling branch to orders it can reach gives $2968$ there.
+
+At 722,000,000 agreements the [degree-eighteen example](cubic-layers-half.md)
+meets the relaxed height, discriminant and marked evaluation inequalities
+with excess $168065832$. This defeats that particular moment test at
+the chosen threshold. It gives no actual differential factor or list.
+
+## 2026-12-12 · One copy of the derivative saving is insufficient
+
+For the [order-two half-rate support](mca-infinity-determinant.md)
+at 731,465,953 agreements, giving each monomial an extra number of
+site powers equal to its index leaves a negative surplus. Reciprocal
+jets give a second copy and a positive surplus. At 731,465,952
+agreements with the same caps even this corrected comparison is
+negative. The [exact replay](../../../scripts/probes/probe_mca_infinity_determinant.py)
+tests both signs. This rules out this choice of caps in that dimension
+test. It gives no failing received pair.
+## 2026-12-12 · The weight-ten comparison has little slack
+
+For the [Middle variant](nine-moment-half.md#ordinary-comparisons)
+at degrees $(9,10,2,27)$ with slope $9/26$, the raw surplus after loss
+is $30396211859690088380030962622$ at 723,074,696 agreements and
+$-57625713727122304229152484396$ at 723,074,695. The same comparison
+therefore cannot extend unchanged to 723,060,000. This is a limitation
+of one choice of parameters. It gives no list violating the bound.
+## 2026-12-12 · Bounded determinant graphs and the single-edge threshold
+
+In the [divisor approach](paley-seed-compression.md) a vertex of
+degree less than four gives negative degree on a moving fiber.
+For every fixed size cutoff there are graphs with $m^{3/2-o(1)}$
+edges avoiding every such bounded witness of minimum degree four.
+This limits proofs that only use exclusion of bounded configurations.
+The polynomial-height argument uses a growing number of labels.
+
+## 2026-12-12 · Two regular factors at the same witness
+
+In [the half-rate division argument](mca-pooled-degrees.md), replacing
+regularity of a product by regularity of its individual factors
+fails. On any $A$ sites let $Q$ be their monic locator and take the
+received pair $(0,X^k)$ with label zero and message zero. The pair is
+nonjoint there by degree. Put $W=U_0-X^k Z$ and
+$F_i=Q^{i+1}(W/Q)^{(i)}$ using the formal total derivative.
+Then $F_3$ and $F_3+QF_2$ are distinct linear jet equations over the
+function field. Both have last partial $Q^3$ and vanish on this
+witness. At a marked site the chart gives $W(X+u)$ divisible by
+$u+T$ after completing its third jet by an integral fourth term,
+since its third-order Taylor polynomial at $-T$ vanishes modulo $T^4$.
+Thus $W(X+u)/Q(X+u)$ has integral jets after cancellation, and both
+equations have chart order at least four. Both weights are at most
+$3A+D$ by the quotient rule. Yet the product separant vanishes there
+and the contact sum is at least $8A>2(3A+D)+A-D$. This refutes the
+weaker regularity test. The proof uses the current product separant.
+## 2026-12-12 · A four-row height bound fails under duplication
+
+In the [large-height divisor argument](paley-divisor-lists.md#removing-the-height-restriction),
+four rows do not suffice. After normalization, elliptic duplication
+moves one column through unbounded heights in one rational square
+class. Generic fixed coordinates avoid any proposed proper exception
+apart from finitely many iterates. The actual proof takes six rows
+and six columns, where the positive height coefficient applies.
+## 2026-12-12 · Three boundary checks at half rate
+
+The [new primary](repriced-half.md) fails strict comparison at
+723,108,066 agreements. The [deletion tests](residual-deletions.md)
+require all integer contacts. At degree 13 and weight 14 the apparent
+grade-64 failure cannot occur since grade $5d-1$ is impossible.
+Finally [pairing generators](sixteen-base.md) at unrestricted degree
+17 still costs more than the minimum sponsor budget.
+
+## 2026-12-12 · The ordinary multiplier count at degree six
+
+For the [half-rate block comparison](mca-block-intersection.md#linear-derivative-b6)
+with $(r,h,t,B)=(1000,1015,11,31000000)$, using only ordinary local
+multiples makes the two reference surpluses negative. They become
+$-951670460131609/100$ and $-953053265005609/100$. The same parameters
+pass when the two lift conditions are imposed in the truncated ring.
+Even there, treating the output enlargement as the *exact* loss fails.
+The bounded scalar test $(q,h,m,B)=(10,7,3,13)$ loses 34 dimensions
+although the enlargement permits 44. Only an upper bound is needed.
+
+## 2026-12-12 · Slack in a resultant bound and in a pole construction
+
+In the [eliminant weight calculation](compressed-eliminant.md#sharing-two-degree-budgets)
+the least pointwise last-degree price is too low to substitute the
+upper bound on the last degree. The aggregate coefficient would be
+negative. Raising that price to four times the excess price gives
+the verified weight cap 45,073. On the construction side, pooling
+different path profiles and freely changing the two exceptional
+fibres [cannot improve](quotient-escape.md) the BLS pole example
+within the stated family.
+
+## 2026-12-12 · Two limits on the signed half-rate schedule
+
+At $A=723130000$, using the rule in [the signed test](signed-half.md)
+without changing the supports gives normalized floors of $-11934$
+at $(d,w,q,\mu,g)=(17,8,1,59,12)$ and $-2959$ at $(9,9,2,45,8)$.
+Both rows pass at $A=723145000$. A further gain using these cuts
+requires changing the estimates or supports for both branches.
+
+## 2026-12-12 · Rank sequences without actual hits
+
+The [full-span example](hermite-hilbert-obstruction.md) passes
+the six half-rate rank tests although no centre gives even two
+hits per trajectory. Keeping [the individual hit polynomials](hit-polynomial-rank.md)
+in the determinant rules out the proposed quadratic explanation at
+722,000,000 agreements. Separately, the omitted-region formula for
+[tilted supports](tilted-sixteenth.md) fails without its guard. The
+small substitution matrix has rank 175 instead of the predicted 191.
+
+## 2026-12-12 · Reusing a tangent degree at distinct roots
+
+A fixed direction can occur in several different fibres of a moving
+space. Charging a single allowance for all its appearances in the
+individual root count lacks justification, since those are different
+specializations. [Polynomial frames](moving-conormals.md) instead
+charge the degree of a nonzero coefficient in the normal directions.
+[Varying the nodes](moving-secants.md) improves the excluded orders
+further. At quarter rate a separate polynomial rank estimate has
+floor $-332$ in the critical linear interval. The [exact local
+ranks](grade-refund-quarter.md) give $11$.
+## 2026-12-12 · Concentrating a product of inverse probabilities
+
+An attempted separation of a divisor coefficient sampled an exponent
+vector with probability proportional to $\prod_i(1+j_i)^{-2}$ and
+charged the reciprocal to one coordinate. For a two-coordinate vector
+$(J,J)$ this charges order $(1+J)^4$ against an individual budget of
+order $(1+J)^2$. A bounded local coefficient need not decay. For
+example the second difference of $(-1)^{\lfloor n/2\rfloor}$ at
+$n=2J$ has absolute value two. The
+[global divisor list proof](paley-divisor-lists.md) eliminates the
+random separation by enumerating only full prime powers from a
+short common list outside the twist support.
+
+## 2026-12-12 · Extending the four-value test by one more fiber
+
+The [tangent test](half-branch-escape.md) has two free choices of index
+over five target values. Charging both at index two gains at most
+$d-1$ orders, while the fifth target has already added $d$ to the
+degree. More generally the accompanying probe gives five integer
+fiber profiles that spend the full ramification budget and pass all
+the prescribed-index tests on subsets of three to five values.
+This refutes the deduction from the counts alone. It does not
+construct a cover with those profiles.
+## 2026-12-12 · Pricing excluded monomials
+
+For the degree-24 quadratic at 474,081,489 quarter-rate agreements,
+the width bound without a grade adjustment fails at grade 65 and
+contact 14 with normalized floor $-1831$. Counting the powers
+excluded by the [actual grade](grade-refund-quarter.md)
+raises the floor to $911$. One agreement lower, the primary
+comparison already fails for the chosen support.
+
+## 2026-12-12 · Reusing the lower-rate schedules one agreement lower
+
+The [eighth-rate comparison](hermite-eighth.md) fails at contacts
+15 and 16 when the agreement count is reduced to 310,672,158.
+At 204,297,459 the [sixteenth-rate comparison](hermite-sixteenth.md)
+has a negative margin at grade 21. Both failures concern fixed choices
+of support and prices. Neither gives an overflowing list.
+
+## 2026-12-12 · Removing the third-derivative contribution
+
+At 474,096,500 quarter-rate agreements the uncredited cubic comparison
+at contact 11 has normalized floor $-89693$. The
+[same-hit order bound](priced-quarter.md) raises it to $2660$.
+Separately, even on a dyadic sponsor grid a common equation of
+order at most 32 need not exist at the half-rate construction boundary.
+The [kernel obstruction](kernel-slicing.md) applies to every multiplicity.
+
+## 2026-12-12 · Imposing distinct labels before grid amplification
+
+**Proposal.** Apply the complete bipartite graph inequality to successful rectangle tests while requiring every label of the sampled grid to be distinct.
+
+**Failure.** On rows $0,\ldots,7$, columns $8,\ldots,15$ and samples of length four per side, take success to mean a square class generated by $2,3$ after multiplication by some integer from one to five. A two-by-two grid of tests has probability $1221784715/68719476736$ of joint success with replacement. None of the 4,900 ordered pairs of distinct-label partitions succeed. The [correction proof](paley-correction-budget.md) instead subtracts the collision probability after Jensen.
+
+## 2026-12-12 · A common equation at high order
+
+Two opposite predictions about the local dimension test fail.
+For the [undiscounted test](entropy-jets.md), a dense set of jets
+on a small test field rules out the four construction-adjacent targets
+at every order through $k-1$. For [discounted degrees](discounted-jets.md),
+the conjectured extension to every order fails at half rate.
+Order 524200000 already suffices to produce one equation. The
+existing population estimate cannot count its solutions within
+budget. At order four the [fixed grade-33 slope](priced-half.md)
+fails at 723197988 agreements with a strictly negative margin.
+A different upper-interval slope remains available.
+
+## 2026-12-12 · The moving-contact count at outer degree one
+
+The [logarithmic tangent interpolation](half-successor-log-tangent.md)
+excludes proper outer degrees. With outer degree one the same count forces
+only 10D−1 zeros against a degree bound of 12D+16. The residual dimension
+bound 2D+18 dwarfs the 15·6+(15−ρ)·3 unknowns. This refutes forcing
+a kernel by those counts alone. A sharper estimate or another constraint
+is needed before the differential identity can be used on the full pencil.
+## 2026-12-12 · Lifting a positive proportion of modular squares to one field
+
+**Proposal.** On a biased Paley rectangle explain modular square products on even samples by actual squares in one field of small degree. Allow arbitrary rational representatives and a different positive integer correction of size at most $m^C$ on each sample.
+
+**Obstruction under truncated Vojta.** On the [good restrictions](paley-odd-boundary.md) of size $m$ per side, for every fixed $t\ge2$ the fraction explained on samples of length $2t$ per side is $O(Dm^{-t})$ in degree $D$. At least half are squares modulo $p$. The restriction exponent depends on $C$ and $t$. This rules out the proposed bounded-degree explanation there, including for a field chosen after seeing the labels.
+
+## 2026-12-12 · A single uncovered endpoint can underprice the rows
+
+In the [translated coefficient method](mca-center-layers.md), the cost
+after balancing the marks need not increase with the uncovered count.
+The initial proof checked just the upper endpoint. The independent replay
+found lost surplus within 769 primary and 332 companion intervals. The
+replacement checks a quadratic majorant at every integer occupancy and
+both endpoints. It certifies all 2,088 selected boards at 535,950,000
+errors. Continuing at 535,960,000 with the sampled prices exceeded the
+budget in the full branch at nine and eleven heads. That failure concerns
+those prices only.
+
+## 2026-12-12 · Split-prime contacts and integer abc
+
+A congruence at one prime of a cyclotomic field gives no integer triple
+above the effective abc cutoff. The degree-dependent moving-form estimate
+also supplies no numerical contradiction here. The
+[joint norm proof](dyadic-joint-norm.md) instead uses an independent
+divisibility at two for every missing conductor. This strengthens the
+ramification bound and still allows unramified ends.
+**2026-12-12 · A second derivative used only once loses too much.**
+At 723,206,598 half-rate agreements the Middle comparison at
+$(3,9,2,15)$ with lower excess 4341439110 has normalized floor
+$-13843$. Even with a stop at 1450 and the whole grade interval
+15–51, the single price 381 and intercept $64000+9\cdot381$
+give a negative endpoint at contact eight. Retaining the threshold
+at contact ten in the [initial orders](simultaneous-half.md) makes
+both endpoints positive. At 723,206,597 agreements the
+[degree-ten estimate](affine-ten-half.md) fails a separate check
+at grade 36. This refutes the fixed schedule only.
+## 2026-12-12 · Rational square independence still permits every Paley table
+
+For any $m$ prescribed labels at one prime, choose a private auxiliary
+prime for each unordered pair. [The lift construction](paley-square-fibers.md#independent-square-classes-can-carry-every-prescribed-sign-table-from-the-field)
+makes all absolute differences independent modulo rational squares at
+height $p^{O(m)}$, preserving every original residue. Even perfect
+independence on the lift therefore cannot force cancellation at the
+specified prime. The conditional high-moment result fixes its templates
+before varying the prime.
+
+## 2026-12-12 · Maximum apolar degree still admits a large list
+
+[The sixteenth-rate example](list-full-apolar.md) has a unique
+shortest annihilator of degree 503,316,480, with no grid root.
+There are more than $2^{132}$ messages at 71,303,167 hits. Every
+site receives more than a thousandth of this list. Neither site
+coverage nor full apolar degree excludes overflow at this count.
+
+## 2026-12-12 · The scope of product growth
+
+[Quadratically many pair products](list-pair-products.md) are
+necessary even at agreement counts admitting over-budget lists
+on the production grids. These estimates cannot rule out an
+over-budget list just from product growth. The upper-bound problem
+needs an additional restriction using more hits or special structure.
+
+## 2026-12-12 · Actual intersection length can drop too far on division
+
+At the origin for $A=-U^2+U^6$, $B=TU+T^3$ and the zero solution,
+dividing out the solution graph reduces intersection length from six to
+three. The minimum ordinary order is two. The [residual proof](mca-residual-quotient.md#4-the-residual-inequality)
+uses the smaller tangent-cone bound five, which gives exactly three.
+The [independent verifier](../../../scripts/probes/probe_mca_residual_checks.py)
+checks these lengths by rational elimination.
+
+At $s=0.70245$ the earlier uniform-order numerical test also failed on
+the squarefree quartic for weight intervals $[81/32,41/16]$ and
+$[41/16,83/32]$. The replacement lowers the order according to the third
+denominator derivative. For a repeated linear factor the tentative local
+constant two fails at order four, zero content and a flagged root. The
+pointwise bound uses $8/3$. For a squared quadratic a double root
+guarantees only one discriminant zero, as $U^2+T$ shows. The proof instead
+uses the possible radial orders away from content.
+
+## 2026-12-12 · Clipping the jet support can change the surviving Taylor orders
+
+For the [mixed cap](mca-quarter-mixed.md#small-failures-of-uncorrected-clipping)
+$2j+3\ell\le3$, total degree two and order three, simply restricting the
+previous gain to the smaller set gives ranks 10 and 9 at index limits 4
+and 5. Direct substitution gives 11 in both cases. Four extra inequalities
+in the compression and a different choice of pivots recover the exact
+rank. At the production parameters, omitting the cap gives negative
+normalized floors of −2,317 at Primary and −3,034 at Early.
+
+## 2026-12-12 · A plane bound independent of the value degree fails
+
+On [a smooth half-rate grid](mca-surface-rows.md#7-the-value-degree-cannot-be-removed)
+with $A=k+1$, choosing subsets of a short run of powers gives distinct
+bad labels over suitable large primes. Interpolating these rows and
+factoring over the function field forces a geometrically integral component
+of total degree $j$ and value degree $d\ge2$ carrying too many rows for
+any uniform estimate $M/j\le Cn/(A-D)+o(d)$. The full value degree term
+cannot be deleted from the surface estimate. The prime selection uses
+only finitely many explicit exclusions per length. A separate finite
+test in the same note uses the known failures at the BLS scalar prime.
+## 2026-12-12 · When a syndrome line is insufficient
+
+On a smooth octagon with constant messages and budget three, a list
+of four at six errors requires three free values after normalization.
+The [equality-partition example](short-syndrome-plane.md) disproves
+an unrestricted line test. A [large-list restriction](syndrome-depth.md)
+or extra information on the compatible polynomial module restores it.
+
+At 723237534 agreements the [new half-rate slope](short-half.md)
+leaves a grade-57 deficit of 6232444515797563654428703755391858773.
+Omitting three unused sites suffices for the rank test. This gives
+a restriction on the union of all marked sets in any counterexample.
+
+## 2026-12-12 · Limits of shorter primary and weighted comparisons
+
+The [multiplicity-thirty calculation](thirty-quarter.md) at quarter
+rate gives projection margin $-306196678627611267$ at 474242854
+agreements. At eighth rate the [weighted comparison](stopped-eighth.md)
+for $(34,17,3)$ gives a negative sufficient lower bound at 310688798
+agreements. At 310688799 the normalized margin lies strictly between
+0.95 and 0.96, so a floor of zero in its table is consistent with
+strict positivity. Neither adjacent test certifies a failing list.
+
+## 2026-12-12 · The remaining cost of the fixed supports
+
+At 723237754 agreements the grade-57 half-rate margin in
+[the stopped schedule](stopped-half.md) is
+$-649363424919510981839301270124845671$.
+At 474273624 agreements the [new quarter-rate support](second-trace.md)
+has projection margin $-358939011257386775$ at multiplicity 31.
+These failures limit the two calculations. Neither gives a centre
+with a failing list.
+
+## 2026-12-12 · Grade collisions and nonperiodic agreement sets
+
+At half rate the Small support in [the weighted comparison](stronger-linear-half.md)
+has two monomials with $(b',x)=(63998,22001),(17438,22002)$ of
+the same triangular order 63998. Shifting the first exponent merges
+their images. Counting the two classes separately repairs the estimate.
+
+At sixteenth rate [the punctured fibre example](separated-cosets.md)
+gives more than $2^{130}$ words at 71,303,144 agreements with no pair
+whose actual hit sets differ by a union of nontrivial cosets. It leaves
+the target 24 agreements higher open.
+
+## 2026-12-12 · Three identically zero determinants
+
+The [quadratic trace example](quadratic-trace.md#a-failed-nonvanishing-conjecture)
+has triple $(23,11,2)$. After $g=f^{23/3}$ its equation is
+$g^{[3]}(g^{[4]})^2=1$. The three normalized variation coefficients
+have Hankel rank at most two, three and four respectively. The odd
+divisor of the discriminant divides the leading coefficient.
+Irreducibility alone therefore cannot justify a proper large Hankel
+cut. The example has zero forward contact. It gives no large list.
+At 474333121 agreements the multiplicity-31 primary margin is
+$-112740096631416106$ for the fixed support.
+
+## 2026-12-12 · Limits of the length-eight projection
+
+In [the long coefficient argument](long-quarter.md), taking both
+the first coordinate and the sum of the other two coordinates at
+length eight with table $(8,4,3,1)$ fails at $b=2$. The second row
+is independent of the vanishing rows. The successful order tests
+the sum of all three coordinates under a weaker entry at $b=2$
+before testing the first coordinate. At 474343370 agreements the
+fixed grade-50 quotient margin is
+$-310761774339407698393625382372360055138408$. This says nothing
+about existence of an over-budget list.
+
+## 2026-12-12 · Two fixed interpolation profiles stop
+
+At 723249324 agreements the [half-rate primary inequality](height-half.md)
+has margin $-69464674028014342$. At 474344125 agreements the
+[quarter-rate comparison](graph-quarter.md) using graded reduction
+41 has margin $-352932790709547956036585389675514109988710$.
+These disprove sufficiency of these particular tests at the adjacent
+agreement counts. Neither gives a received word witnessing failure.
+The [sixteenth-rate separation result](sixteenth-coset-moments.md)
+controls the size of one class and leaves the number of classes
+unbounded by that argument.
+
+## 2026-12-12 · The weight-eleven comparison at quarter rate
+
+For 474344555 agreements, [the comparison with graded reduction
+29](vertical-quarter.md) has margin
+$-174448654947552434480178476963927556895698$. This restricts the
+support and slope used here. The proof for smaller graded degree
+uses ordinate degree at most thirteen in length three. At degree
+fourteen, a fibre with a root of order fourteen can be nonzero,
+so the missed-site charge used there needs a new argument.
+
+## 2026-12-12 · Limits of the vertical and common-pattern tests
+
+At 723269891 agreements the [enlarged Linear comparison](vertical-half.md)
+at $(11,9,1)$ has margin $-25333861516551375172079842341$.
+The negative margin leaves the true list size undecided.
+For witnesses at the other end, the [cyclotomic norm argument](common-laurent-lists.md)
+rules out using a single over-budget family of marked sets at
+31 primes with Laurent windows of the specified length. It leaves
+prime-dependent supports and other denominators available.
+
+## 2026-12-12 · Collinear deformations and conditional Paley partners
+
+The [smooth-grid family](mca-smooth-line.md) has exactly one
+compatible direction beyond common polynomial translations at $B+1$
+rows. This holds for $k+2s$ agreements, $s=1,2,4,8,16,32$.
+It rules out using the grid, cardinality and compatibility alone
+to force a second direction throughout this range. The high-agreement
+case and the external collisions required under MCA safety remain open.
+
+For the [paired Paley test](paley-dictionary.md), low information
+and near-uniform averaged outputs coexist with unit sign when the
+partner set can depend on the anchors. Even with [a common set](paley-common-posteriors.md)
+a uniformly sampled partner set of size $p^{α+o(1)}$, $1/3<α<1/2$,
+typically forces total variation error approaching one for every
+collection of $o(p)$ candidate conditional distributions. A proof
+via these distributions must use an additional property of biased
+rectangles or a weaker approximation target.
+## 2026-12-12 · A sharp obstruction to a one-scale shift at half rate
+
+The irreducible quadratic in [two multiplicities](mixed-half.md)
+attains the doubled multiplicity estimate on $2D$ sites. Controlling
+the ordinary multiplicity at the same time gives a different shifted
+inequality. At 723273737 agreements the new primary comparison has
+margin $-56104620496905984$. This tests the chosen support only.
+The [conditional population estimate](tight-quadratics.md) also
+needs separate treatment of two repeated-factor patterns at
+ordinate degree ten.
+
+## 2026-12-12 · Limits of the shifted quarter-rate comparison
+
+At 474345140 agreements the [shifted calculation](shifted-quarter.md)
+fails the Late comparison for $(23,11,2)$. That negative margin
+does not imply an unsafe list. In the price calculation one must
+allow unused ordinate degree to release height for nonlinear or
+vertical factors as well as linear ones. Inequality (5) charges
+the maximum of all three slopes.
+
+## 2026-12-12 · Cubic comparison and puncture lifting
+
+At 310710569 agreements the degree-28 [eighth-rate test](final-eighth.md)
+has a negative upper margin on its specified support. The actual
+crossing remains open. Separately, on the order-$2^{30}$ subgroup
+a [determinant with eleven retained errors](finite-field-punctures.md)
+can vanish modulo a qualifying prime while remaining nonzero over
+the complex numbers. The motion tests do not imply universal lifting.
+
+## 2026-12-12 · Limits on the quarter-rate list calculation
+
+The [weighted discriminant comparison](weighted-quarter.md) fails
+the Late test at 474369420 agreements on $(15,12,3)$. This sign
+does not prove failure of list decoding. The stronger full-column
+rank test in the same approach is false for $(l,r_0,b)=(4,10,1)$.
+Only 82 of the 83 lower columns are independent. The four top
+columns are independent modulo that span, which suffices.
+
+## 2026-12-12 · Three limits of proposed Grand list improvements
+
+* One unit per zero fails for the [top coefficient](top-jet-contact.md)
+  already at a degree-ten equation of weight nine. Two units are sharp.
+* Polynomiality and regularity alone allow
+  [$\binom{k}{s}$ solutions](trajectory-obstruction.md) in jet order $s$,
+  even with independent Taylor tails. A saving needs more input.
+* At quotient size 128, no single [path and phase class](cubic-path-maximum.md)
+  with 36 chosen nodes exceeds the second named prime's budget.
+  Combining classes over the finite field is a separate issue.
+
+## 2026-12-12 · Limits of the new Grand list tests
+
+* At 723291060 agreements the [half-rate Linear 2 test](stronger-half.md)
+  has negative margin. Its verified slope bound also excludes every
+  smaller agreement count down to $k$ within that fixed test.
+* At 204309248 agreements the [sixteenth-rate Final comparison](graph-sixteenth.md)
+  for $(52,28,4)$ is negative even with the full floor correction.
+  The test also fails at 204309249 if the positive cap drops by only 18.
+  Neither calculation supplies an over-budget list.
+
+## 2026-12-12 · Limits on the shifted interpolation comparisons
+
+* The [half-rate Linear test](adaptive-order.md#limit-of-these-fixed-tests)
+  at $(10,9,1)$ fails for all integer agreements from $k$ through
+  $723310558$. The verifier checks its positive lower bound on
+  slope and the negative margin at the last such integer.
+* At quarter rate, the [upper estimate for the final loss](tilted-quarter.md#summing-the-final-loss)
+  does not give a positive margin at $474382394$ agreements.
+* At eighth rate, a [larger Final support](strict-graph.md#numerical-application)
+  recovers five agreements by checking the actual chart levels.
+  The same degree-28 comparison fails at $310710570$.
+
+## 2026-12-12 · Adjacent comparisons in two list profiles
+
+* The last [half-rate quadratic comparison](volume-half.md#the-complete-comparison)
+  fails at $723316929$ agreements. The contact sets at orders eleven
+  and twelve improve its excess input but the estimate still leaves
+  the true list size undetermined.
+* For [the eighth-rate third cap](strict-graph.md#numerical-application),
+  the final test at degree 28 fails at $310710575$ agreements.
+  The sufficient slope check also fails at the selected cap drop
+  of eleven. Direct endpoint checks prove the affine inequalities
+  on the actual quotient range.
+
+## 2026-12-12 · Eighth-rate quotient with a fixed cap
+
+* At $310710852$ agreements, keeping the same positive-slot cap
+  at every step of [the last quotient](decreasing-cap.md#decreasing-the-cap)
+  gives a strictly negative upper bound on the margin. Decreasing
+  the cap by seven passes there and fails one step lower.
+  The initial inference from weight alone gives only five. The
+  two branches with at most six require a separate degree bound.
+
+## 2026-12-12 · Adjacent tests on the finite Taylor graph
+
+* At eighth rate the [fixed primary comparison](finite-taylor-graph.md#eighth-rate-certificate)
+  has margin $1974$ at $310731422$ agreements and $-353$ one step below.
+* At sixteenth rate the [late quotient](finite-sixteenth.md#interpolation-and-deletion)
+  for $(52,28,4)$ has margin $-1839284692054880414191919080050$ at
+  $204311001$ agreements. These failures concern particular supports.
+  They leave open both the exact list size and changes of support.
+
+## 2026-12-12 · Omitting concentration from the projection error
+
+* If $X$ is [a line times $L$ points of a moment curve](paley-projection-contraction.md#why-a-concentration-term-is-needed),
+  a fraction $1/p$ of projections have support at most $L$. For
+  $L=\lfloor p^\gamma\rfloor$, $0<\gamma<(d-1)/(2r)$, the resulting
+  two-column moment exceeds $p^{2-(d+1)/2}+p^2 |X|^{-r}$ by a power
+  of $p$. Hyperplane concentration in this example still tends to zero.
+
+## 2026-12-12 · Pair marginals cannot certify sign transport
+
+The [two Latin squares](paley-affine-helper.md#a-small-example-with-two-different-targets)
+give different Paley means on the same field comparisons with
+identical laws for each pair. The general construction allows
+any fixed target table, even with density at most $2+o(1)$.
+A general discrepancy argument based on the moved matrices would
+need more control of the joint distribution.
+
+## 2026-12-12 · Conditioning a uniform distinct label
+
+For $p=17$, choosing a uniform representative in the fiber of a
+uniform distinct locator label makes two local choices dependent
+even after prescribing the partition and both local products.
+The [inverse multiplicity matrix](paley-distinct-transfer.md#why-conditioning-a-representative-need-not-work)
+has determinant $3/4$. One can still transfer a norm gap by retaining
+a component of the uniform support law.
+
+## 2026-12-12 · Independent reciprocal swaps can erase the whole bias
+
+For $p=43$, $A=\{18,24,33\}$ and $B=\{8,23\}$ have all six
+differences square. Three [actual locator exchanges](paley-reciprocal-swap.md#a-finite-failure-of-independent-recombination)
+at relative shift 27 retain those signs on the shared choices.
+The independent output matrix has nine positive and nine negative
+entries. The [full set of lifts](paley-reciprocal-swap.md#using-every-lift)
+at $p=89$ gives sixteen of each sign with disjoint constituent blocks.
+Replacing the common multiplier by an independent copy
+does not transfer the mean. The estimate on arbitrary rectangles
+shows this discrepancy between the two experiments would persist
+for a polynomial-sized counterexample at almost every shift.
+
+## 2026-12-12 · Extra MCA labels after padding
+
+The [complete bad-scalar description](paley-locator-exchange.md#the-coding-interpretation)
+downstairs need not be exhaustive after a power lift and padding.
+Over $\mathbb F_{97}$ take $\mu_{32}$, project by squaring onto
+$\mu_{16}$ and use $t=3,C=70,z=91$, padding by $X+1$ at the fiber
+above one. At scalar 14 the quotient fold
+$(y^3+27+14y)/(y(y-91))$ has 16 distinct values, so no constant
+has three hits. Upstairs, $16-4X$ has seven hits at
+$1,12,18,19,27,47,69$. The second row $(X+1)/(X^2-91)$ cannot
+agree with a linear polynomial on seven sites, by clearing the
+denominator. The [probe](../../../scripts/probes/probe_paley_locator_exchange.py)
+checks the witness. The forward padded construction is unaffected.
+
+## 2026-12-12 · Identical copies in a shifted Gram moment
+
+At balanced size $N$ there are $N$ multiplicative copies of $N$
+rows, each contributing $N(N-1)$ ordered unequal pairs. The sum of
+squared pair multiplicities is at least $N^2(N-1)$ even if different
+copies have no common pair. Thus using only the $O(p)$ complete moment
+and Cauchy–Schwarz in the [shifted Gram bound](paley-shifted-energy.md)
+cannot yield a power saving for $N^3\le p$. The
+[one-row argument](paley-ratio-compression.md) crosses this threshold
+when the column phase separates. It leaves the general operator open.
+
+## 2026-12-12 · A generating pair need not give a projection obstruction
+
+* Three collinear sites and one off their line have a generating
+  pair under [the circuit closure rule](paley-projection-closure.md#counting).
+  At regular levels the tensor factors have zero total cohomology
+  in degree two. In the finite rank test 84 of the 242 configurations
+  had a generating pair and vanishing degree-two cohomology.
+
+## 2026-12-12 · Amplification at the multiplicative center
+
+* A multiplicative subgroup of size $m$ gives $m^3$ for the
+  [ratio energy at zero](paley-shifted-energy.md). All copies by
+  elements of the subgroup fix zero. Counting their distinct images
+  of the center therefore gains no factor. This prevents using the
+  shifted energy proof at coincident multiplicative centers.
+
+## 2026-12-12 · Changing the grouping of involution labels
+
+* The [walk estimate](paley-involution-walk.md#why-the-pairing-matters)
+  for tests indexed by $(a,b)$ and $(c,d)$ fails for tests indexed by
+  $(a,c)$ and $(b,d)$. Normalized characters of the two projective
+  charts are mean zero, yet the absolute inner product is one on
+  every draw. This includes draws with $c=d$.
+
+## 2026-12-12 · Adding exact three-label marginals to the involution tests
+
+* Over $\mathbb F_{17}$ the [192-draw example](paley-paired-marginals.md#finite-checks)
+  has independent sign mean zero and a map-dependent reweighting with
+  mean one. Every triple keeps its original distribution. The written
+  construction works for all sufficiently large primes at any fixed
+  exponent strictly between zero and one half. This refutes the proposed
+  inference even with exact marginal information.
+
+## 2026-12-12 · Conditioning a sampled involution
+
+* The [operator and exceptional-map bounds](paley-paired-involutions.md#why-the-sample-sign-does-not-follow)
+  hold with at most twice the constants after conditioning on the more
+  probable value of the negative determinant sign. Its absolute mean is
+  then one. This refutes the inference from just these estimates to a
+  bound on that sign. The conditioned law can lose independence.
+
+## 2026-12-12 · Repeating projective copies
+
+* For a cubic projection family with power-saving hyperplane concentration,
+  a single embedded copy per coefficient supplies total Gram lower bounds
+  of order $o(p^3)$ for equal size $p^\alpha$ with $\alpha<2/7$ and
+  sufficiently high fixed moment. The upper estimate allows $O(p^3)$.
+  See the [count with prescribed offsets](paley-projection-count.md).
+  The obstruction does not cover contributions from unrelated partners.
+
+## 2026-12-12 · Pair correlations at a fixed projection
+
+* **Affine general position cannot force cancellation for every pair.**
+  Lift the $503$ sites with $\chi(a(a-1))=1$ at $p=1009$ to
+  $(a,a^2,a^3,a^4)$. Any five are affinely independent. Projection on
+  the first coordinate gives identical columns at zero and one.
+  The [construction works for all large primes](paley-paired-arrangement.md#a-limitation-at-the-identity).
+  The pair does not have the size needed to refute the conjecture.
+
+## 2026-12-12 · Cubic variation in Grand list decoding
+
+* **The extra order fails at contact eleven.** At the origin both
+  $Y_0L_4^2$ and $L_4L_3L_1$ give cubic coefficient $X^8$ and
+  forward order eleven, where $L_i$ is the backward Taylor sum.
+  See [the counterexamples](cubic-variation.md#sharpness-of-the-cutoff).
+  The degree-twelve quadratic case can afford these sites since
+  their number is bounded by the excess degree.
+## 2026-12-12 · Signed width estimates below area $p$
+
+* **Arbitrary punctures and vertex signs still allow large fourth trace.**
+  At area $0.952p$, a [four-block construction](paley-weighted-trace.md#a-limit-of-the-signed-determinant-estimates)
+  gives sign tables passing the separate interpolation inequalities with
+  limiting fourth trace above $0.63905$. The probe checks all 338 active
+  block tests. This rules out deriving a $0.639$ cap at this area from
+  the separate estimates alone. The construction does not supply field labels.
+
+## 2026-12-12 · Limits of the invariant slice for lists
+
+* **A strict degree condition is needed.** Over $F(X)$ of
+  characteristic $p$, the curve $(x_0+Xx_1)^p=u^{p-1}x_1$ has
+  stable ideal under coefficient differentiation. At infinity
+  the prime $(u,x_0+Xx_1)$ has length $p$ and is unstable since
+  the derivative is $x_1$. The generic evaluation slice has
+  affine degree one. This is why the [invariant slice](differential-cuts.md#invariant-components)
+  requires degree strictly below $p$.
+* **The saving cannot simply be repeated.** In odd characteristic
+  the cone $x_1^2=4x_0x_2$ has degree two. Prescribing a generic
+  value and first derivative at $X$ gives one affine point since
+  $f'(X)^2=4x_2 f(X)$. The direction $(Z-X)^2$ is common to both
+  hyperplanes at infinity. The first generic slice need no longer
+  be stable.
+* **An adjacent cubic test fails.** The [eighth-rate quotient enclosure](eighth-cuts.md#summing-the-large-support)
+  has negative upper margin at 310,788,614 agreements. This only
+  rules out that fixed comparison.
+
+## 2026-12-12 · Taylor gradients of regular list solutions
+
+* At a fixed centre the first four tail gradients can all vanish
+  when the polynomial variation kernel is zero. The equation
+  $Y_4-X^kY_0=0$ gives this at zero. A variable centre restores
+  the rank identity. Conversely, a polynomial variation can survive
+  at contact exactly $\Delta+4$. Both obstructions and the sharp
+  family appear in [the contact proof](saturated-contact.md#3-two-limits-of-the-argument).
+## 2026-12-12 · Residual roots can coincide with Paley sites
+
+* **Pole cancellation can fail on the source.** At $p=29$ use
+  $A=\{0,1,2,3\}$ and $B=\{6,12,19,24\}$. The rank-one interpolant
+  has a double residual zero at $1$ and the mixed equation has residue
+  $13$ there. The [degree argument](paley-rank-one-defect.md#two-differential-equations)
+  charges these poles to the residual support. It uses cancellation
+  only away from that support.
+
+## 2026-12-12 · A sharp unequal-side example
+
+* **The pole bound can be attained.** At $p=79$ and character order two,
+  $A=\{\infty,0,1,29,30\}$ and $B=\{3,6,24,27,41,43,53,56,66,68\}$
+  have rank one. With $m=4,n=9,s=2$ this gives $n=2m+2s-3$.
+  The [exceptional orbit](paley-rank-one-unequal.md#the-exceptional-sets)
+  survives all local interpolation identities.
+
+## 2026-12-12 · Removing another degree from the Paley product bound
+
+* **Three further exceptions are necessary.** Excluding only $p=73$ does not give
+  $(a-1)(b-1)\le(p-7)/2$ for quadratic rank-one rectangles with $a,b\ge4$.
+  Taking $p=23$, $U=\{1,2,11\}$ and $V=\{6,11,22\}$ makes every $1-uv$
+  a nonzero square and gives $|U||V|=9>8$. The [classification](paley-rank-one-slack.md)
+  also supplies representatives at $29$ and $37$.
+
+## 2026-12-12 · Mixed exponents in the Paley Wronskian
+
+* **Even distinct sites can give zero slack.** On eight sites at $p=43$,
+  45 ordered pairs span all polynomials of degree at most 44.
+  The [mixed-exponent calculation](paley-stepanov-transfer.md#adjacent-exponents-can-spend-the-entire-degree)
+  also gives a general Lean proof for repeated sites at every odd prime.
+
+## 2026-12-12 · Paley interpolation
+
+* **Divisible sign moments can coexist with large bias.** At $p=151$ [six pairs of columns](paley-divisible-contacts.md#a-limitation-at-logarithmic-size) give bias $2/3$ while all 64 sign products vanish in weighted sum modulo $p$. At logarithmic row count even a polynomial number of additional label moments can vanish.
+
+* **Erasure can destroy uniqueness in small fields.** For $p=5$, $A=\{0,1\}$ and $B=\{2,4\}$, removing the ordered target pairs leaves a two-dimensional space of biforms of bidegree $(1,1)$. The [recovery estimate](paley-jet-companion.md#small-fields-and-verification) has a size hypothesis.
+
+* **A two-block determinant can fit arbitrary signs locally.** If $|A|=2h$ and $2h|B|\le (p-1)/2+h$, [Hermite interpolation](paley-jet-area.md#curves-restrictions-and-the-remaining-loss) fits the mixed contacts of even an all-positive sign table on disjoint finite labels with the correct degree and diagonal divisibility. It need not preserve the contacts on the other quadratic forms.
+
+* **A shared span can lose all pairwise information.** Two [binary sign tables](paley-shared-span.md#losing-all-the-pair-information-at-once) have full central spans on every subset of at least three columns, even on every restriction retaining at least seven eighths of the rows. Their off-diagonal normalized Gram entries are respectively zero and $1/4$. This obstructs a rank inference for sign tables. The examples do not assert that these are Legendre signs.
+* **Bias survives thinning to bounded projective overlaps.** The [weighted replication bound](paley-weighted-replication.md) rules out a power saving on those restrictions by adding the norms of full blocks when the normalized quadratic cost is subpolynomial.
+
+## 2026-12-12 · Paley amplification
+
+* **The single-slope inequalities permit equality at product exponent $27/44$.** The [exponent profile](paley-intercept-cover.md#a-boundary-profile) simultaneously saturates the mass bound from counting maps, the cover estimate and the first relative energy comparison. A further improvement requires an additional constraint. The profile only tests these inequalities.
+
+* **Additional relative-map moments alone can stall.** The [boundary profile](paley-iterated-maps.md#where-this-iteration-stops) has $s^{j/2-2^j/4}\le1$ at every depth $j\ge1$, with equality at the first two depths. The scalar inequalities are compatible with the $19/64$ boundary. The profile does not assert that the simultaneous incidences can occur in a field.
+
+* **Counting all copies together can lose a power.** For $m/h$ separated intervals of length $h$ against a length-$m$ interval, translations alone contribute $\gg |D|m^3 h$ to the ordered distinct-pair collision count. Taking $h$ a fixed power of $m$ rules out a uniform $m^{4+o(1)}$ bound for step sets of size $m^{1-o(1)}$. The [cell argument](paley-affine-energy.md#why-a-second-estimate-is-needed) avoids this cost by letting nearby columns supply the step.
+
+## 2026-12-12 · Limits on transfers between characteristics
+
+* **A long coefficient window can mislead.** The [simultaneous construction](arithmetic-pencils-transfer.md)
+  gives rank two in 256 selected rows over both designated primes.
+  All 254 indicated anchor minors are nonzero over the complex numbers.
+  The full matrices have rank three even after reduction.
+* **The square test can miss a paired obstruction.** At length 64 over
+  the field of 257 elements, a [42-site union](quarter-split-involution-levels.md)
+  passes the square test but admits no labelling into the three split fibres.
+* **One path profile can require extensive pooling.** At BLS quarter
+  rate, [opposite-fibre agreement](named-cubic-opposite.md#why-the-same-allocation-runs-short-at-sponsor-quarter-rate)
+  for the stated profile requires at least 16,980 difference vectors to
+  share a value. A [separate count](list-quotients-transfer.md) bounds
+  the mixed-power family with fixed path data.
+* **One determinant and a sum behave differently.** The [Wronskian bound](paley-stepanov-transfer.md)
+  for repeated signs cannot be extended to arbitrary sums from the area
+  condition alone. A 43-element field already gives zero slack for a sum.
+
+## 2026-12-12 · Grand list decoding
+
+* **Seven words are not maximal at seven hits.** On the quarter-rate
+  order-sixteen code the centre from the second family in
+  [the eight-word construction](seven-cubic-agreements.md#the-construction)
+  has eight distinct cubics, including in characteristic zero. This
+  eliminates the proposed seven-word ceiling regardless of the
+  determinant count at the first centre.
+* **The eleven-neighbor ceiling fails.** The
+  [shortened quadratic search](quadratic-neighbors.md) finds twelve
+  neighbors at support mask 5396. All fifteen received values are
+  fixed in this case. Interpolation gives a total list of thirteen,
+  so the exception cannot support twenty-two words.
+* **Separate rank savings can overlap.** A 126-column example in
+  [the plane count check](plane-margin.md#a-check-on-the-direction-of-the-inequality)
+  shows why different choices of planes to delete from the same
+  evaluation problem cannot have their savings added. Only the
+  strongest bound for a given block is credited.
+
 ## 2026-12-12 · Grand MCA
 
 * **The shifted product has many more collisions than either derivative.**
@@ -27,6 +1466,46 @@
 * **A moving direction cannot always be replaced by a short constant one.** The [reflection example](mca-moving-direction.md) has cofactor degree one and fewer than a $2^{-30}$ fraction of pairs with unique sums. It has a quadratic relation, yet every constant direction over the algebraic closure has degree at least $d-1$.
 
 * **The overlap tests alone cannot force a cubic.** At the half-rate predecessor with $n=2^{30}$, a [cyclic incidence construction](mca-missing-triples.md#a-failed-conjecture-about-counting) attains both prescribed loads, has a complete label graph, passes the pair, triple and four-site union tests, and has every site neighborhood distinct. It does not supply the required polynomial moments or received rows.
+* **Reducing the agreement count by one breaks these adaptive profiles.**
+  The [adaptive contact tests](mca-adaptive-contact.md) give positive
+  margins at the three certified counts. Keeping the profile recipes
+  fixed and testing one fewer agreement, inequality (2) fails at
+  quarter rate for $(h,w,g,\delta)=(146,4,6,5A+D)$ with slope 71640,
+  at eighth rate for $(280,5,5,12D)$ with slope 1157, and at sixteenth
+  rate for $(366,7,6,18D)$ with slope 6648. The
+  [verifier](../../../scripts/probes/probe_mca_adaptive_contact.py)
+  evaluates these negative margins directly. This refutes those
+  particular sufficient inequalities only. It gives no bad-label
+  construction or obstruction to changing the intervals or slopes.
+
+* **The equation and its highest partial alone do not preserve hits.**
+  In characteristic zero take $D=4$, sites 1 through 9 and received lines
+  zero except $L_9=Z$. Put $g=\prod_{i=1}^8(X-i)$ and
+  $f=U_0^4U_3+(gU_1-g'U_0)^2U_1$. At $P=z=0$ the weighted degree
+  is 28 and the first eight contacts are at least four each, since
+  $gU_1-g'U_0$ has order at least two there. This witness is nonjoint
+  and the first nonzero jet variation has order three. For $F=fU_3$,
+  the family $P_*=Z$ satisfies $F=F_{U_3}=0$ and passes through the
+  witness, but only the ninth hit persists. The lower partial
+  $f_{U_3}=Z^4$ along the family explains why it is excluded by the
+  [higher-variation proof](mca-higher-variation.md).
+
+* **The predicted second-prime half- and quarter-rate thresholds
+  both fail one error earlier.** A degree-one matrix can gain an
+  incidence at each of two determinant roots while still varying the
+  label on every ordinary direction. The [two witnesses](mca-two-rank-drops.md)
+  use full degree $k-1$. The older restrictions on heads of degree at
+  most $k-2$ do not account for these incidences.
+
+* **Four outside pairs can have weight above sixteen.** In the
+  [seventeen-label argument](sixteen-mca-seven.md#4-the-upper-score-is-at-most-225)
+  take core exponents $0,2,4,6,8,10,12$. Each antipodal pair of odd
+  exponents gives weight five, for a total of twenty. The upper
+  bound on the score needs the incompatibility of exceptional cores.
+
+* **Even the sliced third-order rank bound can be strict.** At $(t,w,m,y)=(2,4,4,2)$ the [local block](mca-third-quotient.md#1-the-interpolation-and-its-rank) has six rows and six columns. The sliced bound returns six. The independent columns $v_1^2,v_1w_2,v_1z_3,w_2^2,uz_3$ span a five-dimensional image. In particular $uz_3$ supplies the missing term $BC$. But $(u-v_1)(w_2+z_3)+w_2^2$ maps to $C^2-BE-CE$, all of weight at least four, and vanishes in the block. Hence the actual rank is five.
+
+* **Ambient Taylor rank need not survive the auxiliary cut.** With coordinates $(Z,x,y,w)$ the chain $(x,y,w,0)$ has rank three at fixed $Z$. On $w=xy$ its common zeros form the line $x=y=0$, where the restricted rank is two. Even the derivative relation holds with $x'=y,y'=w,w'=Z'=0$. The [third-order argument](mca-third-quotient.md#regular-factors-removed-by-the-quotient-argument) uses the dimension of the common zero locus and charges the last invariant curves separately.
 
 * **The polynomial volume formula fails on arbitrary remaining factors.** Even after clipping the last cap at half the derivative index, its value for $Q(2,1,4,3)$ is $-16$. The true normalized volume is $12\int_0^1(2-t)t^2\,dt=5$. The [two fixed polytopes](mca-quotient.md#3-two-fixed-volumes-bound-all-the-quotient-spaces) avoid evaluating outside the proved inequalities.
 
@@ -49620,3 +51099,160 @@ Taylor equations lose rank. At degree $3n-1$ the related family with
 $\deg C=k$ shows why the last equation may vanish on a whole
 curve even through a bad point. The [verifier](../../../scripts/probes/probe_mca_jet_tangent.py)
 checks 24 pairs of examples.
+
+## [grand-list-multiaffine-jet-support] 2026-12-12
+
+Allowing products of distinct Taylor slots while forbidding every
+square cannot certify even two messages in a ball by universal
+forward contact at the usual strict cutoff. The
+[degree argument](multiaffine-contact.md) covers arbitrary site
+multiplicities. The case with few repeated contacts reduces to a
+simple mask. At equality in the remaining case, the last possible
+coefficient forces a nonzero value-slot coefficient everywhere,
+contradicting the two distinct messages. The
+[matrix check](../../../scripts/probes/fourth_order_lists/multiaffine_contact.py)
+also exhibits two new null directions on allowing the square of
+the value slot. The obstruction does not cover the latter support.
+
+## 2026-12-12 · Six planar pairs exceed the generic coincidence count
+
+The planar clause of SO in the [threshold survey](surveys/2026-11-28-mca-threshold-law.md)
+predicts at most $(j-1)(D+1)-2$ in the six-to-ten-head case.
+On the sixteen-site quotient the [six degree-seven pairs](septic-half-mca.md)
+have 60 joint hits, so the excess is at least $60-16=44$, above
+$5\cdot8-2=38$. At a site with three discrepancies their distinct
+directions from the common value imply the full family is noncollinear.
+The example allows collinear triples. Its physical lift also improves
+the predicted second-prime half-rate crossing. A
+[minor calculation](septic-substitutions.md) excludes another gain
+from this sextuple by changing the power and rational affine transform.
+---
+
+## 2026-09-06 — Grand-LD box (ABF26 Challenge 2): Kopparty-scale lists cannot meet the `2^{-128}|F|` budget; T5.1 runs the wrong way (lane grand-ld-box)
+
+Object: `|Λ(C^{≡m}, δ)| = max_f #{(g_1..g_m) ∈ C^m : column distance ≤ δ}` (ABF26 Def. 2.8/2.9),
+budget `≤ 2^{-128}·|F|`.  Two route-level no-gos, recorded so no lane re-attempts them:
+
+1. **Hidden-derivative interpolation + [Kop15] root finding gives lists `≤ q^{4d+6}` (TR26-164
+   Thm 2.1), and `q^{4d+6} ≥ q^6 > 2^{-128}·q` for every `q ≥ 2`, `d ≥ 0`.**  As a black box the
+   route certifies NOTHING for Challenge 2 at any radius; the counting-face thresholds
+   (`δ = 0.338` at rate 1/2, `d = 12`) are interpolant-*existence* thresholds, not list bounds.
+   The only way through is a root-count lemma `#{P : deg P < k, Q(X,P,P^{[1]},…,P^{[d]}) = 0}
+   ≤ poly(n)` — not in TR26-164, not in [Kop15], open.  PR #122 / the `d = 1` ledger bound
+   bad *seeds* (`ε_mca ≤ B/q`), which is a different quantity (Challenge 1).
+2. **ABF26 T5.1 ([GCXK25]) is LD ⇒ MCA with a √-loss; it cannot be used for Challenge 2.**  The
+   live direction is T5.3 ([CS25] Thm 2): `ε_ca(RS_k, δ) ≤ η(1/k − n/(k|F|))` ⇒
+   `|Λ(RS_{k+1}, δ)| ≤ ⌈|F|·ε_ca/(1−η)⌉`, no radius loss; composed with [GGR11] Lemma 2.10
+   (`|Λ(C^{≡m},δ)| ≤ C(b+r,r)·|Λ(C,δ)|^r`, `r = ⌈log₂(δ/(δ_min−δ))⌉`, so `r = 1` and factor
+   `≤ 4` for `δ ≤ 2δ_min/3`), a Challenge-1 result at `(ρ − 1/n, δ, ε*/4)` implies Challenge 2 at
+   `(ρ, δ)` for `δ ≤ 2(1−ρ)/3`.  Challenge 2 is therefore *downstream* of Challenge 1 in that
+   band; nothing flows the other way.
+
+What IS proved (axiom-clean, `ArkLib/Research/ProximityGap/Frontier/_FBGrandLDBox.lean`): the Johnson
+bound for `C^{≡m}` holds with the base-code constants and no `m`-loss
+(`Lambda_interleave_le`), the ABF26 sandwich `|Λ(C)| ≤ |Λ(C^{≡m})| ≤ |Λ(C)|^m`, and the four
+prize rates at `n = 2^30`: `|Λ(C^{≡m}, δ_J)| ≤ 2^31` at the exact finite Johnson radii, hence
+`≤ 2^{-128}|F|` for `|F| ≥ 2^159`.  Ceilings (paper-rigorous via Elias + sandwich, numbers
+computational): `δ*_LD ≤ 1 − ρ − H₂(δ)/log₂|F|` ≈ 0.496 (rate 1/2, `|F| = 2^256`).  The whole
+window `(1 − √ρ, ≈1 − ρ)` is open for the list quantity.  Details:
+`docs/kb/deltastar-fable-grand-ld-box-2026-09-06.md`.
+### [1-FB-galois-transversality-zero-width] The doctrine-v2 "height ceiling ≈ 0.22·n/log n vs requirement ≈ 0.25·n/log n" seam has ZERO width: the Parseval-sharp single-relation coverage ceiling `(n/4)·log 6/log p` IS the G82 CRT contradiction threshold (`rfl`); the recorded factor-2 gap was the ℓ¹ triangle-inequality loss and the 0.25 has no derivation — genuine obstruction, not slack (axiom-clean, Mathlib-only core; exact probe to n = 64) (2026-09-06)
+
+Lane: Fable `galois-transversality` (#164), branch `claude/fable-galois-transversality-2026-09-06`.
+Files: `Frontier/_FBGaloisTransversalitySharpCeiling.lean` (9 decls, all
+`[propext, Classical.choice, Quot.sound]`, welded to `_OCPieceBHeightNormCeiling` and
+`_G82TransversalityCRTThreshold`), probe `scripts/probes/fb_galois_transversality.py`, note
+`docs/kb/deltastar-fable-galois-transversality-2026-09-06.md`.
+
+**The two numbers, reconstructed.** Gauge `ℤ[ζ_n]`, `n = 2m`, `p ≡ 1 (mod n)` totally split,
+`cov(β) = #{a : β ∈ 𝔭_a}` ⟹ `p^{cov} ∣ N(β)`.
+* `0.22·n/ln n` = OC-PIECEB `valuation_log_ceiling` at `H = 6`, `φ = n/2`: `|σ_a β| ≤ 6` (ℓ¹)
+  ⟹ `cov·ln p ≤ (n/2)·ln 6`; at `p = n⁴` this is `(ln 6/8)·n/ln n = 0.2240·n/ln n`
+  (= G82 `heightCoverageCap`).
+* `0.25·n/ln n`: NO derivation survives (commit `9a3051a9d` adds only prose; numerically it is
+  `n/ln p` at `p = n⁴`). The only exact "requirement" in this gauge is G82's contradiction
+  threshold `crtThreshold = (n/4)·ln 6/ln p = 0.1120·n/ln n` (Hadamard on a full-rank support-6
+  family), which is BELOW the ℓ¹ ceiling — G82's own verdict "coverage-blocked, not height-blocked".
+  The seam in one inequality: a full-rank support-6 family with common coverage `s` obeys
+  `s·ln p ≤ (n/4)·ln 6`; forcing needs `>`, the fence says never.
+
+**The one real slack, and what removing it does.** Parseval over the `m` primitive `2m`-th roots
+(`sum_zpow_mul_conj_zpow`, `parseval_evalOdd`: `Σ_a |σ_a β|² = m·Σ_j c_j²`) plus AM–GM gives
+`|N(β)|² ≤ (Σ_j c_j²)^m` (`normSq_normProd_le_pow`), i.e. `|N(β)| ≤ 6^{n/4}` for a no-fold
+support-6 relation — HALF the ℓ¹ exponent. Consumer (`sharp_coverage_log_ceiling`,
+`support_six_coverage_le_crtThreshold`): `cov ≤ (n/4)·ln 6/ln p = crtThreshold n p`, and
+`sharpSingleRelationCap_eq_crtThreshold` is `rfl`; `sharpSingleRelationCap_eq_half_heightCoverageCap`.
+So ceiling = threshold EXACTLY: no single relation and (G86H/G87V) no full-rank family can have
+common coverage strictly above `s*`; the CRT amplification can never fire; the route cannot supply
+r369 piece (b) in principle. The other named slack candidates are checked and empty: antipodal
+pairs are char-0 identities (excluded), the folded class (`±2` entries, `Σc² ≤ 12`) only lowers
+the cap to `(n/4)·ln 12/ln p` (`folded_support_six_coverage_log_ceiling`), `p` is totally split
+and unramified (only `2` ramifies), and multi-embedding coverage is Galois-equidistributed
+(OC-EQUI) but COMMON coverage is what CRT needs (priced by the G88V rank fence). The envelope is
+attained (`parseval_envelope_attained`, `c = 2δ₀`), so no archimedean refinement can lower it.
+
+**Probe (exact arithmetic, `--quick` 1 s / full 52 s).** (A) Over ALL no-fold support-6 vectors
+the maximal `ln|N| / ((m/2) ln 6)` is `0.9838` at `n = 16, 32, 64` (exact argmax norms `1154`,
+`1331716`, `1773467504656`; float/exact `ln` agree to `10⁻¹²`) and `0.4919` against the ℓ¹
+envelope; the folded class attains the envelope exactly (`|N| = 12^{m/2}` as integers at
+`m = 8, 16, 32`). Mean ratio `0.70–0.71` = FS7's `0.35·(m ln 6)`. (B) Coverage census (every
+vector, every odd embedding): `cov ≥ 2` occurs only where the sharp ceiling permits it
+(`p ≤ 6^{m/4}`; e.g. `n = 32`: `p = 97/193/257/353/577` with `448/112/64/96/16` events, none from
+`641` on; `n = 64`: `cov` up to `4 ≤ ⌊5.45⌋` at `p = 193`, `max cov = 1` at the r369 canonical cell
+`264961`, none from `≈ 3·10⁵` on), NEVER in the window `6^{m/4} < p ≤ 6^{m/2}` where only the ℓ¹
+number would allow it (23 primes at `n = 16`, 41 at `n = 32`, 2 at `n = 64`: 0 events), and no cell violates the
+sharp bound. Census sizes are quantized in rotation-orbit units of `m`, and the large-`p` counts
+match `(pool/p)/m` orbits (Poisson) — bare accident statistics.
+
+**Consequence for CORE.** None dischargeable: this is the fence direction proved sharp (an exact
+pin of zero seam width + no-go for the CRT/height/multiplicity route), consistent with SW1/TRANSV's
+abstract countermodel in the `W_r` gauge (`H = 6^{n/4} ≥ p` at prize shape). Doctrine v3's closure
+of source #1 is confirmed and sharpened; retire the "0.22 vs 0.25 within constants" phrasing. The
+open residual is unchanged: the non-Fourier anti-concentration atom. CORE OPEN / ON-BGK.
+Classification: unconditional component + exact pin + refutation/no-go + computational evidence.
+### [164-FB-depth-four-sector-discharged] Depth four of the maximal-cancellation decoder ladder is DISCHARGED at production: G98 canonical slots + G87P convolution split + G103F Stepanov, welded through the one missing identity `equalSumQuadPairs = addREnergy 4`; depths 0–4 use < 1/10 of the Wick budget, the ladder now starts at depth five (2026-09-06, lane depth4-decoder)
+
+Lane: Fable `depth4-decoder` (`Frontier/_FBDepthFourSectorDischarge.lean`, 12 audited
+declarations, all `[propext, Classical.choice, Quot.sound]`; probe
+`scripts/probes/fb_depth_four_sector.py`, exact integers; KB
+`docs/kb/deltastar-fable-depth4-decoder-2026-09-06.md`).
+
+**Superseded frontier statement.** AGENTS.md (2026-08-16): "depth four is the first open
+decoder-side sector".  It is not open any more.  The `[466-G87P-G87W-g86-deferral]` entry held the
+depth-four weld out of the build waiting for a "sharp envelope" identity; G98's canonical-slot
+decoder (`card_collisionSector_le_canonical`, on the ACTUAL sector) is that envelope, and the
+weld was never re-done.  The only genuinely missing brick was the identity
+`equalSumQuadPairs S = Finset.addREnergy 4 S` (G87P's `Σ_a quadCount(a)^2` versus the G88/G97
+core type), proved here by the word-cube ↔ nested-pair bijection.
+
+**Chain (all in-tree, no analytic hypothesis).**
+`depthFiber G 110 4 ≤ |Sector₄| ≤ E₄(G)·C(110,4)²·106!·n^106 ≤ (M+1)·n^6·(…)` with
+`M = max_{c≠0} pairCount G c ≤ 4·(2^11)² = 2^24` (G103F two-relation Stepanov bound at production
+shape: `|G| = 2^30`, `x^(2^30) = 1`, `−G = G`, `2^41 ≤ p`).  Kernel:
+`10·(shallowCaps₀₋₃ + productionDepthFourCap) ≤ 219‼·(2^30)^110`.  Exact: depth-4 cap
+`= 2^-3.906·Wick` (with `M = 2^24`; `2^-0.228` with the G87P value `n/5`), depths 0–3
+`= 2^-25.478·Wick`, residual for depths 5–110 `= 0.933·Wick`.  The old cutoff (`n^7` fiber bound)
+is `2^+2.094·Wick`.
+
+**Headlines.** `production_depth_four_collision_sector_absorbed` (the depth-four analogue of G89's
+depth-three theorem: the genuine depth-four collision sector fits one full Wick budget);
+`production_centered_bound_four` / `production_actualDepthAnomaly_four_le` (G96 centered and G101
+signed forms, `≤ q·cap₄`); `production_dcEnergyBound_of_deep_centered_bounds` (production
+`DCEnergyBound G 110` ⟸ centered bounds at `5 ≤ s ≤ 110` with caps inside the explicit residual);
+`depthFourCenteredBound_of_concentration` (parameter-free: at every `(F, G, r ≥ 4)` the depth-four
+centered bound follows from pair-sum concentration `M` with cap `(M+1)|G|^6 C(r,4)²(r−4)!|G|^(r−4)`).
+
+**Why G95 does not bite here.** G95's no-go is about ALL depths at once (`n^{2r}/q ≫ Wick`, mass at
+deep `s`); at depth four the population allowance is `≤ 2^-122·q·cap₄` (arithmetic, probe), so the
+raw and signed obligations coincide and a fixed `2^-3.9` share of Wick suffices.
+
+**Scaling / honest scope.** Production-point specific: at `n = 2^30` the Stepanov cap fits Wick
+for `r ≥ 106` only (`r = 100`: `2^+5.47`), the prize depth `r ≈ ln q ≈ 110` sits inside with a thin
+margin; a lower moment order would need the true concentration (`ρ ≤ 10` measured; `4n^{2/3}`
+classical), not the formal `2^24`.  Toy census (12 cells, two norm-guarded primes each): every
+identity exact and field-independent; unguarded `p = 17` differs (G330's exceptional prime) —
+no toy verdict is transferred.  Depth five remains the wall: G102 excludes the whole
+`(cardinality, pair-sum concentration)` class there and G95 forces signed masses.  Subgroup facts
+(`−G = G`, `x^(2^30) = 1`, `|G| = 2^30`) are hypotheses as in G87W/G89 (`rootSet_symm`/`rootSet_pow`
+discharge two of them for the concrete root set).  Production `DCEnergyBound` and CORE remain
+**OPEN / ON-BGK**.

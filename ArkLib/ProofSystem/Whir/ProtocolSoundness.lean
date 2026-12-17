@@ -195,7 +195,7 @@ def whirCheckedVectorIOP_rbrKnowledgeSoundness
     (εRbr : (_root_.WhirIOP.Construction.whirPaperTranscriptVectorSpec P d).ChallengeIdx →
       ℝ≥0) :
     Prop :=
-  OracleProof.rbrKnowledgeSoundnessAveraged (pure ()) isEmptyElim
+  OracleProof.rbrKnowledgeSoundnessAveraged (pure ()) ⟨isEmptyElim⟩
     (whirRelation m0 (P.φ 0) δ)
     (_root_.WhirIOP.Construction.paperTranscriptOracleVerifier P d
       (Whir302Checked.whirVerifyChecked P d))
@@ -224,7 +224,7 @@ theorem whirCheckedVectorIOP_isSecureWithGap_fixedPrefix_of_rbr
     [ReedSolomon.Smooth (P.φ 0)] [Nonempty (ιs 0)] (δ : ℝ≥0)
     (εRbr : (_root_.WhirIOP.Construction.whirPaperTranscriptVectorSpec P d).ChallengeIdx →
       ℝ≥0)
-    (hSound : OracleProof.rbrKnowledgeSoundness (pure ()) isEmptyElim
+    (hSound : OracleProof.rbrKnowledgeSoundness (pure ()) ⟨isEmptyElim⟩
       (whirRelation m0 (P.φ 0) δ)
       (_root_.WhirIOP.Construction.paperTranscriptOracleVerifier P d
         (Whir302Checked.whirVerifyChecked P d)) εRbr) :

@@ -1,0 +1,24 @@
+cubic-parent 1/2 flat: A=737781971 H=107813 Rc=781342965 safe=335959853 vs_lane27=185289 slack=2744663889869475636930365819821142 W=19 top=8 idx=[19, 17, 15, 13, 11, 9, 7, 5] region=[True, True, True, True, True, True, True, True]
+cubic-parent 1/2 exact: A=737781971 H=107813 Rc=781342965 safe=335959853 vs_lane27=185289 slack=2744663889869475636930365819821142 W=19 top=8 idx=[19, 17, 15, 13, 11, 9, 7, 5] region=[True, True, True, True, True, True, True, True]
+cubic-parent 1/2: interpolation alone down to A=737769406
+cubic-parent 1/4 flat: A=495686815 H=95771 Rc=581476787 safe=578055009 vs_lane27=273095 slack=1575390221233516141212646137728376 W=25 top=11 idx=[25, 23, 21, 19, 17, 15, 13, 11, 9, 7, 5] region=[True, True, True, True, True, True, True, True, True, True, True]
+cubic-parent 1/4 exact: A=495686815 H=95771 Rc=581476787 safe=578055009 vs_lane27=273095 slack=1575390221233516141212646137728376 W=25 top=11 idx=[25, 23, 21, 19, 17, 15, 13, 11, 9, 7, 5] region=[True, True, True, True, True, True, True, True, True, True, True]
+cubic-parent 1/4: interpolation alone down to A=495666472
+cubic-parent 1/8 flat: A=333075667 H=80080 Rc=432680026 safe=740666157 vs_lane27=331764 slack=2525825077254463227741235036739445 W=33 top=12 idx=[33, 31, 29, 27, 25, 23, 21, 19, 17, 15, 13, 11] region=[True, True, True, True, True, True, True, True, True, True, True, True]
+cubic-parent 1/8 exact: A=333070627 H=96284 Rc=432686573 safe=740671197 vs_lane27=336804 slack=1127777925102140779813671491355585 W=33 top=12 idx=[31, 29, 27, 25, 23, 21, 19, 17, 15, 12, 9, 6] region=[True, True, True, True, True, True, True, True, True, True, True, True]
+cubic-parent 1/8: interpolation alone down to A=333045738
+cubic-parent 1/16 flat: A=224440868 H=89120 Rc=321053803 safe=849300956 vs_lane27=401366 slack=4515732814110443955127266654000997 W=39 top=14 idx=[39, 37, 35, 33, 31, 29, 27, 25, 23, 21, 19, 17, 15, 13] region=[True, True, True, True, True, True, True, True, True, True, True, True, True, True]
+cubic-parent 1/16 exact: A=224438599 H=96669 Rc=321057048 safe=849303225 vs_lane27=403635 slack=3366527823076836382317909859887112 W=39 top=14 idx=[39, 37, 35, 33, 31, 29, 27, 24, 21, 18, 15, 12, 9, 6] region=[True, True, True, True, True, True, True, True, True, True, True, True, True, True]
+cubic-parent 1/16: interpolation alone down to A=224411834
+shaped 1/2 flat: A=737781971 H=107813 Rc=781342965 safe=335959853 vs_lane27=185289 slack=2744663889869475636930365819821142 W=19 top=8 idx=[19, 17, 15, 13, 11, 9, 7, 5] region=[True, True, True, True, True, True, True, True]
+shaped 1/2 exact: A=737781971 H=107813 Rc=781342965 safe=335959853 vs_lane27=185289 slack=2744663889869475636930365819821142 W=19 top=8 idx=[19, 17, 15, 13, 11, 9, 7, 5] region=[True, True, True, True, True, True, True, True]
+shaped 1/2: interpolation alone down to A=737769406
+shaped 1/4 flat: A=495694133 H=95809 Rc=581468202 safe=578047691 vs_lane27=265777 slack=3310131717400718172434518504014804 W=25 top=11 idx=[25, 23, 21, 19, 17, 15, 13, 11, 9, 7, 5] region=[True, True, True, True, True, True, True, True, True, True, True]
+shaped 1/4 exact: A=495694133 H=95809 Rc=581468202 safe=578047691 vs_lane27=265777 slack=3310131717400718172434518504014804 W=25 top=11 idx=[25, 23, 21, 19, 17, 15, 13, 11, 9, 7, 5] region=[True, True, True, True, True, True, True, True, True, True, True]
+shaped 1/4: interpolation alone down to A=495673769
+shaped 1/8 flat: A=333057671 H=94239 Rc=432703405 safe=740684153 vs_lane27=349760 slack=3547186874651628003588153231706546 W=31 top=12 idx=[31, 29, 27, 25, 23, 21, 19, 17, 15, 13, 11, 9] region=[True, True, True, True, True, True, True, True, True, True, True, True]
+shaped 1/8 exact: A=333056756 H=97742 Rc=432704594 safe=740685068 vs_lane27=350675 slack=5832396802373898781927173254868879 W=31 top=12 idx=[31, 29, 27, 25, 23, 21, 19, 17, 14, 11, 8, 5] region=[True, True, True, True, True, True, True, True, True, True, True, True]
+shaped 1/8: interpolation alone down to A=333032160
+shaped 1/16 flat: A=224424807 H=89239 Rc=321076779 safe=849317017 vs_lane27=417427 slack=2940794876424365845339844477745600 W=39 top=14 idx=[39, 37, 35, 33, 31, 29, 27, 25, 23, 21, 19, 17, 15, 13] region=[True, True, True, True, True, True, True, True, True, True, True, True, True, True]
+shaped 1/16 exact: A=224420996 H=102577 Rc=321082231 safe=849320828 vs_lane27=421238 slack=3003950826905223253076219141886322 W=39 top=14 idx=[39, 37, 35, 33, 31, 28, 25, 22, 19, 16, 13, 10, 7, 4] region=[True, True, True, True, True, True, True, True, True, True, True, True, True, True]
+shaped 1/16: interpolation alone down to A=224395520

@@ -17,6 +17,11 @@ on S agrees with u1 on >= a points), tightness of C(s,a-t), and comparison
 with the field-power envelope q^(k-t).
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import itertools, random
 from math import comb
 

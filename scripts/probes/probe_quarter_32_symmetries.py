@@ -142,8 +142,50 @@ def run(p):
             assert survivors == 0
 
 
+def _is_composite(n):
+    """Miller-Rabin witness check: True only for proven composites.
+
+    The named primes exceed deterministic bounds, so a pass is not
+    a primality proof -- but a witness proves compositeness, which
+    is what argument validation needs (the screen's own asserts
+    still guard the arithmetic).
+    """
+    if n < 2:
+        return True
+    for q in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+        if n % q == 0:
+            return n != q
+    d, r = n - 1, 0
+    while d % 2 == 0:
+        d //= 2
+        r += 1
+    for a in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+        x = pow(a, d, n)
+        if x in (1, n - 1):
+            continue
+        for _ in range(r - 1):
+            x = x * x % n
+            if x == n - 1:
+                break
+        else:
+            return True
+    return False
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('primes', nargs='*', type=int, help='default: 65537 and both named primes')
-    for prime in parser.parse_args().primes or PRIMES:
+    primes = parser.parse_args().primes or list(PRIMES)
+    # Validate every prime before any screen runs: the screen needs
+    # an order-32 root in F_p, so p must be prime and 1 mod 32; a
+    # bad entry used to die on an assert/StopIteration, after any
+    # earlier primes had already run their full screens.
+    if len(set(primes)) != len(primes):
+        parser.error("primes must not repeat")
+    for prime in primes:
+        if _is_composite(prime):
+            parser.error(f"{prime} is not prime")
+        if (prime - 1) % 32:
+            parser.error(f"prime {prime} is not 1 mod 32 (no order-32 root)")
+    for prime in primes:
         run(prime)

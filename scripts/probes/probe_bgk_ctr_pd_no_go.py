@@ -14,6 +14,10 @@ finite identities without floating point arithmetic and emits the reduced
 rational coefficient of the depth-seven defect.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from fractions import Fraction
 
 

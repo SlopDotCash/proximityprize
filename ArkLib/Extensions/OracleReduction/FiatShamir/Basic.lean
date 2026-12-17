@@ -5,7 +5,7 @@ Shared declarations come from the canonical ArkLib modules.
 Checked-in source owns later API ports. Generate separate review candidates with:
 scripts/integration/extract_downstream_extensions.py --output-dir <directory>.
 -/
-import ArkLib.OracleReduction.FiatShamir.Basic
+import ArkLib.OracleReduction.NARG.FiatShamir.Canonical.Construction
 
 /-
 Copyright (c) 2024-2025 ArkLib Contributors. All rights reserved.
@@ -59,8 +59,24 @@ variable {pSpec : ProtocolSpec n} {ι : Type} {oSpec : OracleSpec ι}
   {StmtIn WitIn StmtOut WitOut : Type}
   [VCVCompatible StmtIn] [∀ i, VCVCompatible (pSpec.Challenge i)]
 
--- In order to define the Fiat-Shamir transformation for the prover, we need to define
--- a slightly altered execution for the prover
+/-- Unsalted compilation specializes the shared prover compiler to the statement context. -/
+abbrev Prover.fiatShamir (P : Prover oSpec StmtIn WitIn StmtOut WitOut pSpec) :
+    NonInteractiveProver pSpec.Messages (oSpec + fsChallengeOracle StmtIn pSpec)
+      StmtIn WitIn StmtOut WitOut :=
+  P.fiatShamirWithContext _root_.id
+
+/-- Use the canonical verifier with the input statement as the challenge context. -/
+abbrev Verifier.fiatShamir (V : Verifier oSpec StmtIn StmtOut pSpec) :
+    NonInteractiveVerifier pSpec.Messages (oSpec + fsChallengeOracle StmtIn pSpec)
+      StmtIn StmtOut where
+  verify stmt proof := V.verifyFiatShamir stmt stmt (proof 0)
+
+omit [VCVCompatible StmtIn] [∀ i, VCVCompatible (pSpec.Challenge i)] in
+/-- Both compatibility projections are definitionally the canonical unsalted reduction. -/
+theorem Reduction.fiatShamir_eq_components
+    (R : Reduction oSpec StmtIn WitIn StmtOut WitOut pSpec) :
+    R.fiatShamir = { prover := R.prover.fiatShamir, verifier := R.verifier.fiatShamir } :=
+  rfl
 
 section Execution
 
@@ -149,7 +165,12 @@ theorem fiatShamir_sendMessage_eq_raw
         let ⟨messages, _, state⟩ ←
           R.prover.runToRoundFS (Fin.last n) stmtIn state
         return ⟨messages, state⟩ := by
-  rfl
+  funext i ctx
+  rcases i with ⟨i, hi⟩
+  fin_cases i
+  rcases ctx with ⟨stmt, state⟩
+  simp only [Prover.fiatShamir, Prover.fiatShamirWithContext, Prover.compileFiatShamirWith,
+    CanonicalFS.compileProof, liftM_pure, pure_bind, MessagesUpTo.toMessages, id_eq]
 
 omit [VCVCompatible StmtIn] [∀ i, SampleableType (pSpec.Challenge i)] in
 /-- Specializing the generic single-prover-message run theorem to the basic Fiat-Shamir transform
@@ -232,8 +253,8 @@ def fiatShamir_runCollapseResidual
 
 /-- The named run-equality residual discharges the outer basic-Fiat-Shamir challenge-collapse
 residual.  After rewriting the transformed run to the lifted explicit honest execution, the only
-normalization step is the `OptionT.run` lift through the right-associated oracle sum; this is
-collapsed by `simulateQ_add_liftComp_add_assoc_left`. -/
+normalization step is the `OptionT.run` lift into the extended oracle. The lemma
+`simulateQ_add_run_liftM_left` removes the unused challenge handler. -/
 theorem fiatShamir_runCollapseResidual_of_run_eq_honestExecution
     {σ : Type}
     (impl : QueryImpl (oSpec + fsChallengeOracle StmtIn pSpec) (StateT σ ProbComp))
@@ -243,20 +264,8 @@ theorem fiatShamir_runCollapseResidual_of_run_eq_honestExecution
     fiatShamir_runCollapseResidual impl R stmtIn witIn := by
   unfold fiatShamir_runCollapseResidual fiatShamir_run_eq_honestExecution at *
   rw [hRun]
-  let chSpec := [(FiatShamirProtocolSpec (pSpec := pSpec)).Challenge]ₒ
-  change simulateQ (QueryImpl.addLift impl challengeQueryImpl)
-      (OracleComp.liftComp
-        (OracleComp.liftComp (R.fiatShamirHonestExecution stmtIn witIn).run
-          (oSpec + (fsChallengeOracle StmtIn pSpec + chSpec)))
-        ((oSpec + fsChallengeOracle StmtIn pSpec) + chSpec)) =
-    simulateQ impl (R.fiatShamirHonestExecution stmtIn witIn).run
-  simpa [chSpec, QueryImpl.addLift_def, QueryImpl.liftTarget_self] using
-    simulateQ_add_liftComp_add_assoc_left
-      (spec₁ := oSpec) (spec₂ := fsChallengeOracle StmtIn pSpec) (spec₃ := chSpec)
-      impl
-      (QueryImpl.liftTarget (StateT σ ProbComp)
-        (challengeQueryImpl (pSpec := FiatShamirProtocolSpec (pSpec := pSpec))))
-      (R.fiatShamirHonestExecution stmtIn witIn).run
+  rw [QueryImpl.addLift_def, QueryImpl.liftTarget_self]
+  exact simulateQ_add_run_liftM_left impl _ (R.fiatShamirHonestExecution stmtIn witIn)
 
 /-- Completeness of the transformed one-message reduction is equivalent to the explicit honest
 Fiat-Shamir execution packaged via `Reduction.fiatShamirHonestExecution`. -/
@@ -818,7 +827,7 @@ def fiatShamir_soundnessTransferResidual
     (langIn : Set StmtIn) (langOut : Set StmtOut)
     (soundnessError : ℝ≥0)
     (V : Verifier oSpec StmtIn StmtOut pSpec) : Prop :=
-  Verifier.StateRestoration.soundness srInit srImpl langIn langOut V soundnessError →
+  Verifier.LegacyStateRestoration.soundness srInit srImpl langIn langOut V soundnessError →
     Verifier.soundness fsInit fsImpl langIn langOut V.fiatShamir soundnessError
 
 /-- Basic Fiat-Shamir soundness follows immediately from a discharged state-restoration transfer
@@ -835,7 +844,7 @@ theorem fiatShamir_soundness_of_stateRestoration
     (hTransfer :
       fiatShamir_soundnessTransferResidual srInit srImpl fsInit fsImpl
         langIn langOut soundnessError V)
-    (hSR : Verifier.StateRestoration.soundness srInit srImpl
+    (hSR : Verifier.LegacyStateRestoration.soundness srInit srImpl
       langIn langOut V soundnessError) :
     Verifier.soundness fsInit fsImpl langIn langOut V.fiatShamir soundnessError :=
   hTransfer hSR
@@ -854,7 +863,7 @@ theorem fiatShamir_soundness_of_stateRestoration_mono_error
     (hTransfer :
       fiatShamir_soundnessTransferResidual srInit srImpl fsInit fsImpl
         langIn langOut soundnessError₁ V)
-    (hSR : Verifier.StateRestoration.soundness srInit srImpl
+    (hSR : Verifier.LegacyStateRestoration.soundness srInit srImpl
       langIn langOut V soundnessError₁)
     (hle : soundnessError₁ ≤ soundnessError₂) :
     Verifier.soundness fsInit fsImpl langIn langOut V.fiatShamir soundnessError₂ := by
@@ -878,7 +887,7 @@ theorem fiatShamir_soundness_of_stateRestoration_mono_languages
     (hTransfer :
       fiatShamir_soundnessTransferResidual srInit srImpl fsInit fsImpl
         langIn langOut soundnessError V)
-    (hSR : Verifier.StateRestoration.soundness srInit srImpl
+    (hSR : Verifier.LegacyStateRestoration.soundness srInit srImpl
       langIn langOut V soundnessError)
     (hIn : langIn ⊆ langIn') (hOut : langOut' ⊆ langOut) :
     Verifier.soundness fsInit fsImpl langIn' langOut' V.fiatShamir soundnessError := by
@@ -902,7 +911,7 @@ theorem fiatShamir_soundness_of_stateRestoration_mono_languages_error
     (hTransfer :
       fiatShamir_soundnessTransferResidual srInit srImpl fsInit fsImpl
         langIn langOut soundnessError₁ V)
-    (hSR : Verifier.StateRestoration.soundness srInit srImpl
+    (hSR : Verifier.LegacyStateRestoration.soundness srInit srImpl
       langIn langOut V soundnessError₁)
     (hIn : langIn ⊆ langIn') (hOut : langOut' ⊆ langOut)
     (hle : soundnessError₁ ≤ soundnessError₂) :
@@ -927,7 +936,7 @@ def fiatShamir_knowledgeSoundnessTransferResidual
     (relIn : Set (StmtIn × WitIn)) (relOut : Set (StmtOut × WitOut))
     (knowledgeError : ℝ≥0)
     (V : Verifier oSpec StmtIn StmtOut pSpec) : Prop :=
-  Verifier.StateRestoration.knowledgeSoundness srInit srImpl relIn relOut V knowledgeError →
+  Verifier.LegacyStateRestoration.knowledgeSoundness srInit srImpl relIn relOut V knowledgeError →
     Verifier.knowledgeSoundness fsInit fsImpl relIn relOut V.fiatShamir knowledgeError
 
 /-- Basic Fiat-Shamir knowledge soundness follows immediately from a discharged
@@ -944,7 +953,7 @@ theorem fiatShamir_knowledgeSoundness_of_stateRestoration
     (hTransfer :
       fiatShamir_knowledgeSoundnessTransferResidual srInit srImpl fsInit fsImpl
         relIn relOut knowledgeError V)
-    (hSR : Verifier.StateRestoration.knowledgeSoundness srInit srImpl
+    (hSR : Verifier.LegacyStateRestoration.knowledgeSoundness srInit srImpl
       relIn relOut V knowledgeError) :
     Verifier.knowledgeSoundness fsInit fsImpl relIn relOut V.fiatShamir knowledgeError :=
   hTransfer hSR
@@ -963,7 +972,7 @@ theorem fiatShamir_knowledgeSoundness_of_stateRestoration_mono_error
     (hTransfer :
       fiatShamir_knowledgeSoundnessTransferResidual srInit srImpl fsInit fsImpl
         relIn relOut knowledgeError₁ V)
-    (hSR : Verifier.StateRestoration.knowledgeSoundness srInit srImpl
+    (hSR : Verifier.LegacyStateRestoration.knowledgeSoundness srInit srImpl
       relIn relOut V knowledgeError₁)
     (hle : knowledgeError₁ ≤ knowledgeError₂) :
     Verifier.knowledgeSoundness fsInit fsImpl relIn relOut V.fiatShamir knowledgeError₂ := by
@@ -987,7 +996,7 @@ theorem fiatShamir_knowledgeSoundness_of_stateRestoration_mono_relations
     (hTransfer :
       fiatShamir_knowledgeSoundnessTransferResidual srInit srImpl fsInit fsImpl
         relIn relOut knowledgeError V)
-    (hSR : Verifier.StateRestoration.knowledgeSoundness srInit srImpl
+    (hSR : Verifier.LegacyStateRestoration.knowledgeSoundness srInit srImpl
       relIn relOut V knowledgeError)
     (hIn : relIn ⊆ relIn') (hOut : relOut' ⊆ relOut) :
     Verifier.knowledgeSoundness fsInit fsImpl relIn' relOut' V.fiatShamir knowledgeError := by
@@ -1011,7 +1020,7 @@ theorem fiatShamir_knowledgeSoundness_of_stateRestoration_mono_relations_error
     (hTransfer :
       fiatShamir_knowledgeSoundnessTransferResidual srInit srImpl fsInit fsImpl
         relIn relOut knowledgeError₁ V)
-    (hSR : Verifier.StateRestoration.knowledgeSoundness srInit srImpl
+    (hSR : Verifier.LegacyStateRestoration.knowledgeSoundness srInit srImpl
       relIn relOut V knowledgeError₁)
     (hIn : relIn ⊆ relIn') (hOut : relOut' ⊆ relOut)
     (hle : knowledgeError₁ ≤ knowledgeError₂) :

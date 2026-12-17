@@ -44,6 +44,11 @@ Every separator is re-verified exactly: w != 0 and min_v phi(v) > phi(0) = 0.
 SystemExit(1) on any internal inconsistency or failed gate.
 """
 from __future__ import annotations
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 from fractions import Fraction as F
 import sys
 

@@ -1,4 +1,10 @@
 """Analyse the output of penc (n, d, p): canonical classes and invariants."""
+
+import sys as _sys
+
+if len(_sys.argv) < 5 or (__name__ == "__main__" and len(_sys.argv) > 5):
+    _sys.exit("usage: analyze_c.py N D P FN")
+
 import sys, json, math
 from collections import Counter
 from common import *

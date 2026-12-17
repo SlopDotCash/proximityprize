@@ -75,7 +75,7 @@ noncomputable def packet (A : Type*) [CommRing A] (p q : ℕ) : A[X] :=
 /-- The packet's top coefficient (at `(p−1)·q`) is `1`. -/
 lemma packet_coeff_top {p q : ℕ} (hp : 0 < p) (hq : 0 < q) :
     (packet A p q).coeff ((p - 1) * q) = 1 := by
-  rw [packet, finset_sum_coeff]
+  rw [packet, finsetSum_coeff]
   rw [Finset.sum_eq_single (p - 1)]
   · rw [coeff_X_pow, if_pos rfl]
   · intro t _ htne
@@ -207,7 +207,7 @@ theorem packet_dvd_of_slice_replication [Nontrivial A] {p q : ℕ} (hp : 0 < p)
     omega
   have hRcoeff : ∀ s < q, R.coeff s = d.coeff s := by
     intro s hs
-    rw [hRdef, finset_sum_coeff]
+    rw [hRdef, finsetSum_coeff]
     rw [Finset.sum_eq_single s]
     · rw [coeff_C_mul_X_pow, if_pos rfl]
     · intro j _ hj

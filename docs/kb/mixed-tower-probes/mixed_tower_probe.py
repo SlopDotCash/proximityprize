@@ -22,6 +22,11 @@ Notes on rigor:
    n=36: exhaustive via meet-in-the-middle on p_1 (the e_1=0 superset), then
    exact filtering of all higher power sums on the members. Still exhaustive.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import numpy as np, json, sys, time
 from collections import defaultdict
 

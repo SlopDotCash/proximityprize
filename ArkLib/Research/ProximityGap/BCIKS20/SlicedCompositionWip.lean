@@ -75,7 +75,7 @@ theorem slice_eq_affinePencil_of_heavy_sliced {x₀ : F} {R : F[X][X][Y]}
       rw [hT, Polynomial.taylor_eval, ← Polynomial.C_add]
       congr 2
       ring
-    rw [← h1, heval, Polynomial.eval_finset_sum]
+    rw [← h1, heval, Polynomial.eval_finsetSum]
     refine Finset.sum_congr rfl fun t _ => ?_
     rw [Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_C]
   rw [hslice,

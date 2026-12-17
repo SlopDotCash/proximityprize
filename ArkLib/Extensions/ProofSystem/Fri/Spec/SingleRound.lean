@@ -6,6 +6,7 @@ Checked-in source owns later API ports. Generate separate review candidates with
 scripts/integration/extract_downstream_extensions.py --output-dir <directory>.
 -/
 import ArkLib.ProofSystem.Fri.Spec.SingleRound
+import VCVio.OracleComp.OracleContext
 
 /-
 Copyright (c) 2024-2025 ArkLib Contributors. All rights reserved.
@@ -227,8 +228,8 @@ private theorem finalFold_oc_mk_heq {Q1 Q2 : Type} {m1 m2 : Type → Type}
 private theorem finalFold_query_cast {A B : Type} (h : A = B) (o : OracleInterface A) :
     HEq (cast (congrArg OracleInterface h) o).Query o.Query := by subst h; rw [cast_eq]
 
-private theorem finalFold_toOC_cast {A B : Type} (h : A = B) (o : OracleInterface A) :
-    HEq (cast (congrArg OracleInterface h) o).toOC o.toOC := by subst h; rw [cast_eq]
+private theorem finalFold_answer_cast {A B : Type} (h : A = B) (o : OracleInterface A) :
+    HEq (cast (congrArg OracleInterface h) o).answer o.answer := by subst h; rw [cast_eq]
 
 private theorem hfun_app {A1 A2 B1 B2 : Type} {f1 : A1 → B1} {f2 : A2 → B2} {a1 : A1} {a2 : A2}
     (hA : A1 = A2) (hB : B1 = B2) (hf : HEq f1 f2) (ha : HEq a1 a2) : HEq (f1 a1) (f2 a2) := by

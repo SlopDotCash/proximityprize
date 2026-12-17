@@ -56,7 +56,7 @@ theorem nonCollapse_of_cert {Q₀ : (F[X])[X][Y]} {i j : ℕ} {z : F}
     (hcert : ((Q₀.coeff i).coeff j).eval z ≠ 0) :
     Q₀.map (Polynomial.mapRingHom (Polynomial.evalRingHom z)) ≠ 0 := by
   intro h0
-  have hcoeff := congrArg (fun p => (Polynomial.coeff p i).coeff j) h0
+  have hcoeff := congrArg (fun p => (AddMonoidAlgebra.coeff p i).coeff j) h0
   simp only [Polynomial.coeff_map, Polynomial.coe_mapRingHom, Polynomial.coeff_zero] at hcoeff
   exact hcert hcoeff
 

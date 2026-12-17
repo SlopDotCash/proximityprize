@@ -29,6 +29,12 @@ Fabricate-then-refute probe for the GENERAL complement-reformulation iff that
 Pure stdlib + sympy. Exact arithmetic throughout. Read-only elsewhere.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_w10_reform_iff_fuzz.py")
+
+
 import itertools
 import random
 import sys

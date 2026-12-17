@@ -82,7 +82,7 @@ private theorem scalarEntry_injective (s : ℕ) : Function.Injective (scalarEntr
   intro a b h
   have hh := IsFractionRing.injective F[X] (FractionRing F[X]) h
   funext i
-  simpa [finsetSum_coeff,coeff_monomial,Fin.val_inj] using congrArg (fun p : F[X] => p.coeff i.val) hh
+  simpa [Finsupp.single_apply,Fin.val_inj] using congrArg (fun p : F[X] => p.coeff i.val) hh
 
 /-- The space of actual jet interpolants after changing to the scalar function field. -/
 noncomputable def scalarSpan (dom : ι ↪ F) (u v₁ : ι → F) (s v d t r : ℕ) :
