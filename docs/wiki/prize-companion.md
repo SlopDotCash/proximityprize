@@ -1,45 +1,44 @@
 # Companion challenge review, 17 December 2026
 
-The [leaderboard](https://better.codes/) scores certified IRS reduction thresholds separately from the [two grand challenges](https://proximityprize.org/). The comparison below uses [promoted code c66f7f38](https://github.com/proximity-prize/proximity-prize/tree/c66f7f38e4482087458454c6c891a4582cc80cb7), the seven PRs still open through #853 plus the historical comparisons below, and SlopDotCash main through `bfa78d534d27cf2487a166d2922d5c5d6bc2b000`.
+The [leaderboard](https://better.codes/) scores certified IRS reduction thresholds separately from the [two grand challenges](https://proximityprize.org/). The comparison below uses [promoted code 13d7a0f9](https://github.com/proximity-prize/proximity-prize/tree/13d7a0f94c4e03439660ce877fbd97830cd16200), the six PRs open through #854 plus the historical comparisons below, and SlopDotCash main through `4ed0f259dfb602590d742529912d9db86537ef06`.
 
 | Profile | Lower, maximize | Upper, minimize | Next centibit requires |
 |---|---|---|---|
-| KoalaBear sextic, 262,144 sites, width 8 | [70.11 at 2417/7651](https://github.com/proximity-prize/proximity-prize/blob/c66f7f38e4482087458454c6c891a4582cc80cb7/ProximityPrize/SubmissionLower/Solution.lean), 179,332 agreements | [116.13 from index 122,369](https://github.com/proximity-prize/proximity-prize/blob/c66f7f38e4482087458454c6c891a4582cc80cb7/ProximityPrize/SubmissionUpper/Solution.lean) | 70.12 at 179,322 agreements, or 116.12 from index at most 122,362 |
-| Binary degree-192 field, 2,097,152 sites, width 64 | [64.50 at 79,136,168/2²⁸](https://github.com/proximity-prize/proximity-prize/blob/c66f7f38e4482087458454c6c891a4582cc80cb7/ProximityPrize/SubmissionBinaryLower/Solution.lean), 1,478,901 agreements | [106.24 from index 917,441](https://github.com/proximity-prize/proximity-prize/blob/c66f7f38e4482087458454c6c891a4582cc80cb7/ProximityPrize/SubmissionBinaryUpper/Solution.lean) | 64.51 at 1,478,821 agreements, or 106.23 from index at most 917,378 |
+| KoalaBear sextic, 262,144 sites, width 8 | [70.11 at 2417/7651](https://github.com/proximity-prize/proximity-prize/blob/13d7a0f94c4e03439660ce877fbd97830cd16200/ProximityPrize/SubmissionLower/Solution.lean), 179,332 agreements | [116.13 from index 122,369](https://github.com/proximity-prize/proximity-prize/blob/13d7a0f94c4e03439660ce877fbd97830cd16200/ProximityPrize/SubmissionUpper/Solution.lean) | 70.12 at 179,322 agreements, or 116.12 from index at most 122,362 |
+| Binary degree-192 field, 2,097,152 sites, width 64 | [64.51 at 79,146,418/2²⁸](https://github.com/proximity-prize/proximity-prize/blob/13d7a0f94c4e03439660ce877fbd97830cd16200/ProximityPrize/SubmissionBinaryLower/Solution.lean), 1,478,821 agreements | [106.24 from index 917,441](https://github.com/proximity-prize/proximity-prize/blob/13d7a0f94c4e03439660ce877fbd97830cd16200/ProximityPrize/SubmissionBinaryUpper/Solution.lean) | 64.52 at 1,478,741 agreements, or 106.23 from index at most 917,378 |
 
-The arithmetic uses `(Q-P)^12800 · 2^B ≤ Q^12800` for lower, with the reverse inequality for upper and integer centibits B. The minimum agreement at radius P/Q is `n - floor(nP/Q)`. Lower scores permit a rational radius inside each grid cell. Upper claims require a whole unsafe suffix starting at a grid point. These are score constraints. The additional [lower](https://github.com/proximity-prize/proximity-prize/blob/c66f7f38e4482087458454c6c891a4582cc80cb7/ProximityPrize/Benchmark/TargetLower.lean) and [upper](https://github.com/proximity-prize/proximity-prize/blob/c66f7f38e4482087458454c6c891a4582cc80cb7/ProximityPrize/Benchmark/TargetUpper.lean) proof obligations concern respectively the extractor's certified combination error at most 2⁻¹²⁸ and the winning-set density strictly greater than 2⁻¹²⁸ for every radius of that suffix.
+The arithmetic uses `(Q-P)^12800 · 2^B ≤ Q^12800` for lower, with the reverse inequality for upper and integer centibits B. The minimum agreement at radius P/Q is `n - floor(nP/Q)`. Lower scores permit a rational radius inside each grid cell. Upper claims require a whole unsafe suffix starting at a grid point. These are score constraints. The additional [lower](https://github.com/proximity-prize/proximity-prize/blob/13d7a0f94c4e03439660ce877fbd97830cd16200/ProximityPrize/Benchmark/TargetLower.lean) and [upper](https://github.com/proximity-prize/proximity-prize/blob/13d7a0f94c4e03439660ce877fbd97830cd16200/ProximityPrize/Benchmark/TargetUpper.lean) proof obligations concern respectively the extractor's certified combination error at most 2⁻¹²⁸ and the winning-set density strictly greater than 2⁻¹²⁸ for every radius of that suffix.
 
-## Promotions and open proposals through #853
+## Promotions and open proposals through #854
 
-We matched all 57 pull heads from #796 through #853 to GitHub (#836 was
+We matched all 58 pull heads from #796 through #854 to GitHub (#836 was
 not a pull request). Since `26c6d073`, the first-parent history contains
-19 promotions. Neither the protected definitions nor the upper solutions
+20 promotions. Neither the protected definitions nor the upper solutions
 changed. The KoalaBear lower score rose by 33 centibits and the binary
-lower score by 12.
+lower score by 13.
 
 | Track | Promoted PRs, oldest first | Latest score |
 |---|---|---|
 | KoalaBear lower | #796, #813, #814, #817, #819, #821, #827, #837, #839, #840, #843, #845, #846, #847 | [70.11](https://github.com/proximity-prize/proximity-prize/pull/847#issuecomment-7811523898) |
-| Binary lower | #802, #820, #825, #835, #844 | [64.50](https://github.com/proximity-prize/proximity-prize/pull/844#issuecomment-7804119404) |
+| Binary lower | #802, #820, #825, #835, #844, #850 | [64.51](https://github.com/proximity-prize/proximity-prize/pull/850#issuecomment-7815350221) |
 
-The seven open PRs at this snapshot are below. Scores and gains for open
+The six open PRs at this snapshot are below. Scores and gains for open
 proposals use the submitted radii. A benchmark dispatch alone does not
 certify them. The comparison counts distinct modified Lean blobs absent
-from both the promoted tree and the other six open proposals.
+from both the promoted tree and the other five open proposals.
 
 | PR | Head | Track and claim | Agreements | Gain in centibits | Unique blobs |
 |---|---|---|---:|---:|---:|
-| [#748](https://github.com/proximity-prize/proximity-prize/pull/748) | `a2a6e743` | Binary 64.11 at 78,735,958/2²⁸ | 1,482,028 | −39 | 175 |
+| [#748](https://github.com/proximity-prize/proximity-prize/pull/748) | `a2a6e743` | Binary 64.11 at 78,735,958/2²⁸ | 1,482,028 | −40 | 175 |
 | [#756](https://github.com/proximity-prize/proximity-prize/pull/756) | `caa0db7f` | Johnson and Guruswami–Sudan limits, documentation only | — | — | 0 |
 | [#849](https://github.com/proximity-prize/proximity-prize/pull/849) | `39dda5a0` | KoalaBear 70.14 at 432/1367 | 179,302 | +3 | 128 |
-| [#850](https://github.com/proximity-prize/proximity-prize/pull/850) | `e5dfa305` | Binary 64.51 at 79,146,418/2²⁸ | 1,478,821 | +1 | 331 |
 | [#851](https://github.com/proximity-prize/proximity-prize/pull/851) | `fc1f097b` | KoalaBear 70.15 at 439/1389 | 179,293 | +4 | 149 |
 | [#852](https://github.com/proximity-prize/proximity-prize/pull/852) | `745d3cb4` | KoalaBear 70.17 at 49/155 | 179,273 | +6 | 138 |
-| [#853](https://github.com/proximity-prize/proximity-prize/pull/853) | `7f0d47d3` | Binary 64.51 at 79,146,418/2²⁸ | 1,478,821 | +1 | 948 |
+| [#854](https://github.com/proximity-prize/proximity-prize/pull/854) | `6cf6cdf3` | Binary 64.52 at 79,156,668/2²⁸ | 1,478,741 | +1 | 336 |
 
 To exceed even the best pending scores by a centibit, a lower proof
 would have to work at **179,264 or fewer** KoalaBear agreements (70.18)
-or **1,478,741 or fewer** binary agreements (64.52). These are planning
+or **1,478,661 or fewer** binary agreements (64.53). These are planning
 targets. Only promoted scores set the live threshold.
 
 ### Local calculations and portable ideas
@@ -64,8 +63,9 @@ table of the three open KoalaBear proposals, **52,224 entries** in total.
 This replays the combinatorial formula. A downstream application still
 needs to identify the local map and account for the global degree cost.
 
-Both open binary proposals at 64.51 export the same theorem type.
-Their internal arguments differ.
+The binary tree promoted in #850 is identical to the reviewed candidate
+`e5dfa305` in that track. The competing #853 was closed. The two proofs
+export the same theorem type and use different arguments.
 
 * [#850's quintic comparison](https://github.com/proximity-prize/proximity-prize/blob/e5dfa305b9ca72e6bb4e996f5353c02cb1e8ed65/ProximityPrize/SubmissionBinaryLower/Sphere51.lean)
   uses separate lower and upper bounds for squared norms. The polynomial
@@ -357,6 +357,8 @@ uv run --no-project --python 3.12 python scripts/integration/compare_prize.py /t
   26c6d073 a2a6e743 caa0db7f b8ecdb5a 51a6f768 823a8228 3a002a1d
 python3 scripts/integration/compare_prize.py /tmp/prize \
   c66f7f38 a2a6e743 caa0db7f 39dda5a0 e5dfa305 fc1f097b 745d3cb4 7f0d47d3
+python3 scripts/integration/compare_prize.py /tmp/prize \
+  13d7a0f9 a2a6e743 caa0db7f 39dda5a0 fc1f097b 745d3cb4 6cf6cdf3
 python3 scripts/integration/check_prize_contacts.py /tmp/prize
 python3 scripts/tests/test_check_prize_contacts.py
 python3 scripts/integration/check_prize_tiles.py /tmp/prize
