@@ -13,8 +13,9 @@ Nothing in this log is a closure of a prize statement.
 | Window floors at rational centres | Field-independent: every list floor has `r/n >= 0.1366 > 0.0611`, inside the norm-descent band, so the lists there are the characteristic-0 lists. Field arithmetic can matter at rational centres only for `0.008 <= r/n <= 0.061` (upper part of the windows). | [P] from `LowDegreeCenterListRigidity`; [C] probe |
 | Fourier form of rational-centre lists | Exact fibre count of the power-sum map; additive phases of degree `<= r` only, no quadratic character. Parseval forces some nonzero coefficient above `2^{1.89e8}` at every window end, so the list bound is the full signed sum. | [P]; [C] `scripts/probes/probe_paley_prize_bridge.py` |
 | Scale | Subsets of the domain have size `<= q^{0.1182}`; every on-record Paley estimate needs `>= p^{1/6}`; all are ineffective asymptotics. | [P] |
+| Correction to (a): the one linear-regime chain | The four-fiber binary character test (P1 half-rate MCA successor, `e = h + 1`, budget `n`) uses the Paley matrix `[s - u]` over `F_2` with diagonal terms that are themselves sums of Paley rows at the marked sites. It is the 2-descent of the elliptic surface of `four-fiber-elliptic-height.md`; the Paley matrix is the Redei-type matrix. What this chain needs is an `F_2` statement (no balanced solution for any marking), not a discrepancy bound. | [paley-prize-bridge.md section 6](paley-prize-bridge.md) |
 | (b) open December ends | Not pursued: by (a), closing them would not move any prize interval. | - |
-| (c) sign-sensitive statistic | In progress. | - |
+| (c) sign-sensitive statistic = the marked `F_2` Paley systems | In progress: linear-algebra solver for the marked systems (validated against the 2,520-partition census at `p = 17`), sweeping `n = 32, 64` over 28 primes. First data (`n = 32`, `p = 97`, 50 random markings): affine solution dimension 0 to 4 per twist (pure circulant has 6), balanced survivors at about the rate of a random filter. | [C] `~/l12/fourfiber_f2.py` on the box (to be moved into `scripts/probes/`) |
 
 ## What died and why (do not repeat)
 
