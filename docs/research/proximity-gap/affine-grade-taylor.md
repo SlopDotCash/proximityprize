@@ -1,5 +1,8 @@
 # Taylor counting from a single affine grade
 
+[The separant estimate](separated-separant-taylor.md) charges the actual
+grade of the highest-jet derivative in the second term of the loss.
+
 The weighted regular-solution bound now accepts one cap
 `Q.weightedTotalDegree (jetWeight u b) ≤ J`. It no longer needs to add
 separate maxima of total jet degree and derivative index. This permits

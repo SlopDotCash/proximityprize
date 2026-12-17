@@ -11,6 +11,14 @@ local comparisons pass. Lean checks 40 declarations in four supporting
 modules. The full geometric proof and the exact threshold remain open
 in Lean.
 
+**2026-12-17 · A smaller geometric charge when the separant has lower grade.**
+[Tracking the derivative with respect to the highest jet](separated-separant-taylor.md)
+reduces the regular cost from $\max(u,b+2\delta)$ to $\max(u,b+\delta+s)$,
+where $s$ bounds the grade of that derivative. Lean checks the implicit
+and explicit estimates. The second-order implicit example costs **81/121**
+of the previous bound. A prize endpoint also requires a supported
+interpolant and the full charge for singular solutions.
+
 **2026-12-17 · Rank calculations for the four joint-cap supports.**
 [Splitting rows into arithmetic progressions](third-joint-prefix-evaluation.md)
 gives Lean identities for the rank sum. The
