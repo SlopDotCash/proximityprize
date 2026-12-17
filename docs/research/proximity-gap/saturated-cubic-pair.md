@@ -14,7 +14,7 @@ Take a primitive sixteenth root $w$, put $x_i=w^i$, $h=w^4$, and
 $W(X)=(X-1)(X-w)$. Thus $h^2=-1$. Use dimension four, threshold
 eight and width one. Multiply **both** columns in this table by $W(x)$
 to obtain the received symbols $u,v$. The first two symbols of each
-word are zero. Dividing by $W$ away from the common anchor $C=\\{0,1\\}$
+word are zero. Dividing by $W$ away from the common anchor $C=\{0,1\}$
 gives the displayed affine problem at dimension two.
 
 | Sites | First column | Second column |
@@ -37,14 +37,14 @@ $q,hq,-q$ with $q=x_j$. Direct substitution gives these fresh hits.
 | Third | $hq$ | $j,j+4$ | $3$ | 14,15 |
 
 For example, $6y=(1-h)x+3(1+h)$ gives the last entry. The twelve
-root labels are $x_6,\\ldots,x_{15},x_0,x_1$. The three others are
+root labels are $x_6,\ldots,x_{15},x_0,x_1$. The three others are
 distinct and outside the subgroup when the characteristic is neither
-two nor three and $3^{16}\\ne1$. This holds in the fields below.
+two nor three and $3^{16}\ne1$. This holds in the fields below.
 Each support contains its own six-site core and the indicated pair.
 
 ## Exact check and transfer
 
-Over $\\mathbb F_{65537}$ take $w=3^{4096}=64$. Form the matrix
+Over $\mathbb F_{65537}$ take $w=3^{4096}=64$. Form the matrix
 with rows $(1,x,x^2,x^3,u,v)$. The [integer replay](../../../scripts/probes/probe_saturated_cubic_pair.py)
 checks **all 11,440 seven-subsets** for rank at least five. Thus no joint
 cubic fits seven sites. Of **12,870 eight-subsets**, exactly the fifteen
@@ -60,9 +60,9 @@ by the common scalar $3(1+h)$. This scalar is nonzero in all the fields
 under consideration. Every minor used to witness a lower rank bound at
 64 is therefore a nonzero cyclotomic integer. At every complex embedding
 the first four columns are bounded entrywise by one and the last two
-by 48. Indeed $|W|\\le4$, $|1\\pm h|=\\sqrt2$ and $|x+3h|\\le4$.
+by 48. Indeed $|W|\le4$, $|1\pm h|=\sqrt2$ and $|x+3h|\le4$.
 The column norm bound for a minor of order at most six is at most
-$6^3\\cdot48^2<2^{19}$. Its absolute norm over the eight embeddings is
+$6^3\cdot48^2<2^{19}$. Its absolute norm over the eight embeddings is
 strictly less than $2^{152}$. Vanishing modulo a prime above $p$ would
 force that nonzero integer norm to be divisible by $p$. Thus the same
 lower rank bounds hold for every choice of primitive root. The displayed
