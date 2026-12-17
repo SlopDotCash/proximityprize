@@ -271,11 +271,14 @@ def coverage():
     for d, heights in direct_heights.items():
         assert heights == list(range(d, max(heights) + 1))
         print("direct degree", d, "through height", max(heights), flush=True)
-    assert max(direct_heights[11]) == 170
-    assert prefix((170, 11, 4)) + direct(170, 11, 4) <= B
-    assert prefix((171, 11, 4)) + direct(171, 11, 4) > B
+    boundary = LO - 1
+    assert max(direct_heights[11]) == boundary
+    assert prefix((boundary, 11, 4)) + direct(boundary, 11, 4) <= B
+    assert prefix((LO, 11, 4)) + direct(LO, 11, 4) > B
     assert sum(counts.values()) == 64360
-    print("prefix empty", prefix((0, 0, 0)), "prefix boundary", prefix((170, 11, 4)), flush=True)
+    print(
+        "prefix empty", prefix((0, 0, 0)), "prefix boundary", prefix((boundary, 11, 4)), flush=True
+    )
     print(
         "cleared fee",
         cleared_fee(),
