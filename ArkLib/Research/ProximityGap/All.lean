@@ -741,6 +741,7 @@ import ArkLib.Research.ProximityGap.Frontier.MaximalSecantCore
 import ArkLib.Research.ProximityGap.Frontier.McaAdjacentTriangles
 import ArkLib.Research.ProximityGap.Frontier.McaAffineMasks
 import ArkLib.Research.ProximityGap.Frontier.McaAllPencils
+import ArkLib.Research.ProximityGap.Frontier.McaCertificateProjection
 import ArkLib.Research.ProximityGap.Frontier.McaChordMatching
 import ArkLib.Research.ProximityGap.Frontier.McaCombinedPrefixes
 import ArkLib.Research.ProximityGap.Frontier.McaCommonDenominator
