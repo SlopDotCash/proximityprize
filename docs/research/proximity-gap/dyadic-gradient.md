@@ -1,5 +1,10 @@
 # A stretched exponential saving at two extra agreements
 
+**Update.** [Pairing finite coefficient boxes](dyadic-boxes.md)
+improves the exponent below to $1/5$ by replacing the transfer
+of short relation matrices. The locator and Jacobian arguments
+on this page are used in the stronger proof.
+
 Let $n=2^\ell$, $k=n/d$ for $d\in\{2,4,8,16\}$, and let $p$ be
 any prime with $n\mid p-1$. On any multiplicative coset of size $n$
 over $\mathbb F_p$, let $L(t)$ count the largest possible list at
