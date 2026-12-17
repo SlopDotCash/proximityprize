@@ -939,8 +939,13 @@ def _header_continuation(prefix: str) -> bool:
     """Whether a line prefix completes a split `case` header.
 
     Some `=>` in the prefix has only header-like text before it:
-    `x =>`, `=> x) = id =>`, `x => match g with | _ =>`.
+    `x =>`, `=> x) = id =>`, `x => match g with | _ =>`. A prefix
+    opening with the arrow itself (`=> apply?` under `case h` /
+    `x`, or under a binderless `next`) completes the header whose
+    binders sit on the lines above; the rejoin check validates it.
     """
+    if prefix.lstrip().startswith("=>"):
+        return True
     start = 0
     while True:
         at = prefix.find("=>", start)
@@ -949,6 +954,84 @@ def _header_continuation(prefix: str) -> bool:
         if _header_like(prefix[:at]):
             return True
         start = at + 2
+
+
+def _binder_only_line(text: str) -> bool:
+    """Whether a line carries only split-header binder text.
+
+    A header split over three lines puts a binder-only line between
+    the header line and its arrow line (`case h` / `x` / `=>`): the
+    line holds header-like text with no arrow of its own, so it
+    joins the pending header instead of refusing the walk. It only
+    accumulates while a header completion below already owes that
+    header, and the rejoin check validates the whole header.
+    """
+    if "=>" in text or _TACTIC_START_RE.search(text):
+        return False
+    rest = _alt_seg_strip_leads(text.strip())
+    if not rest or re.match(r"(?:case'?|next)\b", rest):
+        return False
+    if re.match(
+            r"(?:macro|theorem|lemma|def|instance|abbrev|structure|"
+            r"class|inductive|syntax|elab)\b", rest):
+        return False
+    return _header_like(rest)
+
+
+def _quot_opened_kind(opened: str) -> str | None:
+    """Kind of tactic sequence a quotation line leaves open.
+
+    The text after a `(tactic|` opening may leave its sequence
+    pending (`simp;`, `case h x => simp;`, a wrapper head), may
+    hold a plain tactic the sequence continues from on the next
+    line (`simp` over `apply?)`), or may open alternatives whose
+    segments follow (`first`). A closing bracket that ends the
+    quotation on the same line leaves nothing open.
+    """
+    text = _alt_seg_strip_leads(opened.strip())
+    if not text:
+        return None
+    depth = 0
+    for ch in text:
+        if ch in _OPEN_BRACKETS:
+            depth += 1
+        elif ch in _CLOSE_BRACKETS:
+            depth -= 1
+            if depth < 0:
+                return None
+    body, _is_case = _strip_case_chain(text)
+    body = _alt_seg_strip_leads(body)
+    if _TACTIC_ALT_RE.fullmatch(body) or _plain_alt_walk(body) == (True, ""):
+        return "opener"
+    if _level_kind(body) == "match-opener":
+        return "opener"
+    core = body.rstrip()
+    pending = core.endswith((";", "<;>"))
+    if pending:
+        core = core[:-3].rstrip() if core.endswith("<;>") else core[:-1].rstrip()
+    wrapper_only = re.fullmatch(
+        rf"(?:{_TACTIC_WRAPPER})(?:\s+(?:{_TACTIC_WRAPPER}))*",
+        core) is not None
+    parts = _split_top_level_seq(core)
+    if parts is None:
+        parts = [core]
+
+    def plain_part(part: str) -> bool:
+        part = part.strip()
+        return bool(part) and not re.search(r"\blet\b", part) and (
+            _plain_tactic_segment(part) or _plain_alt_onward(part)
+            or re.match(r"(?:exact|refine)\b", part) is not None)
+
+    if pending or wrapper_only:
+        if parts and all(plain_part(part) for part in parts):
+            return "pending"
+        return None
+    if len(parts) == 1 and _top_level_arrow(core) < 0 and "|" not in core \
+            and plain_part(core):
+        # A plain tactic inside an open quotation sequences onto
+        # the following line exactly as it does in a `by` block.
+        return "pending"
+    return None
 
 
 def _case_header_pending(text: str) -> bool:
@@ -1647,6 +1730,16 @@ def _parent_line_info(body: str) -> tuple[str | None, str | None, dict]:
             # A quotation opening onto a split header (`(tactic|
             # case h`) completes the same way.
             return "case-header-pending", None, {**info, "header_core": opened}
+        quot_kind = _quot_opened_kind(opened) if "tactic" in start.group(0) else None
+        if quot_kind == "pending":
+            # A quotation leaving its tactic sequence pending
+            # (`(tactic| simp;`, `(tactic| case h x => simp;`)
+            # continues on the following line inside the quotation.
+            return "seq-pending", "quot-pending", info
+        if quot_kind == "opener":
+            # A quotation opening alternatives (`(tactic| first`)
+            # carries the segments below it.
+            return "quot-opener", "alt-opener", info
     if not re.match(r"(?:case'?|next)\b", rest) and _header_continuation(text) \
             and not _TACTIC_START_RE.search(text) and not re.match(
                 r"(?:macro|theorem|lemma|def|instance|abbrev|structure|"
@@ -1937,6 +2030,10 @@ def _apply_tactic_position(code: str, start: int) -> bool:
                     case_continuation = body
                     if new_gate_kind is None:
                         new_gate_kind = "case-header-pending"
+            elif owed_case_header and _binder_only_line(body):
+                # A binder-only line deeper than the `apply?` joins
+                # the split header it sits inside.
+                case_continuation = body + " " + case_continuation
             continue
         opener = _TACTIC_MATCH_RE if match_branch else _TACTIC_ALT_RE
         if opener.match(_alt_seg_strip_leads(body)):
@@ -2116,6 +2213,17 @@ def _apply_tactic_position(code: str, start: int) -> bool:
                 case_continuation = pinfo["continuation"]
                 if new_gate_kind is None:
                     new_gate_kind = "case-header-pending"
+        elif pcat is None and owed_case_header and _binder_only_line(body):
+            # A binder-only line (`x`, `: P`) between a completion
+            # below and its split header above joins that header;
+            # discharge still requires the header line itself.
+            case_continuation = body.strip() + " " + case_continuation
+        elif pcat == "quot-opener":
+            # A quotation opening alternatives carries the segments
+            # below it; the head they owe discharges at its tactic
+            # start above, as a plain alternative head does.
+            crossed_new = True
+            crossed_chain_opener = True
         elif pcat == "case-header-pending":
             if not owed_case_header:
                 # An incomplete header with no completion below it
@@ -2237,6 +2345,13 @@ def _apply_tactic_position(code: str, start: int) -> bool:
                 # A tactic quotation leaving a branch separator
                 # pending discharges the continuing inner prefix.
                 return True
+            if not alternative and not owed_case_header and crossed_new \
+                    and "tactic" in match.group(0) and _quot_opened_kind(
+                    rest.strip()) == "pending":
+                # A tactic quotation leaving its sequence pending
+                # (`(tactic| simp;` over `apply?)`) discharges the
+                # continuing inner prefix.
+                return True
         if body.startswith("|") and body.endswith("=>"):
             alternative = match_branch = True
         elif not (_TACTIC_BODY_RE.fullmatch(body) or _TACTIC_CASE_RE.fullmatch(body)
@@ -2253,7 +2368,7 @@ def _apply_tactic_position(code: str, start: int) -> bool:
                     "wrapper-pending", "branch-carrying-opener",
                     "outer-opener", "wrapper-case", "plain-match-branch",
                     "seq-branch-parent", "case-header-pending",
-                    "segment-case-header-pending"):
+                    "segment-case-header-pending", "quot-opener"):
                 pass
             elif pcat == "case-header-completion" and owed_case_header:
                 # A continuation line passes provisionally; discharge
