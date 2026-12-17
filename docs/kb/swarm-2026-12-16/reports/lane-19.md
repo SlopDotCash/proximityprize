@@ -1,4 +1,4 @@
-STATUS: EXHAUSTED for `34443ea761..b1ce6ba426` (79 commits, six batches): no WRONG verdict; OVERSTATED commit titles and one review sentence; every written production floor remains UNVERIFIED-WRITTEN; nine pre-existing modules confirmed not compiling on `main` until repaired in range, one more unclassified (finding 1). Full `All.lean` build not run (section 10).
+STATUS: IN PROGRESS: batches 1-7 audited (`34443ea761..da913f40e0`, 102 commits); no WRONG verdict; batch 8 and the full `All.lean` build under way.
 
 # Lane 19 — independent audit of `origin/main` after `34443ea761`
 
@@ -9,7 +9,7 @@ a large UNVERIFIED-WRITTEN class, and one repository-health finding (finding 1).
 
 Batches: 1 = `34443ea761..7821ba6394` (section 2), 2 = `..9c9c83a1f4` (section 4),
 3 = `..e777804e73` (section 5), 4 = `..58cf6f0567` (section 6), 5 = `..e104039bb8` (section 7),
-6 = `..b1ce6ba426` (section 8). Per-batch build and replay
+6 = `..b1ce6ba426` (section 8), 7 = `..da913f40e0` (section 8A). Per-batch build and replay
 figures are at the head of each section; section 0 describes batch 1 and the common method.
 
 ## 0. Method
@@ -344,6 +344,35 @@ theorems; no `sorryAx`); token scan clean. Twelve probe and replay scripts rerun
 | F10 | `2f04f4f98f`, `551a0b9b24`, `dbdd6af648`, `e17c86b790` Repairs of pre-existing modules | Proof repairs. | L. | Pre-fix `CarbonMCAGenCurveIntervals`, `UniformThreeHeadExclusions`, `P1HalfFourFiberStratum` compiled under the watchdog: all three fail (finding 1). Post-fix all four build and are axiom clean. | **CONFIRMED** (fixes). |
 
 Full `probe_pp26_lift` run: not finished when this version was committed.
+
+## 8A. Batch 7 (`b1ce6ba426..da913f40e0`, 23 commits)
+
+Auditor change: batches 7 onward are by a second lane-19 agent continuing the same method.
+Build of the 16 changed or new modules at `da913f40e0`: `Build completed successfully (20111 jobs)`,
+no error, no `declaration uses 'sorry'`. `Lean.collectAxioms` over every constant: 16/16 modules
+clean (533 constants, 485 theorems; `AffineFlatPairPrice` uses only `propext`, `Quot.sound`).
+Token scan clean (two hits are comments). 16 scripts rerun in default mode, all exit 0 except the
+two norm-band probes, which require arguments; rerun with the documented sweep row
+(`--nu 4 --bits 9 --which 1 --W 2`): brute force reproduces `z* = 2` as in `norm_band_sweep.tsv`;
+`probe_norm_band_svp.py` needs `fpylll`, which is not installed (UNVERIFIED, no bracket at stake).
+The decisive sixteenth-rate replay was rerun in its documented mode (row G3).
+
+| # | Commit | Claim (exact) | Evidence in commit | Reran | Verdict |
+|---|---|---|---|---|---|
+| G1 | `be7a03d821` Prove recursive list floors 346562532 and 593416493 at the full 128-bit budget | `n=2^30`, smooth `D`, `P_BLS ≤ p < 2^256`, every width: `listAnswer = some e` with `max(346,562,532, adaptiveFloor p) ≤ e ≤ ceiling p` (1/2, +5,028) and `593,416,493 ≤ e ≤ ceiling p` (1/4, +39,482). List size ≤ `⌊p/2^128⌋` one error below, every injective grid, `p ≥ P_BLS`. | **L**: `RecursiveHalf.{sound,safe,floor_of_answer,bracket,gain}`, `RecursiveQuarter.*`, `RecursiveCappedList.OutputSound.{scalar,all_width}`, `RecursiveResultantList`, `AllOrderResultantList` (`285640c78c`). | Built; axioms clean; `safe` and `bracket` read; `OutputSound` read field by field: all eleven fields are numerical facts discharged by `decide`/`decide +kernel` or by proved lemmas (`block`, `cols`, `charge`), no hypothesis about codes. `replay_recursive_results` prints both floors, costs equal to the `budget` literals. | **CONFIRMED** (Lean). Superseded in batch 8 (H2). |
+| G2 | `83046f0322` Raise the quarter-rate MCA first-failure floor to 588118973 by local contact discounts | Written: MCA 1/4 first failure ≥ `588,118,973` (+15,911; `A=485,622,852`), every injective grid, `p ≥ P_BLS`, every width. | W + arithmetic P. L `PrizeContactDiscriminant` (`7d093c3067`, `3cb5e37220`): integer contact inequalities only. | Probe passes: `PASS 485622852 588118972 588118973`. | **UNVERIFIED-WRITTEN**; title **OVERSTATED** (no "written"); the note says "factor selection and geometric assembly are written". |
+| G3 | `02fbde2fe5` Increase the sixteenth-rate MCA safety floor by 11673 with quadratic contact budgets | Written: MCA 1/16 first failure ≥ `860,041,825` (+11,673; `A=213,700,000`). Intermediate step `860,030,825` (separant sections). | W + arithmetic P; L `QuadraticContactRebates` (six algebraic identities; "do not formalize the local contact theorem, graph geometry, or full MCA bound"). | Default probes pass (`860030825` intermediate); documented mode `--profile contact --agreement 213700000` passes (212 s): `PASS agreements 213700000 safe errors 860041824 first failure at least 860041825`. | **UNVERIFIED-WRITTEN**; title **OVERSTATED**. Superseded by H5/H6. |
+| G4 | `faa99d7b92`, `c786e282e7` Settle ten / resolve twenty more dimension-two budgets | `n=32`, `k=2`: budgets 662–671 (char ≠ 3), then 642–661 (char ∉ {2,3}): first MCA failure 28, first list failure 31, smooth cosets, every width. | W geometry (≤ 662 resp. ≤ 642 five-rich noncollinear planes); L `AffineFlatPairPrice`, `MixedLinePairPrices` (summation and component arithmetic); P exact certificates and endpoint-prime witnesses. | Built; axioms clean; probes pass (`PASS: 662 five-hit upper bound certificate …`, `PASS: exact upper certificate 642; written geometry is required.`). | **UNVERIFIED-WRITTEN**; titles "Settle"/"Resolve" **OVERSTATED**. Toy length. Partly superseded by H11 (631) and by the Lean intervals of H10. |
+| G5 | `303ae2e2c4` Sponsor contract as one closed proposition; three readings agree | `ContractFormulations`: for a `correctBoundary n (some e)` predicate, `sSup` of safe radii `= e/n`, not attained, last safe grid point `(e−1)/n`; `mcaDeltaStar = e/n`; `SponsorDetermination` (definition) and uniqueness of its answers. | **L**. | Built; axioms clean; statements read; `SponsorDetermination` quantifies over every finite field with `2^128 ≤ |F| < 2^256`, smooth `D`, `k ≤ 2^40`, the four rates, every width `m > 0`, tolerance `2^-128`. | **CONFIRMED** (Lean). No threshold. |
+| G6 | `f79981a67a` Pointwise contact-order bound, occupancy second moment, mean-order combination (half-rate heavy factor) | Auxiliary rows of the half-rate secondary step. | **L** `HalfListOrderRows`. | Built; axioms clean. | **CONFIRMED** as lemmas; PROGRESS states that `HeavyGroupBound` remains a hypothesis and that the kernel floors do not move. Accurate. |
+| G7 | `0705d7783f`, `7d093c3067`, `3cb5e37220`, `285640c78c` Local incidence under changing cuts, pinned Taylor prefixes; contact bounds; resultant iteration | Lemmas feeding G1 and batch 8. | **L** `LocalIncidence`, `PinnedJetCuts`, `PinnedLocalTests`, `PrizeContactDiscriminant`, `RecursiveResultantList`. | Built; axioms clean. | **CONFIRMED** (Lean lemmas). |
+| G8 | `785cd88e76` Reverse even-direction collapse in the unique band; conjugate-collinearity core | Structural lemmas on pulled-back words; "No prize cell changes". | **L** `EvenDirectionCollapseUniqueBand`, `EvenLineConjugateCollinear`; P. | Built; axioms clean; two probes pass. | **CONFIRMED** (Lean lemmas). No threshold. |
+| G9 | `4106978f1e`, `f0179679be`, `c71ab66b6b`, `34b8fa21dc`, `af5b202141`, `c54d6cac89`, `e9530a7456`, `935ba395f8`, lit/log commits | Negative or model statements: no Paley chain to a prize bound; linear-size-field list bounds vacuous on `μ_n`; carry/digit rigidity at generalized Fermat primes (model, "moves no endpoint"); norm-band first-moment threshold ("not a proof at production length"); characteristic-0 answer table ("a model"). | W + P. | All probes pass (`ALL CHECKS PASSED`, `arc_equidistribution` PASS, `digit_rigidity`, `s14_char0_answer_table`); norm-band brute force row reproduced. | No bracket claimed; labels accurate. Not audited beyond replay. |
+
+Bracket moves in batch 7: Lean list floors 1/2 and 1/4 (G1, CONFIRMED); written MCA floors 1/4 and
+1/16 (G2, G3, UNVERIFIED-WRITTEN); toy length-32 intervals (G4, UNVERIFIED-WRITTEN). The review
+paragraph for budgets 642–1,127 still ended with "Lean verifies the counting step from the local
+geometric bounds" (finding 4); batch 8 rewrites it (H10).
 
 ## 9. The `DISPROOF_LOG` entry of `5fd91256d7` and the half-rate exclusions
 
