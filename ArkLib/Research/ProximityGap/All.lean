@@ -101,6 +101,7 @@ import ArkLib.Research.ProximityGap.Frontier.AllOrderResultantList
 import ArkLib.Research.ProximityGap.Frontier.AnchorFiber
 import ArkLib.Research.ProximityGap.Frontier.AnchoredHalfRateSponsorList
 import ArkLib.Research.ProximityGap.Frontier.AnchoredVeronese
+import ArkLib.Research.ProximityGap.Frontier.AntipodalChartRigidity
 import ArkLib.Research.ProximityGap.Frontier.AntipodalSigmaUnique
 import ArkLib.Research.ProximityGap.Frontier.AntipodalVanishingCountLower
 import ArkLib.Research.ProximityGap.Frontier.ApolarAffineKernelSpan
@@ -1409,7 +1410,10 @@ import ArkLib.Research.ProximityGap.Frontier.PolarBasisDegreeLoss
 import ArkLib.Research.ProximityGap.Frontier.PolarNonlinearComponentCap
 import ArkLib.Research.ProximityGap.Frontier.PoleCollisionBudget
 import ArkLib.Research.ProximityGap.Frontier.PoleLambda
+import ArkLib.Research.ProximityGap.Frontier.PoleMomentDigitRigidity
+import ArkLib.Research.ProximityGap.Frontier.PoleOverlapRefinement
 import ArkLib.Research.ProximityGap.Frontier.PolePalette
+import ArkLib.Research.ProximityGap.Frontier.PoleProductCorrection
 import ArkLib.Research.ProximityGap.Frontier.PolynomialJetConstraintSpace
 import ArkLib.Research.ProximityGap.Frontier.PolynomialLocalOrder
 import ArkLib.Research.ProximityGap.Frontier.PolynomialProjectiveHessian
@@ -1586,6 +1590,7 @@ import ArkLib.Research.ProximityGap.Frontier.QuarterCrossRatioScore
 import ArkLib.Research.ProximityGap.Frontier.QuarterDyadicEigenspaceExclusion
 import ArkLib.Research.ProximityGap.Frontier.QuarterDyadicParity
 import ArkLib.Research.ProximityGap.Frontier.QuarterExactUnion
+import ArkLib.Research.ProximityGap.Frontier.QuarterFibreReserve
 import ArkLib.Research.ProximityGap.Frontier.QuarterFiltrationExtension
 import ArkLib.Research.ProximityGap.Frontier.QuarterFourHeadCrossRatioBarrier
 import ArkLib.Research.ProximityGap.Frontier.QuarterFourHeadWronskianPullbacks

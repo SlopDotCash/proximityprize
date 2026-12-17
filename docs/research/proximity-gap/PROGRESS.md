@@ -1,5 +1,16 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Earlier list failure at eighth rate on both named primes.**
+A [third reserved fibre](quarter-fibre-reserve.md) and an
+[overlap bound](pole-overlap-refinement.md) put first failure at or
+below **918,552,540** and **918,552,565** errors, gains of 11 and 4.
+The two received words have at least 1,075,633,622 and 2,153,832,253
+messages, respectively, exceeding the budgets by 1,891,798 and
+6,348,605. The construction works on every smooth grid at length $2^{30}$
+and every positive width. The census is external. Lean checks the lift
+under the stated hypotheses and the arithmetic. The exact thresholds
+remain open.
+
 **2026-12-17 · Lean certifies 1,131,411 more quarter-rate MCA errors at the second prime.**
 The [integer union estimate](integer-quadratic-quarter-safety.md) adds
 32,744 errors. [Received-line orders and tangent heights](received-line-quarter-safety.md)
