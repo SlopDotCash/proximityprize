@@ -20,7 +20,7 @@ if not __debug__:
 n, k, D = tail.n, tail.k, tail.D
 q, r, p = tail.q, tail.r, tail.p
 audit, contact = tail.audit, tail.contact
-GAIN = 100000
+GAIN = 107007
 A = tail.old.A - GAIN
 BASE = tail.BASE
 TILT = (*tail.TILT[:6], 42000, 1)
@@ -31,17 +31,29 @@ EDGE = 9 + F(120000000, D)
 def parameters():
     uniform, rows = tail.parameters()
     uniform = list(uniform)
-    uniform[0] = ("Primary", 67, 52, 14, 2250, 29, [])
-    uniform[1] = ("Bridge", 80, 62, 17, 2360, 34, q.trans(1500, 80, 23))
+    uniform[0] = ("Primary", 67, 52, 14, 2264, 29, [])
+    uniform[1] = ("Bridge", 80, 62, 17, 2380, 34, q.trans(1512, 80, 23))
     uniform[2] = ("Early", 153, 122, 34, 4200, 69, q.trans(625, 36, 11))
+    # Below 6.22 D the product is a singleton. Its integer excess is
+    # at most floor((6.22 - 4) D / 3).
+    split = F(311, 50)
+    excess = (split - 4) * D // 3
+    assert 4 < split < 8 and excess == 37 * D // 50
+    uniform[3] = (
+        *uniform[3][:-1],
+        [(2, 2, 6, split), (2, 2, 6, 4, excess)],
+    )
     short = [
-        *uniform[4][-1][:-2],
+        uniform[4][-1][0],
+        (590, 4, 4, 4),
+        (495, 5, 4, 5),
+        (370, 6, 4, 6),
+        (295, 7, 4, 7),
+        (248, 8, 4, 8),
         (221, 9, 4, 9),
         (217, 9, 4, 10),
         (215, 9, 4, F(21, 2)),
     ]
-    assert short[2] == (502, 5, 4, 5)
-    short[2] = (501, 5, 4, 5)
     uniform[4] = (*uniform[4][:-1], short)
     uniform[5] = (*uniform[5][:-1], [(2, 2, 5, EDGE), *uniform[5][-1][1:]])
     rows[0] = (5, 2, 7, 2, 625, 4, 8, 69500, 19750, 210000000, 69500, 180850, 4031, 4)
@@ -52,13 +64,13 @@ def parameters():
         8,
         625,
         8,
-        EDGE,
+        9,
         70500,
         20500,
         210000000,
         70500,
-        174800,
-        3943,
+        174900,
+        3962,
         4,
     )
     rows[2] = rows[3] = (
@@ -89,6 +101,10 @@ def parameters():
     rows.append(
         (4, 9, 10, 215, 216, 10, F(21, 2), 85500, 23355, 202000, 46500, 180290, 531, 6)
     )
+    rows.append(
+        (5, 8, 8, 8, 625, 9, EDGE, 70000, 20500, 100000000, 70000, 174950, 3815, 4)
+    )
+    assert rows[1][6] == rows[15][5] == 9
     return tuple(uniform), rows
 
 
@@ -99,7 +115,7 @@ def configured():
             p,
             GAIN=GAIN,
             A=A,
-            PRIMARY_HEIGHT=2250,
+            PRIMARY_HEIGHT=2264,
             MIXED={0: 49, 1: 58, 2: 114},
             parameters=parameters,
         ),
@@ -107,7 +123,7 @@ def configured():
         patch.object(tail.previous, "A", A),
         patch.multiple(
             r,
-            ENTRIES=((2250, 121, 52), (1500, 80, 23), (625, 36, 11)),
+            ENTRIES=((2264, 121, 52), (1512, 80, 23), (625, 36, 11)),
             LO=170,
             JOINT={**r.JOINT, 7: (TWO[4], 2)},
             W=855000,
@@ -266,17 +282,17 @@ def ranks(audit_mode):
 
 def geometry():
     # The simultaneous linear implications are also checked in Lean.
-    assert (n, k, D, A) == (1073741824, 268435456, 268435455, 485543202)
-    assert 1700000 * 64000000 > n * GAIN
-    assert 2200000 * 49000000 > n * GAIN
-    assert (894000 - GAIN) * n - 32000 * 64000000 > 1718000 * F(182, 100) * D
+    assert (n, k, D, A) == (1073741824, 268435456, 268435455, 485536195)
+    assert 1700000 * 68000000 > n * GAIN
+    assert 2200000 * 53000000 > n * GAIN
+    assert (894000 - GAIN) * n - 32000 * 68000000 > 1718000 * F(181, 100) * D
     assert (
         3490000 > 1718000 * 2 and 12500000 > 1718000 * 7 and 6050000 > 1718000 * F(7, 2)
     )
-    for u in (0, 64000000):
-        for a in (0, 49000000):
-            for e in (0, 49000000):
-                b = F(182, 100) * D + 2 * u + 7 * a + F(7, 2) * e
+    for u in (0, 68000000):
+        for a in (0, 53000000):
+            for e in (0, 53000000):
+                b = F(181, 100) * D + 2 * u + 7 * a + F(7, 2) * e
                 assert b > D + 2 * (e + a)
                 assert n - u + 2 * b > 6 * D + 4 * (e + a)
                 assert 12 * (n - u) + 6 * b > 56 * D + 15 * e
@@ -285,9 +301,9 @@ def geometry():
                 assert budget < 7 * (A - u - D - e)
                 assert 4 * D * (6 * (n - u) + b) > 3 * n * (8 * D + e)
                 assert 8 * D * (16 * n - 13 * u - 3 * a + 3 * b) > 15 * n * (9 * D + e)
-    assert 7 * D + 49000000 < 2 * (n - 64000000)
-    assert 3 * D + 49000000 < n - 64000000
-    assert A - 64000000 - 49000000 > D + 49000000
+    assert 7 * D + 53000000 < 2 * (n - 68000000)
+    assert 3 * D + 53000000 < n - 68000000
+    assert A - 68000000 - 53000000 > D + 53000000
     assert F(5, 8) * 3800000 - F(10000 * D, 1231150) > GAIN
     print("aggregate bounds passed", flush=True)
 
@@ -309,12 +325,12 @@ def main():
         if mode in (None, "uniform", "audit"):
             p.uniform(independent=extra)
         if mode in (None, "signed", "audit"):
-            tail.signed(extra, agreements=A, expected=955)
+            tail.signed(extra, agreements=A, expected=987)
         if mode in (None, "coverage", "audit"):
             largest, triple = r.coverage()
             assert (largest, triple) == (
-                154080614817019181311168921098979878369,
-                (596, 4, 4),
+                154094609464419317820567042773927745555,
+                (114, 16, 4),
             )
             bill = largest + n + 214 * k
             assert bill < q.B

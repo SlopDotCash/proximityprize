@@ -89,7 +89,7 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
 | 1/2 | 345,851,825 | 520,093,677 | 520,093,638 |
-| 1/4 | 588,198,623 | 792,723,457 | 792,723,456 |
+| 1/4 | 588,205,630 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,864,644 | 926,941,185 | 926,941,185 |
 | 1/16 | 860,153,505 | 1,000,341,505 | 1,000,341,505 |
 
@@ -208,7 +208,7 @@ and budget subtraction. The geometry remains written and the finite
 case split uses an exact integer and rational replay.
 
 At quarter rate, [a mixed resultant](quarter-sylvester.md) adds
-**30,000** safe errors on every injective grid. A local cancellation
+**37,007** safe errors on every injective grid. A local cancellation
 between the fourth power and the mixed second derivative forces the
 resultant to vanish. Clearing the leading coefficient then gives a
 linear relation at enough marked sites. Lean checks the

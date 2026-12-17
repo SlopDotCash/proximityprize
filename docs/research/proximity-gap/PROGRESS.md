@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Two degree-eight intervals add 7,007 safe errors.**
+[Splitting the index-five test at weighted degree nine times the
+message degree](quarter-sylvester.md#6-remaining-cases-and-total-cost)
+and moving the Middle cut gives **588,205,629** safe quarter-rate
+errors. The two replays agree on all 987 signed orders and the 64,360
+terminal triples. The updated aggregate inequalities passed Lean.
+The global argument is written. At the next error count one of these
+rank tests fails at height 214, which leaves the actual cutoff open.
+
 **2026-12-17 · The smooth 32-site plane bound reaches 1,369.**
 [Overlaps](plane-overlap-exclusion.md) and the
 [graph of directions through an isolated plane](plane-external-components.md)
