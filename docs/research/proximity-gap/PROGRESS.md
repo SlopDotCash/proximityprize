@@ -1,5 +1,27 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Three higher bounds at production length.**
+For every injective grid of length $2^{30}$, every prime at least
+the BLS scalar prime and every positive width, the following written
+bounds apply at tolerance $2^{-128}$. The numbers bound the first
+failing integer from below. Exact verifiers check the numerical
+certificates. Lean proves local inequalities in each argument.
+
+| Problem | Rate | First failure at least | Additional safe errors | Reason |
+|---|---:|---:|---:|---|
+| List | 1/4 | 599,662,225 | 1,200 | [Rank bounds by grade](pp26-sharp.md) |
+| MCA | 1/8 | 751,741,825 | 199,888 | [Sparse derivatives](pp26-cascade.md) |
+| MCA | 1/16 | 860,030,152 | 48,327 | [Entry-specific charges](pp26-clips.md) |
+
+**2026-12-17 · Another half-rate dimension pair excluded.**
+At 549,453,955 agreements, [bounds on rational pencil chains](pp26-curvature.md)
+exclude message and locator dimensions $(61,72)$ at every positive width
+for a list above the BLS budget. At combined dimension 133 the remaining
+message dimensions are among 62 through 72. A separate [fibre proof](pp26-fiberrank.md)
+rules out growth at most two in every characteristic at combined dimension
+133 down to 548,055,722 agreements. Lean verifies the local rank,
+common-zero and counting steps. The global separation remains written.
+
 **2026-12-17 · First MCA failure at 28 errors for budgets 672–1,127.**
 On smooth 32-site domains in dimension two, [repeated line
 incidences](affine-four-core-defect.md) give 135 more exact budgets.

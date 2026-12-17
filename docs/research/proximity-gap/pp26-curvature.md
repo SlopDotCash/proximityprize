@@ -21,7 +21,7 @@ width,
 \[
  M>B\quad\Longrightarrow\quad (r,s)\ne(61,72).                 \tag{1}
 \]
-For scalar messages with this dimension pair the stronger population bound is
+At every such width the stronger population bound for this dimension pair is
 \[
  M\le C:=151410062016904477266512350206529623840<B.              \tag{2}
 \]
@@ -325,8 +325,9 @@ possibilities and all contradict (3). This proves (2). At finite positive
 width pack the coordinates with independent powers of a transcendental.
 Marked hits, distinctness and locator dimension survive. If the message
 dimension stays 61, use (2). If it decreases, the combined dimension is
-at most 132 and the existing secant theorem gives \(M\le B\). This
-proves (1) with the original interleaved dimensions.
+at most 132. The [degree-resolved estimate](pp26-sandwich.md) then gives
+\(M\le 140457559935390841199589537827082032850<C\). This proves both
+(1) and (2) for the original interleaved dimensions.
 
 ## 7. Audit findings and what would suffice next
 

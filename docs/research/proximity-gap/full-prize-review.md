@@ -79,7 +79,12 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 | 1/2 | 344,548,886 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,098,623 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,741,825 | 926,941,185 | 926,941,185 |
-| 1/16 | 859,981,825 | 1,000,341,505 | 1,000,341,505 |
+| 1/16 | 860,030,152 | 1,000,341,505 | 1,000,341,505 |
+
+At rate $1/16$, [interval bounds retaining the last factor](pp26-clips.md)
+add 48,327 safe errors. The proof charges each signed section to the
+degree and index at entry. Exact interval checks cover the narrow join
+at degree thirteen. Lean verifies the accounting inequalities.
 
 At rate $1/8$, [derivatives of sparse separants](pp26-cascade.md)
 give a direct count in the low-index cases. Combining that count with
