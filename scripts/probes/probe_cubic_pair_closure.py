@@ -168,6 +168,9 @@ def no_four():
             lines = {a & b for a, b in combinations(rows, 2) if (a & b).bit_count() == 3}
             assert all(sum((a & line) == line for a in rows) == 3 for line in lines)
             if not long:
+                for i in range(14):
+                    degree = sum((r >> i) & 1 for r in rows)
+                    assert sum((line >> i) & 1 for line in lines) == degree-3
                 assert not balanced(rows)
             completions[long, len(lines)] += 1
     print('No four-line, seven-use stars by excess', stars_by_excess)
@@ -177,14 +180,15 @@ def no_four():
 
 
 def one_four():
-    # B = 0..3, T = 4..6. Three T users have disjoint triples off T.
+    # B = 0..3, T = 4..6. Three T users have disjoint sets off T.
     b = 15
     t = 112
-    choices = [r for r in masks(14, 6) if (r & b).bit_count() <= 1 and (r & t).bit_count() <= 1]
+    choices = [r for k in range(6, 10) for r in masks(14, k)
+               if (r & b).bit_count() <= 1 and (r & t).bit_count() <= 1]
     counts = Counter()
-    for n in (2, 3):
-        # n is the number of T users meeting B.
-        users = [t+1+(3 << 7), t+2+(3 << 9), t+((7 << 11) if n == 2 else 4+(3 << 11))]
+    # Two T users hit B and two exterior sites. The third has three options.
+    for last in (7 << 11, 4+(3 << 11), 4+(7 << 11)):
+        users = [t+1+(3 << 7), t+2+(3 << 9), t+last]
         for partners in combinations(range(7, 14), 3):
             first, *others = sorted(set(range(7, 14))-set(partners))
             for second in others:
@@ -193,11 +197,33 @@ def one_four():
                 fixed = users + [b+(1 << i)+(1 << j) for i, j in pairs]
                 counts['seeds'] += 1
                 for rows in extend(fixed, choices, 7):
-                    assert sum((r & b).bit_count() for r in rows) == 5*4+8
-                    assert not balanced(rows)
-                    counts[n] += 1
-    print('One four-line, matchings and completions by number of T users meeting B', counts)
-    assert counts == {'seeds': 210, 2: 588}
+                    lengths = tuple(sorted(r.bit_count() for r in rows if r.bit_count() > 6))
+                    if not lengths:
+                        assert not balanced(rows)
+                    hits = sum((r & b).bit_count() for r in rows)-20
+                    counts[lengths, hits] += 1
+    print('One four-line, matchings and completions by long lengths and B hits', counts)
+    assert counts == {'seeds': 315, ((), 8): 588, ((7, 7), 10): 72}
+
+
+def two_four():
+    # B = 0..3, A = 4..7, U = 8..13. Normalize B's fresh pairing.
+    b, a = 15, 240
+    choices = [r for k in range(6, 9) for r in masks(14, k)
+               if (r & b).bit_count() <= 1 and (r & a).bit_count() <= 1]
+    first = [b+(1 << (4+i))+(1 << (8+i)) for i in range(4)] + [b+(3 << 12)]
+    counts = []
+    for pair in ((12, 13), (11, 13), (10, 11)):
+        others = sorted(set(range(8, 14))-set(pair))
+        second = [a+(1 << i)+(1 << j) for i, j in enumerate(others)]
+        second.append(a+sum(1 << i for i in pair))
+        count = 0
+        for rows in extend(first+second, choices, 5):
+            assert all(r.bit_count() == 6 for r in rows)
+            count += 1
+        counts.append(count)
+    print('Two four-lines, completions by the three pairings', counts)
+    assert counts == [0, 21, 0]
 
 
 def global_counts():
@@ -211,13 +237,26 @@ def global_counts():
                 possible.append((d, shared))
     assert possible == [(3, 9), (3, 10)]
 
-    # At 63 labels with no six-core, long supports cost at least eight
-    # units from the pair deficit. Four long supports must have size nine.
+    # A full pair on a long support must be shared with another long one,
+    # and a six-site intersection of long supports contains no full pair.
     deficit = 120*15-63*28
-    assert deficit == 36 and 5*8 > deficit and 3*8+comb(10, 2)-28 > deficit
-    assert comb(9, 2) > deficit-8
-    assert comb(9, 2)-comb(5, 2) > deficit-4*8
-    # Each full pair improves the linear charge bound by eight.
+    assert deficit == 36 and 5*8 > deficit
+    for m in range(1, 5):
+        assert comb(9, 2)-(m-1)*comb(5, 2) > deficit-8*m
+    # A degree-32 site has a unique deficient partner. In a six-core
+    # through it, that partner must be inside and at least three full
+    # pairs must be shared with other six-cores through this site.
+    assert 16*31 < 63*8 and 15*15-32*7 == 1
+    for d in range(2):
+        for h in range(6-d):
+            if 2*(5*10-d-27) <= 8*5+d+h:
+                assert d == 1 and h >= 3
+    # Outside six-cores, summing the exact local identity over triples
+    # gives a count that must be divisible by six.
+    total = 32*comb(7, 2)-3*comb(15, 2)
+    assert total == 357 and total % comb(4, 2) != 0
+
+    # Alternative proof without six-cores using a linear charge.
     assert 3*16-(12*15-140) == 8
     assert 12*63*28-120*140+8*(120-deficit) == 63*80
     assert (12*14-140) % 3 != 0
@@ -254,10 +293,11 @@ def global_counts():
             assert sum(sizes) >= 7-2*z
             assert sum(comb(v, 2) for v in sizes) >= 5-3*z
     assert max(s+(9*10-2*s)//5 for s in range(9*14//5+1)) == 33
-    print('Weak, no-six-core and rich upper bounds 63, 62, 62')
+    print('Weak and rich upper bounds 62, 62')
 
 
 if __name__ == '__main__':
     no_four()
     one_four()
+    two_four()
     global_counts()

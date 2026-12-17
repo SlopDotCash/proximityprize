@@ -1,10 +1,8 @@
 # Cubic MCA by closing common pairs
 
-**At most 63 projective bad labels** occur at eight errors on any
+**At most 62 projective bad labels** occur at eight errors on any
 injective grid of sixteen sites, in every field and at every positive
-finite width, for degree below four. If a head has at least seven joint
-hits, or no selected full support contains a head of size six or
-larger, the bound drops to **62**. This improves the uniform 66 and
+finite width, for degree below four. This improves the uniform 66 and
 guarded 65 in [cubic anchor shortening](cubic-anchor-shortening.md).
 The [29-label lower bound](sixteen-cubic-double-extra.md) still applies
 under its stated hypotheses. This is a written proof with a finite
@@ -36,16 +34,18 @@ by two hits. Thus **three rows sharing two sites have identical pairwise
 intersections**. We use full supports throughout. Arbitrarily truncating
 a support would lose this implication.
 
-We prove three local facts.
+We prove four local facts.
 
 1. $x_C\le15$.
 2. With fifteen rows and no four-line there are either zero, four or
    eight long rows, all of size seven. In the all-short case exactly
    sixteen three-site lines occur as intersections, each used by three
-   rows.
+   rows. At each site the number of these lines through it equals the
+   number of rows through it minus three.
 3. With fifteen short rows and exactly one four-line $B$, the five
    sections through $B$ leave ten rows making exactly eight hits in $B$
    in total.
+4. With fifteen rows, if one is long then at least two are long.
 
 ### Two four-lines
 
@@ -123,8 +123,7 @@ multisets of weighted user subsets. There are five, two, two, zero
 and one possibilities for $e=0,1,2,3,4$ respectively.
 
 Restore $z$ and expand each double into two sites. For $e\le2$ try to
-add nine
-rows avoiding $z$, each of size from six through $8-e$, taking at most
+add nine rows avoiding $z$, each of size from six through $8-e$, taking at most
 one site of any double since two would force $z$. Require pairwise
 intersections of size at most three and the three-row closure test
 above. No completion exists.
@@ -142,36 +141,128 @@ rows.
 | 4 | 22 | 24 |
 | 8 | 28 | 16 |
 
-This proves the first two local facts.
+In all 264 short completions the verifier also checks each of the fourteen
+sites. If it occurs in $d$ rows, exactly $d-3$ distinct three-site
+intersections contain it. This proves the first two local facts.
 
-### A single four-line at fifteen short rows
+### A single four-line at fifteen rows
 
 The four-line $B$ is saturated. After deletion its ten outsiders need
 at least five sites each. A residual size-two maximum would allow only
 nine rows. Thus a largest residual line is a triple $T$ and the table
 forces three users of $T$ and seven further rows. Through $T$ the
-three users have disjoint fresh triples and hit at most one site each
-of $B$. Among the seven sites outside $B\cup T$ they use disjoint sets
-of sizes $(2,2,2)$ or $(2,2,3)$. This fixes their rows up to permutations.
+three users have disjoint fresh sets of size at least three and hit
+at most one site each of $B$. Among the seven sites outside $B\cup T$
+they use disjoint sets of sizes $(2,2,2)$ or $(2,2,3)$. Each user of
+two exterior sites must hit $B$. The user of three exterior sites may
+hit $B$ or miss it. These three patterns fix the rows up to permutations.
 
 No fresh pair of $B$ can contain two members of $T$. Choose three
 partners outside $B\cup T$ for the three sites of $T$, in order up to
 permuting $T$, and pair the other four sites in any of three ways.
-Together the two cases give $2\binom73\cdot3=210$ starting patterns.
-Add seven size-six rows, each using at most one site from each of $B,T$.
-Again check three-row closure. Only the five fixed users of $B$ may
-share four sites. This gives 588 completions, all in the $(2,2,3)$
-case, and in each the ten outsiders make eight hits in $B$. This proves
-the third fact. The counts here and above concern incidence patterns,
-without any claim that they can be realized by polynomials.
+Together the three cases give $3\binom73\cdot3=315$ starting patterns.
+Add seven rows of sizes six through nine taking at most one site from
+each of $B,T$. Again check three-row closure. Only the five fixed users
+of $B$ may share four sites. There are 588 all-short completions, each
+with eight hits on $B$ by the ten outsiders. The other 72 completions
+have two size-seven rows and thirteen short rows, with ten outsider
+hits on $B$. This proves the third fact.
 
-Both searches enumerate new rows in decreasing index order. After
-selecting a row, keep only candidates compatible with it and satisfying
+### Multiple four-lines at fifteen rows
+
+All four-lines are saturated and disjoint, with disjoint groups of
+five short users. Three lines already account for fifteen short rows.
+With exactly two lines $B,A$, write $U$ for the remaining six sites.
+Each fresh pairing of one line matches the four sites of the other
+to distinct sites of $U$, leaving one pair internal to $U$. Fix the
+pairing of $B$ by renaming sites. Up to permuting $U$ and relabeling
+$A,B$ internally, the pairing of $A$ is determined by the intersection
+size of the two internal pairs. Indeed after fixing the internal pairs
+one can name each site in each line by its partner in $U$.
+
+For intersection sizes two, one and zero respectively, the verifier
+finds zero, 21 and zero completions. It adds five rows of size six
+through eight with at most one site of each line, checking closure and
+allowing only the two known groups to share four sites. Every completion
+is short. Together with the other cases this proves the fourth fact.
+
+The counts above concern incidence patterns, without any claim that
+they can be realized by polynomials. All three searches enumerate new
+rows in decreasing index order. After selecting a row, keep only
+candidates compatible with it and satisfying
 closure with it and every earlier row. Thus each new triple is tested
 when its final two rows are compared. A branch with fewer candidates
 than the remaining number required can be discarded.
 
 ## Weak families
+
+We show that each site belongs to at most 31 supports in any weak
+family. Call a pair full if it has multiplicity fifteen and deficient
+otherwise. At any site $a$, summing pair multiplicities gives at most
+$15\cdot15=225$, and every support through $a$ contributes at least
+seven. Hence the degree of $a$ is at most 32.
+
+Suppose $a$ has degree 32. There can be at most one long support
+through $a$ because $225-32\cdot7=1$. Such a support would use the
+entire spare unit, so every pair through $a$ would be full. Choose a
+pair in this support through $a$. By the fourth local fact there must
+be a second long support through that pair, a contradiction. Thus
+every support through $a$ is short and the sum at $a$ equals 224.
+Exactly one pair through $a$ is deficient, with multiplicity fourteen.
+Write $b$ for its other endpoint.
+
+**No six-core used by the family contains $a$.** Suppose $K$ is such
+a core. It contains a full pair through $a$, so the four-line obtained
+by shortening there is saturated. Among the other 27 supports through
+$a$, let $n$ count those meeting $K$ in three sites. None can meet
+$K$ in more than three, since four hits would force a section of $K$.
+Put $d=1$ if $b\in K$ and $d=0$ otherwise. Summing hits in
+$K\setminus\{a\}$ by these 27 outsiders gives $5(15-5)-d=50-d$,
+so $n\ge23-d$.
+
+For each of the five pairs $C$ in $K$ through $a$, count the outsiders
+through $C$ using a third site of $K$. A deficient pair costs at most
+nine since five of its fourteen users belong to $K$. A full pair with
+no other six-core costs eight by the third local fact. If another
+six-core contains that full pair, it too is saturated. Its five
+fresh pairs after shortening cover $K\setminus C$ exactly once,
+accounting for four third hits. At most five outsiders remain, so the
+cost is at most nine. If $h$ counts full pairs through $a$ in $K$
+shared with another six-core, this gives
+$$
+ 46-2d\le 2n\le40+d+h,\qquad h\le5-d.
+$$
+Thus $d=1$ and $h\ge3$. Every such six-core through $a$ must therefore
+contain $b$. Two sharing a full pair through $a$ would share $b$ as
+well, contradicting disjointness of their saturated four-lines after
+shortening at that pair.
+
+**The remaining case is impossible by divisibility.** For any triple
+$T$ containing $a$, at least one of its two pairs through $a$ is full. Shorten
+at that pair. There is no four-line since no used six-core contains
+$a$. Write $x_T$ for the number of supports containing $T$. The third
+site belongs to $x_T$ rows, so the verified incidence identity gives
+exactly $x_T-3$ distinct three-site intersections through it. These
+are in bijection with five-cores containing $T$ and used by at least
+two supports. Each intersection lifts to their full joint core, and
+any two users of such a core give it back as their intersection.
+
+Sum over the triples through $a$. Every support through $a$ contributes
+$\binom72$ triples, while every counted five-core through $a$ contributes
+$\binom42$ triples. Thus the number
+$$
+ \sum_{T\ni a}(x_T-3)=32\binom72-3\binom{15}2=357
+$$
+must be divisible by six, which it is not. Hence the site degree is
+at most 31. Counting all incidences gives the **weak bound**
+$\lfloor16\cdot31/8\rfloor=62$.
+
+## Additional checks by counting pairs
+
+These arguments give independent checks of intermediate bounds. They
+are not required for the degree argument above.
+
+### Excluding 64 weak labels
 
 The pair bound gives at most $\lfloor120\cdot15/28\rfloor=64$ labels.
 Suppose there are 64. Each site is in at most
@@ -217,24 +308,31 @@ pair and each site belongs to at most three of the triples. This gives
 $112\cdot16\cdot3\le64\cdot8\cdot10$, which is false. This proves
 the weak bound of **63**.
 
-## Weak families without a six-core
+### Lengths at 63 weak labels
 
-Suppose 63 supports are selected, none containing a full joint head
-with at least six hits. A full pair again means one of multiplicity
-fifteen. The number of deficient pairs plus the sum of
-$\binom{|E|}2-28$ over supports $E$ is at most $120\cdot15-63\cdot28=36$.
+Suppose 63 weak supports are selected. Call a pair full if it has
+multiplicity fifteen and deficient otherwise. The number of deficient
+pairs plus the sum of $\binom{|E|}2-28$ over supports $E$ is at most
+$120\cdot15-63\cdot28=36$.
 
-There are at most four long supports. With one to three, every pair on
-a long support must be deficient, since a full pair touching any long
-support requires at least four long supports by the no-four-line
-enumeration. This is impossible since at least 36 pairs would be
-deficient after at least eight units have already been spent on
-length. With four long supports each has size nine and there are at
-most four deficient pairs. Every full pair on the first long support
-then lies on the second as well. But the supports meet in at most
-five sites by independence of their labels, leaving at least
-$36-\binom52=26$ deficient pairs. Thus all supports are short.
+Suppose $m\ge1$ supports are long. Each costs at least eight, so $m\le4$.
+Fix a long support $E$. Each full pair in $E$ occurs in some other long
+support by the fourth local fact. Two long supports intersect in at most
+six sites by independence of their labels and weakness. If they share
+six sites, those sites form a six-core. A full pair in it would give a
+saturated four-line after shortening, forcing all users of the six-core
+to be short. Thus each other long support shares at most $\binom52$ full
+pairs with $E$. The number of deficient pairs is at least
+$$
+ \binom92-(m-1)\binom52>36-8m \qquad (1\le m\le4),
+$$
+a contradiction. **All 63 supports must be short**, even when six-cores
+are present.
 
+### Alternative count without a six-core
+
+For an independent check on this sector, suppose 63 short weak supports
+are selected and none contains a six-core.
 For each anchor pair $C$, sum $\binom r2$ over the five-cores
 containing $C$, with $r$ the number of selected supports containing
 the core. Denote the result by $P_C$. Apply
@@ -396,7 +494,7 @@ The old head counts are at most five and eight respectively. Including
 infinity gives at most $3\cdot15+3\cdot5+1$ and $15+2\cdot8+1$.
 Fifteen or sixteen zero sites already give at most sixteen labels.
 The remaining quartet and nonconstant collinear bounds are 45 and 19.
-This finishes the rich bound of **62** and the uniform bound of **63**.
+This finishes the rich bound of **62** and hence the uniform bound of **62**.
 
 ## Reproduction
 
@@ -408,7 +506,7 @@ python3 -B scripts/probes/probe_cubic_pair_closure.py
 scripts/pg-iterate.sh ArkLib/Research/ProximityGap/Frontier/CubicPairClosure.lean
 ```
 
-It checks both searches, the final weak-family arithmetic and the new
-marked and rich counts, including literal eight-subsets for the two-head
+The Python verifier checks all three searches, the final weak-family
+arithmetic and the new marked and rich counts, including literal eight-subsets for the two-head
 prices and last three-head pattern. The previously published deletion
 table, triple inequality, twelve-core exclusion, stencil and Gram bounds are used as stated.
