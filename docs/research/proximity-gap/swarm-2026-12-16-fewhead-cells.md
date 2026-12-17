@@ -26,8 +26,17 @@ routes.
 
 - Sign form [P]: with no extras, e_i (-1)^{R(i)} is constant over the letter changes of every
   Galois-order word (R(i) = repeats so far); each extra repairs at most two sign changes.
-- Exact so far [C]: mu_32 (5,5,5) s=1,2 and (7,7,6) s=2 walk-infeasible (one DRAT-certified);
-  mu_16 enumerations reproduce the cubic and exclude 25 walk-feasible (5,5,4) orbits by rank.
+- Exact so far [C]: mu_16 enumerations reproduce the cubic and exclude 25 walk-feasible (5,5,4)
+  orbits by rank. On mu_32 the walk alone excludes the full profiles (5,5,5), (7,7,7), (9,9,9),
+  (10,10,10) at every normalisation and accepts (3,3,3), (6,6,6), (8,8,8): it reproduces the
+  full-fibre classification there with no arithmetic input. (7,7,6) on mu_32 is walk-infeasible
+  at s=1,2; at s=0 walk-feasible labellings exist and every one found so far has nullity 0 mod p.
+- Explanation [P + C]: for two full fibres the walk's parity content is total positivity of a real
+  cyclotomic unit; the units have full signature rank for all n <= 2048 (`signature_rank.py`),
+  so it equals the mod-2 reduction of the survey's exact cyclotomic linearisation. The walk adds
+  information only for partial fibres.
+- mu_64 full profiles (5..15, s=0) were started and have not finished a single s=0 branch in about
+  40 minutes; this confirms that SAT does not scale to mu_64 in this form.
 
 Open target: the four open profiles of the cubic benefit report at mu_64, (14,13,13) at degree 14
 and (15,14,12), (15,13,13), (14,14,13) at exact degree 15. Excluding them settles the rate-1/4
