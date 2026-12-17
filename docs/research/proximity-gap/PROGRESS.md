@@ -1,5 +1,11 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Lean proves 531,865,250 safe quarter-rate MCA errors on the second prime.**
+[Accounting for missed contacts](received-line-compatibility-reserve.md)
+adds **1,250** safe errors at every positive width. The worst charge is
+2,146,935,536, leaving 548,112 of the allowed 2,147,483,648 scalars unused.
+The smooth first-failure bracket is **[531,865,251, 553,648,129]**.
+
 **2026-12-17 · Lean verifies list safety through 757,021,938 errors at rate 1/8.**
 The [weighted Taylor calculation](weighted-list-profiles.md) adds
 **575,620** safe errors to the previous pinned count. The first
