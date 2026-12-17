@@ -1,7 +1,55 @@
 // A deploy is complete only when the production URL serves this artifact.
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-const expected = JSON.parse(readFileSync(new URL("../out/deployment.json", import.meta.url), "utf8"));
+// JSON.parse keeps the last duplicate key silently, so a manifest
+// carrying two `commit` values (or two hashes for one file) would verify
+// production against whichever happened to come last. Scan the raw text
+// for duplicate object keys -- tracking strings, so braces or quotes
+// inside a value are not mistaken for structure -- and refuse them.
+function parseManifest(text) {
+  const parsed = JSON.parse(text);
+  const stack = [];
+  let i = 0;
+  while (i < text.length) {
+    const char = text[i];
+    if (char === '"') {
+      let j = i + 1;
+      while (j < text.length && text[j] !== '"') {
+        if (text[j] === "\\") j += 1;
+        j += 1;
+      }
+      const top = stack[stack.length - 1];
+      if (top?.expectKey) {
+        const key = JSON.parse(text.slice(i, j + 1));
+        if (top.keys.has(key)) {
+          throw new Error(
+            `Invalid deployment manifest: duplicate key ${JSON.stringify(key)}; `
+            + "rebuild the site to regenerate out/deployment.json.");
+        }
+        top.keys.add(key);
+        top.expectKey = false;
+      }
+      i = j + 1;
+    } else if (char === "{") {
+      stack.push({ keys: new Set(), expectKey: true });
+      i += 1;
+    } else if (char === "[") {
+      stack.push({ keys: null, expectKey: false });
+      i += 1;
+    } else if (char === "}" || char === "]") {
+      stack.pop();
+      i += 1;
+    } else if (char === ",") {
+      const top = stack[stack.length - 1];
+      if (top?.keys) top.expectKey = true;
+      i += 1;
+    } else {
+      i += 1;
+    }
+  }
+  return parsed;
+}
+const expected = parseManifest(readFileSync(new URL("../out/deployment.json", import.meta.url), "utf8"));
 // The manifest is the readback contract: verify-export.mjs records exactly
 // the production HTML and the three onboarding files. Anything else (an
 // empty or partial manifest above all) must fail here, before any fetch,
