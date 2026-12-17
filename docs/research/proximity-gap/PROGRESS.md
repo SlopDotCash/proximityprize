@@ -1,5 +1,12 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Shorter challenges at the four projected ListFold radii.**
+[Power sums](deep-power-sums.md) and two-coordinate batching retain
+215, 104, 69 and 52 chained queries. With three responses, the
+pre-response draws fall from 480, 469, 458 and 435 to 177, 177, 174
+and 171. Lean checks the simultaneous fibre count. The full interactive
+argument uses written lifting and executable error bounds.
+
 **2026-12-17 · Two smaller lists and two distinct recovery problems.**
 [Component support](contact-support.md) raises the P1 first-failure
 floors to **714,302,916** and **823,352,014** at eighth and sixteenth

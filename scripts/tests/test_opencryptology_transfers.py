@@ -18,7 +18,7 @@ PROBES = (
     "shifted-marked-list", "contact_branches", "contact_components", "contact_half_limit", "contact_discriminant",
     "deep_flat_moments", "deep_quartic_projection", "deep_paired_projection",
     "mca_covered_hits", "fourth_root_palettes", "deep_weighted_stages",
-    "contact_support", "deep_listfold", "shifted-check-distance",
+    "contact_support", "deep_listfold", "shifted-check-distance", "deep_power_sums",
 )
 
 
@@ -255,6 +255,21 @@ class OpenCryptologyReview(unittest.TestCase):
         ]:
             self.assertEqual([int(r[5]) for r in rows[index::3]], queries)
             self.assertTrue(all(r[1] == labels and int(r[3]) >= bits for r in rows[index::3]))
+
+    def test_power_sum_challenges(self):
+        text = self.replay("deep_power_sums")
+        self.assertIn("subspaces 27 point tuples 1899 nonzero batches 1084", text)
+        self.assertEqual(re.findall(r"shortened caps (\d+) of", text), ["4", "3", "3", "2"])
+        rows = [line.split(" | ") for line in text.splitlines() if line.startswith("1/")]
+        self.assertEqual(len(rows), 24)
+        for i, draws in [(0, [507, 505, 569, 532]), (1, [177, 177, 174, 171]),
+                         (5, [116, 114, 110, 106])]:
+            self.assertEqual([int(r[3]) for r in rows[i::6]], draws)
+        for i, (folds, queries) in enumerate(zip([24, 23, 22, 21], [215, 104, 69, 52])):
+            for row in rows[6*i:6*i+6]:
+                self.assertEqual(int(row[4]), int(row[3]) + 3 * folds)
+                self.assertGreaterEqual(int(row[6]), 128)
+                self.assertEqual(int(row[7]), queries)
 
     def test_named_list_ledger(self):
         text = SURVEY.with_suffix(".md").read_text(encoding="utf8")

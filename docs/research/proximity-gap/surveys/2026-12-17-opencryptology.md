@@ -58,7 +58,9 @@ ideas. The papers do not claim these finite endpoints.
   includes every binary fold and the terminal queries. The original
   checks need at most 229, 111, 74 and 55 queries at the pinned radii.
   A projected variant suffices with 215, 104, 69 and 52 at the larger
-  radii. These are interactive tests with independent randomness.
+  radii. [Power sums](../deep-power-sums.md) then reduce the three-reply
+  seed costs to **177, 177, 174 and 171** field draws, plus three later
+  draws per fold. These are interactive tests with independent randomness.
 
 ## Earlier experiments
 

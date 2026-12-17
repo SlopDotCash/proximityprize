@@ -29,6 +29,10 @@ messages and verifier. Neither calculation proves a claim about
 Fiat–Shamir, commitments, extraction or a single polynomial valid
 for different openings. Neither changes an ordinary prize threshold.
 
+For shorter challenges at these same projected radii and query counts,
+see the [power-sum test](deep-power-sums.md). It changes both the
+measurements and the batching method.
+
 ## Three distinct quantifiers
 
 In [ListFold, Definitions 8–9, p. 12](https://arxiv.org/pdf/2612.20259#page=12)
