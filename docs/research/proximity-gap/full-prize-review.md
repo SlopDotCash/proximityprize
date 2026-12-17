@@ -382,8 +382,9 @@ The [resultant list proof](resultant-list-floors.md), its
 [unrestricted source counts](unrestricted-resultant-floors.md),
 [pinned Taylor cuts](pinned-list-floors.md),
 [weighted list certificates](weighted-list-profiles.md),
-[tapered list profiles](graded-list-layers.md) and the
-[shifted cubic MCA proof](shifted-cubic-mca.md), together with the
+[tapered list profiles](graded-list-layers.md), [shifted cubic MCA
+proof](shifted-cubic-mca.md), [degree-dependent supports](grade-dependent-half-mca.md)
+and [rebalanced classes](rebalanced-class-mca.md), together with the
 failure witnesses below, bound both operational answers on **each**
 smooth domain of length $2^{30}$,
 at every positive width and tolerance $2^{-128}$ for primes
@@ -393,10 +394,10 @@ unresolved tests are $a$ through $b-1$.
 
 | Rate | MCA lower bound | MCA upper bound | List lower bound | List upper bound |
 |---|---:|---:|---:|---:|
-| 1/2 | 334,677,596 | 520,093,677 | 347,782,882 | 524,287,996 |
-| 1/4 | 576,699,986 | 792,723,457 | 594,658,991 | 794,820,609 |
+| 1/2 | 334,706,660 | 520,093,677 | 347,782,882 | 524,287,996 |
+| 1/4 | 576,700,577 | 792,723,457 | 594,662,866 | 794,820,609 |
 | 1/8 | 739,433,444 | 926,941,185 | 757,021,939 | 931,135,489 |
-| 1/16 | 848,180,423 | 1,000,341,505 | 863,267,039 | 1,002,438,657 |
+| 1/16 | 848,180,801 | 1,000,341,505 | 863,267,039 | 1,002,438,657 |
 
 The list lower bounds exceed the earlier [adaptive half-rate](staircase-half-adaptive.md)
 and [coupled lower-rate](lower-rate-exchange.md) estimates even in the

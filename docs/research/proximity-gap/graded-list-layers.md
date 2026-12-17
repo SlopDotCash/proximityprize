@@ -13,7 +13,7 @@ and [the graded bound](../../../ArkLib/Research/ProximityGap/Frontier/GradedLaye
 prove the reduction in Lean, from the inequalities in `OutputSound`
 through `all_width`. The [integer replay](../../../scripts/probes/replay_graded_layers.py)
 checks the following four choices at $n=2^{30}$ and tolerance $2^{-128}$.
-Lean now checks the complete operational argument at [1/2](../../../ArkLib/Research/ProximityGap/Frontier/TaperedBlsHalf.lean). Each linked module proves a bound on the list size at the last safe error count for every injective grid and every width. It then proves the operational bracket for smooth grids, positive width and $p<2^{256}$. The [full review](full-prize-review.md) compares these bounds with the best written arguments.
+Lean now checks the complete operational argument at [1/2](../../../ArkLib/Research/ProximityGap/Frontier/TaperedBlsHalf.lean) and [1/4](../../../ArkLib/Research/ProximityGap/Frontier/TaperedBlsQuarter.lean). Each linked module proves a bound on the list size at the last safe error count for every injective grid and every width. It then proves the operational bracket for smooth grids, positive width and $p<2^{256}$. The [full review](full-prize-review.md) compares these bounds with the best written arguments.
 
 | Rate | Agreements $A$ | First-failure floor $n-A+1$ | Gain over constant cap | Interpolation margin |
 |---|---:|---:|---:|---:|
@@ -88,7 +88,7 @@ inputs before evaluating the four profiles.
 ```sh
 ./scripts/lake-locked.sh build ArkLib.Research.ProximityGap.Frontier.GradedLayeredList \\
   ArkLib.Research.ProximityGap.Frontier.ThirdTriangularTail
-for rate in Half; do
+for rate in Half Quarter; do
   ./scripts/lake-locked.sh build "ArkLib.Research.ProximityGap.Frontier.TaperedBls${rate}" || exit 1
 done
 python3 scripts/probes/replay_graded_layers.py

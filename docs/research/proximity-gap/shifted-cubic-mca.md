@@ -1,5 +1,9 @@
 # A smaller scalar budget at each derivative
 
+[Degree-dependent supports](grade-dependent-half-mca.md) improve half rate.
+[Rebalanced classes](rebalanced-class-mca.md) improve quarter and sixteenth
+rate. The [full review](full-prize-review.md) gives the current brackets.
+
 At tolerance $2^{-128}$ and length $2^{30}$, [Lean proves these MCA
 bounds](../../../ArkLib/Research/ProximityGap/Frontier/ShiftedCubicMca.lean).
 The safe counts hold on every injective grid in every prime field of size

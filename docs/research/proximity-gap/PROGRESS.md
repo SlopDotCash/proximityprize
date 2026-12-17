@@ -1,5 +1,21 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Lean verifies the tapered list profile at rate 1/4.**
+[Decreasing the derivative ceiling on late layers](graded-list-layers.md)
+adds **3,875** safe errors over the constant-cap argument. Lean checks
+the interpolation surplus and the singular and regular list counts.
+The first failure is at least **594,662,866** on every smooth domain in the
+BLS-to-256-bit band at every positive width. The written bound and upper
+witness are unchanged.
+
+**2026-12-17 · Lean raises the MCA lower bounds at three rates.**
+[Degree-dependent jet supports](grade-dependent-half-mca.md) add **29,064**
+safe half-rate errors. [Rebalancing the top-jet classes](rebalanced-class-mca.md)
+adds **591** at quarter rate and **378** at sixteenth rate. The respective
+first-failure floors are **334,706,660**, **576,700,577** and **848,180,801**
+on smooth domains in the BLS-to-256-bit range at every positive width.
+The written lower bounds and the failure witnesses remain unchanged.
+
 **2026-12-17 · Half-rate lists are safe through 351,461,559 errors in the written proof.**
 [One coefficient](coefficient-list.md) limits forward contact at all sites,
 adding **1,683** safe errors over the switching schedule. The 268-case
