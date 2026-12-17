@@ -9,6 +9,34 @@ contains a four-dimensional consecutive block up to multiplication
 by a fixed factor. Their product spans seven dimensions, so the total
 rank is at most 16. This blocks a degree-only proof of rank 21.
 The spaces supply no marked list on a common received word.
+## 2026-12-17 · Fixed-word rank does not pass to the two independent cuts
+
+[Four and six sites](fixed-word-prolongation.md#why-independent-cuts-lose-the-word)
+give stable parent and child dimensions $(2,1,0)$ and $(3,1,0)$.
+In the latter example both child spaces are nontrivial. The projection
+bound is valid on the marked list itself. Independent cuts need not
+preserve its word equations. The unlifted Pascal contraction survives.
+
+## 2026-12-17 · Repeated grid poles restrict moving cofactors at BLS
+
+The [two-jet bound](moving-cofactor.md) rules out overflow on 256 sites
+with a repeated grid pole, nonzero corrected value there and at most
+5,093,564 cofactor jet pairs. This includes monic cubics with all roots
+in one 256-element alphabet. On 512 sites, linear cofactors with a zero
+pole and a repeated grid pole of nonzero corrected value cannot overflow
+using only 68-subsets with at most sixteen unpaired roots. With
+opposite double poles and nonzero corrected values at both poles,
+the combined cost of all supports with at most three or at least 25
+antipodal pairs stays below budget. Overflow needs at least one support with four through 24 pairs.
+Other denominators and those intermediate cases remain open.
+
+## 2026-12-17 · Subtracting predictable poles does not force a proper determinant
+
+For [the contact observable](contact-observable.md), $H=z^2-Y_3^3$
+gives rank one or zero in the unmasked test. Even with the prescribed
+mask, $H=z^2-X$ yields a short recurrence at the 722 million window.
+These examples obstruct a universal properness proof. They need not
+occur among the actual residuals.
 ## 2026-12-17 · Singleton lists on one line can give every boundary label
 
 The [explicit eight-site grid](pp26-lines.md) has list size three at

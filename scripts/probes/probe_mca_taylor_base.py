@@ -214,7 +214,7 @@ def sixteenth(scaled):
         assert rows["early_height"] + rows["early"] == c.trans(2200, 85, 24)
         assert rows["early_height"][0][0] > c.g2[0]
     print("old peak direct", c.interval_graph(c.LOW_START - 1, 20))
-    c.finish(caps, reprice=reprice)
+    c.finish(caps, direct_bound=reprice)
     for args in c.COUNT_CASES:
         assert c.count(*args) == c.alternative_population(*args)
     print("independent checks", len(c.POPULATION_CASES), len(c.COUNT_CASES))
