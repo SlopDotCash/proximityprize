@@ -4654,6 +4654,8 @@ import ArkLib.Research.ProximityGap.Frontier._S16L21ConstantIndexWall
 import ArkLib.Research.ProximityGap.Frontier._S16L21ExtensionFieldBaseDomain
 import ArkLib.Research.ProximityGap.Frontier._S16L21PoleLineCeiling
 import ArkLib.Research.ProximityGap.Frontier._S16L23CollaborativeDictionary
+import ArkLib.Research.ProximityGap.Frontier._S16L24BandAccident
+import ArkLib.Research.ProximityGap.Frontier._S16L24WindowNormDescent
 import ArkLib.Research.ProximityGap.Frontier._S2NonSymTower
 import ArkLib.Research.ProximityGap.Frontier._S2PuncturedJohnsonDischarge
 import ArkLib.Research.ProximityGap.Frontier._SAC01SignedPunctureSupportNoGo
