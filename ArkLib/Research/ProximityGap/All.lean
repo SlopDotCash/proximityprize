@@ -1297,6 +1297,10 @@ import ArkLib.Research.ProximityGap.Frontier.PolynomialProjectiveHessian
 import ArkLib.Research.ProximityGap.Frontier.PolynomialSectionJacobian
 import ArkLib.Research.ProximityGap.Frontier.PopulatedCubicChart
 import ArkLib.Research.ProximityGap.Frontier.PositiveCharacteristicHeightDescent
+import ArkLib.Research.ProximityGap.Frontier.PositiveJetCertificate
+import ArkLib.Research.ProximityGap.Frontier.PositiveJetMca
+import ArkLib.Research.ProximityGap.Frontier.PositiveJetRank
+import ArkLib.Research.ProximityGap.Frontier.PositiveJetSlots
 import ArkLib.Research.ProximityGap.Frontier.PowMapFiberCard
 import ArkLib.Research.ProximityGap.Frontier.PowerFiberEndpoint
 import ArkLib.Research.ProximityGap.Frontier.PowerFiberProduction
@@ -1867,6 +1871,7 @@ import ArkLib.Research.ProximityGap.Frontier.SuperDiagonalEnergyLowerClosed
 import ArkLib.Research.ProximityGap.Frontier.SupplyExceedsBudgetUnconditional
 import ArkLib.Research.ProximityGap.Frontier.SupportDeficitFourthMoment
 import ArkLib.Research.ProximityGap.Frontier.SupportDeficitMatrix
+import ArkLib.Research.ProximityGap.Frontier.SupportMatchingObstruction
 import ArkLib.Research.ProximityGap.Frontier.SupportObstruction
 import ArkLib.Research.ProximityGap.Frontier.SurfaceDegreeDescent
 import ArkLib.Research.ProximityGap.Frontier.SurvivingPairs

@@ -9,6 +9,16 @@ number of branches and uses both orientations of the incidence matrix.
 Lean checks the finite prices and numerical implications. The geometry
 is written. Trivial scaling groups remain possible.
 
+**2026-12-17 · Lean raises all four large-prime MCA floors.**
+[Restricting pairs of derivative exponents](positive-jet-mca.md) raises
+the first possible failing counts to **334,353,221**, **576,305,478**,
+**739,279,042** and **847,907,947** in rate order. The gains range from
+285,292 to 1,188,232 errors at the same tolerance. The [matching
+calculation](positive-jet-support-obstruction.md) limits what can
+be gained from the same zero patterns alone. The [full-list
+comparison](../../../ArkLib/Research/ProximityGap/Frontier/McaProjectionProduction.lean)
+also applies at the larger radii in the [review](full-prize-review.md).
+
 **2026-12-17 · A stronger operational MCA lower bound for P2.**
 At quarter rate the [fixed Hasse proof](fixed-hasse-quarter-safety.md)
 certifies safety through **530,004,682 errors** on every injective grid
