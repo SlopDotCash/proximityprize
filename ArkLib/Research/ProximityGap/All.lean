@@ -4355,6 +4355,8 @@ import ArkLib.Research.ProximityGap.Frontier._S16L07BilinearSzTDepthFiveConsumer
 import ArkLib.Research.ProximityGap.Frontier._S16L07NearSidonDepthFiveNoGo
 import ArkLib.Research.ProximityGap.Frontier._S16L08VinogradovSubgroupSystems
 import ArkLib.Research.ProximityGap.Frontier._S16L10FunctionFieldSubfieldWall
+import ArkLib.Research.ProximityGap.Frontier._S16L12Order16SpectrumExactBoundary
+import ArkLib.Research.ProximityGap.Frontier._S16L12PrizePrimePhiSidon
 import ArkLib.Research.ProximityGap.Frontier._S16L13CurveBookkeepingNoGo
 import ArkLib.Research.ProximityGap.Frontier._S16L13PullbackSyzygyGap
 import ArkLib.Research.ProximityGap.Frontier._S16L14KTCosetGraphAbelian
