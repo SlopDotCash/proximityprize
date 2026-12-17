@@ -50,6 +50,7 @@ import ArkLib.Research.ProximityGap.Frontier.AbelianCoverPeriodFloor
 import ArkLib.Research.ProximityGap.Frontier.AbelianDyadicRadical
 import ArkLib.Research.ProximityGap.Frontier.ActualCubicBranchCollisions
 import ArkLib.Research.ProximityGap.Frontier.ActualCubicHodgeIncidences
+import ArkLib.Research.ProximityGap.Frontier.ActualHeightAgreement
 import ArkLib.Research.ProximityGap.Frontier.ActualTerminalQuartic
 import ArkLib.Research.ProximityGap.Frontier.AdaptiveOrder
 import ArkLib.Research.ProximityGap.Frontier.AdaptiveRankPrice
@@ -1940,6 +1941,9 @@ import ArkLib.Research.ProximityGap.Frontier.SharpSingularJet
 import ArkLib.Research.ProximityGap.Frontier.ShawFlatnessSubfieldCounterexample
 import ArkLib.Research.ProximityGap.Frontier.ShawValueBracketCenter
 import ArkLib.Research.ProximityGap.Frontier.ShawValueCapstone
+import ArkLib.Research.ProximityGap.Frontier.ShiftedCubicMca
+import ArkLib.Research.ProximityGap.Frontier.ShiftedHeightChain
+import ArkLib.Research.ProximityGap.Frontier.ShiftedJetHeight
 import ArkLib.Research.ProximityGap.Frontier.ShiftedPowerCurveCount
 import ArkLib.Research.ProximityGap.Frontier.ShiftedRankPrice
 import ArkLib.Research.ProximityGap.Frontier.ShortListExtension

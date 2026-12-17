@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Lean raises all four MCA floors by tracking scalar degree.**
+After $z$ top-jet derivatives the coefficient degree is at most $H-z$.
+[Charging that height](shifted-cubic-mca.md) adds **3,724**, **3,850**,
+**3,398** and **3,132** safe errors over the shaped cubic profiles.
+The new safe counts are **334,677,595**, **576,699,985**, **739,433,443**
+and **848,180,422** for all positive widths and injective grids over
+primes at least the BLS scalar prime. The failure witnesses are unchanged.
+
 **2026-12-17 · Quarter-rate MCA safety through 588,136,822 errors.**
 [Counting order-eight sites](quarter-eighth-contact.md) adds **3,400**
 safe errors at every positive width on injective grids over primes at
