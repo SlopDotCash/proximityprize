@@ -123,7 +123,7 @@ braced authors").
 | `test_ci_sorry_census_spaced_paths.test_unscannable_entry_fails_closed` | 1 | pre-existing, fixed on `main` by `79b76964ce` |
 | `test_claude_pr_triage_gate.test_both_merge_paths_use_the_same_gate` | 1 | pre-existing, fixed on `main` by `79b76964ce` |
 | `test_claude_pr_triage_gate.test_documented_protected_paths_are_blocked` (11 subtests: `.github/workflows/ci.yml`, `DISPROOF_LOG.md`, `CLAUDE.md`, `AGENTS.md`, the two proximity-gap guides, `lean-toolchain`, `lakefile.toml`, `lakefile.lean`, `.gitmodules`, `scripts/arklib-upstream.json`) | 11 | pre-existing, fixed on `main` by `79b76964ce` |
-| `test_cubic_benefit_char0_explore_166_arguments.test_valid_run_still_works` (floating-point digits of a root) | 1 | pre-existing, fixed on `main` by `79b76964ce` |
+| `test_cubic_benefit_char0_explore_166_arguments.test_valid_run_still_works` (floating-point digits of a root) | 1 | pre-existing; **still fails on current `main`** (integrator correction: the worker's own single-module run on main exited with one error, contradicting the earlier entry here) |
 | `test_kb_authors_others.test_real_names_mentioning_others_stay` (`split_authors("{others}")`) | 1 | pre-existing, fixed on `main` by `79b76964ce` |
 
 ### Lean build failures (step 6)
