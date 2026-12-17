@@ -137,12 +137,23 @@ proved at small `d` and open at production `d`, is the same mechanism as the in-
 (`surveys/2026-11-28-transfer-norms.md`, `LowDegreeCenterListRigidity`) and the "two primes only"
 obstruction (TN Prop. 2). The campaign's verdict (`surveys/2026-11-28-transfer-wall-verdict.md`)
 is that this norm route cannot be closed by a characteristic-free argument because an unramified
-pencil forces conditions at only two primes. **Chai–Fan's Q1 and this campaign's open norm
-problem should be cross-checked**: either they are the same open problem (in which case 861 does
-not actually close anything, matching the campaign's verdict) or 861 has an input the campaign
-lacks. The `D = 83,860,066,393,667` discriminant and the `(3k/2, 2k)` pencils are the concrete
-objects to compare against `split-pencil-root-products.md` and the `d ∈ {4,8}` char-0 cases of
-`cubic-benefit-char0.md`. Lane 16 (red-team) and lane 12 (paley) should see this.
+pencil forces conditions at only two primes.
+
+**Cross-check done here [C].** `D = 83,860,066,393,667` is **prime** (`≈ 2^46.25`;
+`sympy.isprime`), so Chai–Fan's `Q1` lives on a class-field extension of the **imaginary
+quadratic** field `ℚ[√−D]` (class number large, Hilbert class field degree `≈3.4×10^6` as the
+abstract says). This campaign's transfer norm instead lives in the **2-power cyclotomic** field
+`ℤ[ζ_{2^30}]` (degree `2^29`), with the condition at the primes above `p = P1, P2`
+(`surveys/2026-11-28-transfer-norms.md`, `split-pencil-root-products.md`). **These are different
+number fields** — an imaginary quadratic class field versus a 2-power cyclotomic field — so
+`Q1` is a related-flavour but **distinct** norm-non-vanishing problem, not literally this
+campaign's transfer norm. Consequence for the swarm: proving `Q1` would **not** directly discharge
+the campaign's transfer wall, and vice versa; 861 is not a shortcut around the two-prime
+obstruction. It is still worth a body read (when ePrint access is restored) to see whether its
+`d ∈ {4,8}` resolution method (exact rational norm at `d=4`, msolve at `d=8`) is one the campaign's
+`cubic-benefit-char0.md` could borrow at its own small-`d` cases. Lane 16 (red-team) and lane 12
+(paley) should see this: the "action–orbit on the cyclic domain" is a genuinely different
+mechanism (quadratic, not dyadic-cyclotomic), consistent with its being conditional on Q2.
 
 ## 5. Smaller window items (no endpoint impact; recorded for completeness)
 

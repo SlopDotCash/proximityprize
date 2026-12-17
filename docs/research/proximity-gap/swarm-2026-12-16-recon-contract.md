@@ -67,8 +67,11 @@ for a single smooth coset of order 2^30 over a field `< 2^256` at budget 2^128.*
   **861 claims `O(1)/|F|` on plain RS above Johnson, but is conditional (sparse-input dominance
   Q2; pencil extension Q1), and its Q1 is a norm-non-vanishing problem
   `Norm_{K_d/ℚ}(F_d(α)) ≠ 0` (`D = 83,860,066,393,667`, settled only at `d ∈ {4,8}`) — the exact
-  shape of this campaign's transfer wall.** Cross-check against `surveys/2026-11-28-transfer-
-  norms.md` and `split-pencil-root-products.md` (flag for lanes 12, 16).
+  shape of this campaign's transfer wall.** Cross-check done [C]: `D` is prime (`≈2^46.25`), so
+  Q1 lives on a class field of the imaginary quadratic `ℚ[√−D]` — a **different** number field
+  from the campaign's 2-power cyclotomic transfer norm over `ℤ[ζ_{2^30}]`, so 861 would not
+  discharge the transfer wall and vice versa; its action–orbit mechanism is quadratic, not
+  dyadic-cyclotomic (flag for lanes 12, 16).
 - arXiv 2612.20746 Yuan–Zhu (already digested): consecutive powers of a primitive element / `log n`
   cosets, not a single 2-power coset; moves no smooth-coset endpoint.
 - No endpoint impact: 2612.20259 ListFold (Johnson only), 2611.28533 Stepanov sumset
