@@ -50,6 +50,20 @@ def price(depth, tree):
     return (0, PRICES[depth], 20)[d] + price(depth - 1, u) + price(depth - 1, v)
 
 
+@cache
+def adjacency(depth, tree, lower=False):
+    """Depth-dependent prices from McaPoleAdjacency.lean."""
+    if tree is None:
+        return 0
+    diff, u, v = tree
+    # The representatives in classes() choose the larger occupancy on the left.
+    # Reflecting the tree moves both the lower child and its discount together.
+    unit = 18 if depth == 6 else 19 if depth == 2 else 17
+    discount = 3 if depth == 4 else 4
+    here = (0, unit - lower * discount, 70)[diff]
+    return here + adjacency(depth - 1, u) + adjacency(depth - 1, v, diff == 1)
+
+
 def rows(depth, cost, h, k, size):
     for num, tree in classes(depth, cost):
         diff, left, right = tree
@@ -76,6 +90,7 @@ def control():
 
 def census():
     counts, masses = Counter(), Counter()
+    near_counts, near_masses = Counter(), Counter()
     expected = (
         (103869, 87112632993413877203368801335933063099524, 20),
         (35179, 43556832379749787226537769817410013868718, 59),
@@ -90,6 +105,9 @@ def census():
                     fee = price(6, tree)
                     counts[fee] += n
                     masses[fee] += w * n
+                    level = adjacency(6, tree)
+                    near_counts[level] += n
+                    near_masses[level] += w * n
         check(sum(scores.values()) == 8213637, sum(scores.values()))
         for i in [0] if right == 7 else [1, 2]:
             result = best(sorted(scores.items(), reverse=True), CAPS[i])
@@ -111,6 +129,42 @@ def census():
         check(0 <= n <= b and (n - 1) * v < (need - u) * b <= n * v, n)
         check(2**21 // (a + n) == gain, gain)
         print("weighted", n, gain, "failure by", 520093697 - gain)
+
+    # A nonconsecutive first band beats the cost cutoff at the middle cap.
+    a, u = pair((*range(15), 16))
+    b, v = pair((17,))
+    check((a, u) == (30155, 31498799739720627614570686621317154206944), (a, u))
+    check((b, v) == (23296, 14204835211080228599639292826752435978240), (b, v))
+    need = 256 * (2**127 + 256)
+    n = 19775
+    check(0 <= n <= b and (n - 1) * v < (need - u) * b <= n * v, n)
+    check(2**21 // (a + n) == 42, a + n)
+    print("split bands", n, 42, "failure by", 520093697 - 42)
+
+    # A double gap costs 70. Of six units the highest costs at least 17
+    # and every other unit at least 13, so prices through 69 are exhaustive.
+    full = (
+        70, {53, 55, 57}, 53,
+        104139, 86760049213658200505705942209282707739872,
+        10080, 5528352360945206907837522227323240366080,
+    )
+    lower = (
+        68, {51, 53, 55, 56, 57, 66}, 66,
+        28859, 36212123455340369842722243670659468557536,
+        19296, 14640886041803200201353223894189267673088,
+    )
+    bands = ((full, 643, 20), (lower, 9680, 54), (lower, 4266, 63))
+    for cap, (band, n, gain) in zip(CAPS, bands, strict=True):
+        end, skip, extra, *target = band
+        first = set(range(end)) - skip
+        check(extra not in first, extra)
+        a, u = sum(near_counts[i] for i in first), sum(near_masses[i] for i in first)
+        b, v = near_counts[extra], near_masses[extra]
+        check([a, u, b, v] == target, (a, u, b, v))
+        need = 256 * (cap + 256)
+        check(0 <= n <= b and (n - 1) * v < (need - u) * b <= n * v, n)
+        check(2**21 // (a + n) == gain, a + n)
+        print("adjacent", n, gain, "failure by", 520093697 - gain)
 
 
 def fits(p, k, xy):

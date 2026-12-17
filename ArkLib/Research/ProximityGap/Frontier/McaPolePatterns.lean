@@ -159,38 +159,38 @@ private theorem palette (s : Finset ℕ) :
   rw [← pattern_count 5 base (by decide +kernel)]
   exact render_band 5 s (band s) (band_spec s)
 
-private theorem select_bands {α β : Type} (S : Finset ℕ → Finset α)
+/-- A full price band and the most populous part of a disjoint band suffice
+whenever their combined mass at the average price covers the target. -/
+theorem select_bands {α β : Type} (S : Finset ℕ → Finset α)
     (f : α → β) (c : α → ℕ) (R : α → Prop)
     (hs : ∀ s, ∀ x ∈ S s, R x ∧ c x ∈ s)
-    (hp : ∀ s, ∃ P : Finset β, P.card ≤ (∑ k ∈ s, pack 5 base / base ^ k % base) ∧
+    {priceCount : ℕ → ℕ}
+    (hp : ∀ s, ∃ P : Finset β, P.card ≤ (∑ k ∈ s, priceCount k) ∧
       ∀ m ∈ S s, f m ∈ P)
-    (mass : (S (range 17)).card = 38354145794695107825885773332065708414176 ∧
-      (S {17, 19}).card = 69721873651525764515415753901416370786304)
-    {k B : ℕ} (hk : k ≤ 116480)
-    (hc : 116480 * (256 * (B + 256)) ≤
-      116480 * 38354145794695107825885773332065708414176 +
-      k * 69721873651525764515415753901416370786304) :
+    {s t : Finset ℕ} (disj : Disjoint s t)
+    {u v k B : ℕ} (hv : 0 < v) (hk : k ≤ v)
+    (hu : (∑ i ∈ s, priceCount i) = u)
+    (hpv : (∑ i ∈ t, priceCount i) = v)
+    (hc : v * (256 * (B + 256)) ≤ v * (S s).card + k * (S t).card) :
     ∃ A : Finset α, ∃ P : Finset β,
-      256 * (B + 256) ≤ A.card ∧ P.card ≤ 41803 + k ∧
+      256 * (B + 256) ≤ A.card ∧ P.card ≤ u + k ∧
       (∀ x ∈ A, R x) ∧ (∀ x ∈ A, f x ∈ P) := by
   classical
-  obtain ⟨P,hP,cp⟩ := hp (range 17)
-  obtain ⟨Q,hQ,cq⟩ := hp {17, 19}
-  have pa : P.card ≤ 41803 := hP.trans_eq small_pack
-  have pb : Q.card ≤ 116480 := hQ.trans_eq extra_pack
-  obtain ⟨T,W,hT,hW,ht,ct⟩ := McaAnchorLift.best_part (S {17, 19}) Q f cq pb hk
-  have dis : Disjoint (S (range 17)) T := by
+  obtain ⟨P,hP,cp⟩ := hp s
+  obtain ⟨Q,hQ,cq⟩ := hp t
+  have pa : P.card ≤ u := hP.trans_eq hu
+  have pb : Q.card ≤ v := hQ.trans_eq hpv
+  obtain ⟨T,W,hT,hW,ht,ct⟩ := McaAnchorLift.best_part (S t) Q f cq pb hk
+  have dis : Disjoint (S s) T := by
     apply disjoint_left.mpr
     intro x hx hy
-    have ha := mem_range.mp (hs _ x hx).2
-    have hb := (hs _ x (hT hy)).2
-    simp only [mem_insert, mem_singleton] at hb
-    omega
-  refine ⟨S (range 17) ∪ T, P ∪ W, ?_, (card_union_le _ _).trans
+    exact disjoint_left.mp disj (hs _ x hx).2 (hs _ x (hT hy)).2
+  refine ⟨S s ∪ T, P ∪ W, ?_, (card_union_le _ _).trans
     (Nat.add_le_add pa hW), ?_, ?_⟩
-  · rw [card_union_of_disjoint dis, mass.1]
-    rw [mass.2] at ht
-    omega
+  · rw [card_union_of_disjoint dis]
+    apply Nat.le_of_mul_le_mul_left _ hv
+    rw [Nat.mul_add v (S s).card]
+    exact hc.trans (Nat.add_le_add_left ht _)
   · intro x hx
     rcases mem_union.mp hx with h | h
     · exact (hs _ x h).1
@@ -211,9 +211,17 @@ theorem select {k B : ℕ} (hk : k ≤ 116480)
       256 * (B + 256) ≤ A.card ∧ P.card ≤ 41803 + k ∧
       (∀ x ∈ A, (signatures 6 x).1 = flat 6 7 ∧ count 6 x = 131) ∧
       (∀ x ∈ A, (signatures 6 x).2 ∈ P) := by
-  exact select_bands band (fun x => (signatures 6 x).2) (cost 6)
+  exact select_bands (priceCount := fun i => pack 5 base / base ^ i % base)
+    band (fun x => (signatures 6 x).2) (cost 6)
     (fun x => (signatures 6 x).1 = flat 6 7 ∧ count 6 x = 131)
-    band_spec palette two_masses hk hc
+    band_spec palette (s := range 17) (t := {17, 19}) (by
+      apply disjoint_left.mpr
+      intro x hx hy
+      simp only [mem_insert, mem_singleton, mem_range] at hx hy
+      omega) (by decide : 0 < 116480) hk small_pack extra_pack (by
+        rw [two_masses.1, two_masses.2]
+        exact hc)
 
+#print axioms select_bands
 #print axioms select
 end ProximityGap.McaPoleMass

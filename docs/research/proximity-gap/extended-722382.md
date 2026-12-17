@@ -125,6 +125,8 @@ signed comparisons.
 [ExtendedGradeBudget](../../../ArkLib/Research/ProximityGap/Frontier/ExtendedGradeBudget.lean)
 checks the eleven strict comparisons, the reduction from 268 triples
 to 58, the retained-degree implications and the final budget in Lean.
-The residual reduction, per-deficit geometric estimates and terminal
-population bounds are inputs. The geometric proof is written.
+The [direct comparison and factor budget](extended-reduction.md) now
+formalize more of the reduction. Constructing the residual family,
+establishing its count and geometric hypotheses, and proving the
+terminal population bounds remain open in Lean.
 The exact first failure and an end-to-end formalization remain open.

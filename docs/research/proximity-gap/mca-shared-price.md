@@ -469,3 +469,9 @@ the shared charge, the omitted-copy estimate and the implication
 from the five prefix prices and the five possible terminal prices.
 The geometric inputs, the derivation of the rank tables and the
 application to the full MCA predicate remain written arguments.
+
+The [local discriminant proof](mca-root-discriminant.md) now gives
+the root-height inequalities for a split layer in Lean, including
+the leading coefficient correction for a primitive polynomial.
+The extension of the valuation and the identification with the
+global discriminant still need to be supplied.
