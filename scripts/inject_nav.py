@@ -134,8 +134,17 @@ class _InsertionPoints(HTMLParser):
         attributes = _attributes(attrs)
         if attributes.get("id") == "arklib-global-nav":
             self.has_nav = True
+        # Browsers strip leading/trailing C0 controls and spaces from a
+        # URL and remove tab/LF/CR anywhere in it, so a stylesheet link
+        # spelled " ../global_nav.css " (or with a tab inside the name)
+        # loads the injected sheet; comparing the raw href missed it and
+        # a second link was injected -- the same spelling gap the
+        # backslash/percent handling below already closes.
+        raw_href = (attributes.get("href") or "").replace(
+            "\t", "").replace("\n", "").replace("\r", "").strip(
+                "".join(chr(code) for code in range(0x21)))
         href = unquote(
-            (attributes.get("href") or "").split("?", 1)[0].split("#", 1)[0]
+            raw_href.split("?", 1)[0].split("#", 1)[0]
         ).replace("\\", "/")
         while href.startswith("./"):
             href = href[2:]
