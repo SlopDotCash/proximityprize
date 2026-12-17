@@ -72,7 +72,7 @@ theorem extractAlong_ofBadEvents (relIn : StmtIn → Wit → Prop)
         leaf stmt (PartialTranscriptAt.completeWith roles path hist rest) w := by
     induction t with
     | pure => rfl
-    | liftBind a next ih =>
+    | lift_bind a next ih =>
       obtain ⟨y, rest⟩ := rest
       exact ih _ _ (PartialTranscriptAt.snoc roles path hist y) rest w
   have key : ∀ (tr' : Generic.Transcript roles protocol) (_ : tr' = tr) (w' : W stmt tr'),
