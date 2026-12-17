@@ -52,6 +52,29 @@ classical bounds:
 
 The unproved band is `T_fm < T < T_AMGM`, of multiplicative width `~ (log2 m)/(2 log2(2W+1))`.
 
+## Relation to the concurrent generalized-Fermat result (lane 15)
+
+[digit-rigidity-generalized-fermat.md](digit-rigidity-generalized-fermat.md) (committed the same
+day) **proves** [P], by a carry argument in base `g` and with no use of norm size, that at a
+generalized Fermat prime `p = g^m + 1` the threshold is an absolute constant: a `{-2,..,2}` vector
+in `z` conjugate primes is excluded once `z >= 2` (for `g = 2`) or `z >= 1` (for `g >= 3`), for
+every `m`. That is the rigorous confirmation that the `log m` factor in the AM-GM band is spurious
+— at those special primes, where each prime `P_j` is the principal ideal `(X^u - g)` with a short
+generator. Its exact counts also observe the first-moment agreement at general primes (e.g.
+`m=16, p=65089, z=1, c=2`: count 2,343,680 vs first moment 2,344,000), and its Proposition 5
+(dual certificate) shows that the known proof methods — norm size and the dual short vector — only
+reach down to the norm band `|J| log p > m log n` at a general prime, so they do not move the wall.
+
+This note is complementary and was obtained independently by a different method (certified lattice
+SVP rather than meet-in-the-middle counting). Its additions are: (i) the **systematic scaling law**
+`z* = round(z_fm)` over a 384-case grid in `(m, p, W)`, showing the threshold is flat in `m` while
+AM-GM grows, i.e. quantifying the looseness across the whole band rather than at point samples;
+(ii) the negacyclic **BCH weight floor** at general primes (a `>= z+1` Hamming-weight bound,
+distinct from the stronger `ell_infinity` carry bound available only at Fermat primes); (iii) the
+translation to the prize window. The shared conclusion — the true threshold is the first-moment
+line and no current method reaches it below the norm band except at generalized Fermat primes — is
+stated in both notes.
+
 ## Result [C]: the true threshold is the first moment, not AM-GM
 
 A certified SVP probe (`scripts/probes/probe_norm_band_svp.py`) builds the exact integer basis of
@@ -127,7 +150,9 @@ Roos / Hartmann-Tzeng entry). **It does not by itself beat AM-GM for the existen
 floor permits a weight-`(z+1)` vector with entries `+-1` (`ell_2^2 = z+1`, `ell_infinity = 1`),
 and indeed minimum-weight codewords exist over `F_p`. What rules out the small-coefficient lift is
 the counting balance above, not the weight. The weight floor is recorded so the BCH route is not
-retried as a rigidity argument.
+retried as a rigidity argument. (At generalized Fermat primes lane 15's carry lemma gives the
+strictly stronger `ell_infinity >= z+1` for `g = 2`; the BCH bound here is the `ell_0` shadow that
+survives at a general prime, where no short principal generator is available.)
 
 ## Consequence for the prize window (translating to `r/n`)
 
