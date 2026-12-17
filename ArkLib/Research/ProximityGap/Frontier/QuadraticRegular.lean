@@ -56,9 +56,9 @@ theorem block_coeff (f : Key) (j a : ℕ) :
   · simp [blockExponent,slotKey]
   · intro e _ hne
     by_cases h : slotKey e = f
-    · rw [ite_eq_left h, Polynomial.coeff_monomial]
+    · rw [ite_eq_left h, Polynomial.coeff_monomial, Finsupp.single_apply]
       split_ifs with hj
-      · rw [Polynomial.coeff_monomial,ite_eq_right]
+      · rw [Polynomial.coeff_monomial, Finsupp.single_apply, ite_eq_right]
         intro ha
         apply hne
         have he := block_slot e
