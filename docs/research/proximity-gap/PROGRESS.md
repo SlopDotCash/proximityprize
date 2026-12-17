@@ -9,6 +9,17 @@ A written proof and a check of every one-tag plane extend the result
 to order 19. This resolves the field-order cutoff for this construction.
 The prize concerns Reed–Solomon codes with a different generator.
 
+**2026-12-17 · Sixteen sites at quarter rate, budgets 16 through 28.**
+The first MCA failure is **eight errors** throughout this range, on every
+smooth coset and at every positive width. A [29-label witness](sixteen-cubic-double-extra.md)
+solves two outside decoder equations at one missing site. Lean checks the
+field-size reduction, hole identities and local events. The seven-error
+upper bound and specialization use exact external certificates. With four
+seven-site heads and the stated characteristic guards, the maximum is
+[22 for noncollinear heads](sixteen-rich-quartets.md) and
+[16 for a varying collinear direction](sixteen-collinear-quadratics.md).
+The unrestricted maximum remains open.
+
 **2026-12-17 · Another 25,000 safe MCA errors at rate one eighth.**
 [Retaining the joint exponent](retained-cascade.md) through the
 terminal recurrence and using factor-dependent interpolation gives

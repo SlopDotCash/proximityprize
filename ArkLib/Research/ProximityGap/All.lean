@@ -267,6 +267,7 @@ import ArkLib.Research.ProximityGap.Frontier.CliqueOrbitFreeness
 import ArkLib.Research.ProximityGap.Frontier.ClosedManyLinePhase
 import ArkLib.Research.ProximityGap.Frontier.ClosedTwoLinePhase
 import ArkLib.Research.ProximityGap.Frontier.CoarseJetDegree
+import ArkLib.Research.ProximityGap.Frontier.CollinearCubicPacking
 import ArkLib.Research.ProximityGap.Frontier.CollinearFreshMultiplicity
 import ArkLib.Research.ProximityGap.Frontier.ColumnBudgetMca
 import ArkLib.Research.ProximityGap.Frontier.CommonAgreementBudget
@@ -341,6 +342,7 @@ import ArkLib.Research.ProximityGap.Frontier.CubicApolarExtremum
 import ArkLib.Research.ProximityGap.Frontier.CubicApolarWitness
 import ArkLib.Research.ProximityGap.Frontier.CubicCoset
 import ArkLib.Research.ProximityGap.Frontier.CubicFourToSeven
+import ArkLib.Research.ProximityGap.Frontier.CubicGraphInversion
 import ArkLib.Research.ProximityGap.Frontier.CubicHahnJohnson
 import ArkLib.Research.ProximityGap.Frontier.CubicHalfDistancePlateau
 import ArkLib.Research.ProximityGap.Frontier.CubicHintBoundaryShell
@@ -1797,6 +1799,7 @@ import ArkLib.Research.ProximityGap.Frontier.SixHitDeletion
 import ArkLib.Research.ProximityGap.Frontier.SixSplitListWitness
 import ArkLib.Research.ProximityGap.Frontier.SixSplitPencil
 import ArkLib.Research.ProximityGap.Frontier.SixteenCosetListLower
+import ArkLib.Research.ProximityGap.Frontier.SixteenCubicBudgetWindow
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicTriangle
 import ArkLib.Research.ProximityGap.Frontier.SixteenFiberMass
 import ArkLib.Research.ProximityGap.Frontier.SixteenFiveListCap
@@ -2000,6 +2003,7 @@ import ArkLib.Research.ProximityGap.Frontier.ThornerZamanS128
 import ArkLib.Research.ProximityGap.Frontier.ThreeGapPositionalRigidity
 import ArkLib.Research.ProximityGap.Frontier.ThreeHeadDeficitWindow
 import ArkLib.Research.ProximityGap.Frontier.ThreeHeadDeterminantCover
+import ArkLib.Research.ProximityGap.Frontier.ThreeHeadExtraHole
 import ArkLib.Research.ProximityGap.Frontier.ThreeHeadMarkedFibers
 import ArkLib.Research.ProximityGap.Frontier.ThreeHeadPrime38
 import ArkLib.Research.ProximityGap.Frontier.ThreeHeadResidualSecant
@@ -2066,6 +2070,7 @@ import ArkLib.Research.ProximityGap.Frontier.TwoErrorSliceWeight
 import ArkLib.Research.ProximityGap.Frontier.TwoHeadExtraCoset
 import ArkLib.Research.ProximityGap.Frontier.TwoHeadExtraWitness
 import ArkLib.Research.ProximityGap.Frontier.TwoHeadLinearBudget
+import ArkLib.Research.ProximityGap.Frontier.TwoOutsideCubicDecoders
 import ArkLib.Research.ProximityGap.Frontier.TwoParityMca
 import ArkLib.Research.ProximityGap.Frontier.TwoParityPrize
 import ArkLib.Research.ProximityGap.Frontier.TwoProjectiveExtraColors

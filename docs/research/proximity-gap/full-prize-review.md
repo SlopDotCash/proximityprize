@@ -273,13 +273,15 @@ The [projection criterion](mca-projected-supports.md) eliminates guessed challen
 
 For **every** smooth prize domain with $B=\lfloor q/2^{128}\rfloor\le4$, the first failing count equals $B$ at every prize rate and positive width. The missing length-16 half-rate case follows from a [written cubic-pencil classification](sixteen-mca-cubics.md) with an exhaustive modular verifier. Only characteristics 17 and 31 admit five hits at three errors there, and neither admits budget four.
 
-At length 16 and quarter rate the first MCA failure is **eight** for every
-budget **16 through 26**, including over extension fields. The
-[seven-error census](sixteen-mca-seven.md) bounds the bad count by 16.
-Two heads give 18 labels at eight errors. A [triangle of cubic heads](sixteen-cubic-triangle.md)
-gives at least 27 for budgets 18 through 26, with the preceding census
-extended to characteristics 307, 311 and 313. Lean checks the algebra
-and local MCA witnesses. The finite census and transfer use exact external computations.
+At length 16 and quarter rate, the first MCA failure is **eight errors**
+for every budget **16 through 28** and every positive width, including
+extension fields. The [seven-error census](sixteen-mca-seven.md) and
+[three smaller characteristics](sixteen-cubic-triangle.md) bound the
+preceding count by 16. Completing [two outside decoders](sixteen-cubic-double-extra.md)
+gives 29 bad labels at eight errors. Lean checks the field-size window,
+hole completion and local MCA events. The finite censuses and specialization
+use exact external computations. The unrestricted maximum at eight errors
+remains open.
 
 [The complete table through budget fifteen](mca-budget-fifteen.md#all-intermediate-budgets) now covers every smooth dyadic domain of length at least 16, all four rates and every positive width. At length 16 and half rate, [the eleven-scalar exclusion](mca-eleven.md) gives exactly ten bad scalars at four errors for $10\le B\le14$. Thus the first failing count is five for $10\le B\le15$. This combines a written proof and an exhaustive cyclotomic computation. Lean verifies the [second-moment step](../../../ArkLib/Research/ProximityGap/Frontier/McaElevenIncidence.lean).
 
