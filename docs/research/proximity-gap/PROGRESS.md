@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Quarter-rate MCA safety through 588,168,622 errors.**
+[Keeping high-order contacts](quarter-high-tail.md) adds **20,000**
+safe errors at length $2^{30}$ on every injective grid, at every
+positive width and prime at least the BLS scalar prime. The
+[replay](../../../scripts/probes/probe_quarter_high_tail.py) checks
+565 noncritical signed orders and 64,360 terminal triples. The
+[Lean proofs](../../../ArkLib/Research/ProximityGap/Frontier/QuarterHighTail.lean)
+cover the numerical implications and graph charge. The geometric
+argument remains written.
+
 **2026-12-17 · Lean proves 531,864,000 safe quarter-rate MCA errors on the second prime.**
 [Conditioning on up to nine heads](received-line-nine-head-quarter.md)
 adds **23,708** safe errors at every positive width. The worst charge is

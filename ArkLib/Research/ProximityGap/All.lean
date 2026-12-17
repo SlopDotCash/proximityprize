@@ -1698,6 +1698,7 @@ import ArkLib.Research.ProximityGap.Frontier.QuarterFiltrationExtension
 import ArkLib.Research.ProximityGap.Frontier.QuarterFourHeadCrossRatioBarrier
 import ArkLib.Research.ProximityGap.Frontier.QuarterFourHeadWronskianPullbacks
 import ArkLib.Research.ProximityGap.Frontier.QuarterFourthWord
+import ArkLib.Research.ProximityGap.Frontier.QuarterHighTail
 import ArkLib.Research.ProximityGap.Frontier.QuarterIntervalWronskianPullbacks
 import ArkLib.Research.ProximityGap.Frontier.QuarterJointTwoExtension
 import ArkLib.Research.ProximityGap.Frontier.QuarterLabelInterval

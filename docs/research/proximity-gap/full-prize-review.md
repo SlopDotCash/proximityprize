@@ -88,7 +88,7 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
 | 1/2 | 344,781,825 | 520,093,677 | 520,093,638 |
-| 1/4 | 588,148,623 | 792,723,457 | 792,723,456 |
+| 1/4 | 588,168,623 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,799,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 860,151,825 | 1,000,341,505 | 1,000,341,505 |
 
@@ -132,6 +132,13 @@ safe errors to the [two-contact bound](quadratic-contact-rebates.md).
 This holds on all injective grids. Lean checks the terminal comparisons
 and budget subtraction. The geometry remains written and the finite
 case split uses an exact integer and rational replay.
+
+At quarter rate, [retaining high-order contacts](quarter-high-tail.md)
+adds **20,000** safe errors. The discriminant estimate uses every site
+of order at least six. A separate charge pays for restricting the
+local order reduction to orders six and seven. The independent replay
+checks all 64,360 terminal triples. Lean checks the forcing inequalities,
+the graph charge and the budget.
 
 The [enlarged joint-degree-two comparison](quarter-joint-two-extension.md)
 adds another **11,800** safe errors at quarter rate. The full written
