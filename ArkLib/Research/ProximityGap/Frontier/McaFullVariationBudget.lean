@@ -13,7 +13,6 @@ from mca-full-variations.md. -/
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
-set_option maxHeartbeats 4000000
 
 namespace ProximityGap.McaFullVariationBudget
 
@@ -131,6 +130,8 @@ def allowance (r : ℕ) : ℕ :=
   | 8 => 13611284259805214084966841976473287871
   | _ => 0
 
+set_option maxHeartbeats 4000000 in
+-- Check all 9 residual index bounds against both lists of 11 allowed fees.
 theorem pairs :
     (List.range 9).all (fun r => terminal.all fun a => terminal.all fun b =>
       decide (a.1+b.1 ≤ r → a.2+b.2 ≤ allowance r)) = true := by decide

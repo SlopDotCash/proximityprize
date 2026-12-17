@@ -97,8 +97,9 @@ adds 212,631 safe errors. A derivative restores all but one order per
 division even at singular points. The resulting multiplicity reduces
 the cost of a proper intersection. The [replay](../../../scripts/probes/probe_mca_full_variations.py)
 checks 41,820 local comparisons and 1,269 allocations.
-Lean checks the [restoration lemma](../../../ArkLib/Research/ProximityGap/Frontier/McaTaylorRestoration.lean)
-and [numerical implications](../../../ArkLib/Research/ProximityGap/Frontier/McaFullVariationBudget.lean).
+Lean derives [full order and restoration](../../../ArkLib/Research/ProximityGap/Frontier/McaJetContact.lean)
+from marked agreements, degree bounds and chart divisibility. It also checks the
+[numerical implications](../../../ArkLib/Research/ProximityGap/Frontier/McaFullVariationBudget.lean).
 The reduction from MCA to these inputs remains written.
 
 At half rate [using the whole primary interpolation space](mca-moving-primary.md)

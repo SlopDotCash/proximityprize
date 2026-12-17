@@ -6,7 +6,10 @@ written first-failure floor by **212,631** for every injective grid
 of length $2^{30}$, positive width and prime at least the BLS scalar
 prime. The [verifier](../../../scripts/probes/probe_mca_full_variations.py)
 tests 12 auxiliary orders, 41,820 signed comparisons and 1,269
-allocations. Lean proves restoration at arbitrary points and checks
+allocations. Lean now proves [Taylor order at an actual marked
+message](../../../ArkLib/Research/ProximityGap/Frontier/McaJetContact.lean)
+from chart divisibility and the weight cutoff. This includes the
+scalar variation and restoration at singular points. Lean checks
 the budget given the rank and geometric inputs.
 
 **2026-12-17 · The weighted list proof now prices the actual support.**
