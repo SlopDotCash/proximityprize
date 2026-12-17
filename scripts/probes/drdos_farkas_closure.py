@@ -672,6 +672,8 @@ def main():
     ap.add_argument("--emit-lean", type=str, default=None)
     ap.add_argument("--emit-json", type=str, default=None)
     args = ap.parse_args()
+    if not __debug__:
+        raise SystemExit("Run with assertions enabled")
 
     # Validate emit paths before the expensive generation: an empty
     # path used to be silently ignored (no file, exit 0), the same
