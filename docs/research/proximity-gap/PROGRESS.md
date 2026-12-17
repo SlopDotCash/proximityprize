@@ -9,6 +9,17 @@ bound on the canonical predicate without a list-size premise. This
 removes the previous factor $q/(q-1)$ in the conversion and leaves the
 scalar line problem open.
 
+**2026-12-16 · List bounds by field size and full-list comparisons.**
+[Coupled degree exchanges](lower-rate-exchange.md) raise the three
+lower-rate Lean bounds by 467, 304 and 62 errors across the sponsor
+regime. The [half-rate profiles](staircase-half-adaptive.md) exploit
+larger field budgets, reaching **345,352,567** for $31\cdot2^{251}\le p<2^{256}$.
+The half-rate floor at the BLS scalar prime remains **344,871,287**.
+[Applying the MCA projection](../../../ArkLib/Research/ProximityGap/Frontier/McaProjectionProduction.lean)
+also proves equality of maximum list sizes across all positive widths
+on arbitrary length-$2^{30}$ grids through the four radii recorded in the
+[review](full-prize-review.md#specific-domain-bounds).
+
 **2026-12-16 · Higher Lean MCA bounds at all four rates.**
 At length $2^{30}$ and tolerance $2^{-128}$, the first failures on each
 smooth sponsor-regime domain are at least **332,964,311**, **574,559,976**,

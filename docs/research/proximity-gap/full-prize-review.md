@@ -179,12 +179,14 @@ unresolved tests are $a$ through $b-1$.
 | Rate | MCA lower bound | MCA upper bound | List lower bound | List upper bound |
 |---|---:|---:|---:|---:|
 | 1/2 | 332,964,311 | 520,093,680 | 344,871,287 | 524,287,996 |
-| 1/4 | 574,559,976 | 792,723,457 | 591,291,302 | 794,820,609 |
-| 1/8 | 737,647,589 | 926,941,185 | 753,992,956 | 931,135,489 |
-| 1/16 | 846,334,973 | 1,000,341,505 | 860,761,349 | 1,002,438,657 |
+| 1/4 | 574,559,976 | 792,723,457 | 591,291,769 | 794,820,609 |
+| 1/8 | 737,647,589 | 926,941,185 | 753,993,260 | 931,135,489 |
+| 1/16 | 846,334,973 | 1,000,341,505 | 860,761,411 | 1,002,438,657 |
 
-For $p\ge2^{255}$ the [stronger list lower bounds](../../../ArkLib/Research/ProximityGap/Frontier/StaircaseUpper.lean) are
-**344,938,524**, **591,366,766**, **754,062,227** and **860,825,113**.
+For $p\ge2^{255}$ the list lower bounds are **344,938,963**, **591,367,086**,
+**754,062,350** and **860,825,294**. The [half-rate profiles](staircase-half-adaptive.md)
+reach **345,352,567** for $p\ge31\cdot 2^{251}$.
+[Coupled degree exchanges](lower-rate-exchange.md) give the other three rows.
 For $p<2^{255}$ the half-rate list ceiling becomes **524,287,975** and
 the MCA ceiling becomes **520,093,656**. At the BLS scalar prime the
 half-rate ceilings drop further to **520,093,649** for MCA and
@@ -200,6 +202,13 @@ The list proof combines [a decreasing degree cap](staircase-lists.md),
 [triangular contact in order-three interpolation](triangular-three.md)
 with [both orientations and optimized scores](oriented-stronger.md), the [cubic construction](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 and the earlier lower-rate witnesses.
+
+At each of the four rates, [full maximum list sizes](../../../ArkLib/Research/ProximityGap/Frontier/McaProjectionProduction.lean)
+agree at all positive widths through **434,917,611**, **689,933,172**,
+**838,585,842** and **926,483,966** errors respectively. This holds for
+every injective grid of length $2^{30}$ over every prime $p\ge P_{\rm BLS}$.
+These radii concern equality across widths. The value of the common maximum
+can still exceed the list budget.
 
 [Width independence on smooth domains](smooth-width-all-rates.md) also
 holds at every length and all four rates when $q\le 2^{340\cdot2^{120}}$.

@@ -831,6 +831,7 @@ import ArkLib.Research.ProximityGap.Frontier.LogarithmicSectionHeights
 import ArkLib.Research.ProximityGap.Frontier.LowDegreeCenterListRigidity
 import ArkLib.Research.ProximityGap.Frontier.LowDimensionCubicPlateau
 import ArkLib.Research.ProximityGap.Frontier.LowDimensionThreeLinePhase
+import ArkLib.Research.ProximityGap.Frontier.LowerRateExchange
 import ArkLib.Research.ProximityGap.Frontier.MGFGeneralToConvergenceHub
 import ArkLib.Research.ProximityGap.Frontier.MGFToConvergenceHub
 import ArkLib.Research.ProximityGap.Frontier.ManyHeadLocatorMass
@@ -890,6 +891,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaPoleMass
 import ArkLib.Research.ProximityGap.Frontier.McaPolePatterns
 import ArkLib.Research.ProximityGap.Frontier.McaPoleProduction
 import ArkLib.Research.ProximityGap.Frontier.McaPooledDegrees
+import ArkLib.Research.ProximityGap.Frontier.McaProjectionProduction
 import ArkLib.Research.ProximityGap.Frontier.McaQuarticFibers
 import ArkLib.Research.ProximityGap.Frontier.McaQuotient
 import ArkLib.Research.ProximityGap.Frontier.McaQuotientBudget
@@ -1779,6 +1781,8 @@ import ArkLib.Research.ProximityGap.Frontier.SquarefreeRetentionFloor
 import ArkLib.Research.ProximityGap.Frontier.StackMaximizerDomination
 import ArkLib.Research.ProximityGap.Frontier.StaircaseBls
 import ArkLib.Research.ProximityGap.Frontier.StaircaseCharge
+import ArkLib.Research.ProximityGap.Frontier.StaircaseChargeThreshold
+import ArkLib.Research.ProximityGap.Frontier.StaircaseHalfAdaptive
 import ArkLib.Research.ProximityGap.Frontier.StaircaseList
 import ArkLib.Research.ProximityGap.Frontier.StaircaseListBracket
 import ArkLib.Research.ProximityGap.Frontier.StaircaseSource
