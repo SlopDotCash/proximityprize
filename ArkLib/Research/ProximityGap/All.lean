@@ -2329,7 +2329,9 @@ import ArkLib.Research.ProximityGap.Frontier.TangentPenalty
 import ArkLib.Research.ProximityGap.Frontier.TangentPolarWindows
 import ArkLib.Research.ProximityGap.Frontier.TangentVeronesePacking
 import ArkLib.Research.ProximityGap.Frontier.TaperedBlsHalf
+import ArkLib.Research.ProximityGap.Frontier.TaperedBlsQuarter
 import ArkLib.Research.ProximityGap.Frontier.TaperedLayersHalf
+import ArkLib.Research.ProximityGap.Frontier.TaperedLayersQuarter
 import ArkLib.Research.ProximityGap.Frontier.TaperedPrefixHalf
 import ArkLib.Research.ProximityGap.Frontier.TaperedPrefixHalfRank0
 import ArkLib.Research.ProximityGap.Frontier.TaperedPrefixHalfRank1
@@ -2338,6 +2340,17 @@ import ArkLib.Research.ProximityGap.Frontier.TaperedPrefixHalfRank3
 import ArkLib.Research.ProximityGap.Frontier.TaperedPrefixHalfRank4
 import ArkLib.Research.ProximityGap.Frontier.TaperedPrefixHalfRank5
 import ArkLib.Research.ProximityGap.Frontier.TaperedPrefixHalfRank6
+import ArkLib.Research.ProximityGap.Frontier.TaperedPrefixQuarter
+import ArkLib.Research.ProximityGap.Frontier.TaperedPrefixQuarterRank0
+import ArkLib.Research.ProximityGap.Frontier.TaperedPrefixQuarterRank1
+import ArkLib.Research.ProximityGap.Frontier.TaperedPrefixQuarterRank2
+import ArkLib.Research.ProximityGap.Frontier.TaperedPrefixQuarterRank3
+import ArkLib.Research.ProximityGap.Frontier.TaperedPrefixQuarterRank4
+import ArkLib.Research.ProximityGap.Frontier.TaperedPrefixQuarterRank5
+import ArkLib.Research.ProximityGap.Frontier.TaperedPrefixQuarterRank6
+import ArkLib.Research.ProximityGap.Frontier.TaperedPrefixQuarterRank7
+import ArkLib.Research.ProximityGap.Frontier.TaperedPrefixQuarterRank8
+import ArkLib.Research.ProximityGap.Frontier.TaperedPrefixQuarterRank9
 import ArkLib.Research.ProximityGap.Frontier.TaylorBandSum
 import ArkLib.Research.ProximityGap.Frontier.TaylorBaseWeight
 import ArkLib.Research.ProximityGap.Frontier.TaylorBlockNormalization
