@@ -542,6 +542,8 @@ import ArkLib.Research.ProximityGap.Frontier.DyadicLogWitness237
 import ArkLib.Research.ProximityGap.Frontier.DyadicMeanPairThreshold
 import ArkLib.Research.ProximityGap.Frontier.DyadicMeanPairTransfer
 import ArkLib.Research.ProximityGap.Frontier.DyadicMomentSupport
+import ArkLib.Research.ProximityGap.Frontier.DyadicNormCarryFibres
+import ArkLib.Research.ProximityGap.Frontier.DyadicNormEnvelopeBarrier
 import ArkLib.Research.ProximityGap.Frontier.DyadicOddPencilCount
 import ArkLib.Research.ProximityGap.Frontier.DyadicOddPencilExclusion
 import ArkLib.Research.ProximityGap.Frontier.DyadicOrbitIndependence

@@ -17,6 +17,14 @@ with first MCA failure at 29 errors and first list failure at 31, at every
 positive width. The geometry is written. Exact arithmetic covers 218,604
 local profiles, 3,113 single-site overlap cases and 2,237 disjoint tuples.
 
+**2026-12-17 · A sharp two-message bound for a fixed folded state.**
+[Pairing opposite points](dyadic-norm-envelope-barrier.md) leaves at most
+two messages per state at quarter rate and below. At half rate, keeping
+[additional coefficients at the double hits](dyadic-norm-carry-fibres.md)
+also gives a sharp cap of **two** at the tested predecessors. The bound
+uses orders 0–20 for BLS and 0–5 on the named primes. A total list bound
+needs control of the number of populated states.
+
 **2026-12-17 · Half-rate MCA safety reaches 345,851,824 errors.**
 [Polar intersections](mca-polar-orders.md) bound the mean order of
 each fixed factor. A [quartic mean and two marked sums](mca-two-mark-bounds.md)
