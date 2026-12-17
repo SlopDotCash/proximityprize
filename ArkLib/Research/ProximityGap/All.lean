@@ -4365,6 +4365,8 @@ import ArkLib.Research.ProximityGap.Frontier._S16L12PrizePrimePhiSidon
 import ArkLib.Research.ProximityGap.Frontier._S16L13CurveBookkeepingNoGo
 import ArkLib.Research.ProximityGap.Frontier._S16L13PullbackSyzygyGap
 import ArkLib.Research.ProximityGap.Frontier._S16L14KTCosetGraphAbelian
+import ArkLib.Research.ProximityGap.Frontier._S16L17OddNewtonAccidentFree
+import ArkLib.Research.ProximityGap.Frontier._S16L17PsumFiberTorsionCoset
 import ArkLib.Research.ProximityGap.Frontier._S16L18PolygonInvolution
 import ArkLib.Research.ProximityGap.Frontier._S2NonSymTower
 import ArkLib.Research.ProximityGap.Frontier._S2PuncturedJohnsonDischarge
