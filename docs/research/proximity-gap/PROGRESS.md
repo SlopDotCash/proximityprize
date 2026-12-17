@@ -17,6 +17,15 @@ A first horizontal derivative excludes it. Lean checks all 67 and 97
 shapes and reduces the aggregate problem to this exception from the
 stated price bounds. The geometric estimates are written.
 
+**2026-12-17 · A common receiver rules out large abstract support families.**
+At all four rates [more than $2^{128}$ candidate supports](sunflower-determinant-barrier.md)
+pass shifted determinant tests through order $k-2048$. Yet
+[2,048 selected supports](core-restriction-contraction.md) force every
+compatible receiver to be a single codeword. The calculation uses
+uniform support sampling. [Actual message families](family-multiplier-floor.md)
+at lower agreement counts can preserve as many as **4,194,304** extra
+dimensions. The unrestricted list thresholds remain open.
+
 **2026-12-17 · What a common receiver forces on blocks of agreements.**
 [Three-message constraints](geometric-block-compatibility.md) and
 [geometric rank counts](geometric-block-list-cap.md) give a sharp cap

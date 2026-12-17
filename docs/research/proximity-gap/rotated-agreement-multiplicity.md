@@ -1,5 +1,9 @@
 # A four-message bound from multiple agreement intersections
 
+[The simultaneous determinant obstruction](sunflower-determinant-barrier.md)
+covers orders up to $k-2048$. [Testing a common receiver](core-restriction-contraction.md)
+then excludes a realization of the selected supports.
+
 At length `n=2^30` and dimension `k=2^29`, there are four explicit marked
 supports of **715,827,876 sites each** with the following properties on every
 smooth coset, over either named prime and throughout the BLS-to-256-bit regime:
