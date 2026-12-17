@@ -282,8 +282,11 @@ def productionWick : ℕ := Nat.doubleFactorial (2 * 110 - 1) * (2 ^ 30) ^ 110
 Wick budget (exact: `2^-3.9 + 2^-25.5`). -/
 theorem production_shallow_and_four_le_tenth_wick :
     10 * (productionShallowCaps + productionDepthFourCap) ≤ productionWick := by
-  norm_num [productionShallowCaps, productionDepthFourCap, productionWick,
-    correctedPadEnvelope, Nat.doubleFactorial, Nat.choose]
+  -- `unfold` first: on Lean v4.36 handing these closed-term definitions to `norm_num` as simp
+  -- lemmas (or to `rw`) dies with "maximum recursion depth has been reached" even at
+  -- `maxRecDepth 1000000`, while normalising the unfolded numeral expression is immediate.
+  unfold productionShallowCaps productionDepthFourCap productionWick
+  norm_num [correctedPadEnvelope, Nat.doubleFactorial, Nat.choose]
 
 theorem production_depthFourCap_le_wick : productionDepthFourCap ≤ productionWick :=
   (Nat.le_add_left _ _).trans
