@@ -424,11 +424,16 @@ def verify(
     direct_limit,
     *,
     offcore=False,
+    weighted=False,
     prime=None,
 ):
+    require(not weighted or offcore, "weighted profile requires off-core checks")
     # A signed row can use the alternate argument only after *all* checks.
     require(
-        (321908206 if offcore else 321942000) <= A <= 321974000, "joint agreement range"
+        (321904953 if weighted else 321908206 if offcore else 321942000)
+        <= A
+        <= 321974000,
+        "joint agreement range",
     )
     active = OFFCORE_ROWS if offcore else JOINT_ROWS
     face_local_checks()
@@ -439,7 +444,7 @@ def verify(
     if offcore:
         offcore_controls(A, prime, rows, mixed, combined_mixed)
         q2_full_contact_checks(A, prime, rows, population, plainrank)
-    joint_budget_checks(A, active, offcore)
+    joint_budget_checks(A, active, offcore, weighted)
     total = 0
     certified = {}
     for name, dd, low, hs, g0, alpha, off, defprice, beta, bd, bcap, ccap in active:
@@ -496,6 +501,10 @@ def verify(
             ("coefficient fee", name, cost, old),
         )
         certified[name, dd] = (hs, old)
+        use_weights = weighted and name in ("E2d", "E3")
+        if use_weights:
+            require(ccap == 9 * D and g0 == 5 and alpha == 0, "weighted ordinary caps")
+            weighted_ordinary(A, prime, old)
         N, J = population(W, L, V, H, U)
         for h in hs:
             N1, J1 = population(
@@ -507,6 +516,10 @@ def verify(
                 dim > 0 and N1 - i * dim >= beta * den,
                 ("joint weighted slope", name, h),
             )
+            if use_weights:
+                require(
+                    N1 - i * dim >= WEIGHTED_SLOPE * den, ("weighted slope", name, h)
+                )
             if b == 4:
                 require(
                     N1 - F(4, 3) * i * dim < 0 and low == D + 3 * 321974000,
@@ -529,6 +542,10 @@ def verify(
                     - n * loss
                 )
                 require(val >= alpha * den, ("joint baseline floor", name, h, g))
+                if use_weights and g < len(WEIGHTED_FLOORS):
+                    require(
+                        val >= WEIGHTED_FLOORS[g] * den, ("weighted floor", name, h, g)
+                    )
                 if g not in (g0, g0 + 1):
                     require(
                         val >= (alpha + off) * den,
@@ -554,7 +571,68 @@ def verify(
     return certified
 
 
-def joint_budget_checks(A, active, offcore):
+# Margins in agreement units for contacts zero through four. The signed
+# determinant supplies both the contact cost and the excess slope.
+WEIGHTED_FLOORS = (13780000, 9117000, 5424000, 2686000, 886694)
+WEIGHTED_SLOPE = F(123977, 100000000)
+
+
+def weighted_ordinary(A, prime, fee):
+    """Count the family off C with one multiplicity interpolant on all sites."""
+    r = 10**6
+    b = 4 * r
+    height = 10**13
+    L = (b + 1) * (height + 1) - b * (b + 1) // 2
+    K = (height + 1) * b * (b + 1) // 2 - b * (b + 1) * (2 * b + 1) // 6
+    plain = (height + 1) * comb(r + 1, 2)
+    extra = (height + 1) * comb(4 * r + 1, 2) - plain
+    v = F(3 * L * r - extra, n * WEIGHTED_SLOPE - WEIGHTED_FLOORS[-1])
+    u = n * WEIGHTED_SLOPE * v
+    require(0 < b <= height and min(u, v) > 0, "weighted source and multipliers")
+    # An unmarked site costs the same as a marked one. Only a marked
+    # site earns extra roots. Contacts >= 5 have zero cost and deficit here.
+    for g, margin in enumerate((*WEIGHTED_FLOORS, 0)):
+        for marked in (0, 1):
+            deficit = max(0, 4 - max(0, g - 1))
+            charge = (3 * L * r * marked - extra) if g < 5 else 0
+            require(
+                charge + v * margin >= u * marked * deficit,
+                ("weighted local", g, marked),
+            )
+
+    def surplus(a):
+        return (
+            L * r * a
+            - D * K
+            - n * plain
+            + u * (4 * a - 9 * D)
+            - v * n * (321974000 - a)
+        )
+
+    require(surplus(A) > 0, ("weighted dimension", A))
+    require(surplus(321904952) <= 0 < surplus(321904953), "fixed weight boundary")
+    # On C use algebraic section descent directly. Off C, the same
+    # theorem is applied to the common interpolant of scalar height J.
+    X = 4 * r * A - 1
+    C = (4 * D + 2) * b - 2 * D
+    on = 558 * ((4 * D + 2) * 9 - 2 * D) + 9 * (n - A + 1)
+    off = height * C + b * (n - A + 1)
+    require(
+        C * (A - D) >= n and X + b * D < prime and max(D, b) < prime, "weighted descent"
+    )
+    require(on + off <= fee, ("weighted family fee", on, off, fee))
+    print(
+        "weighted dimension surplus",
+        surplus(A),
+        "on/off/total",
+        on,
+        off,
+        on + off,
+        flush=True,
+    )
+
+
+def joint_budget_checks(A, active, offcore, weighted):
     checks = 0
     for name, dd, low, hs, g0, alpha, off, defprice, beta, bd, bcap, ccap in active:
         if offcore and name == "Q2":
@@ -604,7 +682,7 @@ def joint_budget_checks(A, active, offcore):
             n - worst[0],
             flush=True,
         )
-        if ccap is not None:
+        if ccap is not None and not (weighted and name in ("E2d", "E3")):
             penalty = tau * max(F(n, defprice), 1 / beta)
             slack = (g0 - 1) * A - ccap - penalty
             require(slack > 0, ("joint ordinary coefficient root count", name, slack))
@@ -642,7 +720,7 @@ def offcore_saving(A, es, ds, diag, pairs, cross, lam):
 
 
 def offcore_controls(A, P, rows, mixed, combined_mixed):
-    require(A > 2 * D and 321908206 <= A <= 321974000, "offcore range")
+    require(A > 2 * D and 321904953 <= A <= 321974000, "offcore range")
     for d in range(1, 9):
         for t in range(-2, 3 * d + 2):
             for height in (1, 3, 7, 1023):
@@ -665,7 +743,11 @@ def offcore_controls(A, P, rows, mixed, combined_mixed):
     off = 1023 * (2 * D + 2) + (n - A + 1)
     require(c * (A - D) >= n and (2 * D + 2) * (A - D) >= n, "generic-family prices")
     require(on + off < 3000000000000, "full on/off population price")
-    require(18 * D + 66000000 < P and P > D and P > 9, "characteristic guard")
+    excess_cap = 1000 * (321974000 - A)
+    require(
+        0 <= excess_cap <= 70000000 and 18 * D + excess_cap < P and P > D and P > 9,
+        "characteristic guard",
+    )
     for name, row, z, U in rows:
         if name not in ("E2d", "E3", "E6", "Q2"):
             continue

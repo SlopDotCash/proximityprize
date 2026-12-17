@@ -14,6 +14,16 @@ has a Lean proof of the coefficient restrictions and stopping
 argument. Interpolation, geometry and the reduction from the full
 MCA problem to these inputs remain written.
 
+**2026-12-17 · Weighted contacts add 3,253 safe eighth-rate MCA errors.**
+[One common interpolant](weighted-contact-eighth.md) counts the entire
+family off the ordinary coefficient, even when distinct witnesses hit
+different sites. At length $2^{30}$ with 128-bit tolerance the first failure
+is at least **751,836,872** on every injective grid, for all positive widths
+and all primes at least the BLS scalar prime. The full calculation checks
+18,040 signed or coefficient comparisons. Lean proves the dimension
+inequality from the two budgets, including the sharp cutoff for this
+choice of weights. The operational theorem remains a written proof.
+
 **2026-12-17 · Lean verifies the tapered list profile at rate 1/4.**
 [Decreasing the derivative ceiling on late layers](graded-list-layers.md)
 adds **3,875** safe errors over the constant-cap argument. Lean checks
