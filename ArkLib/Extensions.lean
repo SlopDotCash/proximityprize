@@ -581,6 +581,7 @@ import ArkLib.Extensions.ProofSystem.Whir.Spec.Interaction.Protocol
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Interaction.Rounds
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Interaction.Shift
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Interaction.Soundness
+import ArkLib.Extensions.ProofSystem.Whir.Spec.Interaction.Sumcheck
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Legacy.ChallengeBounds
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Legacy.HonestStates
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Legacy.RoundSoundness

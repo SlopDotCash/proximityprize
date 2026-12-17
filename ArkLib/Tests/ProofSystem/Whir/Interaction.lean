@@ -42,6 +42,18 @@ example (domain : Domain.SmoothCosetFftDomain 0 F) :
       (roundRelation domain 0) Set.univ :=
   finalRound_perfectlyComplete domain 0 0 le_rfl
 
+/-- The sumcheck challenge requires no positive lower bound on either degree. -/
+example [Fintype F] [SampleableType F] : SumcheckChallengeBound F 0 0 :=
+  sumcheck_challenge_spec
+
+/--
+info: 'Whir.Spec.sumcheck_challenge_spec' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms Whir.Spec.sumcheck_challenge_spec
+
+#print axioms Whir.Spec.sumcheckRound_rbrSoundness
 #print axioms Whir.Spec.eval_foldAtPoint
 #print axioms Whir.Spec.eval_foldAtPointRec
 #print axioms Whir.Spec.eval_readFold
@@ -61,6 +73,11 @@ example (domain : Domain.SmoothCosetFftDomain 0 F) :
 #print axioms Whir.Spec.shift_prob
 #print axioms Whir.Spec.shift_challenge_spec
 #print axioms Whir.Spec.foldRound_rbrSoundness
+/--
+info: 'Whir.Spec.whir_rbrSoundness' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
 #print axioms Whir.Spec.whir_rbrSoundness
 #print axioms Whir.Spec.whir_perfectlyComplete
 #print axioms Whir.Spec.whir_completeness

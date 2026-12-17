@@ -206,12 +206,17 @@ extension ports use the canonical dependencies and add no admissions.
   in $m$ variables. Both verifier interfaces use this estimate. The
   [final-query bound](../../ArkLib/Extensions/ProofSystem/Whir/Spec/Interaction/Constraints.lean)
   handles arbitrary codes.
-- The [protocol composition](../../ArkLib/Extensions/ProofSystem/Whir/Spec/Interaction/Soundness.lean)
-  takes the Sum-check and shift challenge bounds as inputs alongside
-  the per-round rate, decoding and MCA hypotheses. The
-  [legacy results](../../ArkLib/Extensions/ProofSystem/Whir/Spec/Legacy/ChallengeBounds.lean)
-  transport the shift bound between the two languages and discharge the
-  final query. This does not establish unconditional soundness of WHIR.
+- The [interaction proof](../../ArkLib/Extensions/ProofSystem/Whir/Spec/Interaction/Soundness.lean)
+  establishes round-by-round soundness given the domain, rate, list-decoding
+  and MCA hypotheses in `whir_rbrSoundness`. All four challenge estimates
+  are proved. For [Sum-check](../../ArkLib/Extensions/ProofSystem/Whir/Spec/Interaction/Sumcheck.lean),
+  folding reflects the list outside the MCA event. Each nearby candidate
+  contributes at most `degZ + degX` roots of a nonzero difference polynomial.
+  The [shift proof](../../ArkLib/Extensions/ProofSystem/Whir/Spec/Interaction/Shift.lean)
+  uses uniqueness outside the collision event and a polynomial root bound.
+  The [legacy results](../../ArkLib/Extensions/ProofSystem/Whir/Spec/Legacy/ChallengeBounds.lean)
+  transport the shift estimate and discharge the final query. The interaction
+  theorem covers the Choreo script, with the legacy protocol treated separately.
 
 Replay the [interaction](../../ArkLib/Tests/ProofSystem/Whir/Interaction.lean),
 [collision](../../ArkLib/Tests/ProofSystem/Whir/SpecCollision.lean),

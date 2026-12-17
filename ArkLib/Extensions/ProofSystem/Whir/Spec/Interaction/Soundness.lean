@@ -14,13 +14,15 @@ public import ArkLib.Interactive.Security.Implications.BadEvents
 public import ArkLib.Extensions.ProofSystem.Whir.Spec.Interaction.Constraints
 public import ArkLib.Extensions.ProofSystem.Whir.Spec.Interaction.Protocol
 public import ArkLib.Extensions.ProofSystem.Whir.Spec.Interaction.Shift
+public import ArkLib.Extensions.ProofSystem.Whir.Spec.Interaction.Sumcheck
 public import ArkLib.Extensions.ProofSystem.Whir.Spec.Shared.Soundness
 
 /-! # WHIR round-by-round soundness from challenge bounds
 
 The out-of-domain collision and final query estimates follow from finite counts. The
 shift estimate uses uniqueness outside the collision event and the power-batch root
-bound. The sumcheck estimate remains an explicit hypothesis.
+bound. The sumcheck estimate follows from list reflection and a root count for each
+nearby candidate. The protocol requires list, MCA and rate bounds for its codes.
 -/
 
 @[expose]
@@ -38,58 +40,9 @@ variable {F : Type} [Field F] [DecidableEq F]
   {log_order : ℕ}
   {num_vars degZ degX : ℕ}
 
-section Definitions
-
-/-- `Δ(Fold(f, α), CRS[F, L^(2^k), m - k, ŵ(Z, α, ·), σ]) ≤ δ`. -/
-def roundLanguage
-    (domain : Domain.SmoothCosetFftDomain log_order F)
-    (δ : ℝ≥0)
-    (k : ℕ) :
-    Set (SumcheckStatement F num_vars degZ degX k × (wordSlot F log_order).bundle.Data) :=
-  { x |
-    δᵣ(
-      ProximityGap.iteratedFoldWord domain x.2 k x.1.2,
-      ReedSolomon.constrainedCode
-        (domain.subdomain k)
-        (num_vars - k)
-        (Utils.foldWeight x.1.1.weightPolynomial.val x.1.2)
-        x.1.1.target
-    ) ≤ δ }
-
-end Definitions
-
 section Challenges
 
 variable [Fintype F] [SampleableType F]
-
-variable (F degZ degX) in
-/-- Sumcheck challenge (Theorem 5.2 items 1 and 4, Claim 5.3 of [ACFY24b]). -/
-def SumcheckChallengeBound : Prop :=
-  ∀ {log_order num_vars : ℕ}
-    (domain : Domain.SmoothCosetFftDomain log_order F)
-    (j : ℕ)
-    (δ ℓ err : ℝ≥0)
-    (_h_domain : num_vars ≤ log_order)
-    (_h_j : j < num_vars)
-    (_h_list : Code.IsListDecodable
-      (ReedSolomon.code (domain.subdomain j : Fin (2 ^ (log_order - j)) ↪ F) (2 ^ (num_vars - j)) :
-        Set (Fin (2 ^ (log_order - j)) → F)) δ ℓ)
-    (_h_mca : CoreDefinitions.mcaError (CoreDefinitions.univariatePowersGenerator F 1)
-      (ReedSolomon.code (domain.subdomain (j + 1) : Fin (2 ^ (log_order - (j + 1))) ↪ F)
-        (2 ^ (num_vars - (j + 1)))) δ ≤ err)
-    (_h_rate : δ < 1 - (LinearCode.rate
-      (ReedSolomon.code (domain.subdomain (j + 1) : Fin (2 ^ (log_order - (j + 1))) ↪ F)
-        (2 ^ (num_vars - (j + 1)))) : ℝ≥0))
-    (statement : Statement F num_vars degZ degX)
-    (α : Fin j → F)
-    (f : Fin (2 ^ log_order) → F)
-    (h : Polynomial.degreeLE F (degZ + degX : ℕ))
-    (_h_state : ((statement, α), f) ∉ roundLanguage domain δ j),
-    Pr{let a ← $ᵗ F}[
-      h.val.eval 0 + h.val.eval 1 = statement.target ∧
-      (({ statement with target := h.val.eval a }, Fin.snoc α a), f) ∈
-        roundLanguage domain δ (j + 1)] ≤
-      (sumcheckError F degZ degX ℓ err : ℝ≥0)
 
 variable (F) in
 /-- Out-of-domain sample (Theorem 5.2 item 2, Lemma 4.25 of [ACFY24b]). -/
@@ -352,7 +305,6 @@ noncomputable def foldError (log_order k t m : ℕ) (δ ℓ : ℝ≥0) :
 
 /-- Round-by-round soundness of sumcheck round `j` (Theorem 5.2 items 1 and 4 of [ACFY24b]). -/
 theorem sumcheckRound_rbrSoundness
-    (hSumcheck : SumcheckChallengeBound F degZ degX)
     (domain : Domain.SmoothCosetFftDomain log_order F)
     {k : Fin (num_vars + 1)}
     (j : Fin k)
@@ -380,8 +332,8 @@ theorem sumcheckRound_rbrSoundness
       fun _ ↦ .done)
     (fun x h_x ↦ by
       intro h
-      exact ⟨hSumcheck domain j δ ℓ err h_domain (by omega) h_list h_mca
-        h_rate x.1.1 x.1.2 x.2 h h_x, fun _ _ ↦ trivial⟩)
+      exact ⟨sumcheck_challenge_spec (d := degZ) (e := degX) domain j δ ℓ err h_domain
+        (by omega) h_list h_mca h_rate x.1.1 x.1.2 x.2 h h_x, fun _ _ ↦ trivial⟩)
     fun x _ tr h_checks h_out ↦ ?_
   obtain ⟨⟨statement, α⟩, f⟩ := x
   obtain ⟨h, a, ⟨⟩⟩ := tr
@@ -491,7 +443,6 @@ noncomputable def whirError (params : FoldingParams num_vars) (δ ℓ err : ℕ 
 
 /-- Round-by-round soundness of a WHIR iteration. -/
 theorem iteration_rbrSoundness
-    (hSumcheck : SumcheckChallengeBound F degZ degX)
     [NeZero degZ] [NeZero degX]
     (domain : Domain.SmoothCosetFftDomain log_order F)
     (k : Fin (num_vars + 1))
@@ -521,13 +472,12 @@ theorem iteration_rbrSoundness
     k (fun j x ↦ sumcheckRound j x) (fun x ↦ foldRound domain k t x)
     (roundLanguage domain δ) (fun _ _ ↦ (sumcheckError F degZ degX ℓ err : ℝ≥0))
     (εTail := foldError log_order k t (num_vars - k) δ ℓ')
-    (fun j ↦ sumcheckRound_rbrSoundness hSumcheck domain j δ ℓ err h_domain (h_list j) (h_mca j)
+    (fun j ↦ sumcheckRound_rbrSoundness domain j δ ℓ err h_domain (h_list j) (h_mca j)
       (h_rate j))
     (foldRound_rbrSoundness domain k t δ δ' ℓ' h_domain h_list')
 
 /-- Round-by-round soundness of the last WHIR iteration. -/
 theorem lastIteration_rbrSoundness
-    (hSumcheck : SumcheckChallengeBound F degZ degX)
     (domain : Domain.SmoothCosetFftDomain log_order F)
     (k : Fin (num_vars + 1))
     (t : ℕ)
@@ -553,13 +503,12 @@ theorem lastIteration_rbrSoundness
     k (fun j x ↦ sumcheckRound j x) (fun x ↦ finalRound domain k t x)
     (roundLanguage domain δ) (fun _ _ ↦ (sumcheckError F degZ degX ℓ err : ℝ≥0))
     (εTail := fun _ ↦ (finalError t δ : ℝ≥0))
-    (fun j ↦ sumcheckRound_rbrSoundness hSumcheck domain j δ ℓ err h_domain (h_list j) (h_mca j)
+    (fun j ↦ sumcheckRound_rbrSoundness domain j δ ℓ err h_domain (h_list j) (h_mca j)
       (h_rate j))
     (finalRound_rbrSoundness domain k t δ h_domain)
 
 /-- Round-by-round soundness of WHIR (Theorem 5.2 of [ACFY24b]). -/
 theorem whir_rbrSoundness
-    (hSumcheck : SumcheckChallengeBound F degZ degX)
     [NeZero degZ] [NeZero degX]
     (domain : Domain.SmoothCosetFftDomain log_order F)
     (params : FoldingParams num_vars)
@@ -627,14 +576,14 @@ theorem whir_rbrSoundness
         (numVarsRec num_vars params.num_sumcheck_rounds (i + 1))
         (δ i) (ℓ i) (err i) (ℓ (i + 1)))
     (fun i ↦
-      iteration_rbrSoundness hSumcheck
+      iteration_rbrSoundness
         (subdomainRec domain params.num_sumcheck_rounds i)
         ⟨params.num_sumcheck_rounds i, params.num_sumcheck_rounds_lt (round := i.castSucc)⟩
         (params.num_queries i) (δ i) (δ (i + 1)) (ℓ i) (ℓ (i + 1)) (err i) (h_round i)
         (fun j ↦ h_list i i.isLt.le j j.isLt) (fun j ↦ h_mca i i.isLt.le j j.isLt)
         (fun j ↦ h_rate i i.isLt.le j j.isLt)
         (h_list' i i.isLt))
-    (lastIteration_rbrSoundness hSumcheck
+    (lastIteration_rbrSoundness
       (subdomainRec domain params.num_sumcheck_rounds params.num_whir_rounds)
       ⟨params.num_sumcheck_rounds params.num_whir_rounds,
         params.num_sumcheck_rounds_lt (round := Fin.last _)⟩
