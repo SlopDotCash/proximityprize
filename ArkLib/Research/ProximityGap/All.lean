@@ -4742,10 +4742,15 @@ import ArkLib.Research.ProximityGap.Frontier._S16L30RegionChain
 import ArkLib.Research.ProximityGap.Frontier._S16L30RegionCount
 import ArkLib.Research.ProximityGap.Frontier._S16L30RegionCubic
 import ArkLib.Research.ProximityGap.Frontier._S16L30RegionCut
+import ArkLib.Research.ProximityGap.Frontier._S16L30RegionExactProduction
 import ArkLib.Research.ProximityGap.Frontier._S16L30RegionExponents
+import ArkLib.Research.ProximityGap.Frontier._S16L30RegionOnCut
 import ArkLib.Research.ProximityGap.Frontier._S16L30RegionProduction
 import ArkLib.Research.ProximityGap.Frontier._S16L30RegionShaped
+import ArkLib.Research.ProximityGap.Frontier._S16L30RegionShapedExact
+import ArkLib.Research.ProximityGap.Frontier._S16L30RegionShapedIndex
 import ArkLib.Research.ProximityGap.Frontier._S16L30RegionStage
+import ArkLib.Research.ProximityGap.Frontier._S16L30RegionTwoCut
 import ArkLib.Research.ProximityGap.Frontier._S2NonSymTower
 import ArkLib.Research.ProximityGap.Frontier._S2PuncturedJohnsonDischarge
 import ArkLib.Research.ProximityGap.Frontier._SAC01SignedPunctureSupportNoGo
