@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-17 · A stopping rule for diagonal lifts and outer splits at sum 134.**
+[Successive projections](projected-lifts.md) give the exact dimension formula
+for the dyadic dimension-two product family at every depth. At the smooth
+BLS half-rate predecessor, combining the existing intrinsic-degree estimates
+with the whole graded count forces **61–73 message dimensions** for an
+over-budget list at combined dimension 134. Both results are written.
+Lean verifies the finite rank and filtration steps. The exact probe includes
+the thirteen septics and a counterexample to imposing shortened tails.
+The interior splits and unrestricted first failure remain open.
+
 **2026-12-17 · A squarefree annihilator counts nonjoint MCA labels.**
 [The written proof](locator-annihilator.md) identifies the check annihilator,
 including extra hits and persistent joint components. It gives an exact
