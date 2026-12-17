@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · The exact number of consecutive rotations for separation.**
+At the tested half-rate agreement counts,
+[14 rotations on either named prime and 44 on BLS](common-rotation-masks.md)
+distinguish any two qualifying scalar messages using the zero sets of
+the rotated products. One fewer allows two distinct messages with the
+same full products. [A single rotation](twisted-norm-fibre-descent.md)
+can leave three at half rate. The number of possible states remains open.
+
 **2026-12-17 · Two degree-eight intervals add 7,007 safe errors.**
 [Splitting the index-five test at weighted degree nine times the
 message degree](quarter-sylvester.md#6-remaining-cases-and-total-cost)

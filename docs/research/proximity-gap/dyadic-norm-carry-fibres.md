@@ -1,5 +1,9 @@
 # A sharp two-message bound with doublet carry jets
 
+[One twisted norm](twisted-norm-fibre-descent.md) suffices for a
+two-message bound at the two lowest rates. [Several rotations](common-rotation-masks.md)
+distinguish individual messages at the tested half-rate agreements.
+
 Retaining the odd residual, reduced norm, and carry jets **of orders 0
 through 20 at the doublets** bounds each common state by **two messages**
 at the BLS half-rate ceiling predecessor, for every receiver. At either

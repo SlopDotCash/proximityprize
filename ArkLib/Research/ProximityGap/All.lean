@@ -340,6 +340,7 @@ import ArkLib.Research.ProximityGap.Frontier.CommonAgreementDescent
 import ArkLib.Research.ProximityGap.Frontier.CommonParameterBudget
 import ArkLib.Research.ProximityGap.Frontier.CommonParameterPencil
 import ArkLib.Research.ProximityGap.Frontier.CommonProductWitness
+import ArkLib.Research.ProximityGap.Frontier.CommonRotationMasks
 import ArkLib.Research.ProximityGap.Frontier.CommonSectionChart
 import ArkLib.Research.ProximityGap.Frontier.CommonWordInverse
 import ArkLib.Research.ProximityGap.Frontier.ComplementHodgeWindows
@@ -2526,6 +2527,7 @@ import ArkLib.Research.ProximityGap.Frontier.TruncatedColumnMca
 import ArkLib.Research.ProximityGap.Frontier.TruncatedJetMultipliers
 import ArkLib.Research.ProximityGap.Frontier.TwelveSeptics
 import ArkLib.Research.ProximityGap.Frontier.TwistedLineCollisionParseval
+import ArkLib.Research.ProximityGap.Frontier.TwistedNormFibreDescent
 import ArkLib.Research.ProximityGap.Frontier.TwoAnchorListWitness
 import ArkLib.Research.ProximityGap.Frontier.TwoCubicExtraCoset
 import ArkLib.Research.ProximityGap.Frontier.TwoCubicExtraFibers
