@@ -1,4 +1,4 @@
-STATUS: IN PROGRESS
+STATUS: EXHAUSTED
 
 # Lane 12 (power-maps-spectra): report
 
@@ -38,8 +38,10 @@ not give `delta*`, an MCA threshold or a list threshold.
    The order-32 and order-64 sets are new; in-tree order 32 had only a census up to 200000
    (reproduced exactly: 532 of 1073 primes in (4512, 200000] injective). Output:
    `scripts/probes/_out_s16_l12_spectrum_exceptional_primes.txt`.
-5. Order-16 Lean boundary theorem (two-sided, 34 primes): see "Lean order sixteen" below for its
-   state.
+5. [L] `_S16L12Order16SpectrumExactBoundary.lean`: the order-sixteen weight-{1,3} spectrum map is
+   injective at a prime `p = 1 (mod 16)` if and only if `p` is not one of 34 explicit primes
+   (largest 4049). Unconditional and two-sided; the order-eight analogue (`_G330`, one prime) was
+   the previous in-tree rung, and order sixteen was known only by probe.
 
 ## Per-paper table
 
@@ -116,12 +118,38 @@ distinct norm completely, and keeps the primes `= 1 (mod n)`.
   `n <= 128` in the 2-power tower. Beyond that, norm size says nothing: this is the transfer
   wall in its simplest form.
 
-### Lean order sixteen
+### Lean order sixteen [L], `ArkLib/Research/ProximityGap/Frontier/_S16L12Order16SpectrumExactBoundary.lean`
 
-`scripts/probes/s16_l12_order16_lean_certificate.py` (commit `5287354243`) generates the
-certificate data (464 codes, `L16` = lcm of the difference norms, its 41 prime divisors, the 34
-exceptional primes with explicit colliding pairs) and passes. The Lean file
-`_S16L12Order16SpectrumExactBoundary.lean` built on it is **not landed**: see open lead 1.
+Commit `82faa5b1e0`. No `sorry`, no `native_decide`; the listed theorems depend on
+`[propext, Classical.choice, Quot.sound]` only (`cubicEval_descend`: `[propext, Quot.sound]`;
+the kernel blocks `diff_norm_dvd_k`: `[propext]`).
+
+- `spectrumVal_injOn_of_not_mem` (unconditional): for every prime `p = 1 (mod 16)` not in
+  `exceptional16` and every `g : ZMod p` with `g^8 = -1`, `spectrumVal g` is injective on
+  `spectrumData 8 {1, 3}`. `spectrumVal_injOn_of_primitiveRoot` is the order-16 form.
+- `spectrum_card_eq` (unconditional): at those primes the spectrum has exactly 464 values.
+- `exists_collision_of_mem` (unconditional): at each of the 34 primes there is an explicit `g`
+  and an explicit colliding pair.
+- `exists_collision_iff` (unconditional): for a prime `p = 1 (mod 16)`, a collision exists for
+  some `g` with `g^8 = -1` iff `p in exceptional16`, where `exceptional16 = [17, 97, 113, 193,
+  241, 257, 337, 353, 401, 433, 449, 577, 593, 641, 673, 769, 881, 929, 977, 1153, 1217, 1249,
+  1297, 1361, 1409, 1489, 1777, 2129, 2273, 2689, 2833, 3089, 4001, 4049]`.
+
+Method: `R(x) R(-x)` is a cubic in `x^2` modulo `x^8 + 1` (`cubicEval_descend`), so the G330
+quartic norm of that cubic is the norm of a degree-seven shape. A structural argument shows that
+the difference of two distinct data is a vector in `{-2..2}^8` of `l1` norm 2, 4 or 6
+(`sigData_ext`, `weight_eq`, `coord`, `sum_good`, `digits_of`); eight kernel blocks check that
+every such vector (up to sign, 10,312 of them) has absolute norm dividing an explicit `L16`,
+whose prime divisors `= 1 (mod 16)` are exactly the 34 primes. Norms are evaluated on pairs of
+naturals because the kernel computes `Nat` natively and `Int` slowly.
+
+Cost: about 4 to 5 CPU-minutes to check and about 4 GB of memory at peak (measured on a loaded
+box). The file is a leaf; nothing imports it. `L16`, its support and the witnesses come from
+`scripts/probes/s16_l12_order16_lean_certificate.py --lean` (commit `5287354243`).
+
+Scope: order sixteen, weights {1, 3}. It says nothing about `mu_{2^30}`, `delta*` or any
+threshold. At order 32 the same method would need about `1.9 * 10^6` kernel norm evaluations
+(roughly 180 times the cost here) and a 1009-prime exceptional list; not attempted.
 
 ## Refuted or closed routes
 
@@ -133,18 +161,21 @@ exceptional primes with explicit colliding pairs) and passes. The Lean file
 4. Using `E_2 = 3 n^2 - 3 n` for Gauss-period bounds: the fourth-moment bound gives
    `|S| <= (3 n p)^{1/4}`, which exceeds `n` for `n = 2^30 < p^{1/4}`. No analytic gain.
 5. A first Lean design for order sixteen that evaluated integer norms of all `464 * 463` pairs in
-   the kernel: about 13 ms per pair with `Int` arithmetic, 6.5 ms with pairs of naturals, and the
-   kernel enumeration of `spectrumData 8 {1,3}` alone exceeded 8 GB. Abandoned.
+   the kernel: about 13 ms per pair with `Int` arithmetic, 6.5 ms with pairs of naturals, over
+   8 GB of memory. Replaced by the structural reduction to 10,312 difference vectors. Side
+   finding: at `h = 8`, elaborating `Finset.mem_coe.mp` or `Finset.mem_sigma.mp` against
+   `spectrumData 8 {1,3}` makes the unifier evaluate the data set and hit the recursion limit
+   (it only works at `h = 4` by brute force); keep `h` and `A` as variables until unpacked.
 6. Triorthogonality sumset criterion as a new identity for RS on `mu_n`: it is character
    orthogonality.
 
 ## Ranked open leads
 
-1. **Order-sixteen two-sided theorem in Lean** (34 primes, largest 4049). The mathematics and the
-   certificate data are done and probe-verified. The working design: a structural proof that the
-   difference of two distinct data is a vector in `{-2..2}^8` of `l1` norm 2, 4 or 6, plus one
-   kernel certificate over the 10,312 such vectors up to sign (norms on pairs of naturals, about
-   6.5 ms each). The explicit collisions at the 34 primes are cheap `ZMod p` checks.
+1. **Order thirty-two in Lean** (1009 primes, largest 14394433). The exceptional set is exact at
+   probe level. A kernel certificate in the style of the order-sixteen file needs about
+   `1.9 * 10^6` norm evaluations, or a use of the negacyclic-shift symmetry (factor 16) plus a
+   faster norm evaluator. Value: completes the "orders 16, 32" request in Lean; no bearing on
+   the prize thresholds.
 2. **Order 128** for `A_n` only: about 3.2 * 10^5 four-term vectors, norms up to `10^32`
    (needs multi-precision and factoring of 80 to 106 bit numbers). Would complete the range where
    norm size alone certifies a 160-bit prime.
