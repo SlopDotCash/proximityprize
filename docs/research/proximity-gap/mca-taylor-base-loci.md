@@ -416,13 +416,17 @@ every prime field at least as large as the BLS12-381 scalar field,
 at every positive finite width. The label budget used throughout is
 $B=154095187621958656428822154526901524485$. Use the same projection
 of $B+1<p$ chosen witnesses and retain full supports throughout the
-curve argument. Write $D=k-1$. Both complete profiles are in the
-[frontier probe](../../../scripts/probes/probe_mca_taylor_frontiers.py).
+curve argument. Write $D=k-1$. The [frontier probe](../../../scripts/probes/probe_mca_taylor_frontiers.py)
+checks the initial two profiles. The two later eighth-rate calculations
+compare against the [off-core](off-core-eighth.md) and [weighted](weighted-contact-eighth.md)
+schedules respectively.
 
 | Rate | Sufficient agreements | Safe errors | First failure at least | Added safe errors |
 |---|---:|---:|---:|---:|
 | $1/8$ | 321,941,105 | 751,800,719 | **751,800,720** | 895 |
 | $1/16$ | 213,588,320 | 860,153,504 | **860,153,505** | 1,680 |
+| $1/8$ with off-core costs | 321,908,073 | 751,833,751 | **751,833,752** | 133 |
+| $1/8$ with weighted contacts | 321,904,828 | 751,836,996 | **751,836,997** | 125 |
 
 ### Eighth
 
@@ -465,6 +469,173 @@ chamber. The reference profile's maximum was $(65,19,6,2,4)$.
 
     total = 154086482398767576553496486494948977537
     spare =     8705223191079875325668031952546948
+
+### Eighth with off-core coefficients
+
+The [off-core schedule](off-core-eighth.md) raised the safe count to
+751,833,618. Its ordinary coefficient root estimate fails one step
+later with those fixed prices. We now obtain **751,833,751 safe errors**
+and first failure **at least 751,833,752**, under exactly the large-prime
+and arbitrary-grid hypotheses above. This adds 133 errors to the
+off-core result. The direct price changes the range of heights at
+which the coefficient argument is needed.
+
+Write $A=321908073$, $A_0=321974000$ and $t=A_0-A=65927$.
+Keep all off-core sources except for raising the Peel height from
+377360 to 377560. Use that height in the prefix and in every
+survivor reservation. Recompute the jet cutoffs at $A$. Allow (2)
+as an alternative on every eligible singleton. For example at
+$(h,d,w,a,z)=(264,11,6,1,3)$ the complete direct bill drops from
+184537854777338824298361220435767909198 to
+153965295772075820781293301908464371177.
+After checking every height, the first residual height in E3 at
+degree eleven is 265. In E2d at degree ten it is 300.
+
+For these two cases use the [joint margin](joint-contact-budget.md)
+$M_g(A_0,\delta_0)$ at the old weighted anchor $\delta_0$, and write
+$d_g=\max(0,4-\max(0,g-1))$. At either endpoint the replay checks
+two separate bounds through the first zero contact tail,
+$$
+ M_g\ge \alpha+858000\,{\bf1}_{g\notin\{5,6\}},\qquad
+ M_g\ge \alpha+q_* d_g .
+$$
+
+| Row | Heights | $(\alpha,q_*)$ at left | $(\alpha,q_*)$ at right | Excess slope floor $\beta$ |
+|---|---:|---:|---:|---:|
+| E3/11 | 265–560 | $(115/2,887723)$ | $(418,886276)$ | $1/1000$ |
+| E2d/10 | 300–560 | $(500,886800)$ | $(500,886800)$ | $1/500$ |
+
+The two prices must move together. For $h$ in an interval $[l,u]$
+let $C(h)>0$ be the margin denominator $(m+4i)(N-N')$. The
+unnormalized margins and $C$ are affine in height by the same
+scalar-layer chamber check as in the signed argument. Average
+the endpoint pairs with weights $(u-h)C(l)$ and $(h-l)C(u)$,
+dividing by their sum. This gives both inequalities at $h$, and
+$q_*\le n\beta$ is preserved.
+
+If there is no proper auxiliary, the second inequality gives
+$q_*\sum_x d_{g_x}+n\beta E\le n(t-\alpha)$ for excess
+$E=\delta-\delta_0$. A nonzero evaluation of the last ordinary
+coefficient would require $\sum_x d_{g_x}+E\ge4A-9D$. But
+$$
+                   q_*(4A-9D)>n(t-\alpha)
+$$
+holds at both ends, so also at every weighted average. The least
+root slack after dividing by $q_*$ is $494684559/887723$ on the
+left of E3. One fewer agreement makes this $-582608157/887723$
+for the displayed prices. This only limits the certificate.
+
+The first margin inequality separately pays for all the off-core
+multiplicity partitions. The right side of the joint moment test
+is affine in $\alpha$ with the outside price and $\beta$ fixed.
+Checking both endpoints therefore suffices. Keep all three E6
+cases and the [full contact Q2 test](full-contact-eighth.md).
+The least nonquadratic partition gap is $60897478648133/9152000$.
+The least normalized Q2 slack is $211576597/3400$. The excess cap
+still suffices since $1000t<66000000$. At the new $A$ the on/off
+split costs $2553145230456+275361305240=2828506535696$, below
+each corresponding signed fee.
+
+The [new verifier](../../../scripts/probes/probe_mca_taylor_offcore.py)
+replays all 374 schedule comparisons at the reference, then checks
+124 revised endpoint and contact inequalities. It repeats the
+170 global nonquadratic comparisons at each end and all 67 Q2
+partitions with 1,736 local states and 70 schedule tests at $A$.
+The complete calculation passes 16 uniform and 14,268 signed or
+coefficient comparisons, with 102,618 direct and 81,210 interval
+shapes. The empty and pair alternatives are included. The maximum
+is the direct shape $(187,9,6,2,4)$.
+
+    unreserved prefix = 8858795504729706229162133419279503062
+    extra pair cost   = 126874437900016307300944448469058662912
+    maximum total     = 154086787964842751207593368774350987029
+    budget remaining  = 8399657115905221228785752550537456
+
+### Eighth with weighted contacts
+
+The [weighted contact proof](weighted-contact-eighth.md) independently
+reaches 751,836,871 safe errors by building a common interpolant for
+witnesses off the last coefficient. Combining that argument with the
+two Taylor height intervals gives **751,836,996 safe errors**, an
+increase of 125, with first failure **at least 751,836,997**.
+The grid, prime, tolerance and width assumptions are unchanged.
+
+Set $A=321904828$ and $t=321974000-A=69172$. Start with the weighted
+schedule, including its E1 split and its separate E3 degree-twelve
+source. Set the Primary, EarlyDI and Peel heights to 3620, 5354 and
+381850 respectively. Recompute the jet bounds, exceptional charge
+and survivor reservations. With (2) among the direct options, E3/11
+and E2d/10 again have first residual heights 265 and 300. Keep all
+the original tests except for the last ordinary coefficient in
+these two cases. The original outside-contact price 859000 with
+baseline zero still suffices for the other coefficient alternatives.
+
+In the branch $Q=R=0$ identically, write $C=[U_2U_3]f\ne0$ and
+$\gamma=123977/10^8$. Use $(\alpha,q_*)$ from the preceding
+height table with the same denominator-weighted averaging. At the
+anchor the margin at each site is at least $\alpha+c(g)$, with
+
+| $g$ | 0 | 1 | 2 | 3 | 4 | $\ge5$ |
+|---|---:|---:|---:|---:|---:|---:|
+| $c(g)$ | 13778000 | 9116000 | 5423000 | 2685000 | $q_*$ | 0 |
+
+For the first four columns this follows by subtracting at most 500
+from the original weighted floors. For the last two use the new
+endpoint comparisons. The weighted slope is at least $\gamma$ on
+both intervals. Thus when the signed auxiliary is absent,
+$$
+           \sum_x c(g_x)+n\gamma E\le n(t-\alpha).
+$$
+For any witness off $C$, let $h_x$ mark exactly $A$ of its hits.
+The ordinary root count gives $\sum_x h_xd_{g_x}\ge4A-9D-E$.
+This second sum uses the marks of just this witness.
+
+Use the [weighted interpolation space](weighted-contact-eighth.md#one-equation-for-the-entire-off-coefficient-family)
+with $r=10^6$, $b=4r$, $J=10^{13}$ and multiplicities $r(1+3\ell_x)$
+where $\ell_x={\bf1}_{g_x<5}$. As there, write $L=\sum_{j=0}^b(J+1-j)$,
+$K=\sum_{j=0}^b j(J+1-j)$, $R_0=(J+1)\binom{r+1}2$ and
+$B_0=(J+1)\binom{4r+1}2-R_0$. Put
+$$
+             \Delta=n\gamma-q_*>0,\qquad G=3Lr-B_0>0.
+$$
+Clearing the variable denominator before interpolating is essential.
+For each column and each $h_x\in\{0,1\}$ the check is
+$$
+ \Delta\ell_x(3Lrh_x-B_0)+G c(g_x)
+                  \ge G n\gamma h_x d_{g_x}.
+$$
+Both sides are affine in the two endpoint prices. Summing for a
+witness minimizing the total marked multiplicity and applying the
+two preceding inequalities cancels the excess. The dimension surplus
+multiplied by $\Delta$ is at least
+$$
+ \Delta(LrA-DK-nR_0)+Gn\bigl(\gamma(4A-9D)-(t-\alpha)\bigr).
+$$
+This too is affine in the prices. Its minimum over the endpoints is
+$791290081890667509267772667694653952/25$ at the left of E3. Its
+value there is negative one agreement lower. The positive surplus
+gives one common interpolant by the same coefficient count. The
+[algebraic descent](algebraic-section-descent.md) charge on $C$ is
+2553145259661 and the off-family costs 21474833715648467347988000000.
+Their sum fits either signed fee. Here $1000t<70000000$ bounds the
+excess in all six cases, $18D+70000000<p$ for the coefficient
+descent, and $4r(A+D)-1<p$ for the interpolant.
+
+The [weighted replay](../../../scripts/probes/probe_mca_taylor_weighted.py)
+checks the full reference schedules, the 124 revised contact tests
+and the 48 local weighted comparisons. At $A$ the smallest gap in
+the 170 nonquadratic partition tests is $71921552789829/27488000$.
+The Q2 calculation has normalized slack $200543597/3400$ or more.
+The ordinary on/off charge for the other coefficient alternatives is
+2828506568146. All 16 uniform cuts and 14,268 signed or coefficient
+comparisons pass. Of the 183,828 singleton shapes, 102,613 are direct
+and 81,215 use interval coverage. The maximum occurs at
+$(345,16,5,1,3)$ after including the empty and pair alternatives.
+
+    unreserved prefix = 8891123925678815984141035099201613428
+    extra pair cost   = 126874437900016307300944448469058662912
+    maximum total     = 154093507554144523969230563360510234138
+    budget remaining  = 1680067814132459591591166391290347
 
 ### Sixteenth
 
@@ -518,17 +689,29 @@ The envelope is now controlled by Ten.
 | Pair | 90797556536238163847342653975693371399 |
 | Budget remaining at maximum | 3087569567239125850153692528026654172 |
 
+## Extension to the two-root calculation
+
+The [mixed fourth- and fifth-power estimate](mca-taylor-dual.md)
+combines the Taylor price with two root counts. At eighth rate it
+gives a stronger bound of **751,864,643 safe errors**. In particular
+the signed E1 comparison fails at height 346, where the direct Taylor
+price suffices. The separate note gives the full replay and explains
+the failure at the next agreement level.
+
 ## Replay and verification boundary
 
 Run with assertions enabled. The first command checks the historical
-profiles. The next two verify the updated endpoints. The fourth is
-the sixteenth comparison without the new direct price.
+profiles. The next two verify the initial updated endpoints. The fourth is
+the sixteenth comparison without the new direct price. The fifth and
+sixth check the gains over the off-core and weighted eighth-rate bounds.
 
 ```sh
 python3 -B scripts/probes/probe_mca_taylor_base_loci.py
 python3 -B scripts/probes/probe_mca_taylor_frontiers.py --only eighth
 python3 -B scripts/probes/probe_mca_taylor_frontiers.py --only sixteenth
 python3 -B scripts/probes/probe_mca_taylor_frontiers.py --only sixteenth --prior-sections
+python3 -B scripts/probes/probe_mca_taylor_offcore.py
+python3 -B scripts/probes/probe_mca_taylor_weighted.py
 scripts/pg-iterate.sh ArkLib/Research/ProximityGap/Frontier/McaTaylorBaseLoci.lean
 ```
 
@@ -536,7 +719,11 @@ scripts/pg-iterate.sh ArkLib/Research/ProximityGap/Frontier/McaTaylorBaseLoci.le
 proves the linear filtration increase from the derivation identities,
 the terminal recurrence bound, a quadratic graph identity, the three
 integer price evaluations, the whole-index exclusion and alternative
-payment arithmetic, and the two supplied budget checks. The geometric
+payment arithmetic, the two initial budget checks, preservation of
+the root inequality under interpolation, and the new endpoint
+root comparisons. It also checks the weighted surplus at the three
+distinct endpoint prices, the one-step control and the last numerical
+budget. The geometric
 argument, the operational MCA implication and the finite enumeration
 remain written or computational. Neither first failure is determined
 exactly. No bound on a smaller named prime follows.

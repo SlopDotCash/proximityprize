@@ -159,11 +159,20 @@ now forces combined affine dimension **at least 135** for an overflow.
 The geometry is written. Lean checks the conditional path prices.
 [Switching sections](switching-contact.md) give **351,459,876** safe
 errors at half rate for joint LIST. [Taylor base conditions and revised
-profiles](mca-taylor-base-loci.md) give **751,800,719** at eighth rate
-and **860,153,504** at sixteenth rate for MCA. The independent
-[off-core proof](off-core-eighth.md) gives a stronger eighth-rate
-bound. These are written results with exact replays and partial
-Lean certificates.
+profiles](mca-taylor-base-loci.md) give **860,153,504** at sixteenth
+rate for MCA. At eighth rate [charging mixed fourth and fifth
+powers](mca-taylor-dual.md) adds **12,819** safe errors to the
+[two-root comparison](dual-contact-eighth.md), reaching **751,864,643**.
+The geometry is written. Exact replays cover all 183,828 shapes
+at eighth rate. Lean checks the two new exclusions given the chart,
+degree and interpolation bounds.
+A [weighted locator bound](locator-annihilator.md#a-weighted-degree-bound-with-persistent-fits-removed)
+counts extra hits while subtracting fits that persist on the line.
+The [locator pencil](locator-pencil.md) forces the sum of affine pair
+dimension and generic kernel dimension to be at least **108** at the
+first three BLS test points and **109** at the last. At combined
+affine pair and locator dimension 131, the residual words can add
+only one dimension to the product space.
 The [cubic test](cubic-anchor-shortening.md) now gives at most **66**
 labels on every injective 16-site grid and **65** on smooth cosets under
 the stated characteristic guard.

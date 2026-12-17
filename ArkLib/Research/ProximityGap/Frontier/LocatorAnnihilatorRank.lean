@@ -94,5 +94,94 @@ theorem rank_iff [Fintype I] (x : I ↪ K) (k B : ℕ) (e : Fin (Fintype.card I 
     have hj := inf_eq_left.mp he hw
     exact hn a ((fits_iff b _ _).mpr hj.2)
 
+/-! ## Numerical consequences of the locator pencil
+
+The geometric argument in `locator-pencil.md` supplies the hypothesis
+`M ≤ pencilBound r j b`, where `b` is the generic rank and `j = m - b`.
+The following comparisons use only Pascal's identity and central coefficients.
+-/
+
+/-- Number of degree-`r` tests on the locus parametrized by the kernel. -/
+def pencilBound (r j b : ℕ) : ℕ :=
+  (r + j - 1).choose r + b * (r + j - 1).choose (r - 1)
+
+def pencilBudget : ℕ := 154095187621958656428822154526901524485
+
+private theorem pencil_upper {r j b n c : ℕ} (hs : r + j ≤ n + 1) (hb : b ≤ c) :
+    pencilBound r j b ≤ (c + 1) * n.choose (n / 2) := by
+  have h (a : ℕ) : (r + j - 1).choose a ≤ n.choose (n / 2) :=
+    (Nat.choose_le_choose a (by omega : r + j - 1 ≤ n)).trans (Nat.choose_le_middle a n)
+  unfold pencilBound
+  rw [Nat.add_mul, Nat.one_mul, Nat.add_comm]
+  exact Nat.add_le_add (Nat.mul_le_mul hb (h _)) (h _)
+
+/-- Raising the generic rank at fixed locator dimension cannot increase the price. -/
+theorem pencil_shift {r : ℕ} (hr : 1 ≤ r) (j b t : ℕ) :
+    pencilBound r j (b + t) ≤ pencilBound r (j + t) b := by
+  induction t generalizing j with
+  | zero => simp
+  | succ t ih =>
+    rw [show j + t.succ = (j + 1) + t by omega]
+    apply le_trans _ (ih (j + 1))
+    have he : r + (j + 1) - 1 = (r + j - 1) + 1 := by omega
+    have hp : ((r + j - 1) + 1).choose r =
+        (r + j - 1).choose (r - 1) + (r + j - 1).choose r := by
+      cases r with
+      | zero => omega
+      | succ r => exact Nat.choose_succ_succ _ r
+    have h := Nat.mul_le_mul_left (b + t)
+      (Nat.choose_le_choose (r - 1) (show r + j - 1 ≤ (r + j - 1) + 1 by omega))
+    unfold pencilBound
+    rw [he, hp, show b + t.succ = b + t + 1 by omega, Nat.add_mul, Nat.one_mul]
+    omega
+
+private theorem central_prices :
+    (16779504 + 1) * Nat.choose 106 53 < pencilBudget ∧
+    (6291456 + 1) * Nat.choose 107 53 < pencilBudget ∧
+    (2 + 1) * Nat.choose 129 (129 / 2) < pencilBudget := by
+  rw [Nat.choose_eq_factorial_div_factorial (by decide : 53 ≤ 106),
+    Nat.choose_eq_factorial_div_factorial (by decide : 53 ≤ 107),
+    Nat.choose_eq_factorial_div_factorial (by decide : 129 / 2 ≤ 129)]
+  decide +kernel
+
+/-- In order, the half, quarter, eighth and sixteenth rates at the BLS tests.
+The two middle cases have the same numerical rank cap. -/
+theorem pencil_bls_dimensions {M r j b : ℕ} (hm : pencilBudget < M)
+    (hc : M ≤ pencilBound r j b) :
+    (b ≤ 553650416 - 536870912 → 108 ≤ r + j) ∧
+    (b ≤ 281018368 - 268435456 → 108 ≤ r + j) ∧
+    (b ≤ 146800640 - 134217728 → 108 ≤ r + j) ∧
+    (b ≤ 73400320 - 67108864 → 109 ≤ r + j) := by
+  have h₁ (hb : b ≤ 16779504) : 108 ≤ r + j := by
+    by_contra h
+    have hcap := hc.trans (pencil_upper (by omega : r + j ≤ 106 + 1) hb)
+    exact (not_lt_of_ge (hm.le.trans hcap)) central_prices.1
+  refine ⟨h₁, fun hb => h₁ (by omega), fun hb => h₁ (by omega), ?_⟩
+  intro hb
+  by_contra h
+  have hcap := hc.trans (pencil_upper (by omega : r + j ≤ 107 + 1) hb)
+  exact (not_lt_of_ge (hm.le.trans hcap)) central_prices.2.1
+
+/-- Under the pencil bound the first admissible sum forces generic rank one. -/
+theorem pencil_bls_rank {M r m j b : ℕ} (hr : 1 ≤ r) (hb : 1 ≤ b) (hj : m = j + b)
+    (hm : pencilBudget < M) (hc : M ≤ pencilBound r j b) :
+    131 ≤ r + m - 1 ∧ (r + m - 1 = 131 → b = 1) := by
+  have h (a : ℕ) (ha : a ≤ b) (ha' : a ≤ 2) (hs : r + j + (b - a) ≤ 130) : False := by
+    have hshift := pencil_shift hr j a (b - a)
+    rw [Nat.add_sub_of_le ha] at hshift
+    have hcap := (hc.trans hshift).trans
+      (pencil_upper (by omega : r + (j + (b - a)) ≤ 129 + 1) ha')
+    exact (not_lt_of_ge (hm.le.trans hcap)) central_prices.2.2
+  constructor
+  · by_contra hbad
+    exact h 1 hb (by decide) (by omega)
+  · intro he
+    by_contra hbad
+    exact h 2 (by omega) (by decide) (by omega)
+
+#print axioms pencil_shift
+#print axioms pencil_bls_dimensions
+#print axioms pencil_bls_rank
+
 #print axioms ProximityGap.LocatorAnnihilator.rank_iff
 end ProximityGap.LocatorAnnihilator
