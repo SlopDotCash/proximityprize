@@ -1,5 +1,16 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Three dimension-two intervals proved in Lean.**
+At length 32 the [full five-agreement argument](affine-pencil-kernel.md)
+extends the smooth 28-error first MCA failure to budgets **672–1,127**.
+[Excluding Fano on the received rows](affine-odd-kernel.md) gives
+first failure **29** at budgets **1,413–4,959** on every injective
+odd-characteristic grid. Both list endpoints are **31**. The
+[sixteen-site proof](sixteen-affine-kernel.md) gives first MCA failure
+**12** and first list failure **14** for budgets **74–115** on smooth
+cosets. Each result covers every positive width. The four concrete
+endpoint fields have checked Lucas certificates and subgroup generators.
+
 **2026-12-17 · Cubic locator ranks and a four-point projectivity cap.**
 [Trace estimates](pp26-sharpheight.md) preserve all ranks through
 three at order 128 on both smaller primes and order 256 on BLS.

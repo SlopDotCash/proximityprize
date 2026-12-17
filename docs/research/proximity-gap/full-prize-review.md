@@ -55,11 +55,15 @@ give first MCA failure at 28 errors. For budgets 1,371 through 4,959,
 [three-line rigidity](affine-four-hit-rigidity.md)
 give first MCA failure at 29 errors. First list failure occurs at 31
 errors on both intervals on every smooth 32-site coset.
-Lean proves the complete statements for [budgets 704 through 1,127
-on smooth cosets](affine-small-grid-exclusions.md) and [1,419 through
-4,959 on arbitrary injective grids](affine-full-plane-kernel.md). These proofs include every positive width.
-Budgets 631 through 703 and 1,373 through 1,418 rest on the written
-geometry above and are not covered by these Lean statements.
+Lean proves the complete statements for [budgets 672 through 1,127
+on smooth cosets](affine-pencil-kernel.md), [1,413 through 4,959 on
+injective grids in odd characteristic](affine-odd-kernel.md), and
+[1,419 through 4,959 on arbitrary injective grids](affine-full-plane-kernel.md).
+A smooth 32-site coset automatically has odd characteristic. Budgets
+631 through 671 and 1,371 through 1,412 still use the written geometry.
+The [sixteen-site dimension-two theorem](sixteen-affine-kernel.md) gives
+first failures 12 for MCA and 14 for lists at budgets 74 through 115
+on smooth cosets. These proofs include every positive width.
 
 On sixteen sites in characteristic zero or above $2^{80}$, the
 [six-hit census](six-hit-census.md) gives exactly 21 cubics at ten
