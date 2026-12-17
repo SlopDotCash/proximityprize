@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · A rank bound for the actual joint-cap interpolation matrix.**
+[Seven Taylor products](third-joint-contact-density.md) give a
+[constructive rank proof](third-joint-product-rank.md) over every field.
+[The interpolation theorem](third-joint-grade-interpolation.md) handles
+degree-dependent caps and charges both regular and singular list members.
+The proof retains the joint cap during translation. The numerical example
+has an executable check and leaves the best written list bound unchanged.
+
 **2026-12-17 · Quarter-rate MCA safety reaches 588,198,622 errors.**
 [A mixed resultant](quarter-sylvester.md) adds **30,000** safe errors
 for all injective grids and all positive widths at the production

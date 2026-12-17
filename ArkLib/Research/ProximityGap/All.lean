@@ -2423,8 +2423,17 @@ import ArkLib.Research.ProximityGap.Frontier.ThirdGradedProduction
 import ArkLib.Research.ProximityGap.Frontier.ThirdGradedRank
 import ArkLib.Research.ProximityGap.Frontier.ThirdGradedSlots
 import ArkLib.Research.ProximityGap.Frontier.ThirdHeadComplement
+import ArkLib.Research.ProximityGap.Frontier.ThirdJointCapBoundary
+import ArkLib.Research.ProximityGap.Frontier.ThirdJointContactGain
+import ArkLib.Research.ProximityGap.Frontier.ThirdJointGradeCount
+import ArkLib.Research.ProximityGap.Frontier.ThirdJointInitialRank
+import ArkLib.Research.ProximityGap.Frontier.ThirdJointInterpolationRank
 import ArkLib.Research.ProximityGap.Frontier.ThirdJointKernelBlock
 import ArkLib.Research.ProximityGap.Frontier.ThirdJointKernelRank
+import ArkLib.Research.ProximityGap.Frontier.ThirdJointLocalContact
+import ArkLib.Research.ProximityGap.Frontier.ThirdJointProductRank
+import ArkLib.Research.ProximityGap.Frontier.ThirdJointProductWitness
+import ArkLib.Research.ProximityGap.Frontier.ThirdJointProfileList
 import ArkLib.Research.ProximityGap.Frontier.ThirdJointSourceCount
 import ArkLib.Research.ProximityGap.Frontier.ThirdMcaStageBarrier
 import ArkLib.Research.ProximityGap.Frontier.ThirdOrderAllWidthLists
