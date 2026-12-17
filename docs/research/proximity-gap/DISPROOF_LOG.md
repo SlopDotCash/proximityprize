@@ -1,5 +1,14 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-17 · The cubic norm height cannot bound coefficient energy
+
+The [order-16 quartet](pp26-sharpheight.md#the-unrestricted-four-row-bound-and-its-limitation)
+with exponent triples (11,2,4), (3,10,12), (0,14,7) and (15,8,6)
+has determinant coefficient energy 4,864, exceeding the proposed
+upper bound of 2,304. The uniform norm bound survives because it
+controls the product of conjugate magnitudes. At order eight four
+rotates of (0,1,3) attain the norm height of 48.
+
 ## 2026-12-17 · Where the index-three section stops
 
 The [moving primary proof](mca-moving-primary.md) at 729,172,631
