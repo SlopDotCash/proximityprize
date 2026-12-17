@@ -15,6 +15,9 @@ Probes: `scripts/probes/transfer_overdetermined/`. Result note:
 | "All primes at once": complete list of primes with an accident, from characteristic-0 norms | method proved; run at `n = 16` (`d = 3, 4, 5`, all triples) and on the four reflection strata at `n = 32` | [P] lemma, [C] `allprimes.py`, `sym_allprimes.py`; matches per-prime censuses |
 | Largest accident prime at `n = 16`, over all primes | 449 (`d = 3`), 337 (`d = 4`), 17 (`d = 5`) | [C] |
 | Production shape `(32, 6)` (`d = n/4 - 2`), reflection strata, all primes | largest accident prime **9697** (previous record at this shape 1153); "`p > n^C` implies the char-0 classification" false for `C <= 2.65` | [C] + `verify_certs.py` |
+| Production shape `(32, 7)` (`d = n/4 - 1`), all symmetric strata, all primes | largest accident prime 353 (the known certificate) | [C] |
+| Moebius maps preserving `mu_n` in `F_p` (`p = 1 mod n`, `n >= 3`) are dihedral | so the five strata (reflection fix/swap with `s = 0, 1`, half-turn swap) are all symmetric accidents; no `F_p`-only symmetries | [P] note section 4 |
+| Tails of the complete strata lists vs. the stratified first moment | fitted `r = 2.0-2.1` as predicted; at most about one class predicted beyond each observed maximum; no excess tail | [C] `fit_strata.py` |
 | `(32, 5)` reflection stratum, all primes | largest 9697 (previous `(32, 5)` record 4801, generic) | [C] |
 | Tail of accidents | comes from the strata with fewest conditions (reflections: about `(d-1)/2`) | [C] + [H] |
 | Obstruction group `Q(T)` | 78% of `(32, 5)` accident classes have `Q = Z/32 + Z/(p-1)` exactly; no finite-`Q` class is a pencil at two rational primes | [C] `qtype.py`, `multi.py` |

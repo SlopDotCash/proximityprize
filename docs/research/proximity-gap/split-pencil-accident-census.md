@@ -95,7 +95,15 @@ group, by prime:
 | (32, 6) | fix0 | 97 (84), 193 (26), 257 (11), 353 (7), 449 (6), 577, 641 (3), 673, 1153, 1889, 2657 | 2657 |
 | (32, 6) | fix1 | 97 (156), 193 (45), 257 (17), 353 (16), 449 (8), 577 (5), 641, 673 (2), 769 (2), 929 (2), 1153, 1217, 1409 (3), 1889 (2), 2017, 2113, 5953 | 5953 |
 
-(Unmarked counts are 1.) `verify_certs.py` checks the large-prime certificates with the standard
+| (32, 6) | swapr | 97, 193, 257, 353, 449, 641, 1889 | 1889 |
+| (32, 7) | swap0 | 97, 193, 257, 353 | **353** |
+| (32, 7) | swap1, fix0, fix1, swapr | no admissible triples for odd `d` | none |
+| (32, 8) | swap0 / swap1 / fix0 | see `outputs/sym_32_8_*.txt` | 257 / 97 / 193 |
+
+(Unmarked counts are 1; `swapr` is the half-turn `x -> x + n/2` fixing `A` and exchanging
+`B, C`, which needs `d` even.) Together these are all accidents with a nontrivial Moebius symmetry
+(Proposition in Section 4), so at `(32, 6)` the largest accident prime with any symmetry is 9697,
+and at `(32, 7)` it is 353, the prime of the known certificate. `verify_certs.py` checks the large-prime certificates with the standard
 library only: the `F_p` dependence at the stated `g` and the failure of dependence over
 `Z[zeta_32]`. The `(32, 6, 9697)` certificate is
 `A = {0, 2, 6, 16, 26, 30}`, `B = {1, 3, 7, 15, 22, 28}`, `C = {4, 10, 17, 25, 29, 31}`,
@@ -111,6 +119,10 @@ For a reflection `sigma(x) = s - x` exchanging `B` and `C`, a direct computation
 in `A` other than a chosen base point, plus at most one sign condition: `(d - 1)/2` conditions
 for odd `d`, `(d - 2)/2` plus a sign for even `d` with both fixed points in `A`, `d/2` for
 fixed-point-free `A`. This is the count the identities survey used for its inversion family.
+If instead `sigma` fixes all three fibres, the same computation gives
+`R(sigma x) = g^{sum B - sum C} R(x)`, so a pencil needs the integer congruence
+`sum B = sum C (mod n)` and then one condition per `sigma`-orbit of `A` beyond the first
+(two conditions at `d = 6`).
 
 Observed decay (affine classes per prime): the generic `(32, 5)` census class counts at
 `p = 97, 193, 353` are 14373, 1003, 95, ratios `2^{3.84}` per doubling of `p` (expected
@@ -120,6 +132,21 @@ accidents above `X` is about `N_s X^{1 - r_s} / ((r_s - 1) log X)` per residue c
 `r_s = 2` therefore reach much further than the generic stratum at `n = 32`. This is
 consistent with every largest prime above: 9697 at `(32, 5)` and `(32, 6)` both come from
 `r = 2` strata.
+
+Since the strata lists are complete over all primes, the tail can be tested without a cutoff.
+`fit_strata.py` fits `h(p) = c p^{-r}` to the number of affine classes over `17 < p < 1200` and
+sums the fit over all primes `p = 1 mod 32` above the largest observed accident prime:
+
+| stratum | fitted `r` | largest accident prime | predicted classes above it | above twice it |
+|---|---:|---:|---:|---:|
+| (32, 5) swap0 | 2.10 | 9697 | 0.84 | 0.35 |
+| (32, 6) swap0 | 2.10 | 9697 | 1.15 | 0.49 |
+| (32, 6) fix1 | 2.05 | 5953 | 1.29 | 0.61 |
+| (32, 6) fix0 | 1.77 | 2657 | 5.09 | 2.80 |
+
+The fitted exponents agree with the condition counts (`r = 2` for these strata), and the observed
+tails end where the fit predicts about one more class, or earlier. There is no excess of accidents
+at large `p` beyond the first moment of each stratum.
 
 [H] At production the same bookkeeping gives every reflection stratum about `n/8` conditions and
 about `exp(n H / 2)` triples, so the reflection strata have the same critical prime
@@ -161,18 +188,37 @@ so that the Lagrange-weight identity gives more vanishing power sums. Let `phi =
 
 1. A Moebius change of the target does not change source ramification. Choosing another pair of
    fibres as numerator and denominator is such a change.
-2. For a Moebius map `N` of the source mapping `mu_n` onto itself, `phi o N` is again a pencil
-   with fibres in `mu_n`, and its index at `0` is that of `phi` at `N(0)`. Points of `mu_n` are
-   unramified (the fibres are simple), so a gain needs a ramification point outside `mu_n`.
-   Accidents are simply branched over `2d - 2` points (wild-padic lane, seed (c), [C]), so every
-   index is at most 2 and the identity reaches at most `j < 4`. Over `C` the maps preserving
-   `mu_n` (`n >= 3`) are dihedral and fix or swap `0, infinity`. A source map not preserving
-   `mu_n` loses the hypothesis that the fibres lie in `mu_n`.
+2. A Moebius map `N` of the source mapping `mu_n` onto itself is `x -> zeta x` or
+   `x -> zeta / x` by the Proposition below, so it fixes or swaps `0` and `infinity` and
+   `{e_0, e_inf}` is unchanged. A source map not preserving `mu_n` loses the hypothesis that the
+   fibres lie in `mu_n`, on which norm descent depends.
 3. Composing with `x -> x^k` multiplies `e_0, e_inf` by `k`, but the fibres become `x^k`-preimages:
    their `j`-th power sums vanish unless `k | j`, and equal `k` times the `(j/k)`-th power sums of
    the original fibres otherwise. The new identities for `j < 2k` reduce to the old `j = 1`.
 
 So for unramified pencils (every accident in the tree and here) the identity gives only `j = 1`.
+
+**Proposition [P].** Let `F` be a field containing a cyclic group `mu_n` of order `n >= 3`, with
+`char F` not dividing `n (n - 1) / 2`. Every `N in PGL_2(F)` with `N(mu_n) = mu_n` is
+`x -> zeta x` or `x -> zeta / x` with `zeta in mu_n`. This applies to `F_p` with `p = 1 mod n`.
+
+*Proof.* Write `N(x) = (a x + b)/(c x + d)`. For `x in mu_n`, `N(x) in mu_n`, so `c x + d != 0` and
+`(a x + b)^n = (c x + d)^n`. The polynomial `(a x + b)^n - (c x + d)^n` has degree at most `n` and
+vanishes on `mu_n`, so it equals `kappa (x^n - 1)`. If `kappa = 0`, then `a x + b` is a constant
+multiple of `c x + d` and `N` is singular. Comparing the coefficients of `x^1` and `x^2`, which
+carry the nonzero factors `n` and `n(n-1)/2`, gives `a b^{n-1} = c d^{n-1}` and
+`a^2 b^{n-2} = c^2 d^{n-2}`. If `a, b, c, d` are all nonzero, dividing gives `a/b = c/d`, so
+`ad = bc`, impossible. If `b = 0` then `a d != 0` and the first equation forces `c = 0`; so `N` is
+`x -> (a/d) x`, and `a/d in mu_n`. If `a = 0` then `b c != 0` and the second equation forces
+`d = 0`; so `N` is `x -> (b/c)/x`, and `b/c in mu_n`. The cases `c = 0` and `d = 0` are the same
+two by symmetry. QED.
+
+Consequences. (i) Item 2 above holds over `F_p`, not only over `C`. (ii) A Moebius symmetry of
+an `F_p` pencil that preserves `mu_n` and permutes the fibres is a rotation or a reflection of
+`Z/n`. A rotation fixing all three fibres makes the pencil an `x^2`-pullback; the only other
+nontrivial cases are a reflection fixing or exchanging fibres, and the half-turn `x -> -x`
+exchanging two fibres (a 2-group cannot permute three fibres cyclically). These are exactly the
+strata enumerated in Section 1. There are no symmetric strata special to `F_p`.
 
 ## Reproduce
 

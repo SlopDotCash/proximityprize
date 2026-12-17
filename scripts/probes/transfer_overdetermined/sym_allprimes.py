@@ -5,6 +5,8 @@ Strata (sigma_s(x) = s - x on exponents, s in {0, 1}; every reflection is conjug
 by a rotation):
   swap<s> : sigma_s(A) = A and sigma_s(B) = C   (a reflection exchanging two fibres)
   fix<s>  : sigma_s fixes A, B and C
+  swapr   : the half-turn x -> x + n/2 fixes A and exchanges B, C  (a half-turn fixing all three
+            fibres makes T an x^2-pullback, which is not a separate stratum)
 For each triple, R = Z_C/Z_B must be constant on A modulo P.  With
 delta(a0, a) = Z_C(z^a0) Z_B(z^a) - Z_C(z^a) Z_B(z^a0) in Z[zeta], a prime P | p (p odd) makes T a
 pencil iff P | delta(a0, a) for all a in A, so p | G(T) = gcd_a N(delta(a0, a)).  G = 0 means a
@@ -60,17 +62,27 @@ def strip(G, n):
     return G
 
 
+def invol(s, x, n):
+    """The involution of the stratum: x -> s - x (s = 0, 1) or the half-turn x -> x + n/2 (s = 'r')."""
+    return (x + n // 2) % n if s == "r" else (s - x) % n
+
+
+def stratum_s(strat):
+    return strat[-1] == "r" and "r" or int(strat[-1])
+
+
 def pairs_of(s, n):
-    fixed = [x for x in range(n) if (s - x) % n == x]
-    prs = sorted({tuple(sorted((x, (s - x) % n))) for x in range(n) if (s - x) % n != x})
+    fixed = [x for x in range(n) if invol(s, x, n) == x]
+    prs = sorted({tuple(sorted((x, invol(s, x, n)))) for x in range(n) if invol(s, x, n) != x})
     return fixed, prs
 
 
 def group(s, n):
+    """Affine maps x -> u x + t (u odd) commuting with the involution."""
     G = []
     for u in range(1, n, 2):
         for t in range(n):
-            if (2 * t - s * (1 - u)) % n == 0:
+            if s == "r" or (2 * t - s * (1 - u)) % n == 0:
                 G.append((u, t))
     return G
 
@@ -103,7 +115,7 @@ def A_reps(s, n, d):
 
 def triples_for_A(A):
     n, d, strat = N, D, STRAT
-    s = int(strat[-1])
+    s = stratum_s(strat)
     Aset = set(A)
     if strat.startswith("swap"):
         fixed, prs = pairs_of(s, n)
@@ -111,7 +123,7 @@ def triples_for_A(A):
         for P in combinations(prs, d):
             for pick in product((0, 1), repeat=d):
                 B = tuple(sorted(pr[i] for pr, i in zip(P, pick)))
-                C = tuple(sorted((s - b) % n for b in B))
+                C = tuple(sorted(invol(s, b, n) for b in B))
                 if B < C:
                     yield A, B, C
     else:
@@ -166,9 +178,9 @@ def fp_test(n, p, g, A, B, C):
 def main():
     if len(sys.argv) < 4 or sys.argv[1] in ("-h", "--help"):
         sys.exit(__doc__)
-    n, d, strat =int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
+    n, d, strat = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
     procs = int(sys.argv[4]) if len(sys.argv) > 4 else 16
-    s = int(strat[-1])
+    s = stratum_s(strat)
     setup(n, d, strat)
     reps = A_reps(s, n, d)
     print("# n=%d d=%d stratum=%s A-orbit reps: %d" % (n, d, strat, len(reps)), flush=True)
