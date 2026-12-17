@@ -8,6 +8,15 @@ rationals and six test fields. This leaves two dimensions between the
 universal upper bound and the tested ranks. The production cutoffs
 are unchanged.
 
+**2026-12-17 · Up to three proportional presentations per off-grid center.**
+At the BLS half-rate predecessor, [the residue-line census](pp26-stability.md)
+bounds a genuine-pole center with a proportional size-129 multiplier and
+an off-grid extra zero. All presentations together contribute less than
+one 258th of the budget. Center separation allows 7,000 previously permitted
+centers together with 20 of this type. Lean verifies the residue identities.
+The complete pair census and the written argument are separate checks.
+The unrestricted list remains open.
+
 **2026-12-17 · Sixteenth-rate MCA safety through 860,141,824 errors.**
 [Separate height and degree tests](sixteenth-scaled-windows.md) allow
 larger finite interpolation spaces while retaining a common upper charge.
