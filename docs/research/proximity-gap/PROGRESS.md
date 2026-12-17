@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-17 · A shared contact bound adds 32,000 safe errors at rate one eighth.**
+[Coefficient sections](joint-contact-budget.md) give **751,799,824**
+safe MCA errors at length $2^{30}$ and tolerance $2^{-128}$ on every
+injective grid over primes at least the BLS scalar prime and every positive
+width. Five failed pointwise tests use the same determinant to bound
+contact exceptions and excess degree. The exact replay checks 110 local
+identities, 79 rational certificates and all 183,828 shapes. Four Lean
+lemmas check the budget argument. The geometric proof is written.
+The exact first failure remains open.
+
 **2026-12-17 · Four linear classes add 10,000 safe errors at rate one sixteenth.**
 [Last-degree routing](sixteenth-combined-endgame.md) gives **860,151,824**
 safe MCA errors at length $2^{30}$ over primes at least the BLS scalar

@@ -82,8 +82,14 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 |---|---:|---:|---:|
 | 1/2 | 344,548,886 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,136,823 | 792,723,457 | 792,723,456 |
-| 1/8 | 751,767,825 | 926,941,185 | 926,941,185 |
+| 1/8 | 751,799,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 860,151,825 | 1,000,341,505 | 1,000,341,505 |
+
+At rate $1/8$, [sharing the determinant bound](joint-contact-budget.md)
+between exceptional sites and excess degree adds 32,000 safe errors.
+Five failed pointwise tests are covered by coefficient sections.
+The complete calculation checks 183,828 shapes. Lean proves four
+of the inequalities used in the written argument.
 
 At rate $1/16$, [retaining the last degree](sixteenth-combined-endgame.md)
 and [splitting four linear classes](linear-combined-sections.md)
