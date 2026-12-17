@@ -8,6 +8,14 @@ the chart equations. Its golden-ratio parameter fails every eligible
 projection. Lean checks the projection identities. Two exact replays
 check the charts, norms and exceptional characteristics.
 
+**2026-12-17 · Exactly eight cubic decoders in characteristic three.**
+The [local classification](sixteen-cubic-seven-rigidity.md#why-characteristic-three-needs-separate-treatment)
+has an end-to-end Lean proof. On any eight distinct field points,
+at most eight cubics agree with a given word at five or more points.
+On the eighth roots in characteristic three, the fifth-power word
+attains eight and Lean determines the entire list by a single
+factorization. The sixteen-site MCA cap is unchanged.
+
 **2026-12-17 · Twelve sites support at most nineteen triples.**
 Over any field, with no four collinear, the corresponding thirteen-site
 cap is 24. The [proof](plane-twelve-exclusion.md) reduces 440 rooted

@@ -2241,6 +2241,7 @@ import ArkLib.Research.ProximityGap.Frontier.SixteenAffinePencilKernel
 import ArkLib.Research.ProximityGap.Frontier.SixteenCosetListLower
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicAnchoredPrices
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicBudgetWindow
+import ArkLib.Research.ProximityGap.Frontier.SixteenCubicCharacteristicThree
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicCoupledGram
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicDirectionPrices
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicExceptionalCoexistence
