@@ -101,6 +101,59 @@ Over other fields, `_S16L29FpTransferGen.lean` proves:
 
 All of these are axiom-clean.
 
+### 1.6 Every `n = 2^ν ≥ 64`, rate 1/2, agreement `n/2 + 1` (radius `n/2 - 1`)
+
+`_S16L29R1Rate12Pow2.lean` holds the general result in two forms:
+
+* `r1_rate_half_pow2_charZero` (characteristic 0, unconditional);
+* `r1_rate_half_pow2_of_charP` (every field of characteristic `p > 12^(n/2)`, unconditional,
+  via `classifies_of_charP_gen` with `m = ν - 1`).
+
+Both hold for all `ν ≥ 6`. Fix such a field with a primitive `n`-th root of unity `ζ`, domain
+`μ_n` and code `RS[F, μ_n, n/2]`. Then:
+
+1. every list has at most `P(n) = C(n, n/2 - 1)/n` codewords;
+2. the bound is attained by the product class (`attained_pow2`);
+3. a word with a non-rational centre has at most `(19/20)·P(n)` codewords;
+4. every maximiser has a rational centre.
+
+**Exact range.** The theorems cover every `ν ≥ 6`, which is every `n = 2^ν ≥ 64`.
+
+* `ν = 6` comes from the `n = 64` file. Its constant there is 0.94, which is stronger than
+  19/20.
+* `ν ≥ 7` comes from `r1_rate_half_pow2_of_ilBound` through the general numeric lemma
+  `numeric_gen` in `_S16L29NumericGen.lean`.
+
+`numeric_gen` is proved for `e ≥ 63`, which is `n ≥ 128`. It does not reach `n = 64`, because
+there its crude constants fail and the kernel DP counts are needed.
+
+How `numeric_gen` works. Write `E = e` and `P = C(n,e)/n` with `n = 2E + 2`.
+
+* The binomial ratios are exact:
+  * `C(n,e-2)·(e+4)(e+3) = C(n,e)·e(e-1)`;
+  * `C(n,e+1)·(e+1) = C(n,e)·(e+2)`;
+  * `(2e+2)·C(2e+1,e-1) = C(n,e)·e`.
+* The anchored-class error `(n-1)·n·2^(n/2)` is at most `C(n,e)/1000` for `e ≥ 63` (`err_le`).
+  This uses `4^k ≤ (2k+1)C(2k,k)` and `2000(2k+1)^3 ≤ 2^k` for `k ≥ 64`. It gives
+  `Fc ≤ 0.501 P`.
+* Then split on the anchor complexity `j`:
+  * `2j ≤ e` (`numeric_case1`) closes for `E ≥ 63` because `0.449E ≥ 28`;
+  * `2j > e` (`numeric_case2`) uses `b ≥ E(E-1)/2` and the cubic
+    `24(E+1)(E+3) ≤ (E-1)(E+4)(0.449E - 2.653)`, which holds for `E ≥ 63`.
+
+`_S16L29R1InTreeBridgeGen.lean` restates the result against the in-tree list definitions, using
+a generic domain `domN hζ : Fin n ↪ F`, `i ↦ ζ^i`:
+
+* `closeCodewords_pow2_charZero`: for `ν ≥ 6`, characteristic 0, the list
+  `Code.closeCodewords (ReedSolomon.code (domN hζ) (2^(ν-1))) y (2^(ν-1) - 1)` is finite with
+  `ncard ≤ C(2^ν, 2^(ν-1) - 1)/2^ν`;
+* `closeCodewords_pow2_charZero_attained`: some `y` attains that bound;
+* `closeCodewords_pow2_of_charP`: the same bound and attainment in characteristic
+  `p > 12^(2^(ν-1))`.
+
+All of them have `#print axioms` `[propext, Classical.choice, Quot.sound]`.
+Commits: 29834c00d0 and e4cc48e7ef.
+
 ## 2. Written steps checked
 
 No written step of Theorem R1 was found wrong. Made explicit while formalising:
@@ -156,13 +209,13 @@ Reaching lane 18's exact thresholds in Lean would need one of two things:
 
 ## 5. Open leads (ranked)
 
-1. All `n = 2^ν ≥ 64` at rate 1/2. The class counts are now general (`cnt_range_odd`,
-   `cnt_erase_zero_le`), and so are the bridge lemmas (`card_class_le_gen`,
-   `card_anchor_class_le_gen`). What remains is a general-`n` version of the numeric step
-   (`numeric_n64` and `numeric_n128` are per-`n` `interval_cases`), with `C(n,e-2)/P ≈ n` and
-   `P_1/P → 1/2`. The survey's ratio decreases with `n` (`0.90`, then `0.71`, ...), so one
-   asymptotic inequality plus finitely many checks should close it.
-2. A lower `F_p` threshold. `12^(2^m)` is crude. The ℓ2/AM-GM refinement gives `46^16` at
-   `n = 64`. Lane 18's computed `7.08e8` needs exact norms and is beyond kernel reach.
-3. In-tree `closeCodewords` corollaries at `n = 128`. The bridge is written only for
-   `Fin 64`; generalising `dom64` is routine.
+1. **A lower `F_p` threshold.** The proved threshold `12^(n/2)` is crude. The ℓ2/AM-GM
+   refinement gives `46^16` at `n = 64`. Lane 18's computed `7.08e8` needs exact norms and is
+   beyond kernel reach.
+2. **Other rates at agreement `k + 1`.** `r1_core` is rate-free. Only the numeric step and the
+   choice `e` odd (which makes `cnt_range_odd` exact) are rate-1/2-specific. For even `e`, the
+   class counts are no longer uniform, so the bound would need the
+   `C(n/d, e/d)`-correction terms.
+3. **A sharper constant.** The general constant is 19/20. The survey-style bound tends to about
+   `1/2 + o(1)` as `n` grows, which suggests the non-rational ratio is at most `0.5 + O(1/e)`.
+   A tighter version of `numeric_case1` would show this.
