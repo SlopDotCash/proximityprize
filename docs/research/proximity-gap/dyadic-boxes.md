@@ -1,5 +1,9 @@
 # Short coefficient boxes at two extra agreements
 
+**Update.** The [sixth moment of the short powers](dyadic-sixth-moment.md)
+further improves the list bound by changing the Jacobian rank estimate.
+It uses the finite-set and short-relation results proved here.
+
 Let $n$ be a power of two, $k=n/d$ for $d\in\{2,4,8,16\}$, and
 let $p$ be prime with $n\mid p-1$. Use any multiplicative coset of
 size $n$ in $\mathbb F_p$ and any positive interleaving width. Let

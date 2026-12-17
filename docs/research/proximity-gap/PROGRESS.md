@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Recover half the rank with short odd powers.**
+[A sixth-moment estimate](dyadic-sixth-moment.md) improves the
+exponent in the dyadic list saving to order
+$J^{3/14}/(\log J)^{9/14}$. Completing separately at each
+conductor reduces the estimate to a count of ordinary triple
+products. Lean checks the weighted rank implication. The proof
+of the character estimates and the list bound is written. This
+improves the large-field interval at all four rates.
+
 **2026-12-17 · A fixed mixture of two half-rate degree estimates.**
 [The mixed comparison](mca-mixed-credit.md) reaches 345,881,824
 safe errors, improving the two-mark calculation by 30,000 while

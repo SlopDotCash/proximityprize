@@ -581,6 +581,7 @@ import ArkLib.Research.ProximityGap.Frontier.DyadicSevenField
 import ArkLib.Research.ProximityGap.Frontier.DyadicSevenPrime
 import ArkLib.Research.ProximityGap.Frontier.DyadicSevenProjectivities
 import ArkLib.Research.ProximityGap.Frontier.DyadicSidonTriple
+import ArkLib.Research.ProximityGap.Frontier.DyadicSpectralRank
 import ArkLib.Research.ProximityGap.Frontier.DyadicSplitPencilSqrtBound
 import ArkLib.Research.ProximityGap.Frontier.DyadicSquareOrbit
 import ArkLib.Research.ProximityGap.Frontier.DyadicStabilizerCount

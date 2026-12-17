@@ -18,6 +18,14 @@ $1/6$ to $1/5$. Lean proves the [finite-set inequality](../../../ArkLib/Research
 that replaces the lifting of short relation matrices. These
 parameters lie outside the named length-$2^{30}$ cases.
 
+A [sixth moment of character sums](dyadic-sixth-moment.md) increases
+the asymptotic saving in the exponent to order
+$n^{3/14}/(\log n)^{9/14}$ in the same exact interval result.
+The explicit finite version gives safety at $k+2$ agreements
+with at most $P\,2^{-s/8}$ words when $s\ge2^{32}$ and
+$2^{52}s^{14/3}\lceil\log_2s\rceil^3\le\min(n,\log_2 p)$.
+The character estimates and final count are written.
+
 ### Two simultaneous threshold intervals at length 128
 
 The [shared-circuit count](shared-circuit-price.md) charges every
