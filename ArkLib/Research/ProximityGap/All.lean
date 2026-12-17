@@ -4738,6 +4738,11 @@ import ArkLib.Research.ProximityGap.Frontier._S16L29R1InTreeBridgeGen
 import ArkLib.Research.ProximityGap.Frontier._S16L29R1Rate12N128
 import ArkLib.Research.ProximityGap.Frontier._S16L29R1Rate12N64
 import ArkLib.Research.ProximityGap.Frontier._S16L29R1Rate12Pow2
+import ArkLib.Research.ProximityGap.Frontier._S16L30LargeEighth
+import ArkLib.Research.ProximityGap.Frontier._S16L30LargeHalf
+import ArkLib.Research.ProximityGap.Frontier._S16L30LargeProduction
+import ArkLib.Research.ProximityGap.Frontier._S16L30LargeQuarter
+import ArkLib.Research.ProximityGap.Frontier._S16L30LargeSixteenth
 import ArkLib.Research.ProximityGap.Frontier._S16L30RegionChain
 import ArkLib.Research.ProximityGap.Frontier._S16L30RegionCount
 import ArkLib.Research.ProximityGap.Frontier._S16L30RegionCubic
