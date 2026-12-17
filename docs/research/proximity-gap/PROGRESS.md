@@ -107,6 +107,16 @@ also proves equality of maximum list sizes across all positive widths
 on arbitrary length-$2^{30}$ grids through the four radii recorded in the
 [review](full-prize-review.md#specific-domain-bounds).
 
+**2026-12-16 · Locator degrees at the BLS half-rate predecessor.**
+At 549,453,955 agreements and combined dimension 133, every list
+over budget must have [locator series degree at least $s+4$](locator-fibres.md)
+and $\dim V^2\ge2s+5$. For any nonconstant rational $t$,
+$\dim(V+tV)\ge\dim V+3$. The proof counts products of independent
+evaluations and handles concentration on a few entire fibres
+separately. The [finite checks](../../../scripts/probes/probe_locator_fibres.py)
+cover all twelve splits left by the degreewise contraction.
+The geometry and the linear algebra are written proofs.
+
 **2026-12-16 · Two more dimension splits excluded at half rate.**
 At the BLS half-rate predecessor of 549,453,955 hits, any list
 over budget with message and complementary locator dimensions
