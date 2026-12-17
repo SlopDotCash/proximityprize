@@ -9,6 +9,19 @@ contains a four-dimensional consecutive block up to multiplication
 by a fixed factor. Their product spans seven dimensions, so the total
 rank is at most 16. This blocks a degree-only proof of rank 21.
 The spaces supply no marked list on a common received word.
+## 2026-12-17 · A quartic where the discriminant misses the chosen comparison
+
+At 727,890,000 agreements use index five, degree 16, last exponent
+one, top grade 19, shortest length three, removed degree one and
+a single quartic group of multiplicity three. With section caps
+$(291330836,10940,5615,1539,13995)$, intercept 8408 and exact inner
+rank, the normalized minimum is **−398,477** for the three ordinary
+discriminant credits. The [same replay](../../../scripts/probes/probe_mca_two_mark_bounds.py)
+changes the minimum to **632,602** with one fifth of the credit from
+[evaluation at the mean](mca-two-mark-bounds.md). This rules out
+the original numerical choice only. It leaves other discriminant
+profiles possible.
+
 ## 2026-12-17 · Coprime residual equations can lose their affine base locus
 
 The span of x and y has gcd one and both coordinate minima zero.

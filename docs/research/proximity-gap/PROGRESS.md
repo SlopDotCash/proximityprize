@@ -1,5 +1,24 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Half-rate MCA safety reaches 345,851,824 errors.**
+[Polar intersections](mca-polar-orders.md) bound the mean order of
+each fixed factor. A [quartic mean and two marked sums](mca-two-mark-bounds.md)
+close the terminal calculation at 727,890,000 agreements. The written
+first-failure lower bound rises by 230,000 to **345,851,825** on any
+injective length-$2^{30}$ grid over primes at least the BLS scalar
+prime, for every positive width at 128-bit tolerance. All 566,306
+local comparisons pass. Lean checks 40 declarations in four supporting
+modules. The full geometric proof and the exact threshold remain open
+in Lean.
+
+**2026-12-17 · A smaller geometric charge when the separant has lower grade.**
+[Tracking the derivative with respect to the highest jet](separated-separant-taylor.md)
+reduces the regular cost from $\max(u,b+2\delta)$ to $\max(u,b+\delta+s)$,
+where $s$ bounds the grade of that derivative. Lean checks the implicit
+and explicit estimates. The second-order implicit example costs **81/121**
+of the previous bound. A prize endpoint also requires a supported
+interpolant and the full charge for singular solutions.
+
 **2026-12-17 · Rank calculations for the four joint-cap supports.**
 [Splitting rows into arithmetic progressions](third-joint-prefix-evaluation.md)
 gives Lean identities for the rank sum. The

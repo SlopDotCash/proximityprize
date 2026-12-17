@@ -87,10 +87,21 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
-| 1/2 | 345,621,825 | 520,093,677 | 520,093,638 |
+| 1/2 | 345,851,825 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,198,623 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,864,644 | 926,941,185 | 926,941,185 |
 | 1/16 | 860,153,505 | 1,000,341,505 | 1,000,341,505 |
+
+At half rate [polar intersections](mca-polar-orders.md) control the
+orders of every fixed divisor of an auxiliary space, including
+factors outside the primary. [Two marked order bounds](mca-two-mark-bounds.md)
+and evaluation at the mean of four roots give another **230,000**
+safe errors. The [rank replay](../../../scripts/probes/probe_mca_polar_orders.py)
+checks four rank sums and 23 exclusions. The [terminal replay](../../../scripts/probes/probe_mca_two_mark_bounds.py)
+covers 627 triples in 566,306 comparisons. Lean checks the weighted
+moment and rank implication, the two-mark summation and both
+quartic credits from local split charts. The geometry and assembly
+remain written.
 
 At half rate [sharing one moving intersection](mca-clipped-rank.md)
 and [nesting squarefree discriminants](mca-nested-discriminants.md)
