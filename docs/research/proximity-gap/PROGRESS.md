@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · What a common receiver forces on blocks of agreements.**
+[Three-message constraints](geometric-block-compatibility.md) and
+[geometric rank counts](geometric-block-list-cap.md) give a sharp cap
+of **42** consecutive-run messages at the tested BLS half-rate point.
+[Sparse runs and interlaced fibres](multi-run-fibre-safety.md) cost
+less than **81.12%** of the BLS budget, leaving scattered supports open.
+[Four explicit supports](rotated-agreement-multiplicity.md) pass every
+triple test but cannot occur together at one receiver.
+
 **2026-12-17 · Half-rate list safety through 351,460,234 errors.**
 The [grade-93 calculation](content-reserve-half.md) adds 358 safe
 errors for every injective grid and positive width in the stated
@@ -14,6 +23,66 @@ use of additional parameters. For Paley, [short samples](paley-seed-catalogue.md
 bound the number of exceptional rectangles and give a
 [probability formulation](paley-rare-tail.md) of the remaining conjecture.
 Neither establishes the unrestricted conclusion.
+
+**2026-12-17 · The exact number of consecutive rotations for separation.**
+At the tested half-rate agreement counts,
+[14 rotations on either named prime and 44 on BLS](common-rotation-masks.md)
+distinguish any two qualifying scalar messages using the zero sets of
+the rotated products. One fewer allows two distinct messages with the
+same full products. [A single rotation](twisted-norm-fibre-descent.md)
+can leave three at half rate. The number of possible states remains open.
+
+**2026-12-17 · Two degree-eight intervals add 7,007 safe errors.**
+[Splitting the index-five test at weighted degree nine times the
+message degree](quarter-sylvester.md#6-remaining-cases-and-total-cost)
+and moving the Middle cut gives **588,205,629** safe quarter-rate
+errors. The two replays agree on all 987 signed orders and the 64,360
+terminal triples. The updated aggregate inequalities passed Lean.
+The global argument is written. At the next error count one of these
+rank tests fails at height 214, which leaves the actual cutoff open.
+
+**2026-12-17 · The smooth 32-site plane bound reaches 1,369.**
+[Overlaps](plane-overlap-exclusion.md) and the
+[graph of directions through an isolated plane](plane-external-components.md)
+exclude deficit six. This adds budget 1,369 to the dimension-two interval
+with first MCA failure at 29 errors and first list failure at 31, at every
+positive width. The geometry is written. Exact arithmetic covers 218,604
+local profiles, 3,113 single-site overlap cases and 2,237 disjoint tuples.
+
+**2026-12-17 · A sharp two-message bound for a fixed folded state.**
+[Pairing opposite points](dyadic-norm-envelope-barrier.md) leaves at most
+two messages per state at quarter rate and below. At half rate, keeping
+[additional coefficients at the double hits](dyadic-norm-carry-fibres.md)
+also gives a sharp cap of **two** at the tested predecessors. The bound
+uses orders 0–20 for BLS and 0–5 on the named primes. A total list bound
+needs control of the number of populated states.
+
+**2026-12-17 · Half-rate MCA safety reaches 345,851,824 errors.**
+[Polar intersections](mca-polar-orders.md) bound the mean order of
+each fixed factor. A [quartic mean and two marked sums](mca-two-mark-bounds.md)
+close the terminal calculation at 727,890,000 agreements. The written
+first-failure lower bound rises by 230,000 to **345,851,825** on any
+injective length-$2^{30}$ grid over primes at least the BLS scalar
+prime, for every positive width at 128-bit tolerance. All 566,306
+local comparisons pass. Lean checks 40 declarations in four supporting
+modules. The full geometric proof and the exact threshold remain open
+in Lean.
+
+**2026-12-17 · A smaller geometric charge when the separant has lower grade.**
+[Tracking the derivative with respect to the highest jet](separated-separant-taylor.md)
+reduces the regular cost from $\max(u,b+2\delta)$ to $\max(u,b+\delta+s)$,
+where $s$ bounds the grade of that derivative. Lean checks the implicit
+and explicit estimates. The second-order implicit example costs **81/121**
+of the previous bound. A prize endpoint also requires a supported
+interpolant and the full charge for singular solutions.
+
+**2026-12-17 · Rank calculations for the four joint-cap supports.**
+[Splitting rows into arithmetic progressions](third-joint-prefix-evaluation.md)
+gives Lean identities for the rank sum. The
+[full arithmetic replay](third-joint-tapered-comparison.md) gains **4,533**,
+**15,678**, **4,542** and **5,268** safe errors over the corresponding tapered
+schedules. These comparisons include singular charges. The stronger written
+list bounds remain ahead. The production rank sums still require kernel evaluation.
 
 **2026-12-17 · A rank bound for the actual joint-cap interpolation matrix.**
 [Seven Taylor products](third-joint-contact-density.md) give a
@@ -182,11 +251,20 @@ now forces combined affine dimension **at least 135** for an overflow.
 The geometry is written. Lean checks the conditional path prices.
 [Switching sections](switching-contact.md) give **351,459,876** safe
 errors at half rate for joint LIST. [Taylor base conditions and revised
-profiles](mca-taylor-base-loci.md) give **751,800,719** at eighth rate
-and **860,153,504** at sixteenth rate for MCA. The independent
-[off-core proof](off-core-eighth.md) gives a stronger eighth-rate
-bound. These are written results with exact replays and partial
-Lean certificates.
+profiles](mca-taylor-base-loci.md) give **860,153,504** at sixteenth
+rate for MCA. At eighth rate [charging mixed fourth and fifth
+powers](mca-taylor-dual.md) adds **12,819** safe errors to the
+[two-root comparison](dual-contact-eighth.md), reaching **751,864,643**.
+The geometry is written. Exact replays cover all 183,828 shapes
+at eighth rate. Lean checks the two new exclusions given the chart,
+degree and interpolation bounds.
+A [weighted locator bound](locator-annihilator.md#a-weighted-degree-bound-with-persistent-fits-removed)
+counts extra hits while subtracting fits that persist on the line.
+The [locator pencil](locator-pencil.md) forces the sum of affine pair
+dimension and generic kernel dimension to be at least **108** at the
+first three BLS test points and **109** at the last. At combined
+affine pair and locator dimension 131, the residual words can add
+only one dimension to the product space.
 The [cubic test](cubic-anchor-shortening.md) now gives at most **66**
 labels on every injective 16-site grid and **65** on smooth cosets under
 the stated characteristic guard.

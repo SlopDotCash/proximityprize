@@ -1,10 +1,10 @@
 # A mixed resultant at quarter rate
 
 At $n=2^{30}$ and $k=2^{28}$, every injective grid over a prime field
-with $p\ge P_{\rm BLS}$ is MCA safe through **588,198,622 errors** at
+with $p\ge P_{\rm BLS}$ is MCA safe through **588,205,629 errors** at
 tolerance $2^{-128}$, at every positive interleaving width. This adds
-**30,000** errors to the [high-order estimate](quarter-high-tail.md).
-The first failing error count, if it exists, is at least **588,198,623**.
+**37,007** errors to the [high-order estimate](quarter-high-tail.md).
+The first failing error count, if it exists, is at least **588,205,630**.
 
 This is a written proof. Lean checks [the Taylor cancellations and ten
 Sylvester orders](../../../ArkLib/Research/ProximityGap/Frontier/QuarterSylvesterOrders.lean)
@@ -25,7 +25,7 @@ where one polynomial divides the other requires a further argument.
 
 Put
 \[
- D=k-1,\qquad A_0=485643202,\qquad G=100000,\qquad A=A_0-G=485543202.
+ D=k-1,\qquad A_0=485643202,\qquad G=107007,\qquad A=A_0-G=485536195.
 \]
 Keep the scalar projection, the original nonjoint supports and $A$
 marked hits per label from [the reserved calculation](quarter-mca-reserved.md).
@@ -68,8 +68,8 @@ If both comparisons fail, the verified inequalities give
 \]
 In particular
 \[
- u+c<64000000,\qquad E+a<49000000,\qquad
- b>1.82D+2u+7a+3.5E. \tag{1}
+ u+c<68000000,\qquad E+a<53000000,\qquad
+ b>1.81D+2u+7a+3.5E. \tag{1}
 \]
 The decimal coefficients here are exact rationals.
 
@@ -310,7 +310,7 @@ four or at least nine even the original $T_{g_x}$ exceeds that amount.
 All other Base contributions are positive. The net normalized gain
 therefore exceeds
 \[
- r\left(\frac58\cdot3800000-\frac{10000D}{1231150}\right)>100000.
+ r\left(\frac58\cdot3800000-\frac{10000D}{1231150}\right)>107007.
 \]
 This gives the required proper section. It uses the cost of the
 discounted rank only at the four checked orders.
@@ -320,23 +320,35 @@ discounted rank only at the four checked orders.
 Use the [high-order calculation](quarter-high-tail.md#4-the-other-intervals)
 with the changes below. All degree and index cuts are inclusive. The
 primary jet degree $\lfloor(67A-1)/D\rfloor$ is still 121. The three
-entry triples are $(2250,121,52),(1500,80,23),(625,36,11)$.
+entry triples are $(2264,121,52),(1512,80,23),(625,36,11)$.
 The mixed uniform parameters are
 
 | Stage | $m$ | $H$ | $W$ | $L$ | $U$ | $M$ | Minimum floor |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Primary | 67 | 2250 | 52 | 14 | 29 | 49 | 1030 |
-| Bridge | 80 | 2360 | 62 | 17 | 34 | 58 | 1791 |
-| Early | 153 | 4200 | 122 | 34 | 69 | 114 | 20143 |
+| Primary | 67 | 2264 | 52 | 14 | 29 | 49 | 1878 |
+| Bridge | 80 | 2380 | 62 | 17 | 34 | 58 | 5888 |
+| Early | 153 | 4200 | 122 | 34 | 69 | 114 | 13237 |
 
-Primary still fits in Bridge. Bridge and Early check the three exits
-from the second and third entry triples. Middle is unchanged. In
-Short change $(502,5,4,5)$ to $(501,5,4,5)$ and replace the final
-two corners by $(221,9,4,9),(217,9,4,10),(215,9,4,21/2)$.
-The height 501 matters because direct coverage at degree five now
-ends at 500. In Tall use $J_*=9D+120000000$ in place of the old
-cut at $9D+60000000$. The respective minimum floors of Middle,
-Short and Tall are 5105, 9225 and 13918.
+Primary fits in Bridge. Bridge and Early check the three exits from
+the second and third entry triples. In Middle, move the split for
+index at least six to $311D/50$. Use $(2,2,6,311/50)$ above and
+$(2,2,6,4)$ below, including equality in the upper interval. In the
+lower interval only a single factor is possible because two cost
+at least $8D+6$. Its integer excess is at most
+$\lfloor(311/50-4)D/3\rfloor=\lfloor37D/50\rfloor$ by
+[adaptive contact](mca-adaptive-contact.md#3-allocation-of-the-interpolation-steps).
+
+Short uses the following full list of corners.
+\[
+\begin{gathered}
+(241,10,3,10),\ (590,4,4,4),\ (495,5,4,5),\ (370,6,4,6),
+\ (295,7,4,7),\\
+(248,8,4,8),\ (221,9,4,9),\ (217,9,4,10),\ (215,9,4,21/2).
+\end{gathered}
+\]
+In Tall use $J_*=9D+120000000$ in place of the old cut at
+$9D+60000000$. The respective minimum floors of Middle, Short
+and Tall are 531, 2441 and 7288.
 
 At index four and degree 11 the direct calculation succeeds through
 height 169. Sections 1–5 treat joint degree one from 170 to 214.
@@ -347,7 +359,9 @@ For joint degree two use
 \]
 Subtract $(h,11,4,1,2,2,4)$ and keep the same clearing caps.
 The minimum floors at 170 and 214 over the 30 contact orders are
-107068 and 107007 with $\beta>0$.
+107068 and 107007 with $\beta>0$. At height 214 and order
+six the floor 107007 is attained. Increasing $G$ by one would fail
+this particular rank comparison. This gives no failure witness.
 
 Here are the other changed signed rows. The columns for weighted
 degree use units of $D$, with $j_*=J_*/D$. Use the existing signed
@@ -356,25 +370,28 @@ pivot four at index five and six at index four.
 | Row | Index | Jet degree | Height | Weighted degree | $(W,L,H,U,V,\iota)$ |
 |---|---:|---|---|---|---|
 | 0 | 5 | 2–7 | 2–625 | 4–8 | 69500, 19750, 210000000, 69500, 180850, 4031 |
-| 1 | 5 | 8 | 8–625 | $8$–$j_*$ | 70500, 20500, 210000000, 70500, 174800, 3943 |
+| 1 | 5 | 8 | 8–625 | 8–9 | 70500, 20500, 210000000, 70500, 174900, 3962 |
 | 3 | 4 | 10 | 189–201 | 10–11 | 86200, 23355, 202000, 46500, 180390, 583 |
 | 10 | 5 | 9 | 9–625 | $9$–$j_*$ | 70000, 21000, 100000000, 70000, 170000, 3750 |
 | 11 | 5 | 2–7 | 2–625 | $8$–$j_*$ | 70000, 20500, 100000000, 70000, 180500, 3990 |
 | 12 | 4 | 9 | 215–220 | 9–10 | 85500, 23355, 210000, 46500, 181340, 600 |
 | 13 | 4 | 10 | 202–214 | 10–11 | 85500, 23355, 202000, 46500, 180240, 550 |
 | 14 | 4 | 9–10 | 215–216 | $10$–$21/2$ | 85500, 23355, 202000, 46500, 180290, 531 |
+| 15 | 5 | 8 | 8–625 | $9$–$j_*$ | 70000, 20500, 100000000, 70000, 174950, 3815 |
 
-Row 2 is an exact alias of row 3. Rows 0, 1, 3, 4, 8–14 check
-955 orders, with respective minimum floors
-103619, 2044, 104060, 55017, 188710, 938522, 106893, 149976,
-160638, 519970 and 1118406. The verifier tests both joint degrees
-and the union of weighted-degree intervals. Of 64,360 triples,
-17,730 close directly and 46,630 by sections. The largest charge is
-at $(596,4,4)$. Even adding the identity cost there gives
+The two choices of section in rows 1 and 15 cover degree eight on
+opposite sides of $9D$, with both available at equality. Row 2 is
+an exact alias of row 3. Rows 0, 1, 3, 4, 8–15 check 987 orders.
+The respective minimum floors are 95734, 5726, 96849, 46433, 180231,
+930096, 99098, 142130, 153421, 512770, 1111213 and 210029.
+The verifier tests both joint degrees and the union of weighted-degree
+intervals. Of 64,360 triples,
+17,726 close directly and 46,634 by sections. The largest charge is
+at $(114,16,4)$. Even adding the identity cost there gives
 \[
 \begin{aligned}
- &154080614817019181311168921098979878369+214k+n\\
- &\quad=154080614817019181311168921157498807777\\
+ &154094609464419317820567042773927745555+214k+n\\
+ &\quad=154094609464419317820567042832446674963\\
  &\quad<154095187621958656428822154526901524485
  =\lfloor P_{\rm BLS}/2^{128}\rfloor .
 \end{aligned}

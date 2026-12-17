@@ -48,7 +48,8 @@ three-family construction attains it on the subgroup.
 At 24 errors the [maximum is 107](affine-core-prices.md). This
 uses a written counting proof and a finite integer verifier.
 For budgets 631 through 1,127, [four directions at infinity](affine-direction-prices.md)
-give first MCA failure at 28 errors. For budgets 1,370 through 4,959,
+give first MCA failure at 28 errors. For budgets 1,369 through 4,959,
+[overlaps](plane-overlap-exclusion.md), [external triangles](plane-external-components.md),
 [Pasch incidences](plane-pasch-flags.md), [site charges](plane-site-debits.md), [odd-plane pairing](odd-plane-pencils.md) and
 [charges along three-site lines](affine-line-pencils.md) with an
 [exact field-size sieve](hesse-budget-sieve.md) and
@@ -60,7 +61,7 @@ on smooth cosets](affine-mixed-envelope-07i.md), [1,413 through 4,959 on
 injective grids in odd characteristic](affine-odd-kernel.md), and
 [1,419 through 4,959 on arbitrary injective grids](affine-full-plane-kernel.md).
 A smooth 32-site coset automatically has odd characteristic. Budgets
-631 through 634 and 1,370 through 1,412 still use the written geometry.
+631 through 634 and 1,369 through 1,412 still use the written geometry.
 The [sixteen-site dimension-two theorem](sixteen-affine-kernel.md) gives
 first failures 12 for MCA and 14 for lists at budgets 74 through 115
 on smooth cosets. These proofs include every positive width.
@@ -87,10 +88,21 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
-| 1/2 | 345,621,825 | 520,093,677 | 520,093,638 |
-| 1/4 | 588,198,623 | 792,723,457 | 792,723,456 |
-| 1/8 | 751,851,825 | 926,941,185 | 926,941,185 |
+| 1/2 | 345,851,825 | 520,093,677 | 520,093,638 |
+| 1/4 | 588,205,630 | 792,723,457 | 792,723,456 |
+| 1/8 | 751,864,644 | 926,941,185 | 926,941,185 |
 | 1/16 | 860,153,505 | 1,000,341,505 | 1,000,341,505 |
+
+At half rate [polar intersections](mca-polar-orders.md) control the
+orders of every fixed divisor of an auxiliary space, including
+factors outside the primary. [Two marked order bounds](mca-two-mark-bounds.md)
+and evaluation at the mean of four roots give another **230,000**
+safe errors. The [rank replay](../../../scripts/probes/probe_mca_polar_orders.py)
+checks four rank sums and 23 exclusions. The [terminal replay](../../../scripts/probes/probe_mca_two_mark_bounds.py)
+covers 627 triples in 566,306 comparisons. Lean checks the weighted
+moment and rank implication, the two-mark summation and both
+quartic credits from local split charts. The geometry and assembly
+remain written.
 
 At half rate [sharing one moving intersection](mca-clipped-rank.md)
 and [nesting squarefree discriminants](mca-nested-discriminants.md)
@@ -108,11 +120,17 @@ assembly remain written.
 profiles add **1,680** safe errors at sixteenth rate. Separating
 the index-ten case already gives the gain with the earlier sections.
 The Taylor charge removes the need for four extra splits there. At
-eighth rate the same approach covers a failed direct test, reaching
-751,800,719 safe errors independently of the stronger
-[off-core schedule](off-core-eighth.md). Exact replays check 183,828
-and 801,151 shapes at eighth and sixteenth rates respectively. The
-geometric proof is written.
+eighth rate the [revised height comparison](mca-taylor-base-loci.md#eighth-with-off-core-coefficients)
+adds **133** safe errors to the [off-core schedule](off-core-eighth.md)
+or **125** to the [weighted schedule](mca-taylor-base-loci.md#eighth-with-weighted-contacts).
+The latter reaches 751,836,996. These are separate comparisons.
+Starting from the [two-root estimate](dual-contact-eighth.md), a
+[Taylor price and a bound on the remaining primitive factor](mca-taylor-dual.md)
+give **12,819** additional safe errors, reaching **751,864,643**.
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/McaTaylorBaseLoci.lean)
+verifies the mixed fourth- and fifth-power exclusions given the
+geometric inputs. Exact replays cover 183,828 and 801,151 shapes at
+eighth and sixteenth rates respectively. The geometric argument is written.
 
 At half rate [counting both orders at an intersection](mca-partial-restoration.md)
 adds another 75,000 safe errors. Twenty divisions can be made with
@@ -190,7 +208,7 @@ and budget subtraction. The geometry remains written and the finite
 case split uses an exact integer and rational replay.
 
 At quarter rate, [a mixed resultant](quarter-sylvester.md) adds
-**30,000** safe errors on every injective grid. A local cancellation
+**37,007** safe errors on every injective grid. A local cancellation
 between the fourth power and the mixed second derivative forces the
 resultant to vanish. Clearing the leading coefficient then gives a
 linear relation at enough marked sites. Lean checks the

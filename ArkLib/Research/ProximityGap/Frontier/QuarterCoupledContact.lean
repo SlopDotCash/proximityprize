@@ -24,19 +24,19 @@ structure Failed (a u b c E : ℚ) : Prop where
   hu : 0 ≤ u
   hc : 0 ≤ c
   he : 0 ≤ E
-  base : 1700000 * (u + c) + 9000000 * a + 2200000 * E ≤ 100000 * 1073741824
+  base : 1700000 * (u + c) + 9000000 * a + 2200000 * E ≤ 107007 * 1073741824
   tilt : 894000 * 1073741824 - 1718000 * b - 32000 * c +
-    3490000 * u + 12500000 * a + 6050000 * E ≤ 100000 * 1073741824
+    3490000 * u + 12500000 * a + 6050000 * E ≤ 107007 * 1073741824
 
 variable {a u b c E : ℚ}
 
-theorem Failed.low (h : Failed a u b c E) : u + c < 64000000 ∧ E + a < 49000000 := by
+theorem Failed.low (h : Failed a u b c E) : u + c < 68000000 ∧ E + a < 53000000 := by
   constructor
   · linarith [h.base, h.ha, h.he]
   · linarith [h.base, h.ha, h.hu, h.hc]
 
 theorem Failed.high (h : Failed a u b c E) :
-    182 / 100 * 268435455 + 2 * u + 7 * a + 7 / 2 * E < b := by
+    181 / 100 * 268435455 + 2 * u + 7 * a + 7 / 2 * E < b := by
   linarith [h.tilt, h.low.1, h.hu, h.he, h.ha]
 
 /-- The cubic branch has one discriminant order on each retained site
@@ -49,7 +49,7 @@ theorem Failed.cubic (h : Failed a u b c E) :
 has enough high sites to compare their two normalized traces. -/
 theorem Failed.split (h : Failed a u b c E) :
     268435455 + (E + a) < b - (E + a) ∧
-    268435455 + (E + a) < 485543202 - u - (E + a) := by
+    268435455 + (E + a) < 485536195 - u - (E + a) := by
   constructor
   · linarith [h.high, h.hu, h.ha, h.he]
   · linarith [h.low.1, h.low.2, h.hc]
@@ -69,7 +69,7 @@ theorem Failed.slope (h : Failed a u b c E) (j : ℚ)
 sites still leave enough marked zeros for a polynomial identity. -/
 theorem Failed.intercept (h : Failed a u b c E) (j : ℚ)
     (hj : 8 * (1073741824 - u) + 4 * b + 7 * j ≤ 42 * 268435455 + 12 * E) :
-    268435455 + E < 485543202 - u - j := by
+    268435455 + E < 485536195 - u - j := by
   linarith [h.high, h.ha, h.low.1, h.low.2, h.hc]
 
 theorem Failed.second (h : Failed a u b c E) :
@@ -84,12 +84,12 @@ theorem Failed.third (h : Failed a u b c E) :
   linarith [h.high, h.low.1, h.hc, h.ha, h.he]
 
 theorem net (r j : ℚ) (hr : 1 ≤ r) (hj : 5 / 8 * r * 1073741824 < j) :
-    100000 * 1073741824 + 10000 * r * 268435455 * 1073741824 / 1231150 <
+    107007 * 1073741824 + 10000 * r * 268435455 * 1073741824 / 1231150 <
       3800000 * j := by
   linarith
 
 theorem budget :
-    (154080614817019181311168921098979878369 : ℕ) + 214 * 2 ^ 28 + 2 ^ 30 <
+    (154094609464419317820567042773927745555 : ℕ) + 214 * 2 ^ 28 + 2 ^ 30 <
       154095187621958656428822154526901524485 := by
   norm_num
 

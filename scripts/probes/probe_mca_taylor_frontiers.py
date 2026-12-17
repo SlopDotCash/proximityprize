@@ -117,7 +117,7 @@ def one_eighth():
     # budget inequality at the new agreement count.
     cert = sections.verify(c.MARKINGS["joint"], rows, c.population, c.plainrank,
                            c.compact_rank, c.mixed, c.combined_mixed, c.direct_limit)
-    sections.joint_budget_checks(c.A)
+    sections.joint_budget_checks(c.A, sections.JOINT_ROWS, offcore=False, weighted=False, dual=False)
     caps, uniform_count = c.check_uniform()
     fees = []
     checks = 0
