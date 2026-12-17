@@ -133,6 +133,15 @@ which is `O(10^4)` at `p = 97`, drops below `1` by a few hundred, and is `≈ 10
 `m = 2^28 - 1`, `p = P1 ≈ 2^158`, the expected count is `2^{-150·2^28}`, i.e. a sporadic
 three-fibre pencil at `P1` is overwhelmingly unlikely.
 
+**A caveat on "largest admitting prime".** The per-`n` magnitude bound is weak: a minor
+`δ_{ij} ∈ Z[ζ_32]` has coefficients bounded by elementary symmetric sums of `7` roots of unity
+(`≤ 35`), so each conjugate is `≤ 2·70^2` and `N(δ_{ij}) ≤ 9800^{16} ≈ 2^{212}`; the admitting
+prime `p = √(odd part)` is therefore only bounded by `≈ 2^{106}` at `n = 32`. The census tested
+four specific large primes (all `0`), but a triple admitting at some untested prime between a few
+thousand and `2^{106}` is **not** excluded by size. So "`257`" is the largest *found* admitting
+prime, not a proven maximum. At `n = 2^30` the magnitude bound is astronomically above `P1`, so a
+magnitude argument is useless there and only the arithmetic of the defect norms can decide `P1`.
+
 **Why this is the right target.** Deciding `M_31` is *equivalent* to a pencil-existence question
 over `F_{P1}`: `M_31 = n-4` holds exactly when a four-full-fibre pencil of fibre size `2^28-1`
 exists on `μ_{2^30} ⊂ F_{P1}` (that pencil is the four-hole stratum whose existence is failure at
