@@ -35,7 +35,7 @@ $$
                   \Pr[C(A,B)\ge d]\le p^{-p^\eta L\sqrt d}.        \tag{2}
 $$
 
-The currently proved exponent in the seed catalogue is $L\sqrt d/2$. Here $L$ denotes the size of each set, separately from the seed length in that proof. Its range assumption $12\tau\le d$ holds eventually because $d=\sqrt\tau$. The independent red-blue restriction in the seed catalogue transfers statement 1 to arbitrary overlapping sets if desired. Thus a power improvement of the exponent at one prescribed threshold per size would suffice. The formulation does not assume the probability is positive.
+The [sharper prime bound](paley-sharp-tail.md) gives an exponent of $(1-\epsilon/200-o(1))L\sqrt d$. The earlier exponent in the seed catalogue is $L\sqrt d/2$. Here $L$ denotes the size of each set, separately from the seed length in that proof. Its range assumption $12\tau\le d$ holds eventually because $d=\sqrt\tau$. The independent red-blue restriction in the seed catalogue transfers statement 1 to arbitrary overlapping sets if desired. Thus a power improvement of the exponent at one prescribed threshold per size would suffice. The formulation does not assume the probability is positive.
 
 Suppose first that statement 1 holds. Every pair in the definition of $I_{L,L}(d-6\tau)$ has $s,t\ge (d-6\tau)L\ge p^{\epsilon/2}$ for large $p$. On such pairs $C(U,V)\ll p^{-\gamma}$ for some $\gamma>0$. Indeed the maximum is attained by signs. Split them into four ordinary rectangles, apply statement 1 with $\alpha=\epsilon/3$ on those with sufficiently large sides and bound every smaller piece trivially by $p^{-\epsilon/6}$ after normalization. Thus
 $$

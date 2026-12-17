@@ -10,6 +10,22 @@ contradictions, determinant orders and numerical comparisons.
 Two arithmetic replays cover all 64,360 terminal triples. The
 geometric argument and assembly remain written.
 
+**2026-12-17 · Pair separation and a prime-field Paley estimate.**
+At 722 million hits an oversized half-rate list would contain
+[a sublist of at least $169\cdot10^{18}$ words](list-separated.md)
+in which any two distinct pairs are separated in both directions by
+at least 3,787,501 sites. Lean proves the reduction and the exclusion
+of short polynomial multipliers. The weighted count uses written geometry.
+
+For [Paley exceptional sets](paley-sharp-tail.md), the leading coefficient
+in the negative log probability bound increases from $1/2$ to
+$1-\epsilon/200$ in units of $L\sqrt d\log p$. The next term distinguishes
+primes from squares. An [inclusion cost](paley-inclusion-cost.md) handles
+unequal sides. Lean covers two finite steps in the written argument.
+The conjecture needs a power of $p$ in the coefficient. For MCA,
+[two rotated cubic trees](mca-rotated-cubics.md) fall short of the
+label budget. These results leave the uniform thresholds unchanged.
+
 **2026-12-17 · Eighth-rate MCA safety reaches 751,891,824 errors.**
 [Ordinary and weighted coefficient orders](mca-eighth-ordinary.md)
 raise the written first-failure floor to **751,891,825** on every
