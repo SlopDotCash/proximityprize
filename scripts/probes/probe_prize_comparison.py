@@ -18,7 +18,7 @@ from pathlib import Path
 
 N = 1 << 30
 START = "34443ea761017949f698d4793aa3745423ee85aa"
-END = "2810f8269ac6f59fcd10d922cceb9e5f94dec985"
+END = "49318ca3b790fb2c3fa717a71366f8a2ad9c4e22"
 # Each pair is an inclusive first-failure bracket. Rate order is 1/2, 1/4, 1/8, 1/16.
 # The full field band uses the general ceiling, not the better BLS-only one.
 BEFORE = {
@@ -56,8 +56,8 @@ AFTER = {
     ],
     "mca": [
         (345621825, 520093677),
-        (588168623, 792723457),
-        (751836872, 926941185),
+        (588198623, 792723457),
+        (751864644, 926941185),
         (860153505, 1000341505),
     ],
     "lean_list": [

@@ -71,20 +71,20 @@
 <text x="953" y="352" font-size="16" fill="#814c19" font-weight="600" text-anchor="end">174.47M</text>
 <text x="27" y="395" font-size="16" fill="#15363a" font-weight="600" text-anchor="start">MCA</text>
 <text x="117" y="395" font-size="16" fill="#15363a" font-weight="400" text-anchor="end">1/4</text>
-<rect x="150.00" y="379" width="100.03" height="20" fill="#006f5f"/>
-<rect x="250.03" y="379" width="398.88" height="20" fill="url(#gap)"/>
+<rect x="150.00" y="379" width="100.09" height="20" fill="#006f5f"/>
+<rect x="250.09" y="379" width="398.82" height="20" fill="url(#gap)"/>
 <rect x="648.91" y="377" width="3.00" height="24" fill="#15363a"/>
 <path d="M215.34 382l7 7-7 7-7-7z" fill="#514380" stroke="#faf9f4" stroke-width="1.5"/>
-<text x="833" y="395" font-size="16" fill="#006f5f" font-weight="600" text-anchor="end">+51.30M</text>
-<text x="953" y="395" font-size="16" fill="#814c19" font-weight="600" text-anchor="end">204.55M</text>
+<text x="833" y="395" font-size="16" fill="#006f5f" font-weight="600" text-anchor="end">+51.33M</text>
+<text x="953" y="395" font-size="16" fill="#814c19" font-weight="600" text-anchor="end">204.52M</text>
 <text x="27" y="438" font-size="16" fill="#15363a" font-weight="600" text-anchor="start">MCA</text>
 <text x="117" y="438" font-size="16" fill="#15363a" font-weight="400" text-anchor="end">1/8</text>
-<rect x="150.00" y="422" width="112.55" height="20" fill="#006f5f"/>
-<rect x="262.55" y="422" width="341.45" height="20" fill="url(#gap)"/>
+<rect x="150.00" y="422" width="112.61" height="20" fill="#006f5f"/>
+<rect x="262.61" y="422" width="341.40" height="20" fill="url(#gap)"/>
 <rect x="604.01" y="420" width="3.00" height="24" fill="#15363a"/>
 <path d="M222.22 425l7 7-7 7-7-7z" fill="#514380" stroke="#faf9f4" stroke-width="1.5"/>
-<text x="833" y="438" font-size="16" fill="#006f5f" font-weight="600" text-anchor="end">+57.72M</text>
-<text x="953" y="438" font-size="16" fill="#814c19" font-weight="600" text-anchor="end">175.10M</text>
+<text x="833" y="438" font-size="16" fill="#006f5f" font-weight="600" text-anchor="end">+57.75M</text>
+<text x="953" y="438" font-size="16" fill="#814c19" font-weight="600" text-anchor="end">175.08M</text>
 <text x="27" y="481" font-size="16" fill="#15363a" font-weight="600" text-anchor="start">MCA</text>
 <text x="117" y="481" font-size="16" fill="#15363a" font-weight="400" text-anchor="end">1/16</text>
 <rect x="150.00" y="465" width="106.95" height="20" fill="#006f5f"/>
