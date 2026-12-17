@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Fixed-bit queries and a wider review.**
+The [paper index](surveys/2026-12-17-opencryptology.md) now retains
+28 papers, with 1,360 indexed page matches after a wider search.
+[Querying sibling pairs](deep-fold-queries.md) with one sample per
+stratum lowers the four projected query costs to 4,591, 2,340, 1,601
+and 1,230 bits. A projective walk uses 2,688, 1,355, 954 and 757 bits
+with at most 10% more queries. These are written interactive bounds.
+
 **2026-12-17 · Shorter challenges at the four projected ListFold radii.**
 [Power sums](deep-power-sums.md) and two-coordinate batching retain
 215, 104, 69 and 52 chained queries. With three responses, the

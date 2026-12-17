@@ -18,7 +18,7 @@ PROBES = (
     "shifted-marked-list", "contact_branches", "contact_components", "contact_half_limit", "contact_discriminant",
     "deep_flat_moments", "deep_quartic_projection", "deep_paired_projection",
     "mca_covered_hits", "fourth_root_palettes", "deep_weighted_stages",
-    "contact_support", "deep_listfold", "shifted-check-distance", "deep_power_sums",
+    "contact_support", "deep_listfold", "shifted-check-distance", "deep_power_sums", "deep_fold_queries",
 )
 
 
@@ -47,10 +47,29 @@ class OpenCryptologyReview(unittest.TestCase):
             self.assertRegex(row["abstract_sha256"], r"^[0-9a-f]{64}$")
         self.assertEqual(sum(r["full_text_phrase_hits"] != "-" for r in rows), 72)
         kept = [r["paper"] for r in rows if r["review"] != "Screened"]
-        self.assertEqual(len(kept), 26)
+        self.assertEqual(len(kept), 28)
         text = SURVEY.with_suffix(".md").read_text(encoding="utf8")
         linked = re.findall(r"^\| \[(\d{4}) · [^\]]+\]\(https://opencryptology.org/2026/\1", text, re.M)
         self.assertCountEqual(kept, ["2026/" + number for number in linked])
+
+    def test_indexed_pages(self):
+        with Path(str(SURVEY) + "-pages.tsv").open(encoding="utf8", newline="") as src:
+            hits = list(csv.DictReader(src, delimiter="\t"))
+        with SURVEY.with_suffix(".tsv").open(encoding="utf8", newline="") as src:
+            papers = {r["paper"]: r for r in csv.DictReader(src, delimiter="\t", quoting=csv.QUOTE_NONE)}
+        triples = [(r["paper"], r["phrase"], int(r["page"])) for r in hits]
+        self.assertEqual(len(triples), 1360)
+        self.assertEqual(triples, sorted(set(triples)))
+        self.assertEqual(len({p for p, _, _ in triples}), 159)
+        self.assertEqual(len({(p, i) for p, _, i in triples}), 843)
+        self.assertEqual(len({s for _, s, _ in triples}), 20)
+        for row, (p, _, i) in zip(hits, triples, strict=True):
+            self.assertGreater(i, 0)
+            self.assertEqual(row["url"], papers[p]["url"] + f".pdf#page={i}")
+        original = {"list decoding", "proximity gap", "proximity prize",
+                    "hidden derivative", "correlated agreement"}
+        self.assertEqual({p for p, s, _ in triples if s in original},
+                         {p for p, r in papers.items() if r["full_text_phrase_hits"] != "-"})
 
     def test_fixed_inputs(self):
         for name in PROBES:
@@ -270,6 +289,19 @@ class OpenCryptologyReview(unittest.TestCase):
                 self.assertEqual(int(row[4]), int(row[3]) + 3 * folds)
                 self.assertGreaterEqual(int(row[6]), 128)
                 self.assertEqual(int(row[7]), queries)
+
+    def test_fold_query_samplers(self):
+        text = self.replay("deep_fold_queries")
+        self.assertIn("256 good sets, 1152 affine and 1800 projective walks", text)
+        self.assertIn("16 pencils, 7 prescribed collisions", text)
+        rows = [line.split(" | ") for line in text.splitlines() if line.startswith("1/")]
+        self.assertEqual([int(r[4]) for r in rows], [4864, 2481, 1707, 1294, 4591, 2340, 1601, 1230])
+        walks = re.findall(r"mixed projective \((\d+), (\d+), .*?\) \((\d+),", text)
+        self.assertEqual([int(r[0]) for r in walks], [2862, 1439, 992, 795, 2688, 1355, 954, 757])
+        self.assertEqual([int(r[2]) for r in walks], [2710, 1371, 961, 755, 2550, 1291, 905, 723])
+        for row, (bits, length, _) in zip(rows, walks, strict=True):
+            self.assertLess(int(bits), int(row[4]))
+            self.assertLessEqual(10 * int(length), 11 * int(row[1]))
 
     def test_named_list_ledger(self):
         text = SURVEY.with_suffix(".md").read_text(encoding="utf8")

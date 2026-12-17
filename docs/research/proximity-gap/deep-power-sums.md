@@ -23,7 +23,7 @@ running claims and the same terminal query counts.
 Draws here are independent uniform base-field elements before the
 responses, summed across the chain. Each new fold also uses **three**
 fresh field draws afterwards, one for the fold and two for batching.
-Query indices are separate. For example, at half rate the three-reply
+[Query bits are separate](deep-fold-queries.md). For example, at half rate the three-reply
 test uses 249 field draws in all and 215 query indices. Each fold sends
 three affine responses and two degree-at-most-two sumcheck polynomials.
 

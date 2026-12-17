@@ -10,7 +10,7 @@ For a verifier that can ask for extra evaluations, read
 
 ## What the follow-up changed
 
-The review covers **1,500 titles and abstracts**, with 26 papers retained.
+The review covers **1,500 titles and abstracts**, with 28 papers retained.
 The following results are our applications and extensions of the paper
 ideas. The papers do not claim these finite endpoints.
 
@@ -60,12 +60,17 @@ ideas. The papers do not claim these finite endpoints.
   A projected variant suffices with 215, 104, 69 and 52 at the larger
   radii. [Power sums](../deep-power-sums.md) then reduce the three-reply
   seed costs to **177, 177, 174 and 171** field draws, plus three later
-  draws per fold. These are interactive tests with independent randomness.
+  draws per fold. The [query samplers](../deep-fold-queries.md) lower
+  the subsequent query costs to **4,591, 2,340, 1,601 and 1,230 bits**
+  without extra queries, or 2,688, 1,355, 954 and 757 with at most
+  10% more. These are interactive tests with fresh verifier randomness.
 
 ## Earlier experiments
 
 The first pass identified 25 candidates. A second pass added Wang and
-Xiang, giving **26 papers**. Applying the interpolation papers to the
+Xiang. A wider full-text search then added Block, Geren and Soni
+on coordinate ordering and Cakan on the limitations of symbol expansion.
+Applying the interpolation papers to the
 existing contact proof raised all eight **written** list floors for the
 two named primes. The exact first failures remain open. The current
 [benchmark table](../full-prize-review.md#earlier-joint-lean-bracket-and-named-benchmark-fields)
@@ -135,7 +140,7 @@ subgroup construction suggested by Al Kindi.
 | [2245 · Al Kindi, near-capacity lists on subgroups, Thm 1.1](https://opencryptology.org/2026/2245.pdf) · Sep | For $n=hs$, $k=mh$, lifting fixed-product $(m+1)$-subsets gives at least $\binom{s-1}{m+1}/s$ words at $k+2h-1$ agreements. This is a concrete source of failure witnesses on smooth domains. | Replaying the [comparison](../bounds-2026-12-17.md) gives quotient sizes 256, 256, 256, 512 for the uniform field budget. The repo improves the first two ceilings and matches the others in that comparison. Smaller named primes need separate accounting. |
 | [2048 · Gabizon, linear list bounds, Thms 1, 3 and 4](https://opencryptology.org/2026/2048.pdf) · Sep | The derivative constraints give a linear-size list in a band beyond Johnson. A useful check for small budgets is the constant multiplying $n$. | The [first-order optimization](../../../kb/gabizon-2048-body-read-2026-12-17.md) reaches error fractions about .3101, .5312, .6809, .7816. All fall below the pinned BLS list radii. A linear asymptotic bound alone cannot settle $B=n$ or $2n$. |
 
-## Five papers that delimit the claims
+## Six papers that delimit the claims
 
 | Paper | Insight for the prize |
 |---|---|
@@ -144,8 +149,9 @@ subgroup construction suggested by Al Kindi.
 | [2863 · Chiesa et al., Affine Combiners, §6](https://opencryptology.org/2026/2863.pdf#page=29) · Nov | Two random coefficients give a position-dependent fold and the main bound allows a lost agreement. The scalar lower construction is a useful check on any proposed improvement to the $e+1$ graph count. Conditioning the affine experiment on zero slope forfeits its guarantee. |
 | [3188 · Cascudo et al., ListFold, Thm 1 and Lemmas 3–7](https://opencryptology.org/2026/3188.pdf#page=16) · Dec | Keep track of the three message evaluations used to filter candidates. Different openings can select different polynomials. [Count simultaneous replies](../deep-listfold.md) to certify the interactive test. Unfiltered candidates remain a separate problem. |
 | [2133 · Li et al., folding linear codes, Thm 4.9](https://opencryptology.org/2026/2133.pdf) · Sep | A polynomial curve of candidate codewords can be counted by its degree and the number of error sites. At degree one the graph cost is $e+1$. The strongest applications use folded RS or multiplicity codes, which change the alphabet and positions. |
+| [2958 · Cakan, multiplicity-code expansion, Lemma 22](https://opencryptology.org/2026/2958.pdf#page=105) · Nov | Count distinct coordinate and symbol pairs after restriction. In ordinary RS, [a pencil of messages](../deep-fold-queries.md#why-ordinary-symbols-need-a-worst-case-set-bound) can put the entire deficit on any $k-1$ sites. Derivatives separate those messages. |
 
-## Six methods worth retaining
+## Seven methods worth retaining
 
 | Paper | Useful test and its boundary |
 |---|---|
@@ -155,6 +161,7 @@ subgroup construction suggested by Al Kindi.
 | [2454 · Nguyen, Shamir leakage, §6.1](https://opencryptology.org/2026/2454.pdf) · Oct | Zeros on the complement of a dual support already count as agreements to zero. Grouping by support size before charging the remaining hits is useful. Leakage distance averages over a distribution, whereas the prize maximizes over received words. |
 | [2806 · Gurkan, Novakovic and Rothblum, expander codes, Thm 8 and Lemma 11](https://opencryptology.org/2026/2806.pdf) · Nov | After puncturing, a distance guarantee on the relaxed code can force an identity. The key check is whether the restricted constraints still have that distance. RS parity checks lack the sparse checks assumed there. |
 | [3043 · Cho, Jung and Kim, TB-IOPP, Lemma 4](https://opencryptology.org/2026/3043.pdf) · Nov | Distinguish distance on whole fibres from symbol Hamming distance. When local dimension fills a fibre of size $m$, one wrong symbol can spoil that fibre, losing a factor $m$. The [two-fibre allocation bound](../two-fibre-limit.md) counts individual sites. |
+| [2433 · Block, Geren and Soni, distance preservation, p. 23](https://opencryptology.org/2026/2433.pdf#page=23) · Oct | Permute columns consistently before sampling. [Bit reversal](../deep-fold-queries.md) makes siblings contiguous at every binary layer. This allows sampling on the pair space with an exact finite error budget. |
 
 ## Seven applications and adjacent settings
 
@@ -182,10 +189,10 @@ window.
 | OpenCryptology listing | Unique papers | Abstracts matched | Retained |
 |---|---:|---:|---:|
 | [September](https://opencryptology.org/2026?month=9#papers) | 434 | 434 | 9 |
-| [October](https://opencryptology.org/2026?month=10#papers) | 426 | 426 | 6 |
-| [November](https://opencryptology.org/2026?month=11#papers) | 420 | 420 | 7 |
+| [October](https://opencryptology.org/2026?month=10#papers) | 426 | 426 | 7 |
+| [November](https://opencryptology.org/2026?month=11#papers) | 420 | 420 | 8 |
 | [December to date](https://opencryptology.org/2026?month=12#papers) | 220 | 220 | 4 |
-| **Total** | **1,500** | **1,500** | **26** |
+| **Total** | **1,500** | **1,500** | **28** |
 
 1. Use the four month pages for membership, with ePrint IDs as keys.
    The snapshot runs from 2026/1850 through 2026/3354, excluding the five
@@ -203,15 +210,19 @@ window.
    with five quoted phrases and year 2026, following cursors past the
    window. There were 60 IDs for “list decoding”, 40 for “proximity gap”,
    24 for “correlated agreement”, 5 for “proximity prize” and 3 for
-   “hidden derivative”, with 72 distinct IDs in the union. This includes
-   references in bibliographies. The six December additions, 3349–3354,
-   had no PDF in that index at the time of the refresh. Their titles and
-   abstracts were screened separately. The specialization paper illustrates
-   why the abstract and method search is also needed.
+   “hidden derivative”, with 72 distinct IDs in the union. This is
+   the phrase column in the main ledger. The wider sweep added 17
+   searches. The [page index](2026-12-17-opencryptology-pages.tsv)
+   records **1,360** distinct paper, phrase and page triples across
+   **843** distinct pages and **159** papers, including 87 additional
+   papers. Its 20 nonempty phrases plus “power decoding” and “subspace
+   evasive” specify all 22 queries. New hits on 3351 and 3354 illustrate
+   that indexing changes even during the review. A match may be a
+   bibliography entry or a phrase with another meaning.
 4. Read relevant sections of the strongest candidates and compare the
    assumptions with the [campaign exclusions](2026-11-27-no-go-map.md#8-a-filter-for-new-proposals).
    The last two adjacent settings use abstracts and indexed passages.
-   The 1,474 entries marked Screened had no transfer worth retaining
+   The 1,472 entries marked Screened had no transfer worth retaining
    in this pass. This is a screening review with targeted full-text
    checks. It cannot exclude useful details hidden in other proofs or
    missed by the text extraction.
@@ -228,6 +239,14 @@ comparison supplies a new bound on exceptional scalars.
 has exceptional challenges in the title, but its list-decoding step
 recovers a witness by Goldreich–Levin. It gives no list cap for a
 fixed Reed–Solomon domain.
+[Time-Space Tradeoffs, p. 43](https://opencryptology.org/2026/2406.pdf#page=43)
+computes the forward map of a binary condenser using derivatives.
+Its cost model supplies no scalar RS collision estimate. Likewise
+[the algebraic geometry construction](https://opencryptology.org/2026/2494.pdf#page=12)
+uses multiplication in an enlarged code, and
+[SmallWood](https://opencryptology.org/2026/2880.pdf#page=17) uses a
+different degree test. Neither identifies an additional constraint on
+the ordinary challenge.
 
 ## Reproduce the applications
 
@@ -237,6 +256,7 @@ Run from the repository root with assertions enabled.
 python3 -B scripts/probes/probe_shifted_pair_rank.py
 python3 -B scripts/probes/probe_short_residual_products.py
 python3 -B scripts/probes/probe_deep_list_budget.py
+python3 -B scripts/probes/probe_deep_fold_queries.py
 python3 -B -m unittest discover -s scripts/tests -p 'test_opencryptology_transfers.py'
 ```
 

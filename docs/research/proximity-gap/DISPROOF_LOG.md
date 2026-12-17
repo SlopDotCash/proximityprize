@@ -1,5 +1,13 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-17 · Expansion after dropping derivative coordinates
+
+An [ordinary RS pencil](deep-fold-queries.md#why-ordinary-symbols-need-a-worst-case-set-bound)
+of $w$ messages can put its entire expansion deficit $(w-1)(k-1)$
+on any prescribed set of $k-1$ sites. Including the first derivative
+gives full expansion for this pencil. The projection step alone therefore
+cannot import a multiplicity-code expansion bound.
+
 ## 2026-12-17 · Support refinements and common replies
 
 * [Restricting component support](contact-support.md) gains 31 and 4
