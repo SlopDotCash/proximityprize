@@ -999,12 +999,75 @@ def _quot_opened_kind(opened: str) -> str | None:
             depth -= 1
             if depth < 0:
                 return None
-    body, _is_case = _strip_case_chain(text)
-    body = _alt_seg_strip_leads(body)
+    body, is_case = _strip_case_chain(text)
+    return _quot_body_kind(body, is_case)
+
+
+def _quot_branch_open_body(body: str) -> str | None:
+    """Open branch body of a quotation match level the walks refuse.
+
+    The branch walks refuse branch bodies headed by `exact`, an
+    alternative chain, or a bullet (`match g with | _ => exact
+    foo;`, `| _ => first | simp;`, `| _ => ·`), because in a `by`
+    block those bodies need their own discharge checks. Inside a
+    quotation the branch body is tactic syntax by construction,
+    so its open body classifies the quotation directly: the last
+    top-level segment must be a branch under a match opener the
+    walks accept with a plain body.
+    """
+    bars = _split_top_level_bars(body)
+    if not bars or len(bars) < 2:
+        return None
+    # The last branch segment carries the open body; an alternative
+    # chain in that body (`| _ => first | simp;`) splits across
+    # further bar segments, so the body rejoins them.
+    for index in range(len(bars) - 1, 0, -1):
+        segment = bars[index]
+        arrow = _top_level_arrow(segment)
+        if arrow < 0:
+            continue
+        head = segment[:arrow].strip()
+        if not head or _TACTIC_ALT_RE.match(head) \
+                or _TACTIC_MATCH_RE.match(head) \
+                or re.match(r"(?:exact|refine|let)\b", head) \
+                or not _header_like(head):
+            continue
+        probe = "|".join(bars[:index]) + " | _ => simp"
+        if _branch_open_body(probe) is None \
+                and _level_kind(probe) not in ("alt-branch", "match-branch"):
+            continue
+        after = segment[arrow + 2:].strip()
+        if index + 1 < len(bars):
+            after = after + " | " + " | ".join(
+                part.strip() for part in bars[index + 1:])
+        return after
+    return None
+
+
+def _quot_body_kind(body: str, is_case: bool) -> str | None:
+    """Kind of sequence one quotation body leaves open.
+
+    A case header whose body is still only bullet or wrapper leads
+    (`case h x =>`, `case h x => ·`) leaves its tactic to the
+    following line. A branch body sequencing onward (`match g with
+    | _ => simp;`, `first | match g with | _ => simp`) leaves the
+    quotation sequence pending exactly as a plain tactic body
+    does, so the branch's open body classifies the quotation.
+    """
+    rest, bullet, wrapper = _strip_leads_info(body)
+    if not rest:
+        return "pending" if (is_case or bullet or wrapper) else None
+    body = rest
     if _TACTIC_ALT_RE.fullmatch(body) or _plain_alt_walk(body) == (True, ""):
         return "opener"
-    if _level_kind(body) == "match-opener":
+    if _level_kind(body) in ("match-opener", "alt-opener"):
         return "opener"
+    opened = _branch_open_body(body) or _branch_line_open_body(body)
+    if opened is None:
+        opened = _quot_branch_open_body(body)
+    if opened is not None:
+        inner, inner_case = _strip_case_chain(opened)
+        return _quot_body_kind(inner, inner_case)
     core = body.rstrip()
     pending = core.endswith((";", "<;>"))
     if pending:
@@ -1022,6 +1085,16 @@ def _quot_opened_kind(opened: str) -> str | None:
             _plain_tactic_segment(part) or _plain_alt_onward(part)
             or re.match(r"(?:exact|refine)\b", part) is not None)
 
+    if len(parts) >= 2 and all(plain_part(part) for part in parts[:-1]):
+        # A sequence ending at a branch whose body sequences onward
+        # (`omega; match g with | _ => simp;`) leaves the quotation
+        # pending through that branch body.
+        last_open = _branch_open_body(parts[-1].strip()) \
+            or _branch_line_open_body(parts[-1].strip()) \
+            or _quot_branch_open_body(parts[-1].strip())
+        if last_open is not None:
+            inner, inner_case = _strip_case_chain(last_open)
+            return _quot_body_kind(inner, inner_case)
     if pending or wrapper_only:
         if parts and all(plain_part(part) for part in parts):
             return "pending"
@@ -1578,6 +1651,50 @@ def _alt_head_line(text: str) -> bool:
     return all(_plain_tactic_segment(seg) for seg in after[1:].split("|"))
 
 
+def _segment_branch_pending(after: str) -> bool:
+    """Whether a branch segment body sequences onto the next line.
+
+    The body may end at a pending separator or wrapper head
+    (`simp;`, `simp <;>`, `try`), may be only bullet leads (`·`),
+    may be a case header whose body follows, or may be a plain
+    tactic or alternative chain the sequence continues from
+    (`simp`, `first | simp`). A `let` body and a term body
+    carrying its own arrow or bar stay refused.
+    """
+    rest, bullet, wrapper = _strip_leads_info(after)
+    if not rest:
+        return bullet or wrapper
+    body, is_case = _strip_case_chain(rest)
+    body, bullet, wrapper = _strip_leads_info(body)
+    if not body:
+        return is_case or bullet or wrapper
+    if re.search(r"\blet\b", body):
+        return False
+    core = body.rstrip()
+    pending = core.endswith((";", "<;>"))
+    if pending:
+        core = core[:-3].rstrip() if core.endswith("<;>") else core[:-1].rstrip()
+    wrapper_only = re.fullmatch(
+        rf"(?:{_TACTIC_WRAPPER})(?:\s+(?:{_TACTIC_WRAPPER}))*",
+        core) is not None
+    parts = _split_top_level_seq(core)
+    if parts is None:
+        return False
+
+    def plain_part(part: str) -> bool:
+        part = part.strip()
+        return bool(part) and (
+            _plain_tactic_segment(part) or _plain_alt_onward(part)
+            or re.match(r"(?:exact|refine)\b", part) is not None)
+
+    if pending or wrapper_only:
+        return bool(parts) and all(plain_part(part) for part in parts)
+    if len(parts) == 1 and _top_level_arrow(core) < 0 \
+            and plain_part(core):
+        return True
+    return False
+
+
 def _parent_line_info(body: str) -> tuple[str | None, str | None, dict]:
     """Classify a parent line the older walks refuse to cross.
 
@@ -1593,6 +1710,35 @@ def _parent_line_info(body: str) -> tuple[str | None, str | None, dict]:
     if text.startswith("|"):
         seg = text[1:].strip()
         if _pending_kind(seg) or _wrapper_pending_kind(seg):
+            return "segment-pending", "pending", {}
+        for start in _TACTIC_START_RE.finditer(seg):
+            if "tactic" not in start.group(0):
+                continue
+            opened = _alt_seg_strip_leads(seg[start.end():].strip())
+            quot_kind = _quot_opened_kind(opened)
+            if quot_kind == "pending":
+                # A segment carrying a quotation whose sequence is
+                # pending (`| exact `(tactic| simp;`, `| _ => exact
+                # `(tactic| simp;`) continues inside the quotation
+                # on the following line, as a plain quotation line
+                # does; it owes the head above it.
+                return "segment-pending", "quot-pending", {}
+            if quot_kind == "opener":
+                # A segment carrying a quotation that opens
+                # alternatives or branches (`| exact `(tactic|
+                # match g with`) carries the segments below it
+                # inside the quotation.
+                return "segment-opener", "quot-opener", {}
+        seg_rest, seg_bullet, _seg_wrapper = _strip_leads_info(seg)
+        if seg_bullet and not seg_rest:
+            # A segment consisting only of a bullet (`| ·`) leaves
+            # its tactic to the following line under the enclosing
+            # alternative head.
+            return "segment-pending", "pending", {}
+        if seg_bullet and _segment_branch_pending(seg_rest):
+            # A bullet-led segment whose tactic sequences onward
+            # (`| · simp;`) continues on the following line under
+            # the enclosing alternative head.
             return "segment-pending", "pending", {}
         # A plain alternative segment whose separator or wrapper is
         # pending (`| simp;`, `| simp; try`, `| try`) sequences into
@@ -1695,6 +1841,15 @@ def _parent_line_info(body: str) -> tuple[str | None, str | None, dict]:
                 return "segment-branch", level, {}
             if _branch_open_body(seg) is not None:
                 return "segment-branch", "branch-open", {}
+            if after and _segment_branch_pending(after):
+                # A branch segment whose body sequences onward
+                # (`| _ => simp;`, `| _ => simp`, `| _ => try`,
+                # `| _ => ·`) continues on the following line. It
+                # counts only when the opener above it carries
+                # alternative, case, bullet, wrapper, or quotation
+                # structure; a plain match opener above it stays
+                # with the sibling continuation walk.
+                return "segment-pending", "branch-pending", {}
             return None, None, {}
         level = _level_kind(seg)
         if level in ("match-opener", "alt-opener"):
@@ -2002,6 +2157,7 @@ def _apply_tactic_position(code: str, start: int) -> bool:
     crossed_provisional = seg_branch_provisional
     crossed_seq_branch_parent = False
     plain_pending_segment = False
+    branch_pending_segment = False
     owed_segment_opener = False
     owed_outer_equal = False
     apply_alone = not prefix.strip()
@@ -2109,6 +2265,11 @@ def _apply_tactic_position(code: str, start: int) -> bool:
                 # the branch structure its chain needs.
                 owed_alt_head = True
                 crossed_new = True
+            if branch_pending_segment:
+                # A segment opener above a branch-pending segment
+                # is the alternative structure its branch needs.
+                owed_alt_head = True
+                crossed_new = True
             if not match_branch and psub == "alt-opener":
                 # A segment alternative head above a plain segment
                 # `apply?` (`| first` over `| apply?`) owes the
@@ -2121,9 +2282,23 @@ def _apply_tactic_position(code: str, start: int) -> bool:
             # alternative head. A plain pending segment (`| simp;`)
             # counts only when the chain above it carries branch
             # structure; on its own it stays refused.
-            owed_alt_head = True
+            if psub == "branch-pending" and alternative:
+                pass
+            else:
+                owed_alt_head = True
             if psub == "plain-pending":
                 plain_pending_segment = True
+            elif psub == "branch-pending":
+                # A branch segment whose body sequences onward
+                # counts only when an opener carrying alternative,
+                # case, bullet, wrapper, or quotation structure
+                # sits above it; a plain match opener above it
+                # stays with the sibling continuation walk. A
+                # branch segment above an `apply?` on its own
+                # branch line is a sibling branch, not a parent,
+                # so it leaves the walk untouched.
+                if not alternative:
+                    branch_pending_segment = True
             else:
                 crossed_new = True
         elif pcat == "segment-branch":
@@ -2153,6 +2328,11 @@ def _apply_tactic_position(code: str, start: int) -> bool:
                 crossed_new = True
         elif pcat == "plain-alt-opener":
             crossed_plain_opener = True
+            if branch_pending_segment:
+                # An alt-carried opener above a branch-pending
+                # segment is the alternative structure its branch
+                # needs.
+                crossed_new = True
             if pinfo["bullet"] or pinfo["wrapper"]:
                 crossed_new = True
             # A case-led opener discharging an owed outer opener is
@@ -2182,6 +2362,13 @@ def _apply_tactic_position(code: str, start: int) -> bool:
                 owed_outer_source = None
                 owed_outer_equal = False
                 crossed_outer = True
+            if branch_pending_segment and (
+                    pinfo["bullet"] or pinfo["wrapper"] or pinfo["case"]):
+                # A case-, bullet-, or wrapper-led match opener
+                # above a branch-pending segment carries the
+                # structure its branch needs; a plain match opener
+                # alone stays with the sibling continuation walk.
+                crossed_new = True
         elif pcat == "seq-branch-parent":
             crossed_seq_branch_parent = True
             # A sequenced plain match branch parent is new only
@@ -2286,6 +2473,14 @@ def _apply_tactic_position(code: str, start: int) -> bool:
                 if (match_branch and _TACTIC_MATCH_RE.fullmatch(rest)) or (
                         not match_branch and _TACTIC_ALT_RE.fullmatch(rest)):
                     return True
+                if crossed_chain_opener and not owed_alt_head \
+                        and "tactic" in match.group(0) \
+                        and _quot_body_kind(rest, False) == "opener":
+                    # A quotation whose branch body opens
+                    # alternatives (`(tactic| match g with | _ =>
+                    # first` over `| apply?)`) discharges the
+                    # segment below it at its tactic start.
+                    return True
                 if match_branch and (
                         _branch_seq_alt_carried_kind(rest) == "opener"
                         or (crossed_chain_opener and not owed_alt_head
@@ -2315,7 +2510,8 @@ def _apply_tactic_position(code: str, start: int) -> bool:
                                 or seq_gate or plain_alt_branch) \
                 and not owed_case_header and not owed_outer_opener and (
                 crossed_new or not crossed_provisional) and (
-                crossed_new or not plain_pending_segment)
+                crossed_new or not plain_pending_segment) and (
+                crossed_new or not branch_pending_segment)
             if not alternative and old_discharge_ok and (
                     not rest.strip() or first_tactic <= indent
                     or _TACTIC_BODY_RE.fullmatch(rest.strip())):
@@ -2384,7 +2580,8 @@ def _apply_tactic_position(code: str, start: int) -> bool:
                 pass
             elif pcat == "plain-alt-opener" and crossed_plain_opener:
                 pass
-            elif pcat == "plain-match-opener" and crossed_outer:
+            elif pcat == "plain-match-opener" and (
+                    crossed_outer or crossed_new):
                 pass
             elif crossed_provisional and body.startswith("|") and \
                     _plain_tactic_segment(body[1:]):
@@ -2394,6 +2591,12 @@ def _apply_tactic_position(code: str, start: int) -> bool:
             elif plain_pending_segment and pcat == "segment-pending":
                 # A plain pending segment passes provisionally;
                 # discharge still requires branch structure above it.
+                pass
+            elif branch_pending_segment and pcat == "segment-pending":
+                # A branch-pending segment passes provisionally;
+                # discharge still requires an opener carrying
+                # alternative, case, bullet, wrapper, or quotation
+                # structure above it.
                 pass
             else:
                 return False
