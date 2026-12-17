@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Shorter tests on finite families.**
+[Local incidence and pinned Taylor cuts](local-pinned-jet-cuts.md)
+allow the equations to change at each step of the dimension induction.
+Lean verifies the incidence inequality and constructs the tests from
+the common agreements of regular polynomial solutions. Each step
+costs at most $ckn/A$ per dimension, with $c=\max(1,2(\nu-1))$ for jet
+degree bound $\nu$. No new numerical threshold is claimed by these
+lemmas alone.
+
 **2026-12-17 · Quarter-rate MCA by weighted contact.**
 [Two discriminant estimates](quarter-contact-discriminant.md) force a
 rational graph through enough sites to lower their interpolation order.

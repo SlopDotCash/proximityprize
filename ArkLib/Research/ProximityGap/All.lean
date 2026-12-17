@@ -877,6 +877,7 @@ import ArkLib.Research.ProximityGap.Frontier.ListSupportGaussian
 import ArkLib.Research.ProximityGap.Frontier.ListSupportRank
 import ArkLib.Research.ProximityGap.Frontier.ListTransferBudget
 import ArkLib.Research.ProximityGap.Frontier.LiuZhouSplitRecursion
+import ArkLib.Research.ProximityGap.Frontier.LocalIncidence
 import ArkLib.Research.ProximityGap.Frontier.LocatorAgreementIncidence
 import ArkLib.Research.ProximityGap.Frontier.LocatorBinaryCubic
 import ArkLib.Research.ProximityGap.Frontier.LocatorConjugateCentres
@@ -1304,6 +1305,8 @@ import ArkLib.Research.ProximityGap.Frontier.PencilPairwiseBonferroni
 import ArkLib.Research.ProximityGap.Frontier.PerPairingExactCount
 import ArkLib.Research.ProximityGap.Frontier.PeriodOrbitQuotientReduction
 import ArkLib.Research.ProximityGap.Frontier.PinnedBandReaching
+import ArkLib.Research.ProximityGap.Frontier.PinnedJetCuts
+import ArkLib.Research.ProximityGap.Frontier.PinnedLocalTests
 import ArkLib.Research.ProximityGap.Frontier.PinnedScalarMultDivision
 import ArkLib.Research.ProximityGap.Frontier.PinnedScalarRatioImage
 import ArkLib.Research.ProximityGap.Frontier.PinnedTaylor
