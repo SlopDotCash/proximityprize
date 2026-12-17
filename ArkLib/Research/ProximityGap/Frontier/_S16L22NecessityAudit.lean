@@ -68,6 +68,27 @@ deployed systems (domain in the base field, code over an extension field). The s
 separate the two sides over a **prime** field, where no proper subfield exists; there the audit's
 evidence is the exact small-case sweep `scripts/probes/s16_l22_small_cases.cpp`.
 
+## Part 3. The one-condition consequence through a quotient, in energy form
+
+* `card_sumFibre_pullback_le`: with `Q` of degree `d`, every point of `Y` with `≥ c` preimages,
+  a list bound `B` at the code's own dimension `k = m·d` and agreement `(m+1)·c` bounds every
+  subset-sum fibre of the `(m+1)`-subsets of `Y`. For `D = μ_n`, `Q = X^d`, `Y = μ_{n/d}`: a list
+  bound for `RS[μ_n, k]` at `e = n - k - d` errors bounds the subset sums of `μ_{n/d}`.
+* `card_equalSumPairs_le`, `card_equalSumPairs_le_of_listBound`: hence the number of ordered pairs
+  of `(m+1)`-subsets of `Y` with equal sums is at most `B·C(|Y|, m+1)`.
+This is a restricted additive energy of the **small** group `μ_{n/d}` at depth `m + 1`. It is
+nontrivial only when `C(n/d, m+1) > B`; the report evaluates where that happens at production
+parameters (`scripts/probes/s16_l22_quotient_necessity.py`).
+
+## Part 4. Moebius invariance (prime fields included)
+
+* `forall_listBoundAt_image_add_iff`, `forall_listBoundAt_image_inv_iff`,
+  `forall_listBoundAt_moebius_iff`: for `k ≥ 1` and `c ∉ D`, the RS code on `D` and on
+  `{1/(x - c) : x ∈ D}` satisfy exactly the same uniform list bounds at every agreement.
+So whatever a uniform list bound implies about a domain, it implies equally about every Moebius
+image of that domain; additive energies and Gauss periods are not constant on these classes
+(`scripts/probes/s16_l22_moebius_orbit.py`).
+
 No `sorry`, no new axioms.
 -/
 
@@ -471,6 +492,227 @@ theorem listBound_survives_baseChange_period_bound_does_not (D : Finset K) (k a 
 
 end BaseChange
 
+/-! ## Part 3: the one-condition consequence of a list bound, through a quotient -/
+
+section QuotientEnergy
+
+variable {F : Type*} [Field F]
+
+/-- A list bound at dimension `k` is also one at every smaller dimension. -/
+lemma listBoundAt_mono {D : Finset F} {k k' a B : ℕ} {w : F → F} (hk : k' ≤ k)
+    (h : ListBoundAt D k a B w) : ListBoundAt D k' a B w := fun S hS =>
+  h S (fun f hf => ⟨lt_of_lt_of_le (hS f hf).1 (by exact_mod_cast hk), (hS f hf).2⟩)
+
+/-- If `#T = k + 1` and `∑ T = s`, the locator of `T` agrees with `X^(k+1) - s·X^k` in every
+degree `≥ k`. -/
+lemma coeff_sumWord_sub_loc {k : ℕ} {s : F} {T : Finset F} (hTc : #T = k + 1)
+    (hsum : ∑ x ∈ T, x = s) {j : ℕ} (hj : k ≤ j) :
+    ((X ^ (k + 1) - C s * X ^ k : F[X]) - loc T).coeff j = 0 := by
+  have hnat : (loc T).natDegree = k + 1 := by rw [natDegree_loc, hTc]
+  have hlead : (loc T).coeff (k + 1) = 1 := by
+    have := (loc_monic T).coeff_natDegree
+    rwa [hnat] at this
+  have hnext : (loc T).coeff k = -s := by
+    have := prod_X_sub_C_coeff_card_pred T (fun x : F => x) (by rw [hTc]; exact Nat.succ_pos k)
+    rw [hTc, Nat.add_sub_cancel, hsum] at this
+    exact this
+  rcases Nat.lt_or_ge (k + 1) j with hgt | hle
+  · have h3 : (loc T).coeff j = 0 := coeff_eq_zero_of_natDegree_lt (by rw [hnat]; exact hgt)
+    simp only [coeff_sub, coeff_X_pow, coeff_C_mul_X_pow, h3]
+    have h1 : j ≠ k + 1 := by omega
+    have h2 : j ≠ k := by omega
+    simp [h1, h2]
+  · rcases Nat.eq_or_lt_of_le hle with heq | hlt'
+    · subst heq
+      simp only [coeff_sub, coeff_X_pow, coeff_C_mul_X_pow, hlead]
+      simp
+    · have hjk : j = k := by omega
+      subst hjk
+      simp only [coeff_sub, coeff_X_pow, coeff_C_mul_X_pow, hnext]
+      simp
+
+/-- **One additive condition on a quotient, at the code's own dimension.** Let `Q` have degree
+`d ≥ 1` and let every `y ∈ Y` have at least `c` preimages in `D` under `Q`. A list bound `B` at
+dimension `m·d` and agreement `(m+1)·c` for the word `(X^(m+1) - s·X^m) ∘ Q` bounds by `B` the
+number of `(m+1)`-subsets of `Y` with sum `s`.
+
+For `D = μ_n`, `Q = X^d`, `Y = μ_{n/d}`, `c = d`, `k = m·d`: a list bound for `RS[μ_n, k]` at
+`e = n - k - d` errors bounds every subset-sum fibre of the `(k/d + 1)`-subsets of `μ_{n/d}`. -/
+theorem card_sumFibre_pullback_le (D Y : Finset F) (Q : F[X]) (c m B : ℕ) (s : F)
+    (hm : 1 ≤ m) (hQ : 0 < Q.natDegree) (hfib : ∀ y ∈ Y, c ≤ #{x ∈ D | Q.eval x = y})
+    (h : ListBoundAt D (m * Q.natDegree) ((m + 1) * c) B
+      (fun x => ((X ^ (m + 1) - C s * X ^ m : F[X]).comp Q).eval x)) :
+    #{T ∈ Y.powersetCard (m + 1) | ∑ x ∈ T, x = s} ≤ B := by
+  have h' : ListBoundAt D ((m - 1) * Q.natDegree + 1) ((m + 1) * c) B
+      (fun x => ((X ^ (m + 1) - C s * X ^ m : F[X]).comp Q).eval x) := by
+    refine listBoundAt_mono ?_ h
+    have hsplit : (m - 1) * Q.natDegree + Q.natDegree = m * Q.natDegree := by
+      rw [← Nat.succ_mul, Nat.succ_eq_add_one, Nat.sub_add_cancel hm]
+    rw [← hsplit]
+    exact Nat.add_le_add_left hQ _
+  refine (Finset.card_le_card ?_).trans
+    (card_pullbackFibre_le D Y Q (X ^ (m + 1) - C s * X ^ m) c (m - 1) (m + 1) B hQ hfib h')
+  intro T hT
+  simp only [mem_filter, mem_powersetCard] at hT ⊢
+  obtain ⟨⟨hTY, hTc⟩, hsum⟩ := hT
+  refine ⟨⟨hTY, hTc⟩, ?_⟩
+  rw [natDegree_le_iff_coeff_eq_zero]
+  intro j hj
+  exact coeff_sumWord_sub_loc hTc hsum (by omega)
+
+/-- Subset-sum fibres bounded by `B` give a subset-sum energy at most `B` times the diagonal:
+the number of ordered pairs of `t`-subsets of `Y` with equal sums is at most `B·C(|Y|, t)`. -/
+theorem card_equalSumPairs_le (Y : Finset F) (t B : ℕ)
+    (h : ∀ s : F, #{T ∈ Y.powersetCard t | ∑ x ∈ T, x = s} ≤ B) :
+    #{p ∈ Y.powersetCard t ×ˢ Y.powersetCard t | ∑ x ∈ p.1, x = ∑ x ∈ p.2, x}
+      ≤ B * (#Y).choose t := by
+  set P := Y.powersetCard t with hP
+  have hsub : {p ∈ P ×ˢ P | ∑ x ∈ p.1, x = ∑ x ∈ p.2, x} ⊆
+      P.biUnion (fun T => ({T' ∈ P | ∑ x ∈ T', x = ∑ x ∈ T, x}).image (fun T' => (T, T'))) := by
+    intro p hp
+    simp only [mem_filter, mem_product] at hp
+    rw [Finset.mem_biUnion]
+    refine ⟨p.1, hp.1.1, Finset.mem_image.2 ⟨p.2, ?_, rfl⟩⟩
+    simp only [mem_filter]
+    exact ⟨hp.1.2, hp.2.symm⟩
+  calc #{p ∈ P ×ˢ P | ∑ x ∈ p.1, x = ∑ x ∈ p.2, x}
+      ≤ #(P.biUnion (fun T =>
+          ({T' ∈ P | ∑ x ∈ T', x = ∑ x ∈ T, x}).image (fun T' => (T, T')))) :=
+        Finset.card_le_card hsub
+    _ ≤ ∑ T ∈ P, #(({T' ∈ P | ∑ x ∈ T', x = ∑ x ∈ T, x}).image (fun T' => (T, T'))) :=
+        Finset.card_biUnion_le
+    _ ≤ ∑ _T ∈ P, B := Finset.sum_le_sum (fun T _ => Finset.card_image_le.trans (h _))
+    _ = B * (#Y).choose t := by
+        rw [Finset.sum_const, smul_eq_mul, hP, Finset.card_powersetCard, mul_comm]
+
+/-- **What a list bound forces on a quotient, in energy form.** Under the hypotheses of
+`card_sumFibre_pullback_le`, a list bound `B` for every word at dimension `m·d` and agreement
+`(m+1)·c` gives: the number of ordered pairs of `(m+1)`-subsets of `Y` with equal sums is at
+most `B·C(|Y|, m+1)`. This is the only additive-energy statement the quotient families yield,
+and it concerns the small group `Y = μ_{n/d}`, not `μ_n`. -/
+theorem card_equalSumPairs_le_of_listBound (D Y : Finset F) (Q : F[X]) (c m B : ℕ)
+    (hm : 1 ≤ m) (hQ : 0 < Q.natDegree) (hfib : ∀ y ∈ Y, c ≤ #{x ∈ D | Q.eval x = y})
+    (h : ∀ w : F → F, ListBoundAt D (m * Q.natDegree) ((m + 1) * c) B w) :
+    #{p ∈ Y.powersetCard (m + 1) ×ˢ Y.powersetCard (m + 1) | ∑ x ∈ p.1, x = ∑ x ∈ p.2, x}
+      ≤ B * (#Y).choose (m + 1) :=
+  card_equalSumPairs_le Y (m + 1) B
+    (fun s => card_sumFibre_pullback_le D Y Q c m B s hm hQ hfib (h _))
+
+end QuotientEnergy
+
+/-! ## Part 4: list bounds are invariants of the Moebius class of the domain -/
+
+section Moebius
+
+variable {F : Type*} [Field F]
+
+/-- Transport of a list bound along an injective degree-preserving map of codewords that does
+not decrease agreement. -/
+lemma listBoundAt_transport {D D' : Finset F} {k a B : ℕ} {w w' : F → F} (Φ : F[X] → F[X])
+    (hinj : Function.Injective Φ) (hdeg : ∀ f : F[X], f.degree < k → (Φ f).degree < k)
+    (hagree : ∀ f : F[X], f.degree < k →
+      #{x ∈ D' | f.eval x = w x} ≤ #{x ∈ D | (Φ f).eval x = w' x})
+    (h : ListBoundAt D k a B w') : ListBoundAt D' k a B w := by
+  intro S hS
+  have := h (S.image Φ) (by
+    intro g hg
+    obtain ⟨f, hf, rfl⟩ := Finset.mem_image.1 hg
+    exact ⟨hdeg f (hS f hf).1, (hS f hf).2.trans (hagree f (hS f hf).1)⟩)
+  rwa [Finset.card_image_of_injective _ hinj] at this
+
+/-- Translation of the domain. -/
+lemma listBoundAt_image_add {D : Finset F} {k a B : ℕ} (c : F) (w : F → F)
+    (h : ListBoundAt D k a B (fun x => w (x + c))) :
+    ListBoundAt (D.image (· + c)) k a B w := by
+  refine listBoundAt_transport (taylor c) (taylor_injective c)
+    (fun f hf => by rwa [degree_taylor]) (fun f _ => le_of_eq ?_) h
+  rw [Finset.filter_image, Finset.card_image_of_injective _ (add_left_injective c)]
+  congr 1
+  refine Finset.filter_congr (fun x _ => ?_)
+  simp [taylor_eval]
+
+lemma eval_reflect_of_ne_zero {N : ℕ} {f : F[X]} (hf : f.natDegree ≤ N) {x : F} (hx : x ≠ 0) :
+    (reflect N f).eval x = x ^ N * f.eval x⁻¹ := by
+  let _ : Invertible x⁻¹ := invertibleOfNonzero (inv_ne_zero hx)
+  have h := eval₂_reflect_mul_pow (RingHom.id F) x⁻¹ N f hf
+  rw [invOf_eq_inv, inv_inv] at h
+  simp only [eval₂_id] at h
+  rw [← h, inv_pow, mul_comm, mul_assoc, inv_mul_cancel₀ (pow_ne_zero _ hx), mul_one]
+
+/-- Inversion of the domain (`0 ∉ D`): a codeword `f` becomes `X^(k-1)·f(1/X)`. -/
+lemma listBoundAt_image_inv {D : Finset F} {k a B : ℕ} (hk : 1 ≤ k) (hD : (0 : F) ∉ D)
+    (w : F → F) (h : ListBoundAt D k a B (fun x => x ^ (k - 1) * w x⁻¹)) :
+    ListBoundAt (D.image (·⁻¹)) k a B w := by
+  have hnat : ∀ f : F[X], f.degree < k → f.natDegree ≤ k - 1 := by
+    intro f hf
+    by_cases hf0 : f = 0
+    · simp [hf0]
+    · have := (natDegree_lt_iff_degree_lt hf0).2 hf
+      omega
+  refine listBoundAt_transport (reflect (k - 1)) ?_ ?_ ?_ h
+  · intro f g hfg
+    simpa using congrArg (reflect (k - 1)) hfg
+  · intro f hf
+    have h1 : (reflect (k - 1) f).natDegree ≤ k - 1 :=
+      natDegree_reflect_le.trans (max_le le_rfl (hnat f hf))
+    refine lt_of_le_of_lt (degree_le_of_natDegree_le h1) ?_
+    exact_mod_cast (show k - 1 < k by omega)
+  · intro f hf
+    rw [Finset.filter_image, Finset.card_image_of_injective _ inv_injective]
+    refine Finset.card_le_card (fun x hx => ?_)
+    simp only [mem_filter] at hx ⊢
+    have hx0 : x ≠ 0 := fun h0 => hD (h0 ▸ hx.1)
+    refine ⟨hx.1, ?_⟩
+    rw [eval_reflect_of_ne_zero (hnat f hf) hx0]
+    exact congrArg (x ^ (k - 1) * ·) hx.2
+
+/-- Uniform list bounds are invariant under translation of the domain. -/
+theorem forall_listBoundAt_image_add_iff (D : Finset F) (k a B : ℕ) (c : F) :
+    (∀ w, ListBoundAt (D.image (· + c)) k a B w) ↔ ∀ w, ListBoundAt D k a B w := by
+  constructor
+  · intro h w
+    have := listBoundAt_image_add (D := D.image (· + c)) (-c) w (h _)
+    rwa [Finset.image_image,
+      show ((· + -c) ∘ (· + c) : F → F) = id from funext (fun x => by simp),
+      Finset.image_id] at this
+  · intro h w
+    exact listBoundAt_image_add c w (h _)
+
+/-- Uniform list bounds are invariant under inversion of a domain not containing `0`. -/
+theorem forall_listBoundAt_image_inv_iff (D : Finset F) (k a B : ℕ) (hk : 1 ≤ k)
+    (hD : (0 : F) ∉ D) :
+    (∀ w, ListBoundAt (D.image (·⁻¹)) k a B w) ↔ ∀ w, ListBoundAt D k a B w := by
+  have hD' : (0 : F) ∉ D.image (·⁻¹) := by
+    intro h0
+    obtain ⟨x, hx, hx0⟩ := Finset.mem_image.1 h0
+    exact hD (inv_eq_zero.1 hx0 ▸ hx)
+  constructor
+  · intro h w
+    have := listBoundAt_image_inv (D := D.image (·⁻¹)) hk hD' w (h _)
+    rwa [Finset.image_image,
+      show ((·⁻¹) ∘ (·⁻¹) : F → F) = id from funext (fun x => by simp),
+      Finset.image_id] at this
+  · intro h w
+    exact listBoundAt_image_inv hk hD w (h _)
+
+/-- **Moebius invariance.** For `c ∉ D`, Reed-Solomon codes of every dimension `k ≥ 1` on `D` and
+on its Moebius image `{1/(x - c) : x ∈ D}` satisfy exactly the same uniform list bounds, at every
+agreement. (Additive energies and Gauss periods of the two domains differ in general:
+`scripts/probes/s16_l22_moebius_orbit.py`.) -/
+theorem forall_listBoundAt_moebius_iff (D : Finset F) (k a B : ℕ) (hk : 1 ≤ k) (c : F)
+    (hc : c ∉ D) :
+    (∀ w, ListBoundAt ((D.image (· + -c)).image (·⁻¹)) k a B w) ↔
+      ∀ w, ListBoundAt D k a B w := by
+  have h0 : (0 : F) ∉ D.image (· + -c) := by
+    intro h0
+    obtain ⟨x, hx, hx0⟩ := Finset.mem_image.1 h0
+    have : x = c := by simpa [add_neg_eq_zero] using hx0
+    exact hc (this ▸ hx)
+  exact (forall_listBoundAt_image_inv_iff _ k a B hk h0).trans
+    (forall_listBoundAt_image_add_iff D k a B (-c))
+
+end Moebius
+
 end S16L22
 
 #print axioms S16L22.card_topFibre_le
@@ -481,3 +723,9 @@ end S16L22
 #print axioms S16L22.listCount_baseChange_le
 #print axioms S16L22.exists_ne_zero_period_eq_card
 #print axioms S16L22.listBound_survives_baseChange_period_bound_does_not
+#print axioms S16L22.card_sumFibre_pullback_le
+#print axioms S16L22.card_equalSumPairs_le
+#print axioms S16L22.card_equalSumPairs_le_of_listBound
+#print axioms S16L22.forall_listBoundAt_image_add_iff
+#print axioms S16L22.forall_listBoundAt_image_inv_iff
+#print axioms S16L22.forall_listBoundAt_moebius_iff
