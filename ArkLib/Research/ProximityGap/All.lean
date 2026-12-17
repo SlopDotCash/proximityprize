@@ -1466,6 +1466,7 @@ import ArkLib.Research.ProximityGap.Frontier.PuncturedFourWordProfile
 import ArkLib.Research.ProximityGap.Frontier.PuncturedSmoothMca
 import ArkLib.Research.ProximityGap.Frontier.Q1ArisingFamilyDescent
 import ArkLib.Research.ProximityGap.Frontier.QuadraticAdaptive
+import ArkLib.Research.ProximityGap.Frontier.QuadraticContactRebates
 import ArkLib.Research.ProximityGap.Frontier.QuadraticCubicWindowExample
 import ArkLib.Research.ProximityGap.Frontier.QuadraticFactors
 import ArkLib.Research.ProximityGap.Frontier.QuadraticForward

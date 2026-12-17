@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · A second contact bound adds 11,673 safe errors at rate one sixteenth.**
+[Quadratic leading coefficients and separants](quadratic-contact-rebates.md)
+give first MCA failure at least **860,041,825** on every injective grid
+of length $2^{30}$ over primes at least the BLS scalar prime, for all
+positive finite widths. Two exact replays checked 119 signed intervals,
+all 16 uniform sources and 801,151 singleton shapes. The proof pays
+for a vanishing leading coefficient separately. Lean checks the budget
+algebra. The geometric argument is written.
+
 **2026-12-17 · Linear-size-field RS list bounds do not reach the prize subgroup.**
 [Arc folding, subspace designs and Yuan-Zhu over mu_n](arc-folding-subgroup.md).
 The near-capacity `O(1/eps)` list results (Yuan-Zhu 2612.20746, AGG26b,
