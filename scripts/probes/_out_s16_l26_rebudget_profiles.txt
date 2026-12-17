@@ -1,0 +1,76 @@
+== replay of the Lean profile8 constants
+  Lean profile8 rate 1/2: safe 329762981, H 262, charge 34063973448206963555364500689096986498 <= budget8 34066659773452468722626270229612724246: OK
+  Lean profile8 rate 1/4: safe 570487853, H 311, charge 34059923158702867502238374377628283439 <= budget8 34066659773452468722626270229612724246: OK
+  Lean profile8 rate 1/8: safe 734333779, H 439, charge 34064958209480176612084612784899276318 <= budget8 34066659773452468722626270229612724246: OK
+  Lean profile8 rate 1/16: safe 843351462, H 523, charge 34066367506652724984181174239964924695 <= budget8 34066659773452468722626270229612724246: OK
+== P_BLS (reference): log2|F| = 254.857, budget = 154095187621958656428822154526901524485 (log2 126.857, P_BLS budget / this = 1.000)
+  rate 1/2: in-tree safe 334447656; re-budgeted safe 334447656 (floor 334447657), loss 0; A = 739294168, cut = 547048257, fixed-cut A = 739294168
+    H, dimension, cover_rank, surplus, charge = (1141, 71176261282309, 66036, 89552269, 154055195642260784456965362723623804307); slack = 39991979697871971856791803277720178
+    beyond Johnson: True
+  rate 1/4: in-tree safe 576430941; re-budgeted safe 576430941 (floor 576430942), loss 0; A = 497310883, cut = 281424558, fixed-cut A = 497310883
+    H, dimension, cover_rank, surplus, charge = (1361, 108153022812885, 100008, 445234962, 154013654777260274072180635834691698884); slack = 81532844698382356641518692209825601
+    beyond Johnson: True
+  rate 1/8: in-tree safe 739320306; re-budgeted safe 739320306 (floor 739320307), loss 0; A = 334421518, cut = 146250208, fixed-cut A = 334421518
+    H, dimension, cover_rank, surplus, charge = (1937, 120710501029272, 111434, 756642185, 154087738797040593060745018896208693592); slack = 7448824918063368077135630692830893
+    beyond Johnson: True
+  rate 1/16: in-tree safe 847967370; re-budgeted safe 847967370 (floor 847967371), loss 0; A = 225774454, cut = 77401883, fixed-cut A = 225774454
+    H, dimension, cover_rank, surplus, charge = (2293, 149374049997447, 137477, 339647741, 154046175568905969896855356767361889929); slack = 49012053052686531966797759539634556
+    beyond Johnson: True
+== p0^8, p0 = 3*2^30+1: log2|F| = 252.680, budget = 34066659773452468722626270229612724246 (log2 124.680, P_BLS budget / this = 4.523)
+  rate 1/2: in-tree safe 334447656; re-budgeted safe 329762981 (floor 329762982), loss 4684675; A = 743978843, cut = 552085747, fixed-cut A = 744137909
+    H, dimension, cover_rank, surplus, charge = (262, 72216577690209, 66036, 1615314, 34063973448206963555364500689096986498); slack = 2686325245505167261769540515737748
+    beyond Johnson: True
+  rate 1/4: in-tree safe 576430941; re-budgeted safe 570487853 (floor 570487854), loss 5943088; A = 503253971, cut = 287311723, fixed-cut A = 503573825
+    H, dimension, cover_rank, surplus, charge = (311, 111177044279925, 100008, 65524176, 34059923158702867502238374377628283439); slack = 6736614749601220387895851984440807
+    beyond Johnson: True
+  rate 1/8: in-tree safe 739320306; re-budgeted safe 734333779 (floor 734333780), loss 4986527; A = 339408045, cut = 152265874, fixed-cut A = 339698418
+    H, dimension, cover_rank, surplus, charge = (439, 124845329217672, 111434, 306245497, 34064958209480176612084612784899276318); slack = 1701563972292110541657444713447928
+    beyond Johnson: True
+  rate 1/16: in-tree safe 847967370; re-budgeted safe 843351462 (floor 843351463), loss 4615908; A = 230390362, cut = 83314617, fixed-cut A = 230701733
+    H, dimension, cover_rank, surplus, charge = (523, 156281433205887, 137477, 602692931, 34066367506652724984181174239964924695); slack = 292266799743738445095989647799551
+    beyond Johnson: True
+== M127^2, M127 = 2^127-1: log2|F| = 254.000, budget = 85070591730234615865843651857942052863 (log2 126.000, P_BLS budget / this = 1.811)
+  rate 1/2: in-tree safe 334447656; re-budgeted safe 333415225 (floor 333415226), loss 1032431; A = 740326599, cut = 548546213, fixed-cut A = 740334132
+    H, dimension, cover_rank, surplus, charge = (633, 71405531169617, 66036, 28110837, 85059882189865181380002536102181424841); slack = 10709540369434485841115755760628022
+    beyond Johnson: True
+  rate 1/4: in-tree safe 576430941; re-budgeted safe 575133633 (floor 575133634), loss 1297308; A = 498608191, cut = 282838543, fixed-cut A = 498620129
+    H, dimension, cover_rank, surplus, charge = (753, 108813132042525, 100008, 45649722, 85068182070918715541639785992019093927); slack = 2409659315900324203865865922958936
+    beyond Johnson: True
+  rate 1/8: in-tree safe 739320306; re-budgeted safe 738226597 (floor 738226598), loss 1093709; A = 335515227, cut = 147948875, fixed-cut A = 335524620
+    H, dimension, cover_rank, surplus, charge = (1069, 121617404532072, 111434, 88372777, 85063708998576653478510442791033348328); slack = 6882731657962387333209066908704535
+    beyond Johnson: True
+  rate 1/16: in-tree safe 847967370; re-budgeted safe 846956004 (floor 846956005), loss 1011366; A = 226785820, cut = 78779568, fixed-cut A = 226795018
+    H, dimension, cover_rank, surplus, charge = (1266, 150887488420827, 137477, 1758527398, 85061540812460917101125928712372087073); slack = 9050917773698764717723145569965790
+    beyond Johnson: True
+== M31^8, M31 = 2^31-1: log2|F| = 248.000, budget = 1329227990833155723832736485415583748 (log2 120.000, P_BLS budget / this = 115.928)
+  rate 1/2: in-tree safe 334447656; re-budgeted safe 160397525 (floor 160397526), loss 174050131; A = 913344299, cut = 612165589, fixed-cut A = None
+    H, dimension, cover_rank, surplus, charge = (60, 109827225773217, 66036, 738578328602568, 1327874687174882626130938035405603980); slack = 1353303658273097701798450009979768
+    beyond Johnson: False
+  rate 1/4: in-tree safe 576430941; re-budgeted safe 363244818 (floor 363244819), loss 213186123; A = 710497006, cut = 356847766, fixed-cut A = None
+    H, dimension, cover_rank, surplus, charge = (77, 216628517778975, 100008, 2639076592952784, 1328764511537951310167965751749170041); slack = 463479295204413664770733666413707
+    beyond Johnson: False
+  rate 1/8: in-tree safe 739320306; re-budgeted safe 561858786 (floor 561858787), loss 177461520; A = 511883038, cut = 209750790, fixed-cut A = None
+    H, dimension, cover_rank, surplus, charge = (98, 267861593413272, 111434, 4338399352784801, 1329227985531399996811782541579379624); slack = 5301755727020953943836204124
+    beyond Johnson: False
+  rate 1/16: in-tree safe 847967370; re-budgeted safe 693926696 (floor 693926697), loss 154040674; A = 379815128, cut = 129650116, fixed-cut A = None
+    H, dimension, cover_rank, surplus, charge = (129, 379885135791267, 137477, 9286557946576735, 1329227989249384846057049749576983244); slack = 1583770877775686735838600504
+    beyond Johnson: False
+== BabyBear^8, p = 15*2^27+1: log2|F| = 247.255, budget = 793176233400957370222994527555200003 (log2 119.255, P_BLS budget / this = 194.276)
+  rate 1/2: in-tree safe 334447656; re-budgeted safe 93294002 (floor 93294003), loss 241153654; A = 980447822, cut = 625586294, fixed-cut A = None
+    H, dimension, cover_rank, surplus, charge = (60, 124728770918781, 66036, 1136128050748320, 792209219899393724308336389272503762); slack = 967013501563645914658138282696241
+    beyond Johnson: False
+  rate 1/4: in-tree safe 576430941; re-budgeted safe 282537090 (floor 282537091), loss 293893851; A = 791204734, cut = 372989311, fixed-cut A = None
+    H, dimension, cover_rank, surplus, charge = (77, 257695031017215, 100008, 4012589601423408, 793176230742158563106944491260530905); slack = 2658798807116050036294669098
+    beyond Johnson: False
+  rate 1/8: in-tree safe 739320306; re-budgeted safe 491508853 (floor 491508854), loss 247811453; A = 582232971, cut = 223820776, fixed-cut A = None
+    H, dimension, cover_rank, surplus, charge = (98, 326195757856872, 111434, 6830390959457201, 793176229721236650634868546222429207); slack = 3679720719588125981332770796
+    beyond Johnson: False
+  rate 1/16: in-tree safe 847967370; re-budgeted safe 634833291 (floor 634833292), loss 213134079; A = 438908533, cut = 141468797, fixed-cut A = None
+    H, dimension, cover_rank, surplus, charge = (129, 468314279835417, 137477, 14309538441493210, 793176230803681740800009785852774254); slack = 2597275629422984741702425749
+    beyond Johnson: False
+== p0^7: log2|F| = 221.095, budget = 10575683092970644940204802059 (log2 93.095, P_BLS budget / this = 14570707751.671)
+  rate 1/2: no agreement A <= N meets the budget with this shape and the scanned cuts
+  rate 1/4: no agreement A <= N meets the budget with this shape and the scanned cuts
+  rate 1/8: no agreement A <= N meets the budget with this shape and the scanned cuts
+  rate 1/16: no agreement A <= N meets the budget with this shape and the scanned cuts
+LIMIT: fixed cover shapes (m, W, first-jet shapes, caps, topCut); only A and the incidence cut move. A re-optimised shape could do better.
