@@ -576,11 +576,14 @@ import ArkLib.Extensions.ProofSystem.Whir.Spec.General.Reduction
 import ArkLib.Extensions.ProofSystem.Whir.Spec.General.RoundTypes
 import ArkLib.Extensions.ProofSystem.Whir.Spec.General.VerifierFinal
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Interaction.Completeness
+import ArkLib.Extensions.ProofSystem.Whir.Spec.Interaction.Constraints
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Interaction.Protocol
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Interaction.Rounds
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Interaction.Soundness
+import ArkLib.Extensions.ProofSystem.Whir.Spec.Legacy.ChallengeBounds
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Legacy.HonestStates
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Legacy.RoundSoundness
+import ArkLib.Extensions.ProofSystem.Whir.Spec.Legacy.VerifierCorrectness
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Lenses.OracleContext
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Lenses.OracleStatement
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Lenses.Statement

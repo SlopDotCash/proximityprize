@@ -11,13 +11,16 @@ module
 public import ArkLib.Data.Probability.Instances
 public import ArkLib.Interactive.Choreo.Soundness
 public import ArkLib.Interactive.Security.Implications.BadEvents
+public import ArkLib.Extensions.ProofSystem.Whir.Spec.Interaction.Constraints
 public import ArkLib.Extensions.ProofSystem.Whir.Spec.Interaction.Protocol
+public import ArkLib.Extensions.ProofSystem.Whir.Spec.Shared.Collision
 public import ArkLib.Extensions.ProofSystem.Whir.Spec.Shared.Soundness
 
 /-! # WHIR round-by-round soundness from challenge bounds
 
-The four challenge estimates are explicit hypotheses. The transcript evaluation lemmas are
-unconditional. The composition theorems use the estimates only for the challenges they run.
+The out-of-domain collision and final query estimates follow from finite counts. The
+sumcheck and shift estimates remain explicit hypotheses. Each round uses only the
+estimates for the challenges it runs.
 -/
 
 @[expose]
@@ -150,6 +153,22 @@ def FinalChallengeBound : Prop :=
       (finalError t δ : ℝ≥0)
 
 end Challenges
+
+open ReedSolomon in
+/-- The final polynomial, if it can pass at all, gives a constrained word. A far
+input must differ from that word at enough positions for the sampling estimate. -/
+theorem final_challenge_spec : FinalChallengeBound F degZ degX := by
+  intro log_order num_vars domain k t δ hd statement α f g h_state
+  refine prob_queries_of_far t δ (ProximityGap.iteratedFoldWord domain f k α)
+    (encode (domain.subdomain k) g)
+    (constrainedCode (domain.subdomain k) (num_vars - k)
+      (Utils.foldWeight statement.weightPolynomial.val α) statement.target) _ h_state ?_
+  intro rs h
+  refine ⟨encoded_constraint _ (Nat.sub_le_sub_right hd _) _ _ _ ?_, fun i ↦ (h.1 i).symm⟩
+  unfold weightConstraint toWeightAssignment
+  simp only [eval_foldWeight]
+  exact h.2
+
 
 section Verifier
 
@@ -317,7 +336,6 @@ theorem sumcheckRound_rbrSoundness
 
 /-- Round-by-round soundness of the fold round (Theorem 5.2 items 2 and 3 of [ACFY24b]). -/
 theorem foldRound_rbrSoundness
-    (hOutOfDomain : OutOfDomainChallengeBound F)
     (hShift : ShiftChallengeBound F degZ degX)
     [NeZero degZ] [NeZero degX]
     (domain : Domain.SmoothCosetFftDomain log_order F)
@@ -343,8 +361,8 @@ theorem foldRound_rbrSoundness
         fun _ ↦ .done)
     (fun x h_x ↦ by
       intro g
-      refine ⟨hOutOfDomain (domain.subdomain k) (num_vars - k) δ' ℓ
-        (Nat.sub_le_sub_right h_domain _) h_list g, fun z0 h_ood ↦ ?_⟩
+      refine ⟨oodCollision_probability (domain.subdomain k) (num_vars - k) δ' ℓ
+        h_list g, fun z0 h_ood ↦ ?_⟩
       intro y0
       exact ⟨hShift domain k t δ δ' ℓ h_domain h_list x.1.1 x.1.2 x.2 g z0 y0
         h_x h_ood, fun _ _ ↦ trivial⟩)
@@ -357,7 +375,6 @@ theorem foldRound_rbrSoundness
 omit [Fintype F] [SampleableType F] in
 /-- Round-by-round soundness of the final round (Theorem 5.2 item 5 of [ACFY24b]). -/
 theorem finalRound_rbrSoundness
-    (hFinal : FinalChallengeBound F degZ degX)
     (domain : Domain.SmoothCosetFftDomain log_order F)
     (k : Fin (num_vars + 1))
     (t : ℕ)
@@ -374,7 +391,7 @@ theorem finalRound_rbrSoundness
       fun _ ↦ .done)
     (fun x h_x ↦ by
       intro f_hat
-      exact ⟨hFinal domain k t δ h_domain x.1.1 x.1.2 x.2 f_hat h_x,
+      exact ⟨final_challenge_spec domain k t δ h_domain x.1.1 x.1.2 x.2 f_hat h_x,
         fun _ _ ↦ trivial⟩)
     fun x _ tr h_checks _ ↦ ?_
   obtain ⟨⟨statement, α⟩, f⟩ := x
@@ -422,7 +439,6 @@ noncomputable def whirError (params : FoldingParams num_vars) (δ ℓ err : ℕ 
 /-- Round-by-round soundness of a WHIR iteration. -/
 theorem iteration_rbrSoundness
     (hSumcheck : SumcheckChallengeBound F degZ degX)
-    (hOutOfDomain : OutOfDomainChallengeBound F)
     (hShift : ShiftChallengeBound F degZ degX)
     [NeZero degZ] [NeZero degX]
     (domain : Domain.SmoothCosetFftDomain log_order F)
@@ -455,12 +471,11 @@ theorem iteration_rbrSoundness
     (εTail := foldError log_order k t (num_vars - k) δ ℓ')
     (fun j ↦ sumcheckRound_rbrSoundness hSumcheck domain j δ ℓ err h_domain (h_list j) (h_mca j)
       (h_rate j))
-    (foldRound_rbrSoundness hOutOfDomain hShift domain k t δ δ' ℓ' h_domain h_list')
+    (foldRound_rbrSoundness hShift domain k t δ δ' ℓ' h_domain h_list')
 
 /-- Round-by-round soundness of the last WHIR iteration. -/
 theorem lastIteration_rbrSoundness
     (hSumcheck : SumcheckChallengeBound F degZ degX)
-    (hFinal : FinalChallengeBound F degZ degX)
     (domain : Domain.SmoothCosetFftDomain log_order F)
     (k : Fin (num_vars + 1))
     (t : ℕ)
@@ -488,14 +503,12 @@ theorem lastIteration_rbrSoundness
     (εTail := fun _ ↦ (finalError t δ : ℝ≥0))
     (fun j ↦ sumcheckRound_rbrSoundness hSumcheck domain j δ ℓ err h_domain (h_list j) (h_mca j)
       (h_rate j))
-    (finalRound_rbrSoundness hFinal domain k t δ h_domain)
+    (finalRound_rbrSoundness domain k t δ h_domain)
 
 /-- Round-by-round soundness of WHIR (Theorem 5.2 of [ACFY24b]). -/
 theorem whir_rbrSoundness
     (hSumcheck : SumcheckChallengeBound F degZ degX)
-    (hOutOfDomain : OutOfDomainChallengeBound F)
     (hShift : ShiftChallengeBound F degZ degX)
-    (hFinal : FinalChallengeBound F degZ degX)
     [NeZero degZ] [NeZero degX]
     (domain : Domain.SmoothCosetFftDomain log_order F)
     (params : FoldingParams num_vars)
@@ -563,14 +576,14 @@ theorem whir_rbrSoundness
         (numVarsRec num_vars params.num_sumcheck_rounds (i + 1))
         (δ i) (ℓ i) (err i) (ℓ (i + 1)))
     (fun i ↦
-      iteration_rbrSoundness hSumcheck hOutOfDomain hShift
+      iteration_rbrSoundness hSumcheck hShift
         (subdomainRec domain params.num_sumcheck_rounds i)
         ⟨params.num_sumcheck_rounds i, params.num_sumcheck_rounds_lt (round := i.castSucc)⟩
         (params.num_queries i) (δ i) (δ (i + 1)) (ℓ i) (ℓ (i + 1)) (err i) (h_round i)
         (fun j ↦ h_list i i.isLt.le j j.isLt) (fun j ↦ h_mca i i.isLt.le j j.isLt)
         (fun j ↦ h_rate i i.isLt.le j j.isLt)
         (h_list' i i.isLt))
-    (lastIteration_rbrSoundness hSumcheck hFinal
+    (lastIteration_rbrSoundness hSumcheck
       (subdomainRec domain params.num_sumcheck_rounds params.num_whir_rounds)
       ⟨params.num_sumcheck_rounds params.num_whir_rounds,
         params.num_sumcheck_rounds_lt (round := Fin.last _)⟩

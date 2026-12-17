@@ -53,6 +53,10 @@ example (domain : Domain.SmoothCosetFftDomain 0 F) :
 #print axioms Whir.Spec.honest_finalRound
 #print axioms Whir.Spec.eval_foldRound
 #print axioms Whir.Spec.eval_finalRound
+#print axioms Whir.Spec.prob_queries_of_far
+#print axioms Whir.Spec.encoded_constraint
+#print axioms Whir.Spec.final_challenge_spec
+#print axioms Whir.Spec.finalRound_rbrSoundness
 #print axioms Whir.Spec.whir_rbrSoundness
 #print axioms Whir.Spec.whir_perfectlyComplete
 #print axioms Whir.Spec.whir_completeness

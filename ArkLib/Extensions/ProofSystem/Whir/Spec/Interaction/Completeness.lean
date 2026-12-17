@@ -167,14 +167,6 @@ theorem eval_foldMle
   funext i
   split <;> simp
 
-omit [DecidableEq F] in
-private theorem encode_eq_evalOnPoints
-    (domain : Domain.SmoothCosetFftDomain log_order F)
-    (g : F⦃≤ 1⦄[X Fin num_vars]) :
-    encode domain g = evalOnPoints domain (powAlgHom g.val) := by
-  funext i
-  exact (eval_powAlgHom g.val (domain i)).symm
-
 /-- An honest word folds to the encoding of the partial evaluation. With no challenges,
 the word and the evaluation domain are unchanged. -/
 theorem fold_encode
@@ -197,27 +189,6 @@ theorem fold_encode
       FoldingContext.mk' (by omega) (by omega) hd
     rw [iteratedFoldWord_eq_evalOnPoints_powAlgHom (g := g) (encode_eq_evalOnPoints domain g),
       encode_eq_evalOnPoints, foldMle_eq_subst]
-
-omit [DecidableEq F] in
-private theorem eval_foldWeight
-    {k : ℕ} (w : MvPolynomial (Fin (num_vars + 1)) F)
-    (α : Fin k → F) (z : F) (x : Fin (num_vars - k) → F) :
-    (Utils.foldWeight w α).eval (Fin.cases z x) =
-      w.eval (Fin.cases z (fun i ↦ if h : i.val < k then α ⟨i.val, h⟩
-        else x ⟨i.val - k, by omega⟩)) := by
-  rw [Utils.foldWeight, eval_eval₂]
-  have he : (eval (Fin.cases z x)).comp C = RingHom.id F := by ext; simp
-  rw [he, eval₂_id]
-  congr 2
-  funext i
-  cases i using Fin.cases with
-  | zero => simp
-  | succ i =>
-    simp only [Fin.cases_succ]
-    split
-    · simp
-    · rw [eval_X]
-      rfl
 
 omit [DecidableEq F] in
 private theorem sum_eqTilde_mul_eval
