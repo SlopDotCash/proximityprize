@@ -73,4 +73,30 @@
   rate 1/4: no agreement A <= N meets the budget with this shape and the scanned cuts
   rate 1/8: no agreement A <= N meets the budget with this shape and the scanned cuts
   rate 1/16: no agreement A <= N meets the budget with this shape and the scanned cuts
+== 2^255 (every field of order at least 2^255): log2|F| = 255.000, budget = 170141183460469231731687303715884105728 (log2 127.000, P_BLS budget / this = 0.906)
+  rate 1/2: in-tree safe 334447656; re-budgeted safe 334564989 (floor 334564990), loss -117333; A = 739176835, cut = 547048257, fixed-cut A = 739176835
+    H, dimension, cover_rank, surplus, charge = (1259, 71150205377665, 66036, 180175031, 170040917761965072197100214539886853451); slack = 100265698504159534587089175997252277
+    beyond Johnson: True
+  rate 1/4: in-tree safe 576430941; re-budgeted safe 576578226 (floor 576578227), loss -147285; A = 497163598, cut = 281424558, fixed-cut A = 497163598
+    H, dimension, cover_rank, surplus, charge = (1503, 108078079786335, 100008, 708434238, 170048638343066909299513247161743843091); slack = 92545117402322432174056554140262637
+    beyond Johnson: True
+  rate 1/8: in-tree safe 739320306; re-budgeted safe 739444330 (floor 739444331), loss -124024; A = 334297494, cut = 145750208, fixed-cut A = 334297692
+    H, dimension, cover_rank, surplus, charge = (2140, 120607660328472, 111434, 615154833553, 170141182493488230030791035958553015538); slack = 966981001700896267757331090190
+    beyond Johnson: True
+  rate 1/16: in-tree safe 847967370; re-budgeted safe 848082459 (floor 848082460), loss -115089; A = 225659365, cut = 77264293, fixed-cut A = 225659796
+    H, dimension, cover_rank, surplus, charge = (2534, 149201827365177, 137477, 371566695, 170141109964933014047309577766844560634); slack = 73495536217684377725949039545094
+    beyond Johnson: True
+== Goldilocks^4: log2|F| = 256.000, budget = 340282366604025813590784697725968449554 (log2 128.000, P_BLS budget / this = 0.453)
+  rate 1/2: in-tree safe 334447656; re-budgeted safe 335124176 (floor 335124177), loss -676520; A = 738617648, cut = 544359989, fixed-cut A = 738619396
+    H, dimension, cover_rank, surplus, charge = (2523, 71026027838949, 66036, 165467499, 340273127360909555490126477213668761861); slack = 9239243116258100658220512299687693
+    beyond Johnson: True
+  rate 1/4: in-tree safe 576430941; re-budgeted safe 577274454 (floor 577274455), loss -843513; A = 496467370, cut = 278282590, fixed-cut A = 496469404
+    H, dimension, cover_rank, surplus, charge = (3019, 107723818093095, 100008, 246410922, 340253436659830019354968750677886423463); slack = 28929944195794235815947048082026091
+    beyond Johnson: True
+  rate 1/8: in-tree safe 739320306; re-budgeted safe 740032179 (floor 740032180), loss -711873; A = 333709645, cut = 143427068, fixed-cut A = 333711915
+    H, dimension, cover_rank, surplus, charge = (4306, 120120215937672, 111434, 1836036049, 340280607635607982839062823507055875790); slack = 1758968417830751721874218912573764
+    beyond Johnson: True
+  rate 1/16: in-tree safe 847967370; re-budgeted safe 848624027 (floor 848624028), loss -656657; A = 225117797, cut = 74893045, fixed-cut A = 225120284
+    H, dimension, cover_rank, surplus, charge = (5103, 148391408762937, 137477, 5716729576, 340262346805786441044829762932535824958); slack = 20019798239372545954934793432624596
+    beyond Johnson: True
 LIMIT: fixed cover shapes (m, W, first-jet shapes, caps, topCut); only A and the incidence cut move. A re-optimised shape could do better.

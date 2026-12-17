@@ -28,6 +28,8 @@ FIELDS = [
     ("M31^8, M31 = 2^31-1", (2**31 - 1) ** 8),
     ("BabyBear^8, p = 15*2^27+1", (15 * 2**27 + 1) ** 8),
     ("p0^7", (3 * 2**30 + 1) ** 7),
+    ("2^255 (every field of order at least 2^255)", 2**255),
+    ("Goldilocks^4", (2**64 - 2**32 + 1) ** 4),
 ]
 
 
@@ -143,25 +145,27 @@ def main():
             ranks = ranks_of[i]
             k = N // rate
             # fixed incidence cut, then a scan of the cut around the agreement shift
-            A1 = best_A(rate, m, w, lambda A: cut, fs, caps, ranks, budget, a)
+            # start below the in-tree agreement when the budget exceeds the P_BLS count
+            a0 = a if budget <= P_BLS // 2**128 else a - 20000000
+            A1 = best_A(rate, m, w, lambda A: cut, fs, caps, ranks, budget, a0)
             bestA, bestcut = A1, cut
             # incidence cuts at a fixed fraction of the way from k to A
             for lam in ([] if quick else [x / 20 for x in range(4, 20)]):
                 cf = lambda A, lam=lam: k + int(lam * (A - k))
-                Ac = best_A(rate, m, w, cf, fs, caps, ranks, budget, a)
+                Ac = best_A(rate, m, w, cf, fs, caps, ranks, budget, a0)
                 if Ac is not None and (bestA is None or Ac < bestA):
                     bestA, bestcut = Ac, cf(Ac)
             if A1 is not None:
                 # cuts shifted with the agreement, as in the first run that produced profile8
                 for frac in [x / 100 for x in range(80, 121, 2)]:
                     c = int(cut + (A1 - a) * frac)
-                    Ac = best_A(rate, m, w, lambda A, c=c: c, fs, caps, ranks, budget, a)
+                    Ac = best_A(rate, m, w, lambda A, c=c: c, fs, caps, ranks, budget, a0)
                     if Ac is not None and (bestA is None or Ac < bestA):
                         bestA, bestcut = Ac, c
             if bestA is not None and A1 is not None:
                 # local refinement of the cut at the best agreement
                 for c in range(max(k, bestcut - 4000000), min(bestA, bestcut + 4000001), 250000):
-                    Ac = best_A(rate, m, w, lambda A, c=c: c, fs, caps, ranks, budget, a)
+                    Ac = best_A(rate, m, w, lambda A, c=c: c, fs, caps, ranks, budget, a0)
                     if Ac is not None and Ac < bestA:
                         bestA, bestcut = Ac, c
             if bestA is None:

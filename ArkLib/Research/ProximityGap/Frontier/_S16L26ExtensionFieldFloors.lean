@@ -29,8 +29,8 @@ dimension) and the field-generic ceilings `McaPoleFailure.production_all` (rate 
 * `field_bracket`: if moreover `|F| < 2^256` and `D` is smooth, the answer exists and lies in
   `[safe j + 1, PositiveJetCoverMca.ceiling j]`, the ceilings being
   `520,093,680 / 792,723,457 / 926,941,185 / 1,000,341,505`.
-* `goldilocks4_bracket`: the instance `F = GaloisField goldilocks 4`, `goldilocks = 2^64 - 2^32 + 1`,
-  for every smooth length-`2^30` domain, with `goldilocks4_smooth_domain` showing such a domain
+* `goldilocks4_bracket`: the instance `F = GaloisField goldilocks 4`,
+  `goldilocks = 2^64 - 2^32 + 1`, for every smooth length-`2^30` domain, with `goldilocks4_smooth_domain` showing such a domain
   exists. This is the first MCA bracket above the Johnson count for a field that is not prime.
 
 Field class. The field-size window `limit · 2^128 ≤ |F| < 2^256` is
