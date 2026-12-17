@@ -148,7 +148,10 @@ def parse_logs(paths: list[pathlib.Path]) -> dict[str, dict[str, Any]]:
     for path in paths:
         if not path.exists():
             continue
-        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        # utf-8-sig: a log captured through a Windows/PowerShell redirect
+        # starts with a BOM, which otherwise hides the first Built caption
+        # from the line-anchored pattern and drops that module's sample.
+        for line in path.read_text(encoding="utf-8-sig", errors="replace").splitlines():
             line = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", line)
             match = TARGET_PATTERN.search(line)
             if not match:
@@ -218,7 +221,7 @@ def load_table(path: pathlib.Path) -> dict[str, Any] | None:
     not just the envelope, before callers sum or format the seconds.
     """
     try:
-        table = json.loads(path.read_text(encoding="utf-8"),
+        table = json.loads(path.read_text(encoding="utf-8-sig"),
                            object_pairs_hook=_no_duplicate_keys)
     except (OSError, ValueError, RecursionError):
         # ValueError covers JSONDecodeError and UnicodeDecodeError (invalid
