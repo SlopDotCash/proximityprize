@@ -9,6 +9,57 @@ tests 12 auxiliary orders, 41,820 signed comparisons and 1,269
 allocations. Lean proves restoration at arbitrary points and checks
 the budget given the rank and geometric inputs.
 
+**2026-12-17 · Three dimension-two intervals proved in Lean.**
+At length 32 the [full five-agreement argument](affine-pencil-kernel.md)
+extends the smooth 28-error first MCA failure to budgets **672–1,127**.
+[Excluding Fano on the received rows](affine-odd-kernel.md) gives
+first failure **29** at budgets **1,413–4,959** on every injective
+odd-characteristic grid. Both list endpoints are **31**. The
+[sixteen-site proof](sixteen-affine-kernel.md) gives first MCA failure
+**12** and first list failure **14** for budgets **74–115** on smooth
+cosets. Each result covers every positive width. The four concrete
+endpoint fields have checked Lucas certificates and subgroup generators.
+
+**2026-12-17 · Cubic locator ranks and a four-point projectivity cap.**
+[Trace estimates](pp26-sharpheight.md) preserve all ranks through
+three at order 128 on both smaller primes and order 256 on BLS.
+A separate [bounded-height projectivity test](pp26-galoisheight.md)
+covers all 2,779,904 gap classes at order 512 in each field. The
+four-point cap and the rank estimates concern different steps of
+the three-error argument. Unrestricted rank four at these larger
+orders and the production thresholds remain open.
+
+**2026-12-17 · Lean verifies list safety through 594,658,990 errors at rate 1/4.**
+The [weighted Taylor calculation](weighted-list-profiles.md) adds
+**583,134** safe errors to the previous pinned count. The first
+failure is at least **594,658,991** on every smooth grid in the BLS-to-256-bit
+range at every positive width. The proof includes the singular solutions.
+The stronger written bounds and the failure witnesses are unchanged.
+
+**2026-12-17 · Lean verifies list safety through 347,761,963 errors at rate 1/2.**
+The [weighted Taylor calculation](weighted-list-profiles.md) adds
+**499,180** safe errors to the previous pinned count. The first
+failure is at least **347,761,964** on every smooth grid in the BLS-to-256-bit
+range at every positive width. The proof includes the singular solutions.
+The stronger written bounds and the failure witnesses are unchanged.
+
+**2026-12-17 · At least 161 active values at combined dimension 134.**
+[Five-site omissions](five-site-omissions.md) force the two intrinsic
+degree excesses to sum to at least **24** on the smooth half-rate
+predecessor. The exceptional labels are charged to disjoint coordinate
+classes on one support. Independent subsets on the other labels supply
+quintic products. Lean verifies the cost inequality and the numerical
+conclusion. The written counts also pass direct checks on 60,229 binary
+configurations. Larger sums and the unrestricted threshold remain open.
+
+**2026-12-17 · The regular Taylor count now allows more lifts per solution.**
+[Finite fibres](fiber-cut-incidence.md) replace the product bound
+$\prod_i w_i\le R$ with individual coordinate bounds, automatic when
+$r<k$. Lean checks the affine and rational incidence arguments and
+the weighted regular count over any field satisfying the stated
+characteristic conditions. This extends the admissible weights and
+leaves the numerical certificates unchanged.
+
 **2026-12-17 · Half-rate MCA safety through 344,569,193 errors.**
 The [moving primary argument](mca-moving-primary.md) raises the
 written first-failure floor by **20,308** on every injective grid

@@ -1,0 +1,48 @@
+# s16_l20_birthday_certificate: randomized test for the depth-five excess (NOT a proof)
+## Part A: exact validation of (F1) and Monte Carlo comparison with (F2)
+# columns: n k p | T_k  r_k(0) | q from the class distribution == (nT-(n-1)r0^2)/n^{2k} | for two sample sizes N: empirical pass rate over 20000 trials and bound (F2) | rate <= bound
+ 16 2    17 |      3856     16 | True  q=0.882812 | N=  5 rate 0.00000 bound 0.28836 ; N= 10 rate 0.00000 bound 0.02864 | True
+ 16 2    97 |      1104     16 | True  q=0.210938 | N= 11 rate 0.00000 bound 0.24280 ; N= 20 rate 0.00000 bound 0.03179 | True
+ 16 2   113 |      1104     16 | True  q=0.210938 | N= 11 rate 0.00000 bound 0.24280 ; N= 20 rate 0.00000 bound 0.03179 | True
+ 16 2   193 |       784     16 | True  q=0.132812 | N= 14 rate 0.00000 bound 0.23697 ; N= 25 rate 0.00000 bound 0.03298 | True
+ 16 2   257 |       912     16 | True  q=0.164062 | N= 12 rate 0.00000 bound 0.26648 ; N= 22 rate 0.00000 bound 0.03641 | True
+ 16 2   337 |       912     16 | True  q=0.164062 | N= 12 rate 0.00000 bound 0.26648 ; N= 22 rate 0.00000 bound 0.03641 | True
+ 16 2  1153 |       720     16 | True  q=0.117188 | N= 15 rate 0.00000 bound 0.23321 ; N= 26 rate 0.00000 bound 0.03660 | True
+ 16 3    17 |    986896    240 | True  q=0.889679 | N=  5 rate 0.00000 bound 0.28582 ; N= 10 rate 0.00000 bound 0.02813 | True
+ 16 3    97 |    191680      0 | True  q=0.182800 | N= 12 rate 0.00000 bound 0.23370 ; N= 21 rate 0.00000 bound 0.03522 | True
+ 16 3   113 |    173440      0 | True  q=0.165405 | N= 12 rate 0.00000 bound 0.26393 ; N= 22 rate 0.00000 bound 0.03576 | True
+ 16 3   193 |    104800      0 | True  q=0.099945 | N= 16 rate 0.00000 bound 0.24207 ; N= 28 rate 0.00000 bound 0.03749 | True
+ 16 3   257 |    109840     48 | True  q=0.102692 | N= 16 rate 0.00000 bound 0.23408 ; N= 28 rate 0.00000 bound 0.03532 | True
+ 16 3   337 |     99520      0 | True  q=0.094910 | N= 16 rate 0.00000 bound 0.25775 ; N= 29 rate 0.00000 bound 0.03600 | True
+ 16 3  1153 |     53440      0 | True  q=0.050964 | N= 22 rate 0.00005 bound 0.25311 ; N= 40 rate 0.00000 bound 0.03433 | True
+ 32 2    97 |     11424     32 | True  q=0.318359 | N=  9 rate 0.00000 bound 0.23975 ; N= 16 rate 0.00000 bound 0.03437 | True
+ 32 2   193 |      6560     32 | True  q=0.169922 | N= 12 rate 0.00000 bound 0.25558 ; N= 22 rate 0.00000 bound 0.03368 | True
+ 32 2   257 |      6816     32 | True  q=0.177734 | N= 12 rate 0.00000 bound 0.24198 ; N= 21 rate 0.00000 bound 0.03747 | True
+ 32 2   353 |      5280     32 | True  q=0.130859 | N= 14 rate 0.00000 bound 0.24135 ; N= 25 rate 0.00000 bound 0.03410 | True
+ 32 2   449 |      5664     32 | True  q=0.142578 | N= 13 rate 0.00000 bound 0.26032 ; N= 24 rate 0.00000 bound 0.03379 | True
+ 32 2   577 |      5664     32 | True  q=0.142578 | N= 13 rate 0.00000 bound 0.26032 ; N= 24 rate 0.00000 bound 0.03379 | True
+ 32 2  1153 |      3744     32 | True  q=0.083984 | N= 17 rate 0.00000 bound 0.25807 ; N= 31 rate 0.00000 bound 0.03512 | True
+ 32 3    97 |  11090240    384 | True  q=0.326258 | N=  9 rate 0.00000 bound 0.23255 ; N= 16 rate 0.00000 bound 0.03253 | True
+ 32 3   193 |   5620160    192 | True  q=0.166430 | N= 12 rate 0.00000 bound 0.26200 ; N= 22 rate 0.00000 bound 0.03528 | True
+ 32 3   257 |   4533920    288 | True  q=0.132727 | N= 14 rate 0.00000 bound 0.23716 ; N= 25 rate 0.00000 bound 0.03303 | True
+ 32 3   353 |   3297920    192 | True  q=0.097221 | N= 16 rate 0.00000 bound 0.25038 ; N= 29 rate 0.00000 bound 0.03412 | True
+ 32 3   449 |   2882240    192 | True  q=0.084833 | N= 17 rate 0.00000 bound 0.25498 ; N= 31 rate 0.00000 bound 0.03435 | True
+ 32 3   577 |   2501120      0 | True  q=0.074539 | N= 18 rate 0.00000 bound 0.25961 ; N= 33 rate 0.00000 bound 0.03468 | True
+ 32 3  1153 |   1299200      0 | True  q=0.038719 | N= 25 rate 0.00000 bound 0.25899 ; N= 46 rate 0.00000 bound 0.03397 | True
+# Part A all checks passed: True
+
+## Part B: production runs, n = 2^30, depth 5
+# (F3) r_5(0)^2 <= (2^24 (n^3+n^2))^2 = 2^228.000000
+# if E_5(p) >= 2^229 then q >= 2^-42.000, and P(PASS with N = 2^27 iid samples) <= 4.144e-14
+# if E_5(p) >= 2^235 then q >= 2^-35.011, and P(PASS with N = 2^27 iid samples) <= 7.978e-157
+# heuristic value at a typical prime: q ~ n (945 n^5 + n^10/p) / n^10, i.e. about 2^-110 to 2^-128
+first designated prime (PrizeShapePrimeP30.P, g): p = 365375409332725729550921208179070755120141565953 (log2 p = 158.00), depth 5, N = 2^27 samples, seed 20261216
+   zero sums: 0;  64-bit hash coincidences: 0;  true invariant collisions: 0;  PASS  (418 s)
+second designated prime (PrizeShapePrimeP30Second.P, g): p = 730750818665451459101842416358141509841924915201 (log2 p = 159.00), depth 5, N = 2^27 samples, seed 20261217
+   zero sums: 0;  64-bit hash coincidences: 0;  true invariant collisions: 0;  PASS  (483 s)
+BLS12-381 scalar field (zeta = 5^((p-1)/2^30)): p = 52435875175126190479447740508185965837690552500527637822603658699938581184513 (log2 p = 254.86), depth 5, N = 2^27 samples, seed 20261218
+   zero sums: 0;  64-bit hash coincidences: 0;  true invariant collisions: 0;  PASS  (775 s)
+# all production runs PASS: True
+# Reading: under the alternative E_5(p) >= 2^229 a PASS has probability at most the bound
+# printed above FOR INDEPENDENT UNIFORM SAMPLES.  The samples here come from numpy's PCG64,
+# so this is statistical evidence and not a proof.  It says nothing about depth six or deeper.

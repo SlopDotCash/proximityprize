@@ -55,9 +55,15 @@ give first MCA failure at 28 errors. For budgets 1,371 through 4,959,
 [three-line rigidity](affine-four-hit-rigidity.md)
 give first MCA failure at 29 errors. First list failure occurs at 31
 errors on both intervals on every smooth 32-site coset.
-Lean proves the complete statements for [budgets 704 through 1,127
-on smooth cosets](affine-small-grid-exclusions.md) and [1,419 through
-4,959 on arbitrary injective grids](affine-full-plane-kernel.md). These proofs include every positive width.
+Lean proves the complete statements for [budgets 672 through 1,127
+on smooth cosets](affine-pencil-kernel.md), [1,413 through 4,959 on
+injective grids in odd characteristic](affine-odd-kernel.md), and
+[1,419 through 4,959 on arbitrary injective grids](affine-full-plane-kernel.md).
+A smooth 32-site coset automatically has odd characteristic. Budgets
+631 through 671 and 1,371 through 1,412 still use the written geometry.
+The [sixteen-site dimension-two theorem](sixteen-affine-kernel.md) gives
+first failures 12 for MCA and 14 for lists at budgets 74 through 115
+on smooth cosets. These proofs include every positive width.
 
 On sixteen sites in characteristic zero or above $2^{80}$, the
 [six-hit census](six-hit-census.md) gives exactly 21 cubics at ten
@@ -325,7 +331,8 @@ The [resultant list proof](resultant-list-floors.md), its
 [stabilized quarter-rate extension](mixed-resultant-quarter.md),
 [repeated elimination](recursive-resultants.md#production-certificates),
 [unrestricted source counts](unrestricted-resultant-floors.md),
-[pinned Taylor cuts](pinned-list-floors.md) and the
+[pinned Taylor cuts](pinned-list-floors.md),
+[weighted list certificates](weighted-list-profiles.md) and the
 [shifted cubic MCA proof](shifted-cubic-mca.md), together with the
 failure witnesses below, bound both operational answers on **each**
 smooth domain of length $2^{30}$,
@@ -336,8 +343,8 @@ unresolved tests are $a$ through $b-1$.
 
 | Rate | MCA lower bound | MCA upper bound | List lower bound | List upper bound |
 |---|---:|---:|---:|---:|
-| 1/2 | 334,677,596 | 520,093,680 | 347,262,784 | 524,287,996 |
-| 1/4 | 576,699,986 | 792,723,457 | 594,075,857 | 794,820,609 |
+| 1/2 | 334,677,596 | 520,093,680 | 347,761,964 | 524,287,996 |
+| 1/4 | 576,699,986 | 792,723,457 | 594,658,991 | 794,820,609 |
 | 1/8 | 739,433,444 | 926,941,185 | 756,446,319 | 931,135,489 |
 | 1/16 | 848,180,423 | 1,000,341,505 | 862,745,374 | 1,002,438,657 |
 

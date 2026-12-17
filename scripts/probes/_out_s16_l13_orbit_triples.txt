@@ -1,0 +1,22 @@
+n=12 d=4 p=1000033 orbit triples=27 generic delta1=6: 4:5(floor,gap 4) 6:22(near-balance,gap 0)
+n=12 d=4 p=2147483629 orbit triples=27 generic delta1=6: 4:5(floor,gap 4) 6:22(near-balance,gap 0)
+n=15 d=5 p=1000081 orbit triples=81 generic delta1=7: 5:1(floor,gap 5) 7:80(near-balance,gap 1)
+n=15 d=5 p=2147482951 orbit triples=81 generic delta1=7: 5:1(floor,gap 5) 7:80(near-balance,gap 1)
+n=18 d=6 p=1000081 orbit triples=243 generic delta1=9: 8:27(near-balance,gap 2) 9:216(near-balance,gap 0)
+n=18 d=6 p=2147483647 orbit triples=243 generic delta1=9: 8:27(near-balance,gap 2) 9:216(near-balance,gap 0)
+n=21 d=7 p=1000231 orbit triples=729 generic delta1=10: 7:1(floor,gap 7) 10:728(near-balance,gap 1)
+n=21 d=7 p=2147483647 orbit triples=729 generic delta1=10: 7:1(floor,gap 7) 10:728(near-balance,gap 1)
+n=24 d=8 p=1000033 orbit triples=2187 generic delta1=12: 8:5(floor,gap 8) 10:96(MIDDLE,gap 4) 11:80(near-balance,gap 2) 12:2006(near-balance,gap 0)
+n=24 d=8 p=2147483497 orbit triples=2187 generic delta1=12: 8:5(floor,gap 8) 10:96(MIDDLE,gap 4) 11:80(near-balance,gap 2) 12:2006(near-balance,gap 0)
+n=27 d=9 p=1000081 orbit triples=6561 generic delta1=13: 13:6561(near-balance,gap 1)
+n=27 d=9 p=2147483179 orbit triples=6561 generic delta1=13: 13:6561(near-balance,gap 1)
+n=30 d=10 p=1000081 orbit triples=19683 generic delta1=15: 10:1(floor,gap 10) 13:60(MIDDLE,gap 4) 14:460(near-balance,gap 2) 15:19162(near-balance,gap 0)
+n=30 d=10 p=2147482951 orbit triples=19683 generic delta1=15: 10:1(floor,gap 10) 13:60(MIDDLE,gap 4) 14:460(near-balance,gap 2) 15:19162(near-balance,gap 0)
+n=33 d=11 p=1000033 orbit triples=59049 generic delta1=16: 11:1(floor,gap 11) 14:22(MIDDLE,gap 5) 16:59026(near-balance,gap 1)
+n=33 d=11 p=2147483647 orbit triples=59049 generic delta1=16: 11:1(floor,gap 11) 14:22(MIDDLE,gap 5) 16:59026(near-balance,gap 1)
+det criterion n=24 d=8 p=73: triples=2187 det M_A=0: 125 agree=2187
+det criterion n=24 d=8 p=97: triples=2187 det M_A=0: 125 agree=2187
+det criterion n=24 d=8 p=193: triples=2187 det M_A=0: 117 agree=2187
+det criterion n=24 d=8 p=1000033: triples=2187 det M_A=0: 101 agree=2187
+det criterion n=24 d=8 p=2147483497: triples=2187 det M_A=0: 101 agree=2187
+DET CRITERION: ALL AGREE

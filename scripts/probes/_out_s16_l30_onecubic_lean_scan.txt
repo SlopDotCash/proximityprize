@@ -1,0 +1,5 @@
+# python3 scripts/probes/s16_l30_onecubic_lean_scan.py RATE m W e v  (descent from the given start)
+FINAL pcostOne 1/2: (151, 66, 30, 206) A=734444093 H=9033 safe=339297731 vs_large=1131946
+FINAL pcostOne 1/4: (137, 85, 37, 250) A=491582486 H=10775 safe=582159338 vs_large=1618982
+FINAL pcostOne 1/8: (131, 100, 41, 320) A=329308498 H=14421 safe=744433326 vs_large=1598449
+FINAL pcostOne 1/16: (121, 112, 43, 399) A=221667569 H=22039 safe=852074255 vs_large=1383491

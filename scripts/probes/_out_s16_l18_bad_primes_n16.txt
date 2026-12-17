@@ -1,0 +1,12 @@
+n = 16: marked triples 45045, char-0 concurrent 498
+max sum c_j^2 over nonzero D: 46; histogram of sum c_j^2: {2: 432, 4: 4740, 6: 2160, 8: 3558, 10: 3096, 12: 9240, 14: 1320, 16: 3012, 18: 1032, 20: 5724, 22: 2328, 24: 3672, 26: 1392, 28: 1872, 30: 144, 32: 165, 34: 48, 36: 336, 38: 72, 40: 120, 42: 48, 44: 12, 46: 24}
+max |N(D)| = 2458624  (12^(n/2) = 429981696, (max l2)^(n/4) = 4477456)
+distinct nonzero norms: 58  [0s]
+odd primes p != 1 mod 16 dividing some nonzero norm (accidents over F_(p^f)): 8; largest [3, 7, 31, 47, 79, 127, 191, 223]
+primes p = 1 mod 16 dividing some nonzero norm (accidental triples exist): 4  [0s]
+  smallest: [17, 97, 113, 193]
+  largest: [17, 97, 113, 193]
+  IL fails at p = 17: constant 7, histogram {6: 420, 7: 840}
+  IL fails at p = 97: constant 4, histogram {2: 612, 3: 600, 4: 48}
+IL_3 fails at 2 of the 4 bad primes; largest failing prime: 97  [0s]
+all failing primes: [(17, 7), (97, 4)]
