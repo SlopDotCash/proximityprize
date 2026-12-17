@@ -73,8 +73,16 @@ class _NavSpans(HTMLParser):
             return
         attributes = _attributes(attrs)
         if tag == "link" and self._nav_start is None:
+            # Browsers strip leading/trailing C0 controls and spaces
+            # from a URL and remove tab/LF/CR anywhere in it, so a link
+            # spelled " ../global_nav.css " is the injected sheet;
+            # matching the raw basename left it behind on a success
+            # exit -- the same spelling gap inject_nav now closes.
+            raw_href = (attributes.get("href") or "").replace(
+                "\t", "").replace("\n", "").replace("\r", "").strip(
+                    "".join(chr(code) for code in range(0x21)))
             href = unquote(
-                (attributes.get("href") or "").split("?", 1)[0].split("#", 1)[0]
+                raw_href.split("?", 1)[0].split("#", 1)[0]
             ).replace("\\", "/")
             # The injected link's file name is exactly global_nav.css; a
             # suffix match also deletes a page's own stylesheet whose name
