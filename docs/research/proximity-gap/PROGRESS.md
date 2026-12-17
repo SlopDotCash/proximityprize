@@ -17,6 +17,20 @@ on all injective grids at length $2^{30}$ over primes at least the BLS
 scalar prime. Lean proves the integer contact estimates. The exact
 replay includes the identity labels and both cases of the joint degree.
 
+**2026-12-17 · Characteristic-0 answer-table model and a literature sweep.**
+[The characteristic-0 table](characteristic-0-answer-table.md) assigns every
+open benchmark cell a conjectured complex first-failing count (the window upper
+endpoint, the best characteristic-free attack) and states the single statement
+that would prove the finite-field value matches it. The lower-end configurations
+are excluded over the complex numbers by the dyadic three-fibre classification
+(odd part above nine) and the agreement-k+1 inverse theorem; complex optimality
+at production length is not proved, so the table is a model. A
+[literature sweep](../../kb/lit-digest-2026-12-17-window.md) since 2026-11-27
+finds no result that moves a smooth-coset endpoint and records that multiple
+out-of-domain samples make list decodability, not mutual correlated agreement,
+the operative quantity for the protocols. The script
+`scripts/probes/s14_char0_answer_table.py` reproduces the table.
+
 **2026-12-17 · Short vectors at generalized Fermat primes.**
 [A carry argument in base g](digit-rigidity-generalized-fermat.md) shows
 that a nonzero product of $z$ factors $X^u-g$ in $\mathbb Z[X]/(X^m+1)$

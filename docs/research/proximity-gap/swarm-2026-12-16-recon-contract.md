@@ -11,9 +11,9 @@ no-go map). Evidence labels: [L] Lean, [P] written proof, [C] computation, [H] h
 |---|---|---|
 | Digest of arXiv 2609.05870 (Jeronimo) | pushed | `docs/kb/lit-digest-2609.05870-jeronimo-2026-12-16.md` |
 | Digest of arXiv 2612.20746 (Yuan-Zhu) | pushed | `docs/kb/lit-digest-2612.20746-yuan-zhu-2026-12-16.md` |
-| Triage check of the 88 arXiv ids, new-literature sweep | in progress | this file, Section 2 |
+| New-literature sweep since 2026-11-27 | pushed 2026-12-17 | `docs/kb/lit-digest-2026-12-17-window.md` |
 | Contract note with Lean statements | pushed 2026-12-17 | `sponsor-contract-final-statements.md`, `Frontier/ContractFormulations.lean` |
-| Characteristic-0 table | not started | (to come) |
+| Characteristic-0 answer table (S1) | pushed 2026-12-17 | `characteristic-0-answer-table.md`, `scripts/probes/s14_char0_answer_table.py` |
 
 ## 1. Headline papers: one-paragraph answers for the other lanes
 
@@ -40,9 +40,54 @@ no-go map). Evidence labels: [L] Lean, [P] written proof, [C] computation, [H] h
   messages => at most `L (e+1)` bad scalars" argument (lane 04), and the principle "each jointly
   explaining pair at `e+1` errors contributes up to `e+1` bad scalars at `e` errors" (lanes 06, 11).
 
-## 2. Triage check and new literature
+## 2. New literature sweep
 
-(in progress)
+Done 2026-12-17: [docs/kb/lit-digest-2026-12-17-window.md](../../kb/lit-digest-2026-12-17-window.md).
+Full-text abstracts fetched from eprint.iacr.org (abstract pages return 200; PDFs are
+Cloudflare-walled from every automated client, so ePrint bodies were not read).
+
+**No paper anywhere claims to resolve either grand challenge, and none moves a window endpoint
+for a single smooth coset of order 2^30 over a field `< 2^256` at budget 2^128.** The window
+2026-11-20..12-17 and the 2026 items the in-tree survey missed:
+
+- Protocol-side DEEP/BEEP (ePrint 2026/3053 DEEP Revisited, 2026/2930 BEEP): `m` out-of-domain
+  samples give proximity gaps up to the **list-decoding radius** of any linear code, needing only
+  list decodability instead of MCA. Not an `ε_mca` statement, moves no `δ*`, but **re-points the
+  target**: a beyond-Johnson list bound on a smooth 2^30 domain now subsumes MCA for the FRI/WHIR
+  use case. Raises the weight of challenge B (lists) over challenge A (MCA) for deployment.
+- ePrint 2026/2048 (Gabizon): RS list size `≤ C·n` at agreement `α < √ρ` over large
+  characteristic — only the Johnson regime; could matter for the list lower ends **if** an
+  explicit sub-2^256 characteristic bound pushes `α` toward `ρ` (abstract gives none). Flagged for
+  a body read (lanes 05/10/11).
+- ePrint 2026/3310 (Vitto, Elliptic Codes Beyond Johnson): capacity list decoding + exact-support
+  MCA for genus-1 codes on arbitrary points, `char > k`; `n = 2^18` rate 1/4 to 52.52%. Not RS;
+  closest positive-genus analogue (lane 15).
+- ePrint 2026/858, 2026/861 (Chai–Fan, unrefereed): above-Johnson FRI soundness claims.
+  858 is a threshold-halving FRI bound analysed at half distance — not an `ε_mca(δ)` statement.
+  **861 claims `O(1)/|F|` on plain RS above Johnson, but is conditional (sparse-input dominance
+  Q2; pencil extension Q1), and its Q1 is a norm-non-vanishing problem
+  `Norm_{K_d/ℚ}(F_d(α)) ≠ 0` (`D = 83,860,066,393,667`, settled only at `d ∈ {4,8}`) — the exact
+  shape of this campaign's transfer wall.** Cross-check against `surveys/2026-11-28-transfer-
+  norms.md` and `split-pencil-root-products.md` (flag for lanes 12, 16).
+- arXiv 2612.20746 Yuan–Zhu (already digested): consecutive powers of a primitive element / `log n`
+  cosets, not a single 2-power coset; moves no smooth-coset endpoint.
+- No endpoint impact: 2612.20259 ListFold (Johnson only), 2611.28533 Stepanov sumset
+  (`|A+A| ≥ |A|^{3/2}/8`, number-theory tool, exponent too weak), 2607.10572 Gao (one-point
+  perturbation, not the smooth coset), 2610.36215 AGG (designed non-conjugate points),
+  2610.15815 (char 2 full-field), 2610.39256 (AG codes), ECCC TR26-235 (1.5-Johnson tight for
+  general linear codes).
+- Companion/community (unreviewed, not grand-challenge results): better.codes toy-protocol records
+  (upper ≈116.13 bits, lower ≈69.72 bits) at `n=2^18`; SlopDotCash PR #693/#739 `δ* ≤ 1-ρ-1/256`
+  (the in-tree attack ceilings); Chojecki repo `δ* ≤ 1-ρ-2^-9` (stale, unreviewed).
+
+Triage check of the 88 ids: the two headline papers (2609.05870, 2612.20746) are digested and
+confirmed to move no endpoint. The lane-14 "expanders/rigidity/HDX" ids in the triage README
+(2603.24788, 2612.16305, 2606.22472, 2612.18599, 2612.22155, 2612.00841) were **not** re-read
+here (arXiv bodies not fetched for them); the sister session's triage stands unverified by lane
+14. They are a plausible later source for a rigidity input to the list inverse theorem (Step A),
+but no HDX/expander technique in the record touches RS on a smooth multiplicative coset — if one
+is imported it must be reported conditional on the unread paper. This is the one open item of
+deliverable (1).
 
 ## 3. Contract
 
@@ -63,10 +108,42 @@ Done 2026-12-17: [sponsor-contract-final-statements.md](sponsor-contract-final-s
   above Johnson: yes, already kernel-checked; how close to capacity: open). The benchmark primes
   P1, P2 are repository choices; an exact integer there is one instance of the literal contract.
 
-## 4. Characteristic-0 table
+## 4. Characteristic-0 answer table (S1)
 
-(in progress)
+Done 2026-12-17: [characteristic-0-answer-table.md](characteristic-0-answer-table.md),
+probe `scripts/probes/s14_char0_answer_table.py` (`--self-test`, `--table`). Labelled a **model**,
+not a theorem.
+
+Model rule [H]: over `ℂ` (= `ℚ(ζ_n)`) the first failing count of each cell is the best
+characteristic-free structured attack = the window **upper** endpoint. Two supports: (a) the
+recorded attacks (μ_8/μ_16 pullbacks for MCA; reserved-fibre/anchor allocations for lists) are all
+cyclotomic/integer, so they persist over `ℂ` unchanged; (b) the configurations that would fail at
+the **lower** end are excluded over `ℂ` — the two first-prime MCA lower steps need split pencils
+of degree `2^28−1` / `2^28−2`, odd parts `268,435,455` / `134,217,727`, both ≫ 9, so no such
+pencil exists over `ℂ` by the in-tree dyadic-three-fibre classification [P]; the list lower steps
+are excluded at `k+1` by the char-0 inverse theorem R1 [P]. NOT proved: complex optimality of the
+attack at production length (proved only at `k+1` and quotient length ≤ 32/64), so even the `ℂ`
+answer is a conjecture pinned by the best construction.
+
+The 13 open cells get a conjectured `ℂ` value (the upper endpoint) in the table. Transfer
+conjecture, every cell: `F_p = ℂ`. Single statement per direction: (A) complex optimality
+(cubic/few-head benefit bound over `ℂ` at production length — at `n₀=64` the single profile
+`(14,13,13)`; or the list inverse theorem at gap `2/s*`); (B) the transfer statement (no `F_p`
+accidental identity `p ∣ N(α)` below the `ℂ` answer). The transfer-wall verdict proves (B) is not
+characteristic-free and measures the slack: at `n=64` `F_p` has 11 (P1) / 54 (P2) extra list
+configs out of 764,544, so `F_p` could fall a few counts below `ℂ`, not far. The Conjecture-E /
+rank-drop "refutations" are not `ℂ`-vs-`F_p` gaps — they swapped one char-free construction for a
+stronger one, moving both answers together.
+
+Nearest to a complete `ℂ` answer: P1 MCA 1/4, where `CarbonMCAP1QuarterCubicInterval` [L] plus the
+split-pencil exclusion gives `ℂ` first failure `480,946,859` modulo optimality on one sub-window.
 
 ## Dead ends and corrections
 
-(none yet)
+- Correction to my own first framing of the char-0 table (2026-12-17): the list-cell "refutations"
+  in `grand-challenge-theory.md §8` are refutations of Conjecture E's predicted integers by
+  *better characteristic-free constructions*, NOT measured characteristic-0-vs-`F_p` transfer
+  failures. Over `ℂ` and over `F_p` those constructions agree. The only measured `ℂ`-vs-`F_p` gap
+  in the record is the `n=64` accident count (11 / 54 of 764,544), which is small.
+- Open item of deliverable (1): the six lane-14 HDX/expander arXiv ids were not re-read; the
+  sister triage stands unverified by this lane.
