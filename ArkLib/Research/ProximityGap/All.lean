@@ -806,6 +806,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaSupportRigidity
 import ArkLib.Research.ProximityGap.Frontier.McaSurfaceSections
 import ArkLib.Research.ProximityGap.Frontier.McaThreeSheets
 import ArkLib.Research.ProximityGap.Frontier.McaTransverseLine
+import ArkLib.Research.ProximityGap.Frontier.McaTripleTensors
 import ArkLib.Research.ProximityGap.Frontier.McaTwoMoments
 import ArkLib.Research.ProximityGap.Frontier.McaUniquePair
 import ArkLib.Research.ProximityGap.Frontier.MixedInclusionOmissionJohnson
