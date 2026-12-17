@@ -289,6 +289,68 @@ JOINT_ROWS = (
 )
 
 
+OFFCORE_ROWS = (
+    ("E3", 11, 11 * D, (220, 560), 5, 0, 859000, 886694, F(1, 1000), 8, 8 * D, 9 * D),
+    (
+        "E2d",
+        10,
+        1448000000,
+        (249, 560),
+        5,
+        0,
+        859000,
+        886694,
+        F(1, 500),
+        8,
+        8 * D,
+        9 * D,
+    ),
+    (
+        "E6",
+        5,
+        D + 3 * 321974000,
+        (423, 560),
+        4,
+        0,
+        890000,
+        890000,
+        F(1, 600),
+        4,
+        3 * 321974000 - 2 * D,
+        3 * 321974000 - D,
+    ),
+    (
+        "E6",
+        6,
+        D + 3 * 321974000,
+        (423, 560),
+        4,
+        0,
+        890000,
+        890000,
+        F(1, 600),
+        4,
+        3 * 321974000 - 2 * D,
+        3 * 321974000 - D,
+    ),
+    (
+        "E6",
+        7,
+        D + 3 * 321974000,
+        (423, 560),
+        4,
+        0,
+        890000,
+        890000,
+        F(1, 600),
+        4,
+        3 * 321974000 - 2 * D,
+        3 * 321974000 - D,
+    ),
+    ("Q2", 10, 10 * D, (128, 560), 5, 9000, 531000, 0, F(1, 1000), 8, 8 * D, None),
+)
+
+
 def joint_local_checks():
     count = 0
     den = 1
@@ -352,19 +414,35 @@ def checked_duals(table, degree, contact):
 
 
 def verify(
-    A, rows, population, plainrank, compact_rank, mixed, combined_mixed, direct_limit
+    A,
+    rows,
+    population,
+    plainrank,
+    compact_rank,
+    mixed,
+    combined_mixed,
+    direct_limit,
+    *,
+    offcore=False,
+    prime=None,
 ):
     # A signed row can use the alternate argument only after *all* checks.
-    require(321942000 <= A <= 321974000, "joint agreement range")
+    require(
+        (321908206 if offcore else 321942000) <= A <= 321974000, "joint agreement range"
+    )
+    active = OFFCORE_ROWS if offcore else JOINT_ROWS
     face_local_checks()
     adjacent_local_checks()
     joint_local_checks()
     require(checked_duals(DUALS, 8, 5) == 1208, "degree-eight states")
     require(checked_duals(ADJACENT_DUALS, 4, 4) == 62, "degree-four states")
-    joint_budget_checks(A)
+    if offcore:
+        offcore_controls(A, prime, rows, mixed, combined_mixed)
+        q2_full_contact_checks(A, prime, rows, population, plainrank)
+    joint_budget_checks(A, active, offcore)
     total = 0
     certified = {}
-    for name, dd, low, hs, g0, alpha, off, defprice, beta, bd, bcap, ccap in JOINT_ROWS:
+    for name, dd, low, hs, g0, alpha, off, defprice, beta, bd, bcap, ccap in active:
         [(_, row, z, U)] = [r for r in rows if r[0] == name]
         w, aa, x, y, dl, dh, lo, hi, m, W, L, V, H, i, b = row
         require(
@@ -391,7 +469,8 @@ def verify(
             ("coefficient degree and contact", name),
         )
         require(
-            ccap is None or (ccap >= low - 2 * D and 0 < defprice <= off),
+            ccap is None
+            or (ccap >= low - 2 * D and 0 < defprice and (offcore or defprice <= off)),
             ("ordinary coefficient", name),
         )
         require(off > 0 and beta > 0 and alpha >= 0, "joint prices")
@@ -463,19 +542,23 @@ def verify(
                     )
                 total += 1
             require(q <= 0 and loss == 0, ("joint zero tail", name))
-    require(total == 314, ("joint schedule count", total))
+    require(total == (374 if offcore else 314), ("joint schedule count", total))
     print("joint budget:", total, "endpoint/contact schedule checks", flush=True)
 
     require(
-        set(certified) == {("E2d", 10), ("E3", 11), ("Q2", 10), ("E6", 6), ("E6", 7)},
+        set(certified)
+        == {("E2d", 10), ("E3", 11), ("Q2", 10), ("E6", 6), ("E6", 7)}
+        | ({("E6", 5)} if offcore else set()),
         "coefficient domains",
     )
     return certified
 
 
-def joint_budget_checks(A):
+def joint_budget_checks(A, active, offcore):
     checks = 0
-    for name, dd, low, hs, g0, alpha, off, defprice, beta, bd, bcap, ccap in JOINT_ROWS:
+    for name, dd, low, hs, g0, alpha, off, defprice, beta, bd, bcap, ccap in active:
+        if offcore and name == "Q2":
+            continue  # Every order is charged in q2_full_contact_checks.
         tau = 321974000 - A - alpha
         # If tau<0, the uniform baseline floor alone contradicts failure.
         # Keeping zero here is a conservative certificate on that branch.
@@ -500,6 +583,8 @@ def joint_budget_checks(A):
                 for c, d in zip(diag, ds)
             )
             base += sum(c * 2 * ds[j] * ds[k] * D for (j, k), c in zip(pairs, cross))
+            if offcore:
+                base -= offcore_saving(A, es, ds, diag, pairs, cross, lam)
             base += lam * (bcap - sum(part) * D)
             # outside + lambda E <= tau max(n/off,lambda/beta).
             bound = base + tau * max(F(n, off), lam / beta)
@@ -532,4 +617,302 @@ def joint_budget_checks(A):
                 slack,
                 flush=True,
             )
-    require(checks == 225, ("joint global profile count", checks))
+    require(checks == (170 if offcore else 225), ("joint global profile count", checks))
+
+
+def offcore_saving(A, es, ds, diag, pairs, cross, lam):
+    # Spend each group's unused excess credit on the stronger first moment.
+    gain = F(0)
+    for j, d in enumerate(ds):
+        used = diag[j] * (1 if d == 1 else 4 * (d - 1))
+        used += sum(
+            2 * c * (ds[r] if j == lft else ds[lft])
+            for (lft, r), c in zip(pairs, cross, strict=True)
+            if j in (lft, r)
+        )
+        require(used <= es[j] * lam, ("excess credit", j))
+        if d == 1 and diag[j]:
+            theta = min(F(1), (es[j] * lam - used) / diag[j])
+            require(
+                0 <= theta <= 1 and used + theta * diag[j] <= es[j] * lam,
+                ("mixed excess price", j),
+            )
+            gain += diag[j] * theta * (A - 2 * D) * F(1023, 1024)
+    return gain
+
+
+def offcore_controls(A, P, rows, mixed, combined_mixed):
+    require(A > 2 * D and 321908206 <= A <= 321974000, "offcore range")
+    for d in range(1, 9):
+        for t in range(-2, 3 * d + 2):
+            for height in (1, 3, 7, 1023):
+                lower = F((2 * height + 1) * t - height * d, height + 1)
+                if t <= d:
+                    require(lower <= t, "offcore trivial branch")
+                else:
+                    raw = sum((height - j + 1) * (t - d * j) for j in (0, 1))
+                    require(
+                        raw == (2 * height + 1) * t - height * d,
+                        "offcore source identity",
+                    )
+                    for m0 in {max(0, t - 1), t, max(t, 2 * t - d - 1), 2 * t}:
+                        require(
+                            (raw > m0 * (height + 1)) == (F(m0) < lower),
+                            "offcore interpolation",
+                        )
+    c = (4 * D + 2) * 9 - 2 * D
+    on = 558 * c + 9 * (n - A + 1)
+    off = 1023 * (2 * D + 2) + (n - A + 1)
+    require(c * (A - D) >= n and (2 * D + 2) * (A - D) >= n, "generic-family prices")
+    require(on + off < 3000000000000, "full on/off population price")
+    require(18 * D + 66000000 < P and P > D and P > 9, "characteristic guard")
+    for name, row, z, U in rows:
+        if name not in ("E2d", "E3", "E6", "Q2"):
+            continue
+        w, a, _, h, _, d, _, _, _, W, L, V, H, _, _ = row
+        fee = mixed((h, max(d, w + 3), w), (H, V, W), a == 1, L if a == 1 else None)
+        if (w, a) == (6, 1):
+            fee = min(fee, combined_mixed((h, max(d, w + 3), w), (H, V, W), U, z))
+        require(fee >= on + off, ("full offcore alternative paid", name))
+    print("offcore population on/off/total", on, off, on + off, flush=True)
+
+
+def e1_tail_schedule_controls(
+    A, rows, population, compact_rank, direct_limit, mixed, combined_mixed, prefix, B
+):
+    # An additional branch theorem; the endpoint uses E1low/E1 instead.
+    _, row, z, U = next(r for r in rows if r[0] == "E1")
+    w, a, x, y, dl, dh, lo, hi, m, W, L, V, H, i, b = row
+    lo = 9 * D
+    alpha = 32800
+    off = 897000
+    baseA = 321974000
+    tau = baseA - A - alpha
+    require(tau >= 0, "tail bootstrap range")
+    N, J = population(W, L, V, H, U)
+    tests = 0
+    for d in range(dl, dh + 1):
+        left = max(x, d, direct_limit(d, w, a, z) + 1)
+        for h in sorted({left, y}):
+            NN, JJ = population(W - w, L - a, V - d, H - h, U - z)
+            dim = N - NN
+            den = (m + 4 * i) * dim
+            require(
+                dim > 0 and NN - i * dim >= F(den, 6000), "tail positive excess slope"
+            )
+            for g in range(b + ceil(F(m, i)) + 1):
+                q = m + (b - g) * i
+                loss = compact_rank(q, W, L, H, U) - compact_rank(
+                    q - g, W - w, L - a, H - h, U - z
+                )
+                val = (
+                    dim * ((m + 4 * i) * baseA + i * (D - lo))
+                    + NN * lo
+                    - D * (J - JJ)
+                    - n * loss
+                )
+                require(val >= alpha * den, ("tail old baseline", d, h, g))
+                if g not in (4, 5):
+                    require(val >= (alpha + off) * den, ("tail outside price", d, h, g))
+                tests += 1
+            require(q <= 0 and loss == 0, "tail zero contact tail")
+    outside = F(n * tau, off)
+    slack = F(i, m + 4 * i) * (D - outside) - tau
+    require(slack > 0, "tail bootstrap signed recovery")
+    fee = min(
+        mixed((560, 9, 6), (H, V, W), True, L),
+        combined_mixed((560, 9, 6), (H, V, W), U, 3),
+    )
+    on = 558 * ((4 * D + 2) * 9 - 2 * D) + 9 * (n - A + 1)
+    require(prefix((0, 0, 0)) + fee + on <= B, "tail on-C plus proper-cut fee")
+    print(
+        "tail branch:",
+        tests,
+        "schedule checks; normalized slack >=",
+        slack,
+        "on-C plus proper-cut fee",
+        on + fee,
+        flush=True,
+    )
+
+
+Q2_FULL_DUALS = {
+    (): ("402653184/125", "335968956/125"),
+    (1,): ("268435456/125", "269651456/125"),
+    (1, 1): ("268435456/125", "201751228/125"),
+    (2,): ("268435456/125", "201751228/125"),
+    (1, 1, 1): ("234881024/125", "47061132/25"),
+    (1, 2): ("201326592/125", "201751228/125"),
+    (3,): ("134217728/125", "135433728/125"),
+    (1, 1, 1, 1): ("201326592/125", "201751228/125"),
+    (1, 1, 2): ("201326592/125", "201751228/125"),
+    (1, 3): ("530540", "540268"),
+    (2, 2): ("268435456/125", "201751228/125"),
+    (4,): ("530540", "540268"),
+    (1, 1, 1, 1, 1): ("33554432/25", "168196796/125"),
+    (1, 1, 1, 2): ("33554432/25", "168196796/125"),
+    (1, 1, 3): ("1061080", "1070808"),
+    (1, 2, 2): ("33554432/25", "168196796/125"),
+    (1, 4): ("2122160", "2131888"),
+    (2, 3): ("134217728/125", "135433728/125"),
+    (5,): ("1591620", "1601348"),
+    (1, 1, 1, 1, 1, 1): ("134217728/125", "135433728/125"),
+    (1, 1, 1, 1, 2): ("1061080", "1070808"),
+    (1, 1, 1, 3): ("1061080", "1070808"),
+    (1, 1, 2, 2): ("530540", "540268"),
+    (1, 1, 4): ("1061080", "1070808"),
+    (1, 2, 3): ("530540", "540268"),
+    (1, 5): ("268435456/125", "269651456/125"),
+    (2, 2, 2): ("795810", "805538"),
+    (2, 4): ("530540", "540268"),
+    (3, 3): ("134217728/125", "135433728/125"),
+    (6,): ("1591620", "1601348"),
+    (1, 1, 1, 1, 1, 1, 1): ("67108864/75", "67838464/75"),
+    (1, 1, 1, 1, 1, 2): ("402653184/475", "407273984/475"),
+    (1, 1, 1, 1, 3): ("530540", "540268"),
+    (1, 1, 1, 2, 2): ("795810", "805538"),
+    (1, 1, 1, 4): ("1061080", "1070808"),
+    (1, 1, 2, 3): ("663175", "672903"),
+    (1, 1, 5): ("1061080", "1070808"),
+    (1, 2, 2, 2): ("100663296/125", "101879296/125"),
+    (1, 2, 4): ("530540", "540268"),
+    (1, 3, 3): ("530540", "540268"),
+    (1, 6): ("268435456/125", "269651456/125"),
+    (2, 2, 3): ("530540", "540268"),
+    (2, 5): ("1061080", "1070808"),
+    (3, 4): ("530540", "540268"),
+    (7,): ("1591620", "1601348"),
+    (1, 1, 1, 1, 1, 1, 1, 1): ("134217728/175", "135920128/175"),
+    (1, 1, 1, 1, 1, 1, 2): ("201326592/275", "204001792/275"),
+    (1, 1, 1, 1, 1, 3): ("268435456/425", "272569856/425"),
+    (1, 1, 1, 1, 2, 2): ("268435456/375", "272083456/375"),
+    (1, 1, 1, 1, 4): ("530540", "540268"),
+    (1, 1, 1, 2, 3): ("67108864/125", "68324864/125"),
+    (1, 1, 1, 5): ("134217728/125", "135433728/125"),
+    (1, 1, 2, 2, 2): ("268435456/375", "272083456/375"),
+    (1, 1, 2, 4): ("530540", "540268"),
+    (1, 1, 3, 3): ("530540", "540268"),
+    (1, 1, 6): ("1061080", "1070808"),
+    (1, 2, 2, 3): ("530540", "540268"),
+    (1, 2, 5): ("134217728/125", "135433728/125"),
+    (1, 3, 4): ("530540", "540268"),
+    (1, 7): ("268435456/125", "269651456/125"),
+    (2, 2, 2, 2): ("795810", "805538"),
+    (2, 2, 4): ("530540", "540268"),
+    (2, 3, 3): ("67108864/125", "68324864/125"),
+    (2, 6): ("1061080", "1070808"),
+    (3, 5): ("134217728/125", "135433728/125"),
+    (4, 4): ("530540", "540268"),
+    (8,): ("1591620", "1601348"),
+}
+
+
+def q2_full_contact_checks(A, P, rows, population, plainrank):
+    # Three chart coefficients give T^2*P(Tv), hence ordinary order >=g-2.
+    # For T-exponent >=2 this implies 2a+s>=g. The a=0,1 cases
+    # below complete the weighted contact bound at EVERY contact order.
+    den = 1
+    identities = 0
+    for a in (0, 1):
+        for ss in range(9):
+            g = 2 * a + ss + 1
+            d = certificate(chart_rows(ss + 2, g, last=2), (a, ss, 0, 0, 2))
+            den = den * d // gcd(den, d)
+            identities += 1
+    require(
+        identities == 18 and den == 20 and den < P,
+        ("Q2 all-contact small-exponent identities", den),
+    )
+    # The additional three-coefficient identity is a symbolic ring equality.
+    # (T^2*(p+T^3 e+T^6 h)+T*(-T^4 e-2T^7 h)+T^8 h)=T^2 p.
+    symbolic = {}
+    for var, power, c in [
+        ("p", 2, 1),
+        ("e", 5, 1),
+        ("h", 8, 1),
+        ("e", 5, -1),
+        ("h", 8, -2),
+        ("h", 8, 1),
+    ]:
+        symbolic[var, power] = symbolic.get((var, power), 0) + c
+    require(
+        {x: c for x, c in symbolic.items() if c} == {("p", 2): 1},
+        "Q2 universal tail identity",
+    )
+    floors = (9297633, 6054617, 3524735, 1693348, 540268, 9728)
+    _, row, z, U = next(r for r in rows if r[0] == "Q2")
+    w, a, x, y, dl, dh, lo, hi, m, W, L, V, H, i, b = row
+    require((w, a, z, lo) == (6, 2, None, 10 * D), "Q2 source shape")
+    N, J = population(W, L, V, H)
+    schedule = 0
+    for h in (128, 560):
+        NN, JJ = population(W - w, L - a, V - 10, H - h)
+        dim = N - NN
+        denom = (m + 4 * i) * dim
+        require(
+            dim > 0 and NN - i * dim >= F(denom, 1000), "Q2 full-price excess slope"
+        )
+        for g in range(b + ceil(F(m, i)) + 1):
+            q = m + (b - g) * i
+            loss = plainrank(q, W, L, H) - plainrank(q - g, W - w, L - a, H - h)
+            val = (
+                dim * ((m + 4 * i) * 321974000 + i * (D - lo))
+                + NN * lo
+                - D * (J - JJ)
+                - n * loss
+            )
+            require(val >= floors[min(g, 5)] * denom, ("Q2 every-contact floor", h, g))
+            schedule += 1
+        require(q <= 0 and loss == 0, "Q2 full-price zero tail")
+    require(set(Q2_FULL_DUALS) == set(DUALS), "Q2 full partition cover")
+    worst = (F(10**30), ())
+    states = 0
+    for part, raw in DUALS.items():
+        es = sorted(set(part))
+        ds = [part.count(e) for e in es]
+        z = len(es)
+        pairs = [(j, k) for j in range(z) for k in range(j + 1, z)]
+        co = list(map(F, raw))
+        diag = co[:z]
+        cross = co[z:-2]
+        vert, lam = co[-2:]
+        scale, intercept = map(F, Q2_FULL_DUALS[part])
+        require(scale >= 0 and scale * lam <= F(n, 1000), "Q2 shared excess payment")
+        # For v>=3, nu>=6, the contact floor is constant and the
+        # nonnegative vertical charge is nondecreasing. The infinite
+        # local-state tail is therefore covered by v=3.
+        for vv in range(4):
+            for ms in product(*[range(d + 1) for d in ds]):
+                nu = 2 * vv + sum(e * t for e, t in zip(es, ms))
+                price = vert * vv + sum(
+                    c * (t if d == 1 else t * (t - 1)) for c, d, t in zip(diag, ds, ms)
+                )
+                price += sum(c * ms[j] * ms[k] for (j, k), c in zip(pairs, cross))
+                require(
+                    intercept <= floors[min(nu, 5)] + scale * price,
+                    ("Q2 priced local state", part, vv, ms),
+                )
+                states += 1
+        base = sum(
+            c * (n - A + D if d == 1 else 2 * d * (d - 1) * D) for c, d in zip(diag, ds)
+        )
+        base -= offcore_saving(A, es, ds, diag, pairs, cross, lam)
+        base += sum(c * 2 * ds[j] * ds[k] * D for (j, k), c in zip(pairs, cross))
+        base += lam * (8 - sum(part)) * D
+        slack = intercept - scale * base / n - (321974000 - A)
+        require(slack > 0, ("Q2 full-contact contradiction", part, slack))
+        worst = min(worst, (slack, part))
+    require(states == 1736 and schedule == 70 and len(DUALS) == 67, "Q2 contact census")
+    print(
+        "Q2 all-contact:",
+        identities,
+        "identities, denominator",
+        den,
+        ";",
+        schedule,
+        "schedule checks;",
+        states,
+        "local states; 67 partitions; minimum normalized slack",
+        worst,
+        flush=True,
+    )

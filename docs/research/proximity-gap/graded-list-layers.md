@@ -13,9 +13,7 @@ and [the graded bound](../../../ArkLib/Research/ProximityGap/Frontier/GradedLaye
 prove the reduction in Lean, from the inequalities in `OutputSound`
 through `all_width`. The [integer replay](../../../scripts/probes/replay_graded_layers.py)
 checks the following four choices at $n=2^{30}$ and tolerance $2^{-128}$.
-The table records the arithmetic consequences of these choices. For
-the independently kernel-checked operational endpoints, see the
-[full review](full-prize-review.md).
+Lean now checks the complete operational argument at [1/2](../../../ArkLib/Research/ProximityGap/Frontier/TaperedBlsHalf.lean). Each linked module proves a bound on the list size at the last safe error count for every injective grid and every width. It then proves the operational bracket for smooth grids, positive width and $p<2^{256}$. The [full review](full-prize-review.md) compares these bounds with the best written arguments.
 
 | Rate | Agreements $A$ | First-failure floor $n-A+1$ | Gain over constant cap | Interpolation margin |
 |---|---:|---:|---:|---:|
@@ -75,6 +73,14 @@ the eighth- and sixteenth-rate profiles reduce their ceilings only after
 the rank cost has vanished. The source count still depends on those
 late layers. At half rate the rank and source both change.
 
+[LayerBounds](../../../ArkLib/Research/ProximityGap/Frontier/LayerBounds.lean)
+proves the rank split and checks that each ceiling decreases with degree.
+[Source saturation](../../../ArkLib/Research/ProximityGap/Frontier/LayeredSourceSaturation.lean)
+allows the source sum to use the same number of jet monomials at every
+degree above a fixed derivative ceiling. The interpolation height can
+still vary with the degree. These shortcuts let the kernel recompute
+the entire certificate.
+
 The verifier contains the complete schedules, including each intermediate
 decrease. It checks the shortcut against direct enumeration on small
 inputs before evaluating the four profiles.
@@ -82,5 +88,8 @@ inputs before evaluating the four profiles.
 ```sh
 ./scripts/lake-locked.sh build ArkLib.Research.ProximityGap.Frontier.GradedLayeredList \\
   ArkLib.Research.ProximityGap.Frontier.ThirdTriangularTail
+for rate in Half; do
+  ./scripts/lake-locked.sh build "ArkLib.Research.ProximityGap.Frontier.TaperedBls${rate}" || exit 1
+done
 python3 scripts/probes/replay_graded_layers.py
 ```

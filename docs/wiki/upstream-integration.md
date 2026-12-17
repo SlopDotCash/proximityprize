@@ -387,7 +387,15 @@ no-folding-consistency and no-bad-event hypotheses.
 The flagship kernel audit pins native query execution and chronological folding separately,
 alongside the explicitly historical counterexample and terminal-fold result. The
 [pin migration record](../../scripts/integration/flagship-native-query-pins.json) tracks those
-replacements. The current list includes 60 declarations, including the three G139 results.
+replacements. That migration covered 60 declarations, including the three G139 results.
+
+The canonical KZG migration in `fd64287888` retired the previous `KZG.CommitmentScheme`
+namespace and the `KZG.Binding` module. The [flagship audit](../../scripts/flagship_axioms.txt)
+now covers both levels of the generic-field API. It checks `KZG.verifyOpening_generateOpening`
+and `KZG.correctness_functionalCommitment` for correctness, together with
+`KZG.evalBindingReduction_wins` and `KZG.evalBinding_le_tsdh` for evaluation binding.
+These are the current pointwise and game-level theorems. The audit checks their axiom
+dependencies without assuming equivalence to the retired signatures.
 
 The canonical `disagreement_fold_subset_fiberwiseDisagreement` statement now formally requires
 `Fact (β 0 = 1)` because its quotient-fiber set uses that normalized basis. The previous general
