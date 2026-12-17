@@ -15,6 +15,28 @@ def git_output(package: Path, *args: str) -> str | None:
     return result.stdout.strip() if result.returncode == 0 else None
 
 
+def _object_without_duplicate_keys(pairs: list[tuple[str, object]]) -> dict:
+    """Build a JSON object, refusing a repeated key instead of last-wins.
+
+    ``json.loads`` silently keeps the last value, so a manifest spelled
+    ``{"packages": [{"type": "git", "name": "broken"}], "packages": []}``
+    dropped the broken package from the repair list and the gate
+    reported a clean cache while the broken package stayed in place
+    for Lake to fail on. A duplicate key (including an escaped
+    spelling of the same key, or a repeated "type"/"name" inside a
+    package entry) makes the manifest ambiguous, so it is malformed
+    like the other shapes refused in ``repair`` -- the same refusal
+    module_times.py and check-warning-log.py already apply to the
+    JSON tables they read.
+    """
+    obj: dict = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate key {key!r} in lake-manifest.json")
+        obj[key] = value
+    return obj
+
+
 def repair(root: Path) -> list[str]:
     manifest_path = root / 'lake-manifest.json'
     if not manifest_path.is_file():
@@ -27,7 +49,8 @@ def repair(root: Path) -> list[str]:
             raise ValueError('Invalid lake-manifest.json: not a regular file')
         return []
     try:
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"),
+                              object_pairs_hook=_object_without_duplicate_keys)
     except (OSError, ValueError, RecursionError) as error:
         # ValueError covers JSONDecodeError and UnicodeDecodeError.
         # A deeply nested manifest raises RecursionError from the JSON
