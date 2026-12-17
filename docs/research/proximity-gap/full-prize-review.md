@@ -347,8 +347,15 @@ extension fields. The [seven-error census](sixteen-mca-seven.md) and
 preceding count by 16. Completing [two outside decoders](sixteen-cubic-double-extra.md)
 gives 29 bad labels at eight errors. Lean checks the field-size window,
 hole completion and local MCA events. The finite censuses and specialization
-use exact external computations. The unrestricted maximum at eight errors
-remains open.
+use exact external computations. A [coupled Gram bound](sixteen-cubic-coupled-gram.md)
+caps the eight-error count at **71** on every injective sixteen-site
+domain over any field. This leaves **29 ≤ M₈ ≤ 71** on smooth domains
+in characteristic zero or above 113. At budgets **71–279** the first
+failure is nine or ten. For **266–279** it is exactly ten when
+$p^b>2^{160}$ with $b=|⟨p,-1⟩ \bmod 16|$, by the
+[nine-error bound](sixteen-cubic-all-directions.md). The upper bounds
+are written proofs with exact arithmetic checks and Lean lemmas for
+the numerical and packing arguments. Budget 29 remains open.
 
 [The complete table through budget fifteen](mca-budget-fifteen.md#all-intermediate-budgets) now covers every smooth dyadic domain of length at least 16, all four rates and every positive width. At length 16 and half rate, [the eleven-scalar exclusion](mca-eleven.md) gives exactly ten bad scalars at four errors for $10\le B\le14$. Thus the first failing count is five for $10\le B\le15$. This combines a written proof and an exhaustive cyclotomic computation. Lean verifies the [second-moment step](../../../ArkLib/Research/ProximityGap/Frontier/McaElevenIncidence.lean).
 

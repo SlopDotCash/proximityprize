@@ -1930,7 +1930,12 @@ import ArkLib.Research.ProximityGap.Frontier.SixHitDeletion
 import ArkLib.Research.ProximityGap.Frontier.SixSplitListWitness
 import ArkLib.Research.ProximityGap.Frontier.SixSplitPencil
 import ArkLib.Research.ProximityGap.Frontier.SixteenCosetListLower
+import ArkLib.Research.ProximityGap.Frontier.SixteenCubicAnchoredPrices
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicBudgetWindow
+import ArkLib.Research.ProximityGap.Frontier.SixteenCubicCoupledGram
+import ArkLib.Research.ProximityGap.Frontier.SixteenCubicDirectionPrices
+import ArkLib.Research.ProximityGap.Frontier.SixteenCubicOverlap
+import ArkLib.Research.ProximityGap.Frontier.SixteenCubicSaturatedOverlap
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicTriangle
 import ArkLib.Research.ProximityGap.Frontier.SixteenFiberMass
 import ArkLib.Research.ProximityGap.Frontier.SixteenFiveListCap

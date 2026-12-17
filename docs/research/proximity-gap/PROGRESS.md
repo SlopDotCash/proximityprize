@@ -1,5 +1,16 @@
 # Proximity Prize research progress
 
+**2026-12-17 · At most 71 bad labels at eight errors on sixteen sites.**
+At quarter rate, the [coupled Gram argument](sixteen-cubic-coupled-gram.md)
+reduces the unrestricted upper bound from **117 to 71** on every
+injective grid. A [29-label example](sixteen-cubic-double-extra.md)
+gives the lower bound on smooth grids in characteristic zero or above
+113. At nine errors the [four-anchor count](sixteen-cubic-all-directions.md)
+gives **266** under the six-hit census hypothesis. This puts first
+failure at ten for fourteen more budgets, **266–279**, in that field
+range. Lean checks parts of the packing and arithmetic. The geometric
+arguments are written. Production-length bounds are unchanged.
+
 **2026-12-17 · At least 152 complete fibres at dimension sum 134.**
 [Quartic locator products](quartic-locator-descent.md) give degree at
 least $s+11$ on the common parameter line of a hypothetical over-budget
