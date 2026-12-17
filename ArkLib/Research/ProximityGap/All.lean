@@ -1577,6 +1577,7 @@ import ArkLib.Research.ProximityGap.Frontier.QuarterCrossRatioScore
 import ArkLib.Research.ProximityGap.Frontier.QuarterDyadicEigenspaceExclusion
 import ArkLib.Research.ProximityGap.Frontier.QuarterDyadicParity
 import ArkLib.Research.ProximityGap.Frontier.QuarterExactUnion
+import ArkLib.Research.ProximityGap.Frontier.QuarterFiltrationExtension
 import ArkLib.Research.ProximityGap.Frontier.QuarterFourHeadCrossRatioBarrier
 import ArkLib.Research.ProximityGap.Frontier.QuarterFourHeadWronskianPullbacks
 import ArkLib.Research.ProximityGap.Frontier.QuarterFourthWord

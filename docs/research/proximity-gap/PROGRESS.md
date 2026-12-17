@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Quarter-rate MCA safety through 588,133,422 errors.**
+[Lower-degree filtration and separate contact caps](quarter-filtration-extension.md)
+add **1,800** safe errors beyond the degree-nine band for every prime at
+least the BLS scalar prime, every injective length-$2^{30}$ grid and every
+positive width. The written first-failure floor is **588,133,423**. Lean
+checks seven components including the low-degree count and final integer
+budget. Independent arithmetic checks cover all 64,360 profiles. The full
+geometric argument remains written.
+
 **2026-12-17 · Pinned Taylor cuts improve all four operational list bounds.**
 [Four end-to-end Lean certificates](pinned-list-floors.md) prove first
 failure at least **347,262,784**, **594,075,857**, **756,446,319** and
