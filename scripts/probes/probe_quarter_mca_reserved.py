@@ -6,24 +6,28 @@ Run with assertions enabled; no optimization output is read.
 """
 
 import argparse
-import sys
 from collections import Counter
 from fractions import Fraction as F
 from functools import cache
 from math import ceil
 
-import probe_mca_quarter_mixed as prior
+if __package__:
+    import sys
+    from pathlib import Path
+    from .fourth_order_lists.worker_limit import cap_address_space
+
+    # Older arithmetic dependencies use sibling imports.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    try:
+        import probe_mca_quarter_mixed as prior
+    finally:
+        sys.path.pop(0)
+else:
+    from fourth_order_lists.worker_limit import cap_address_space
+    import probe_mca_quarter_mixed as prior
 
 assert __debug__, "Run without -O"
-# Darwin aliases RLIMIT_AS to RLIMIT_RSS and rejects this address-space cap.
-# All quarter-rate audit clients import this module. Apply the limit once.
-if sys.platform.startswith("linux"):
-    import resource
-
-    soft, hard = resource.getrlimit(resource.RLIMIT_AS)
-    limit = min(v for v in (soft, hard, 8 << 30) if v != resource.RLIM_INFINITY)
-    resource.setrlimit(resource.RLIMIT_AS, (limit, hard))
-
+cap_address_space(8)
 q = prior.q
 n, k, D, B = q.n, q.k, q.D, q.B
 A = 485643104

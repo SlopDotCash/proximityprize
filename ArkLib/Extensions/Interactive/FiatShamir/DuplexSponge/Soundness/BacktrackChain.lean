@@ -32,7 +32,7 @@ This module relates that index to the collision-free tables of the soundness gam
 namespace Interactive.DuplexSponge
 
 open OracleComp OracleSpec Interaction PFunctor FreeM Interaction.TwoParty.Lens
-open DuplexSpongeFS DSTraceStorage
+open InteractiveDSFS DSTraceStorage
 
 variable {StmtIn U : Type} [SpongeSize U]
 
@@ -441,7 +441,7 @@ end Interactive.DuplexSponge
 /-! ## Repeated query occurrences and sampled tables -/
 
 namespace Interactive.DuplexSponge.SpongeTable
-open OracleComp OracleSpec DuplexSpongeFS DSTraceStorage
+open OracleComp OracleSpec InteractiveDSFS DSTraceStorage
 variable {StmtIn U : Type} [SpongeSize U]
   [DecidableEq StmtIn] [DecidableEq U]
 
@@ -1001,7 +1001,7 @@ end Interactive.DuplexSponge
 namespace Interactive.DuplexSponge.SpongeTable
 
 open OracleComp OracleSpec Interaction PFunctor FreeM Interaction.TwoParty.Lens
-open DuplexSpongeFS DSTraceStorage
+open InteractiveDSFS DSTraceStorage
 
 variable {StmtIn U : Type} [SpongeSize U] [DecidableEq U]
 
@@ -1161,7 +1161,7 @@ end Interactive.DuplexSponge.SpongeTable
 
 namespace Interactive.DuplexSponge.SpongeTable
 
-open OracleComp OracleSpec DuplexSpongeFS DSTraceStorage
+open OracleComp OracleSpec InteractiveDSFS DSTraceStorage
 
 variable {StmtIn U : Type} [SpongeSize U] [DecidableEq StmtIn] [DecidableEq U]
 

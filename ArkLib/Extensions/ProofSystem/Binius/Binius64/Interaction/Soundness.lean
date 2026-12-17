@@ -115,7 +115,7 @@ noncomputable def openingRbrError (config : Fri.Config) :
 with an input oracle within the unique-decoding radius of the witness encoding. -/
 theorem rbrKnowledgeSoundness (config : Fri.Config) [NeZero config.logInvRate]
     (hValid : config.isValid = true) (hDomain : config.logLength < 128) :
-    (verifier config gaoMateerTwiddle).rbrKnowledgeSoundnessOfNodes
+    (verifier config gaoMateerTwiddle).rbrKnowledgeSoundnessUsing
       (productClaimProximity config) (W := fun _ _ => Unit) (fun _ _ _ _ => True)
       (uniformDraw Ghash config) (openingRbrError config) := by
   let rules (claim : Opening.Statement Ghash config.challengeCount ×

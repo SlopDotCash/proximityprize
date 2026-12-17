@@ -1,17 +1,115 @@
-# Companion challenge review, 13 December 2026
+# Companion challenge review, 17 December 2026
 
-The [leaderboard](https://better.codes/) scores certified IRS reduction thresholds separately from the [two grand challenges](https://proximityprize.org/). The comparison below uses [promoted code 8a52ffa4](https://github.com/proximity-prize/proximity-prize/tree/8a52ffa4b3734c99f03a4e89b475dcba8abb0474), the seven PRs still open through #795 plus the historical comparisons below, and SlopDotCash main through `25dedc25d843b7d571a0d6609b18e8318c250f79`.
+The [leaderboard](https://better.codes/) scores certified IRS reduction thresholds separately from the [two grand challenges](https://proximityprize.org/). The comparison below uses [promoted code 13d7a0f9](https://github.com/proximity-prize/proximity-prize/tree/13d7a0f94c4e03439660ce877fbd97830cd16200), the six PRs open through #854 plus the historical comparisons below, and SlopDotCash main through `4ed0f259dfb602590d742529912d9db86537ef06`.
 
 | Profile | Lower, maximize | Upper, minimize | Next centibit requires |
 |---|---|---|---|
-| KoalaBear sextic, 262,144 sites, width 8 | [69.78 at 45/143](https://github.com/proximity-prize/proximity-prize/blob/8a52ffa4b3734c99f03a4e89b475dcba8abb0474/ProximityPrize/SubmissionLower/Solution.lean), 179,652 agreements | [116.13 from index 122,369](https://github.com/proximity-prize/proximity-prize/blob/8a52ffa4b3734c99f03a4e89b475dcba8abb0474/ProximityPrize/SubmissionUpper/Solution.lean) | 69.79 at 179,643 agreements, or 116.12 from index at most 122,362 |
-| Binary degree-192 field, 2,097,152 sites, width 64 | [64.36 at 78,992,600/2²⁸](https://github.com/proximity-prize/proximity-prize/blob/8a52ffa4b3734c99f03a4e89b475dcba8abb0474/ProximityPrize/SubmissionBinaryLower/Solution.lean), 1,480,023 agreements | [106.24 from index 917,441](https://github.com/proximity-prize/proximity-prize/blob/8a52ffa4b3734c99f03a4e89b475dcba8abb0474/ProximityPrize/SubmissionBinaryUpper/Solution.lean) | 64.37 at 1,479,943 agreements, or 106.23 from index at most 917,378 |
+| KoalaBear sextic, 262,144 sites, width 8 | [70.11 at 2417/7651](https://github.com/proximity-prize/proximity-prize/blob/13d7a0f94c4e03439660ce877fbd97830cd16200/ProximityPrize/SubmissionLower/Solution.lean), 179,332 agreements | [116.13 from index 122,369](https://github.com/proximity-prize/proximity-prize/blob/13d7a0f94c4e03439660ce877fbd97830cd16200/ProximityPrize/SubmissionUpper/Solution.lean) | 70.12 at 179,322 agreements, or 116.12 from index at most 122,362 |
+| Binary degree-192 field, 2,097,152 sites, width 64 | [64.51 at 79,146,418/2²⁸](https://github.com/proximity-prize/proximity-prize/blob/13d7a0f94c4e03439660ce877fbd97830cd16200/ProximityPrize/SubmissionBinaryLower/Solution.lean), 1,478,821 agreements | [106.24 from index 917,441](https://github.com/proximity-prize/proximity-prize/blob/13d7a0f94c4e03439660ce877fbd97830cd16200/ProximityPrize/SubmissionBinaryUpper/Solution.lean) | 64.52 at 1,478,741 agreements, or 106.23 from index at most 917,378 |
 
-The arithmetic uses `(Q-P)^12800 · 2^B ≤ Q^12800` for lower, with the reverse inequality for upper and integer centibits B. The minimum agreement at radius P/Q is `n - floor(nP/Q)`. Lower scores permit a rational radius inside each grid cell. Upper claims require a whole unsafe suffix starting at a grid point. These are score constraints. The additional [lower](https://github.com/proximity-prize/proximity-prize/blob/8a52ffa4b3734c99f03a4e89b475dcba8abb0474/ProximityPrize/Benchmark/TargetLower.lean) and [upper](https://github.com/proximity-prize/proximity-prize/blob/8a52ffa4b3734c99f03a4e89b475dcba8abb0474/ProximityPrize/Benchmark/TargetUpper.lean) proof obligations concern respectively the extractor's certified combination error at most 2⁻¹²⁸ and the winning-set density strictly greater than 2⁻¹²⁸ for every radius of that suffix.
+The arithmetic uses `(Q-P)^12800 · 2^B ≤ Q^12800` for lower, with the reverse inequality for upper and integer centibits B. The minimum agreement at radius P/Q is `n - floor(nP/Q)`. Lower scores permit a rational radius inside each grid cell. Upper claims require a whole unsafe suffix starting at a grid point. These are score constraints. The additional [lower](https://github.com/proximity-prize/proximity-prize/blob/13d7a0f94c4e03439660ce877fbd97830cd16200/ProximityPrize/Benchmark/TargetLower.lean) and [upper](https://github.com/proximity-prize/proximity-prize/blob/13d7a0f94c4e03439660ce877fbd97830cd16200/ProximityPrize/Benchmark/TargetUpper.lean) proof obligations concern respectively the extractor's certified combination error at most 2⁻¹²⁸ and the winning-set density strictly greater than 2⁻¹²⁸ for every radius of that suffix.
 
-## PRs and reusable work
+## Promotions and open proposals through #854
 
-* [#748](https://github.com/proximity-prize/proximity-prize/pull/748) at `a2a6e743` submits binary 64.11, 1,482,028 agreements. Its integer loss bounds specialize to the older binary proof. The promoted score is 25 centibits higher.
+We matched all 58 pull heads from #796 through #854 to GitHub (#836 was
+not a pull request). Since `26c6d073`, the first-parent history contains
+20 promotions. Neither the protected definitions nor the upper solutions
+changed. The KoalaBear lower score rose by 33 centibits and the binary
+lower score by 13.
+
+| Track | Promoted PRs, oldest first | Latest score |
+|---|---|---|
+| KoalaBear lower | #796, #813, #814, #817, #819, #821, #827, #837, #839, #840, #843, #845, #846, #847 | [70.11](https://github.com/proximity-prize/proximity-prize/pull/847#issuecomment-7811523898) |
+| Binary lower | #802, #820, #825, #835, #844, #850 | [64.51](https://github.com/proximity-prize/proximity-prize/pull/850#issuecomment-7815350221) |
+
+The six open PRs at this snapshot are below. Scores and gains for open
+proposals use the submitted radii. A benchmark dispatch alone does not
+certify them. The comparison counts distinct modified Lean blobs absent
+from both the promoted tree and the other five open proposals.
+
+| PR | Head | Track and claim | Agreements | Gain in centibits | Unique blobs |
+|---|---|---|---:|---:|---:|
+| [#748](https://github.com/proximity-prize/proximity-prize/pull/748) | `a2a6e743` | Binary 64.11 at 78,735,958/2²⁸ | 1,482,028 | −40 | 175 |
+| [#756](https://github.com/proximity-prize/proximity-prize/pull/756) | `caa0db7f` | Johnson and Guruswami–Sudan limits, documentation only | — | — | 0 |
+| [#849](https://github.com/proximity-prize/proximity-prize/pull/849) | `39dda5a0` | KoalaBear 70.14 at 432/1367 | 179,302 | +3 | 128 |
+| [#851](https://github.com/proximity-prize/proximity-prize/pull/851) | `fc1f097b` | KoalaBear 70.15 at 439/1389 | 179,293 | +4 | 149 |
+| [#852](https://github.com/proximity-prize/proximity-prize/pull/852) | `745d3cb4` | KoalaBear 70.17 at 49/155 | 179,273 | +6 | 138 |
+| [#854](https://github.com/proximity-prize/proximity-prize/pull/854) | `6cf6cdf3` | Binary 64.52 at 79,156,668/2²⁸ | 1,478,741 | +1 | 336 |
+
+To exceed even the best pending scores by a centibit, a lower proof
+would have to work at **179,264 or fewer** KoalaBear agreements (70.18)
+or **1,478,661 or fewer** binary agreements (64.53). These are planning
+targets. Only promoted scores set the live threshold.
+
+### Local calculations and portable ideas
+
+The [independent replay](../../scripts/integration/check_prize_contacts.py)
+checks the list and MCA budget split, rank and anchor fees, and all three
+overhead intervals at #843, #845–849, #851 and #852. For example, the
+[closing argument in #852](https://github.com/proximity-prize/proximity-prize/blob/745d3cb4ce609d8ba606fdfa6257b275ac22f837/ProximityPrize/SubmissionLower/MasterBridge7000.lean)
+uses 1–1,250, 1,251–3,476 and 3,477–34,669. The names of the propositions
+still contain earlier endpoints. The split assigns 377,868,185,184,202
+to lists and 274,602,859,926,210,885 to MCA. Together they exhaust
+$\lfloor 2130706433^6 / 2^{128}\rfloor$.
+
+The field-independent [order-two rank formula](https://github.com/proximity-prize/proximity-prize/blob/d5742fb0ce343026c0cb1e67db8538ff47acf447/ProximityPrize/SubmissionLower/TriNodeRank24T.lean#L57-L66)
+from #843 counts contact conditions for a triangular set of jet exponents.
+Each summand as a function of depth $S$ is $\max(0,S-h)$ for a threshold
+$h$ fixed by the exponents. Counting these thresholds once and taking
+two cumulative sums yields the ranks for every depth. This works for
+separate weight, positive-degree and second-jet caps. With the first two
+caps equal we reproduced all 512 values in each base and cumulative tail
+table of the three open KoalaBear proposals, **52,224 entries** in total.
+This replays the combinatorial formula. A downstream application still
+needs to identify the local map and account for the global degree cost.
+
+The binary tree promoted in #850 is identical to the reviewed candidate
+`e5dfa305` in that track. The competing #853 was closed. The two proofs
+export the same theorem type and use different arguments.
+
+* [#850's quintic comparison](https://github.com/proximity-prize/proximity-prize/blob/e5dfa305b9ca72e6bb4e996f5353c02cb1e8ed65/ProximityPrize/SubmissionBinaryLower/Sphere51.lean)
+  uses separate lower and upper bounds for squared norms. The polynomial
+  $(x-s)(x^2+ax+b)^2$ is nonpositive on off-diagonal inner products at
+  most $s$. Replaying the coefficient conditions and strict inequality
+  in `bound342` succeeds for 951 trillion and fails for 950 trillion with
+  the same coefficients. Applying it requires the norm and pair bounds.
+* [#853's linearized polynomials](https://github.com/proximity-prize/proximity-prize/blob/7f0d47d3f819f0746ceac3285c13ef9e2be1545f/ProximityPrize/SubmissionBinaryLower/JointMinor51.lean)
+  use the specified binary polynomial basis. We recovered the three
+  Frobenius decompositions, nine nonzero minors at indices 5–7 and
+  decoder outputs $(1,0,0,0,0,0)$. Those coefficients are specific to
+  this field. None of the local checks verifies an extractor proof.
+
+### What transfers from the 64.52 proposal
+
+[RKursatV’s coefficient test](https://github.com/proximity-prize/proximity-prize/blob/6cf6cdf3764fcf3d605fdf06b48eee2dd3a69bb5/ProximityPrize/SubmissionBinaryLower/JTop52.lean)
+separates a triple product from pair products. In
+[TripleCoefficient](../../ArkLib/Research/ProximityGap/Frontier/TripleCoefficient.lean),
+take any positive scale $s$ and allow each factor arbitrary support in
+$[0,s]$ together with $2s,4s,8s$. Multiply by a polynomial of degree below
+$s$ and a polynomial supported on multiples of $8s$. Every pair term
+misses the slot $8sn+7s+d$ for every $n$ and $0\le d<s$. If $d=n$
+is the degree of the small multiplier and the other multiplier has
+degree $8sn$, a triple contributes its coefficient at $7s$ times the
+two leading coefficients. This identity works over any field.
+
+The binary specialization uses $s=16$ and the 128th power for the
+dilation. A nonzero coefficient at 112 obstructs the stated fractional
+linear relation for all four multiplier degrees through **15**. The
+original test needed degrees through four. The bound on the low band
+matters. At degree 16, $X^{16}(X^{32}X^{64})$ already contributes at 112.
+
+At `6cf6cdf3`, the independent replay gives the binary coefficient
+1,021,429,033,484,112,475 from six permutations. It checks 12 decoder
+coordinates, 75,747 parameter cases across 24 [grids](https://github.com/proximity-prize/proximity-prize/blob/6cf6cdf3764fcf3d605fdf06b48eee2dd3a69bb5/ProximityPrize/SubmissionBinaryLower/JGrid52.lean)
+and seven small squares. The smallest degree slack is 69 and the smallest
+dimension surplus is one. The program reads the vectors and grid shapes
+from the pinned blobs. The branch conditions and costs were transcribed.
+These arithmetic checks assume the frame and offset results. They
+do not certify the full extractor or improve a submitted score.
+
+## Earlier PRs and reusable work
+
+* [#748](https://github.com/proximity-prize/proximity-prize/pull/748) at `a2a6e743` submits binary 64.11, 1,482,028 agreements. Its integer loss bounds specialize to the older binary proof. The promoted score is now 39 centibits higher.
 * [#756](https://github.com/proximity-prize/proximity-prize/pull/756) at `caa0db7f` is a method limit. Pairwise Johnson requires at least 1,482,910 integer agreements for n = 2²¹, D = 2²⁰ − 1. Scoring 64.01 permits at most 1,482,831 after applying the agreement ceiling. The promoted certificates already exceed 64.00. The regression in this repository checks the scope of the Johnson argument.
 * [#762](https://github.com/proximity-prize/proximity-prize/pull/762) at `d58f7857` uses the binary-domain locator's coefficients to restrict possible Frobenius exponents. At exponent nine it shows the final source has at most one marked domain zero (`NativeJointNineMarker6416.lean`).
 * [#763](https://github.com/proximity-prize/proximity-prize/pull/763) at `fe4eb9d0` replaces the first discriminant estimate using a characteristic-two square identity and refined Hasse loss terms (`AlphaDiscBreaker6416.lean`).
@@ -144,9 +242,9 @@ original attribution, separately from the numerical profiles.
   is equivalent to divisibility by the factor to power $r$ through $r=p$.
   Increasing the order by testing a derivative requires $r<p$.
 
-### Promotions and proposals through #795
+### Promotions and proposals through #796
 
-The 784 PR heads through #795 matched the GitHub inventory. The first-parent
+The 785 PR heads through #796 matched the GitHub inventory. The first-parent
 changes from 92c55a61 to 8a52ffa4 were the following three promotions.
 The benchmark scored [#778](https://github.com/proximity-prize/proximity-prize/pull/778#issuecomment-7667803335)
 at 69.78, [#779](https://github.com/proximity-prize/proximity-prize/pull/779#issuecomment-7667894883)
@@ -156,9 +254,11 @@ at 64.36. Neither upper bound changed. The benchmark failed on #772, #774,
 #780 and #785. The remaining closed proposals were cancelled (#777, #784,
 #786–788, #791) or below the required improvement (#782, #783).
 
-In addition to #748 and #756 above, these five submissions were open at
-review. The scores below follow from the claimed radii. Benchmark dispatch
-alone does not certify a proof.
+On 14 December UTC, the [benchmark scored #790 at 64.38](https://github.com/proximity-prize/proximity-prize/pull/790#issuecomment-7684233347).
+The promoted head matches the previously reviewed commit. All 191 changed paths
+belong to the binary lower track. [The #789 run was cancelled](https://github.com/proximity-prize/proximity-prize/pull/789#issuecomment-7685050314).
+The open PRs at that snapshot were #748, #756, #793, #795 and #796. Scores for unpromoted
+proposals below follow from the claimed radii alone.
 
 | PR | Head | Radius | Score | Agreements | Main change reviewed |
 |---|---|---|---:|---:|---|
@@ -167,10 +267,22 @@ alone does not certify a proof.
 | [#792](https://github.com/proximity-prize/proximity-prize/pull/792) | `b8ecdb5a` | 1843/5856 | 69.79 | 179,643 | Only Band2429_NearModel and Jet4_Subcase2bRoute differ from #791 |
 | [#793](https://github.com/proximity-prize/proximity-prize/pull/793) | `51a6f768` | 79,054,142/2²⁸ | 64.42 | 1,479,542 | Binary alpha prices and tilted degree plans |
 | [#795](https://github.com/proximity-prize/proximity-prize/pull/795) | `823a8228` | 295/937 | 69.82 | 179,613 | Revised jet descent and band tables |
+| [#796](https://github.com/proximity-prize/proximity-prize/pull/796) | `3a002a1d` | 1843/5856 | 69.79 | 179,643 | Same KoalaBear lower tree as #792 |
+
+After [the #792 run was cancelled](https://github.com/proximity-prize/proximity-prize/pull/792#issuecomment-7688913242),
+[#796 entered the benchmark queue](https://github.com/proximity-prize/proximity-prize/pull/796#issuecomment-7689018305).
+Its parent is the promoted commit `26c6d073`. All 588 files under
+`ProximityPrize/SubmissionLower` match #792 exactly (Git tree
+`cfafaeecbb4127dffbd406c6d71e69c6379bfa72`). The binary changes between
+the two heads came from #790. The repeated radius clears 69.79 by arithmetic,
+with 69.80 requiring at most 179,633 agreements. The benchmark subsequently
+promoted #796. [#793 failed verification](https://github.com/proximity-prize/proximity-prize/pull/793#issuecomment-7690495767)
+and [#795 was cancelled](https://github.com/proximity-prize/proximity-prize/pull/795#issuecomment-7694072836).
 
 The independent [tile check](../../scripts/integration/check_prize_tiles.py)
 recomputes the nonpersistent p30R3 cover and prices. The two tiles in #780,
-#782, #784, #785, #791 and #792 cover 232 shapes. In #787, #789 and #795
+#782, #784, #785, #791, #792 and #796 cover 232 shapes. The minimum price slack for #792
+and #796 is 2,784,089,982,077. In #787, #789 and #795
 the three tiles cover 318 shapes with minimum price slack 2,730,873,076,144,
 2,730,873,076,144 and 2,729,941,834,974 respectively. The lift scales change from 133,437 to 133,455, 133,455 and 133,444. These local checks pass
 even for failed submissions. No global score follows from them.
@@ -194,7 +306,24 @@ The promoted [KoalaBear upper proof](https://github.com/proximity-prize/proximit
 
 ## Submission decision
 
-No eligible improvement was found on the audited downstream main. At length 2³⁰ over primes at least the BLS scalar prime, the [progress ledger](https://github.com/SlopDotCash/proximityprize/blob/ae281c23e556a9be005f93136067be31f7984101/docs/research/proximity-gap/PROGRESS.md) records written half-rate first-failure lower bounds of [350,468,087 for list decoding](../research/proximity-gap/mixed-half.md) and [342,271,825 for MCA](../research/proximity-gap/mca-small-surfaces.md). We replayed the list calculation at 723,273,738 agreements and the MCA calculation at 731,470,000 agreements, including all 247,108 signed cases. The strongest global arguments here remain written. Separately, [PR #1774](https://github.com/SlopDotCash/proximityprize/pull/1774) gives a Lean theorem bounding the first half-rate list failure from below by 344,852,781 for every positive width on a smooth grid when the BLS scalar prime ≤ p < 2²⁵⁵. The floor is 344,919,094 for 2²⁵⁵ ≤ p < 2²⁵⁶. The protected targets require the combined extractor bound or the prescribed winning-set suffix on an extension-field profile. We found no matching `ProtocolClaim` or `ProtocolClaimUpper` candidate. The [older Toy leaderboard](proximity-prize-leaderboard.md) uses a different scalar. The [official verifier contract](https://github.com/proximity-prize/proximity-prize/blob/2101c2cec61c4d5cda1ac80bd221a84d8015248f/README.md) requires track-local proofs on pinned dependencies with only the permitted axioms and independent verification of the exact revision.
+**No eligible improvement found** on [downstream main 1f41c1b8](https://github.com/SlopDotCash/proximityprize/tree/1f41c1b89792a7cc843e1eb626ecb1e23878cad2) or the [integration snapshot](https://github.com/SlopDotCash/proximityprize/tree/785cc80ce1a449b76976ba958cefe124d8bf9b91).
+The half-rate bounds below concern first failure at length 2³⁰ over
+primes at least the BLS scalar prime. The Lean production brackets
+apply on smooth grids below 2²⁵⁶. The written arguments cover injective
+grids. We inspected the declarations and searched the Lean tree for
+`ProtocolClaim` and `ProtocolClaimUpper`. Neither occurs. Neither a
+separate list or MCA bound at this length nor their combination in a
+different field gives either protected target. No Lean build or official
+verifier run was performed for this comparison.
+
+| First-failure lower bound | Lean theorem | Written proof |
+|---|---:|---:|
+| Line MCA | [339,297,732](https://github.com/SlopDotCash/proximityprize/blob/f25d9653e05df56a39cefa434d121565528d4318/ArkLib/Research/ProximityGap/Frontier/_S16L30OneCubicProduction.lean) | [345,621,825](https://github.com/SlopDotCash/proximityprize/blob/1f41c1b89792a7cc843e1eb626ecb1e23878cad2/docs/research/proximity-gap/mca-clipped-rank.md) |
+| List | [347,782,882](https://github.com/SlopDotCash/proximityprize/blob/f25d9653e05df56a39cefa434d121565528d4318/ArkLib/Research/ProximityGap/Frontier/TaperedBlsHalf.lean) | [351,462,668](https://github.com/SlopDotCash/proximityprize/blob/785cc80ce1a449b76976ba958cefe124d8bf9b91/docs/research/proximity-gap/contact-high-sites.md) |
+
+### Earlier comparisons
+
+At length 2³⁰ over primes at least the BLS scalar prime, the [progress ledger](https://github.com/SlopDotCash/proximityprize/blob/ae281c23e556a9be005f93136067be31f7984101/docs/research/proximity-gap/PROGRESS.md) records written half-rate first-failure lower bounds of [350,468,087 for list decoding](../research/proximity-gap/mixed-half.md) and [342,271,825 for MCA](../research/proximity-gap/mca-small-surfaces.md). We replayed the list calculation at 723,273,738 agreements and the MCA calculation at 731,470,000 agreements, including all 247,108 signed cases. The strongest global arguments here remain written. Separately, [PR #1774](https://github.com/SlopDotCash/proximityprize/pull/1774) gives a Lean theorem bounding the first half-rate list failure from below by 344,852,781 for every positive width on a smooth grid when the BLS scalar prime ≤ p < 2²⁵⁵. The floor is 344,919,094 for 2²⁵⁵ ≤ p < 2²⁵⁶. The protected targets require the combined extractor bound or the prescribed winning-set suffix on an extension-field profile. We found no matching `ProtocolClaim` or `ProtocolClaimUpper` candidate. The [older Toy leaderboard](proximity-prize-leaderboard.md) uses a different scalar. The [official verifier contract](https://github.com/proximity-prize/proximity-prize/blob/2101c2cec61c4d5cda1ac80bd221a84d8015248f/README.md) requires track-local proofs on pinned dependencies with only the permitted axioms and independent verification of the exact revision.
 
 ### Later operational list bounds
 
@@ -217,6 +346,16 @@ Both arithmetic replays pass. The [syndrome criterion](../research/proximity-gap
 reduces the size of a witness for list overflow. The [prime-window result](../research/proximity-gap/prime-window-transfer.md)
 controls an MCA upper bound in a separate family of prime fields. None
 of these is an eligible improvement to a companion `ProtocolClaim`.
+
+At [downstream main d68fcf4a](https://github.com/SlopDotCash/proximityprize/commit/d68fcf4a238bf479db8febc1a23c70043e7aeb1f),
+the written half-rate first-failure floors are [351,391,825 for lists](https://github.com/SlopDotCash/proximityprize/blob/d68fcf4a238bf479db8febc1a23c70043e7aeb1f/docs/research/proximity-gap/combined-722350.md)
+and [344,548,886 for line MCA](https://github.com/SlopDotCash/proximityprize/blob/d68fcf4a238bf479db8febc1a23c70043e7aeb1f/docs/research/proximity-gap/mca-derivative-products.md).
+Both cover injective grids of length 2³⁰ over primes at least the BLS scalar prime
+and every positive width. Lean checks numerical implications with geometric
+inputs. At 549,453,955 agreements, [secant projections](https://github.com/SlopDotCash/proximityprize/blob/d68fcf4a238bf479db8febc1a23c70043e7aeb1f/docs/research/proximity-gap/secant-rank.md)
+force a list exceeding the BLS budget to have combined affine dimension at
+least 133 for messages and complementary locators. Larger dimensions remain
+open. These results do not supply a companion certificate for either fixed profile.
 
 ## Reproduction
 
@@ -242,6 +381,15 @@ uv run --no-project --python 3.12 python scripts/integration/compare_prize.py /t
 uv run --no-project --python 3.12 python scripts/integration/compare_prize.py /tmp/prize \
   8a52ffa4 823a8228 51a6f768 b8ecdb5a 768a429e 26c6d073 3d68bc71 1acdd93d e3cdf021 \
   1e9a187b f95db2af aa139af1 6e044f5e 95f5f4c2 3df71e1a 438dfb11 caa0db7f a2a6e743
+uv run --no-project --python 3.12 python scripts/integration/compare_prize.py /tmp/prize \
+  26c6d073 a2a6e743 caa0db7f b8ecdb5a 51a6f768 823a8228 3a002a1d
+python3 scripts/integration/compare_prize.py /tmp/prize \
+  c66f7f38 a2a6e743 caa0db7f 39dda5a0 e5dfa305 fc1f097b 745d3cb4 7f0d47d3
+python3 scripts/integration/compare_prize.py /tmp/prize \
+  13d7a0f9 a2a6e743 caa0db7f 39dda5a0 fc1f097b 745d3cb4 6cf6cdf3
+python3 scripts/integration/check_prize_contacts.py /tmp/prize
+python3 scripts/tests/test_check_prize_contacts.py
+scripts/pg-iterate.sh ArkLib/Research/ProximityGap/Frontier/TripleCoefficient.lean
 python3 scripts/integration/check_prize_tiles.py /tmp/prize
 uv run --no-project --python 3.12 python scripts/tests/test_check_prize_tiles.py
 uv run --no-project --python 3.12 python scripts/tests/test_prize_windows.py

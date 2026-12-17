@@ -221,7 +221,10 @@ Run `python3 -B scripts/probes/probe_fixed_word.py --full`.
 [The probe](../../../scripts/probes/probe_fixed_word.py) compares coefficient
 rows modulo $X^n-1$ against evaluation rows in independently extracted bases,
 with translations and rescalings. The eight-site examples at $k=2,4$ give
-$11\to7$ at 97, 65537, P1, P2 and BLS. At 65537, $n=32,k=2$ gives
+$11\to7$ at 97, 65537, P1, P2 and BLS. Direct interpolation on
+every $k$-subset of the eight sites recovers exactly the marked supports. For $k=2$ the whole sequence
+through degrees 4 and 12 already has dimensions 7 and 35 at lengths
+8 and 16 respectively. At 65537, $n=32,k=2$ gives
 $407,355,309,269,235,207,185,169,159,155$ at depths zero through nine.
 At $n=16,k=4$ the whole sequence has dimension 328 through degree ten
 and 273 through degree eleven. For the [thirteen septics](thirteen-septics.md)
@@ -234,3 +237,11 @@ $(1,t)$. Exactly eight parameters create spurious agreements. The
 remaining 89 satisfy the projected bounds through depth two and at
 stabilization. Transcendental packing in the proof avoids all such
 exceptions.
+
+The zero word at eight sites over $\mathbb F_{97}$ with $k=2,A=4$
+has one message meeting the threshold. All eight sites are hits.
+With the full locator space the nullities through degrees zero to six
+are $5,9,12,14,15,15,15$. The stable dimension is $\binom{2+4}2=15$.
+Using just the complementary locator of any one of the 70 sets of
+four marks gives stable dimension one. This checks both the excess-hit
+multiplicity and the effect of compressing the locator space.

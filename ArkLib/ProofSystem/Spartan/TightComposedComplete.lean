@@ -138,10 +138,9 @@ theorem finalCheckTight_perfectCompleteness_tightOut :
     ((secondSumcheckWithTargetRelOutEnriched (R := R) pp)
       ∩ {y | y.1 ∈ bindingAtSecondOut (R := R) pp})
   unfold OracleReduction.perfectCompleteness at h ⊢
-  exact Reduction.completeness_relOut_mono init impl
-    (fun x hx => ⟨hx.1, hx.2⟩ :
-      ((secondSumcheckWithTargetRelOutEnriched (R := R) pp)
-        ∩ {y | y.1 ∈ bindingAtSecondOut (R := R) pp}) ⊆ tightFinalRelOut (R := R) pp) h
+  refine Reduction.completeness_relOut_mono init impl ?_ h
+  intro x hx
+  exact ⟨hx.1, hx.2⟩
 
 end Leaves
 

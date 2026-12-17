@@ -26,12 +26,12 @@ by the same row, field, and query contributions as ordinary soundness. -/
 theorem oracleProof_classicalKnowledgeSoundness (config : Fri.Config) (s : ℕ)
     [NeZero config.logInvRate] (hValid : config.isValid = true) (hDomain : config.logLength < 128)
     {ProverOut : OracleTranscript (protocol config) → Type} :
-    (oracleProof config s).verifier.classicalKnowledgeSoundness
+    (oracleProof config s).verifier.nonAdaptiveKnowledgeSoundness
       (.ofStateless (uniformDraw config)) (proximityRelation config s)
       Set.univ (OracleVerifier.acceptanceDecoder (ProverOut := ProverOut))
       (ordinaryError config) := by
   rw [← iSup_sum_rbrError]
-  exact OracleVerifier.classicalKnowledgeSoundness_of_rbrKnowledgeSoundnessOfNodes
+  exact OracleVerifier.nonAdaptiveKnowledgeSoundness_of_rbrKnowledgeSoundnessUsing
     (oracleProof_rbrKnowledgeSoundness config s hValid hDomain)
 
 end Binius.Binius64.RingSwitchInteraction

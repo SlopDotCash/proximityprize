@@ -3,7 +3,8 @@ Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
 
-Adapted from Verified-zkEVM/ArkLib at 826472b3b07880c5c0c0c47d9d867c106af3ef7e.
+Adapted from Verified-zkEVM/ArkLib
+  #1824 at ae05ef379c103134d7cc2c4529fa738f70bce0ea
 -/
 module
 

@@ -10,7 +10,7 @@ status: seeded
 related_concepts:
   - reed-solomon-proximity
 related_modules:
-  - ArkLib/Extensions/Data/CodingTheory/ProximityGap/CurveDecoding.lean
+  - ArkLib/Data/CodingTheory/ProximityGap/CurveDecoding.lean
   - ArkLib/Data/CodingTheory/ProximityGap/LineDecoding.lean
 ---
 
@@ -33,7 +33,7 @@ univariate multiplicity codes and refines the proximity-gap analysis of `GG25` f
 
 ## Main ArkLib Touchpoints
 
-- [`ArkLib/Extensions/Data/CodingTheory/ProximityGap/CurveDecoding.lean`](../../../ArkLib/Extensions/Data/CodingTheory/ProximityGap/CurveDecoding.lean)
+- [`ArkLib/Data/CodingTheory/ProximityGap/CurveDecoding.lean`](../../../ArkLib/Data/CodingTheory/ProximityGap/CurveDecoding.lean)
   — `IsCurveDecodable` and its MCA bounds.
 - [`ArkLib/Data/CodingTheory/ProximityGap/LineDecoding.lean`](../../../ArkLib/Data/CodingTheory/ProximityGap/LineDecoding.lean)
   — the degree-one case.
@@ -53,8 +53,8 @@ univariate multiplicity codes and refines the proximity-gap analysis of `GG25` f
 ## Open Formalization Gaps
 
 - Theorem 4.9 without the hypothesis `n < |F|`.
-- Corollary 4.10 and Theorem 4.14 (the folded Reed--Solomon and multiplicity-code bounds for
-  curves).
+- Corollary 4.10, the curve MCA bound for general linear codes.
+- Theorem 4.14, the curve MCA bounds for folded Reed--Solomon and multiplicity codes.
 
 ## Source Access
 

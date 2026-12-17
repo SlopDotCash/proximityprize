@@ -26,7 +26,7 @@ Hash and inverse queries leave the sampled source cache unchanged.
 
 namespace Interactive.DuplexSponge.D2SQuery
 open OracleComp OracleSpec Interaction PFunctor FreeM
-open DuplexSpongeFS ProverTransform DSTraceStorage
+open InteractiveDSFS ProverTransform DSTraceStorage
 
 variable {StmtIn U : Type} [SpongeSize U] [SpongeUnit U] [Fintype U]
   [DecidableEq StmtIn] [DecidableEq U]

@@ -3,13 +3,18 @@ Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
 
-Adapted from Verified-zkEVM/ArkLib at 6033c6ed22588c957ace45ae9a4baacb6e33022b.
+Adapted from Verified-zkEVM/ArkLib
+  #1828 at ae1537945f4ee4241ebb3e64997d8bb634ec07e3
 -/
 module
 
+public import ArkLib.Extensions.ProofSystem.Whir.Security.Batch
 public import ArkLib.Extensions.ProofSystem.Whir.Security.Candidates
 public import ArkLib.Extensions.ProofSystem.Whir.Security.Commit
+public import ArkLib.Extensions.ProofSystem.Whir.Security.Final
 public import ArkLib.Extensions.ProofSystem.Whir.Security.Fold
+public import ArkLib.Extensions.ProofSystem.Whir.Security.Positions
+public import ArkLib.Extensions.ProofSystem.Whir.Security.Read
 public import ArkLib.Extensions.ProofSystem.Whir.Security.Sample
 
 /-!
@@ -29,16 +34,37 @@ between the stages. This module imports the security statements of the stages.
 * `Whir.oodInRel`, `Whir.oodOutRel`, `Whir.oodStepKnowledgeStateFunction`,
   `Whir.oodBlockKnowledgeStateFunction` (`Security/Sample.lean`): the relations and the state
   functions of the out-of-domain samples.
+* `Whir.positionsKnowledgeStateFunction`, `Whir.replyKnowledgeStateFunction`
+  (`Security/Positions.lean`): the state functions of the position sample and the reply.
+* `Whir.readInRel`, `Whir.readOutRel`, `Whir.readColumnsKnowledgeStateFunction`
+  (`Security/Read.lean`): the relations and the state function of the read stage.
+* `Whir.batchSeedKnowledgeStateFunction` and its `OfList` and `For` variants
+  (`Security/Batch.lean`): the state functions of the batching seed.
+* `Whir.finalMessageKnowledgeStateFunction`, `Whir.finalCheckKnowledgeStateFunction`,
+  `Whir.finalCheckBatchedKnowledgeStateFunction`, `Whir.terminalKnowledgeStateFunction`
+  (`Security/Final.lean`): the state functions of the closing stages.
 
 ## Main statements
 
 * `Whir.card_candidates_le_johnson`: the Johnson bound for the candidate list.
+* `CompPoly.solveLinearMulti_spec`, `Whir.mem_decodeTrials`: recovery from sufficiently many correct
+  columns in the folded agreement set.
 * `Whir.foldRound_rbrKnowledgeSoundness`, `Whir.foldLoop_rbrKnowledgeSoundness`: the folding round
   and the folding loop.
 * `Whir.commit_rbrKnowledgeSoundness`, `Whir.commitOverflow_rbrKnowledgeSoundness`: the
   commitment stages.
 * `Whir.oodStep_rbrKnowledgeSoundness`, `Whir.oodBlock_rbrKnowledgeSoundness`,
   `Whir.oodSeq_rbrKnowledgeSoundness`: the out-of-domain samples.
+* `Whir.positions_rbrKnowledgeSoundness`, `Whir.reply_rbrKnowledgeSoundness`: the position sample
+  and the reply.
+* `Whir.readColumns_rbrKnowledgeSoundness`: the read of the columns, and
+  `Whir.readOutRel_eq_batchInRel` (`Security/Batch.lean`): its output relation is the input
+  relation of the batching stage.
+* `Whir.batchSeed_rbrKnowledgeSoundness`, `Whir.batchSeedOfList_rbrKnowledgeSoundness`,
+  `Whir.batchSeedFor_rbrKnowledgeSoundness`: the batching seed.
+* `Whir.finalMessage_rbrKnowledgeSoundness`, `Whir.finalCheck_rbrKnowledgeSoundness`,
+  `Whir.finalCheckBatched_rbrKnowledgeSoundness`, `Whir.tail_rbrKnowledgeSoundness`,
+  `Whir.terminal_rbrKnowledgeSoundness`: the closing stages.
 
 ## References
 

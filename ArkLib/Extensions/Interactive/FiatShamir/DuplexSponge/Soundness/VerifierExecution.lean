@@ -7,7 +7,7 @@ Adapted from mmaker/arklib-public at 9390c44e0f9fc210dd938c97c7a0beebab1a09ef.
 -/
 module
 
-public import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Compiler
+public import ArkLib.Interactive.FiatShamir.DuplexSponge.Compiler
 public import ArkLib.Interactive.NonInteractive.Security
 public import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Soundness.DirectVerifier
 public import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Soundness.HybridGames

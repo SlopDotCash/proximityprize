@@ -82,9 +82,9 @@ theorem rbrKnowledgeSoundness
     {relIn : Set ((StmtIn × (∀ i, OStmtIn i)) × WitIn)}
     {relOut : Set ((StmtOut × (∀ i, OStmtOut i)) × WitOut)} {ε : pSpec.ChallengeIdx → ℝ≥0}
     (h : V.rbrKnowledgeSoundness ambient.init ambient.impl relIn relOut ε) :
-    (embedOracleVerifier V).rbrKnowledgeSoundnessOfNodes
+    (embedOracleVerifier V).rbrKnowledgeSoundnessUsing
       (fun stmt w => (stmt, w) ∈ relIn) (fun _ _ out w => (out, w) ∈ relOut) draw (nodeError ε) :=
-  embedOracleVerifier_rbrKnowledgeSoundness ambient.init ambient.impl V relIn relOut ε
+  embedOracleVerifier_rbrKnowledgeSoundnessUsing ambient.init ambient.impl V relIn relOut ε
     (fun _ _ => KnowledgeTerminalCertificate.of_support_init mem_support_ambient_init) h
 
 /-- Transfer ordinary soundness to the Interactive game against provers with private coins. -/
@@ -92,8 +92,8 @@ theorem soundness
     (V : _root_.OracleVerifier emptySpec0 StmtIn OStmtIn StmtOut OStmtOut pSpec)
     {langIn : Set (StmtIn × (∀ i, OStmtIn i))} {langOut : Set (StmtOut × (∀ i, OStmtOut i))}
     {ε : ℝ≥0} (h : V.soundness ambient.init ambient.impl langIn langOut ε) :
-    (embedOracleVerifier V).soundness challengeOracle langIn langOut ε :=
-  oracleSoundness_of_legacy ambient V h
+    (embedOracleVerifier V).nonAdaptiveSoundness challengeOracle langIn langOut ε :=
+  oracleNonAdaptiveSoundness_of_legacy ambient V h
 
 /-- Transfer ordinary knowledge soundness with the legacy output-witness decoder. -/
 theorem knowledgeSoundness
@@ -101,9 +101,9 @@ theorem knowledgeSoundness
     {relIn : Set ((StmtIn × (∀ i, OStmtIn i)) × WitIn)}
     {relOut : Set ((StmtOut × (∀ i, OStmtOut i)) × WitOut)} {ε : ℝ≥0}
     (h : V.knowledgeSoundness ambient.init ambient.impl relIn relOut ε) :
-    (embedOracleVerifier V).classicalKnowledgeSoundness challengeOracle relIn relOut
+    (embedOracleVerifier V).nonAdaptiveKnowledgeSoundness challengeOracle relIn relOut
       (knowledgeOutputDecoderOn (oracleProtocol pSpec)) ε :=
-  oracleKnowledgeSoundness_of_legacy ambient V relIn relOut ε h
+  oracleNonAdaptiveKnowledgeSoundness_of_legacy ambient V relIn relOut ε h
 
 /-! ### Security transfer to independently defined Interactive participants -/
 
@@ -130,12 +130,12 @@ theorem completenessOfAgreement
 theorem rbrKnowledgeSoundnessOfAgreement (hv : v.Agrees (embedOracleVerifier V))
     {e : pSpec.ChallengeIdx → ℝ≥0}
     (h : V.rbrKnowledgeSoundness ambient.init ambient.impl relIn relOut e) :
-    v.rbrKnowledgeSoundnessOfNodes
+    v.rbrKnowledgeSoundnessUsing
       (fun stmt w => (stmt, w) ∈ relIn) (fun _ _ out w => (out, w) ∈ relOut)
       draw (nodeError e) := by
-  rw [Interactive.OracleVerifier.rbrKnowledgeSoundnessOfNodes_iff]
-  apply (hv.rbrKnowledgeSoundness_iff _ _ _ _).mpr
-  exact (Interactive.OracleVerifier.rbrKnowledgeSoundnessOfNodes_iff _ _ _ _ _).mp
+  rw [Interactive.OracleVerifier.rbrKnowledgeSoundnessUsing_iff_prefixDraw]
+  apply (hv.rbrKnowledgeSoundnessPrefixDraw_iff _ _ _ _).mpr
+  exact (Interactive.OracleVerifier.rbrKnowledgeSoundnessUsing_iff_prefixDraw _ _ _ _ _).mp
     (rbrKnowledgeSoundness V h)
 
 /-- Agreement preserves ordinary soundness with the same challenge sampler and bound. -/
@@ -143,14 +143,14 @@ theorem soundnessOfAgreement (hv : v.Agrees (embedOracleVerifier V))
     {langIn : Set (StmtIn × (∀ i, OStmtIn i))}
     {langOut : Set (StmtOut × (∀ i, OStmtOut i))}
     (h : V.soundness ambient.init ambient.impl langIn langOut ε) :
-    v.soundness challengeOracle langIn langOut ε :=
-  (hv.oracleVerifier_soundness_iff _ _ _ _).mpr (soundness V h)
+    v.nonAdaptiveSoundness challengeOracle langIn langOut ε :=
+  (hv.oracleVerifier_nonAdaptiveSoundness_iff _ _ _ _).mpr (soundness V h)
 
 /-- Agreement preserves ordinary knowledge soundness with the same relations and bound. -/
 theorem knowledgeSoundnessOfAgreement (hv : v.Agrees (embedOracleVerifier V))
     (h : V.knowledgeSoundness ambient.init ambient.impl relIn relOut ε) :
-    v.classicalKnowledgeSoundness challengeOracle relIn relOut
+    v.nonAdaptiveKnowledgeSoundness challengeOracle relIn relOut
       (knowledgeOutputDecoderOn (oracleProtocol pSpec)) ε :=
-  (hv.knowledgeSoundness_iff _ _ _ _ _).mpr (knowledgeSoundness V h)
+  (hv.nonAdaptiveKnowledgeSoundness_iff _ _ _ _ _).mpr (knowledgeSoundness V h)
 
 end Binius.Interaction

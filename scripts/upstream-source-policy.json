@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/Verified-zkEVM/ArkLib",
-  "revision": "b76e4cad781bee251b712e47fa6a8ee1a190c667",
+  "revision": "08dd9464aa25b80202f3877103676d59f24aa013",
   "issue": "https://github.com/SlopDotCash/proximityprize/issues/2",
   "note": "No inherited placeholder theorems remain at this revision. The previous tuple stubs were proved upstream. No native evaluation or custom axiom is exempted.",
   "exceptions": []

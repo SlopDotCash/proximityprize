@@ -9,7 +9,7 @@ this project belong to `SlopDotCash/proximityprize`.
 
 The [open pull request review](../../scripts/integration/arklib-pr-review-2026-12-12.json)
 records source heads, merge bases and dependencies. The [fork review](arklib-fork-review-2026-12-12.md)
-links all 143 repositories to their recent work. These ledgers distinguish the port candidates
+links all 146 repositories to their recent work. These ledgers distinguish the port candidates
 from other branches, including drafts with unsupported assumptions or mismatched dependency pins.
 A source branch check only covers the listed source revision.
 
@@ -30,12 +30,40 @@ cover the canonical schemes and check the kernel dependencies of their bounds.
 The other imports include NARG replay, Henselian uniqueness, GKR wiring and
 WHIR folding. The rank-2 and rank-3 MCA results already have downstream owners.
 
+### Changes through 17 December
+
+The current [snapshot](https://github.com/Verified-zkEVM/ArkLib/commit/08dd9464aa25b80202f3877103676d59f24aa013)
+owns the duplex-sponge compiler, the Choreo repeat-down extractors,
+the field codec and table restriction. The 40 open proposals include
+28 new or changed heads. The records under `december_17_refresh` give
+the head, base and disposition of each change. Keep the fixed-statement
+security proofs on the non-adaptive interface. A node draw, a prefix
+draw and a uniform challenge have different quantifiers. See the
+[migration table](interaction-naming.md) before porting older callers.
+
+The [multiset collision proof](../../ArkLib/Extensions/Data/Polynomial/MultisetCollision.lean)
+requires *different products* and counts the sum of the degrees on
+each side. Distinct multisets of arbitrary polynomial factors can
+have identical products. For example, multiplying one or two copies of
+the constant polynomial one gives the same value on all three elements
+of the field of order three. The [client](../../ArkLib/Tests/Data/Polynomial/MultisetCollision.lean)
+checks this counterexample and the degree saving for monic products.
+The [curve extension](../../ArkLib/Extensions/Data/CodingTheory/ProximityGap/CurveDecodingAnyField.lean)
+keeps the decoding assumption and uses the trivial probability bound
+when the requested estimate reaches one. This makes the bound valid
+for small fields without improving its value in the large-field regime.
+
+Seven independent lemmas from [the 4.37 migration](https://github.com/Verified-zkEVM/ArkLib/pull/1850)
+work on the pinned compiler. They cover the [image size of a family with
+few pairwise agreements](../../ArkLib/Extensions/Data/Finset/ImageMultiplicity.lean),
+principal cuts, monomial maps and regular MCA degree bounds.
+
 ### Duplex-sponge and WHIR assumptions
 
 The duplex-sponge ports from [#1687](https://github.com/Verified-zkEVM/ArkLib/pull/1687)
 through [#1692](https://github.com/Verified-zkEVM/ArkLib/pull/1692) include
 the compiler, replay, simulation, backtracking analysis and security theorems.
-The [codec](../../ArkLib/Extensions/Interactive/FiatShamir/DuplexSponge/Codec.lean)
+The [codec](../../ArkLib/Interactive/FiatShamir/DuplexSponge/Codec.lean)
 must carry a parser satisfying both round trips. Completeness fixes the salt,
 hash and permutation. The zero-knowledge estimates add local allowances
 along a path. The knowledge-soundness transfer requires the stated
@@ -45,19 +73,72 @@ codec, security hypotheses and quantitative bounds.
 
 The [WHIR stage proofs](../../ArkLib/Extensions/ProofSystem/Whir/Security.lean)
 from [#1826](https://github.com/Verified-zkEVM/ArkLib/pull/1826) track the
-candidate list through commitment, sampling and folding. A protocol-level
-application still has to connect the stages and discharge their local
-assumptions. The [stage tests](../../ArkLib/Tests/ProofSystem/Whir/Security.lean)
-exercise the stage interfaces. The upstream
+candidate list through commitment, sampling and folding. The [protocol layer](../../ArkLib/Extensions/ProofSystem/Whir/Protocol/MeasuredKnowledge.lean)
+composes supported schedules under the local assumptions and tracks
+extractor costs. The binary affine and linear weight instances use their
+own domain and rescheduling hypotheses. The separate legacy reduction
+exposes the final verifier and five boundary relations. Its interface
+alone gives no security bound. The [masking result](../../ArkLib/Extensions/ProofSystem/Whir/Hiding.lean)
+addresses query hiding. Zero knowledge of the entire protocol requires
+additional arguments. The [stage tests](../../ArkLib/Tests/ProofSystem/Whir/Security.lean)
+exercise the stage interfaces. [#1828](https://github.com/Verified-zkEVM/ArkLib/pull/1828)
+extends the argument to positions, replies, reads, the batching seed and the
+closing checks. The [stage clients](../../ArkLib/Tests/ProofSystem/Whir/SecurityStages.lean)
+exercise these features under their stated bounds on candidate lists and
+the zero-evasion and compatibility assumptions for batching.
+
+The upstream
 [Choreo syntax](../../ArkLib/Interactive/Choreo/Notation.lean) at
 `b76e4cad78` includes prover sampling and state updates from
 [#1822](https://github.com/Verified-zkEVM/ArkLib/pull/1822).
+The subsequent [#1823](https://github.com/Verified-zkEVM/ArkLib/pull/1823)
+documents how the decoded message determines the continuation. It also supplies
+the inclusive support count and the [13-challenge test](../../ArkLib/Tests/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/IntegerCount.lean).
+Use the canonical theorem and test. The separate MonomialCount port has been retired.
+The generator-batching knowledge proof from
+[#1814](https://github.com/Verified-zkEVM/ArkLib/pull/1814) now lives in
+[canonical Batching.Knowledge](../../ArkLib/ProofSystem/Batching/Knowledge.lean).
+Its [test over the field of seven elements](../../ArkLib/Tests/ProofSystem/Batching/Knowledge.lean)
+imports that module directly.
+
+The [prover syntax](../../ArkLib/Interactive/Choreo/Notation.lean)
+from [#1827](https://github.com/Verified-zkEVM/ArkLib/pull/1827) is now canonical.
+Use `protocol` with `prover runs` in place of the original `prover samples`.
+Stacked computations can feed a message, an output with a witness or a
+`prover updates witness` step. See the [prover notation tests](../../ArkLib/Tests/Interactive/Choreo/NotationProver.lean).
+The interim downstream grammar has been retired.
+
+The canonical WHIR library now includes [sampling and batching](https://github.com/Verified-zkEVM/ArkLib/pull/1816)
+and [folding rounds](https://github.com/Verified-zkEVM/ArkLib/pull/1817).
+The stage library and the security proofs build on these implementations.
+[Curve decoding](../../ArkLib/Data/CodingTheory/ProximityGap/CurveDecoding.lean)
+from [#1820](https://github.com/Verified-zkEVM/ArkLib/pull/1820) is canonical as well.
+The [multiset product polynomial](../../ArkLib/Extensions/Data/Polynomial/MultisetProd.lean)
+from [#1829](https://github.com/Verified-zkEVM/ArkLib/pull/1829) stays in the extension library.
+
+The canonical [relative fold](https://github.com/Verified-zkEVM/ArkLib/pull/1815)
+and [free persistence threshold](https://github.com/Verified-zkEVM/ArkLib/pull/1818)
+use the coding-theory terminology of the revised statements. Use
+`checkAffineFoldRound_sound` for a single round and `checkAffineFoldLevel_round`
+for a round drawn from a checked level. The deployed field size and error
+budget belong to the [table client](../../ArkLib/Tests/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/DeployedTable.lean).
+The relative bounds still require the exceptional-degree and count hypotheses.
 
 The new measure API uses `Measure.statDist` for the supremum over measurable events.
 For probability measures, Mathlib's total variation is twice that quantity. The
 [PMF compatibility proof](../../ArkLib/Compatibility/PMFTotalVariation.lean) derives
 the half-L1 formula for this case. Keep the event-based distance for games with
 unequal total mass.
+
+### Invariant Sum-check rounds
+
+Use the [canonical field codec](../../ArkLib/ProofSystem/Sumcheck/CodecField.lean)
+for the encoding and decoding operations. The [extension for invariant rounds](../../ArkLib/Extensions/ProofSystem/Sumcheck/CodecField.lean)
+retains the weighted-domain theorems from [#1821](https://github.com/Verified-zkEVM/ArkLib/pull/1821).
+The omitted coefficient needs a nonzero weight for the codec to be lawful.
+The knowledge bound for the checked round still holds at weight zero.
+The [characteristic-two client](../../ArkLib/Tests/ProofSystem/Sumcheck/InvariantCodecField.lean)
+shows how dropping the check can force the knowledge error to be at least one.
 
 ### Affine error bounds and batched Sum-check
 
@@ -147,7 +228,11 @@ the generated umbrellas and the production boundary.
   `legacySrSoundnessGame`. A claim about one game requires an explicit transfer to the other.
 - The [duplex client](../../ArkLib/Tests/Compatibility/DuplexSponge.lean) imports the new
   type-indexed size and the original `LegacyDuplex.SpongeSize` together. It proves equality
-  of capacities when width and rate match.
+  of capacities when width and rate match. It also imports both trace implementations.
+  The original trace uses `DuplexSpongeFS.DSTraceStorage` and query helpers such as
+  `OracleSpec.dsHashQuery`. The interactive extension uses `InteractiveDSFS.DSTraceStorage`
+  and `InteractiveDSFS.dsHashQuery`. Its backtracking and lookahead helpers share the
+  `InteractiveDSFS` namespace. Canonical NARG declarations keep their existing names.
 - `ReedSolomon.exists_johnson_curve_exactPowerAgreement_closed` is the canonical weak upper
   bound. The extension's `exists_johnson_curve_exactPowerAgreement_lt_closed` gives the strict
   inequality with the positive curve-degree and agreement hypotheses.
@@ -163,7 +248,7 @@ kernel environment. The separate axiom sweep checks for proof admissions.
 
 ## Source ownership
 
-The December synchronization uses the [13 December snapshot](https://github.com/Verified-zkEVM/ArkLib/tree/b76e4cad781bee251b712e47fa6a8ee1a190c667) on Lean 4.36.0. The generator reproduces the canonical umbrella including its final long-file exemption. It assigns downstream modules and acceptance tests to separate Lake libraries. The new KZG implementation uses the additive formulation and the VCVio group model. The two conflict-search adaptations from November no longer modify canonical files. The remaining change generalizes the coefficient universe of `SplitFold`.
+The December synchronization uses the [17 December snapshot](https://github.com/Verified-zkEVM/ArkLib/tree/08dd9464aa25b80202f3877103676d59f24aa013) on Lean 4.36.0. The generator reproduces the canonical umbrella including its final long-file exemption. It assigns downstream modules and acceptance tests to separate Lake libraries. The new KZG implementation uses the additive formulation and the VCVio group model. The two conflict-search adaptations from November no longer modify canonical files. The remaining change generalizes the coefficient universe of `SplitFold`.
 
 The November synchronization pinned `31ff7ddf`, including the completed upstream Spartan and
 Plonk protocols, measured extraction, and updated coding-theory APIs. It retains the

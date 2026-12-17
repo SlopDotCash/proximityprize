@@ -3,12 +3,15 @@ Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
 
-Adapted from Verified-zkEVM/ArkLib at 6033c6ed22588c957ace45ae9a4baacb6e33022b.
+Adapted from Verified-zkEVM/ArkLib
+  #1826 at 9fc659988f1eafa30a38ecb39f9b5add810396ed
+Earlier downstream lemmas and checks retained from 6033c6ed22588c957ace45ae9a4baacb6e33022b.
 -/
 module
 
+public import ArkLib.Data.CodingTheory.HiddenDerivative.Parameters.Johnson.FiniteBounds
 public import ArkLib.Data.CodingTheory.InterleavedCode.AgreementList
-public import ArkLib.ProofSystem.Whir.ProductEncoding
+public import ArkLib.Extensions.ProofSystem.Whir.ProductEncoding
 public import ArkLib.Extensions.ProofSystem.Whir.Stage.State
 
 /-!
@@ -30,8 +33,6 @@ accessors of the same relation.
 
 * `Whir.candidates C k A f`: the messages whose interleaved word agrees with `f` on at least `A`
   positions.
-* `Whir.messageList elems n`: the messages `Fin n → F` over a list of field elements, in a fixed
-  order. A search for the first candidate with a property walks through it.
 * `Whir.CandidateRel C k A word claims`: a message is a candidate for the word of the input and
   satisfies every pending claim.
 * `Whir.MultiCandidate C k A word claims x`: at the input `x`, two distinct messages satisfy
@@ -39,12 +40,14 @@ accessors of the same relation.
   `keep`, or two distinct messages to satisfy `CandidateRel`.
 * `Whir.UniqueCandidateRel C k A word claims`: a message is a candidate that satisfies every
   pending claim, and every other such candidate equals it.
+* `Whir.ListBoundCert n d A L`: a certificate, by the Johnson bound or by unique decoding, that
+  every word has at most `L` candidates at the threshold `A` for the Reed–Solomon code of degree
+  at most `d` on `n` points.
 
 ## Main statements
 
 * `Whir.mem_candidates`: membership is an agreement count.
 * `Whir.UniqueCandidateRel.candidateRel`: a unique candidate is a candidate.
-* `Whir.mem_messageList`: a complete list of field elements gives a complete list of messages.
 * `Whir.EvaluableCode.interleavedWord_injective`: an injective encoder has an injective
   interleaved word.
 * `Whir.image_candidates_eq_interleavedAgreementList`: the interleaved words of the candidates
@@ -52,6 +55,13 @@ accessors of the same relation.
 * `Whir.card_candidates_le_johnson`: the Johnson bound for the candidate list.
 * `Whir.card_candidates_le_johnson_productEncoding`: the same for a product encoding on a domain
   of at least `2 ^ c` points.
+* `Whir.ProductEncoding.card_candidates_le_johnson`: the same at the degree `2 ^ c - 1` of the
+  product encoding, with no hypothesis on pairs of codewords.
+* `Whir.ProductEncoding.card_candidates_le_one`: at most one candidate in the unique-decoding
+  range `|ι| + (2 ^ c - 1) < 2 A`.
+* `Whir.ListBoundCert.card_candidates_le`: a certificate bounds the candidate list of a product
+  encoding. `Whir.ListBoundCert.le` and `Whir.ListBoundCert.lt` place its threshold between the
+  degree and the domain size.
 * `Whir.MultiCandidate.mono`: more claims mean fewer candidates, so `MultiCandidate` for more
   claims gives `MultiCandidate` for fewer.
 
@@ -62,6 +72,16 @@ accessors of the same relation.
   `C.interleavedWord k` carries one to the other, and it is injective when `C.enc` is.
 * **Computable list.** `candidates` filters the finite type of messages, so it is computable
   when the field and the domain are finite and equality in the field is decidable.
+* **Differences from [ACFY24].** The candidate lists differ from the state function of Theorem 5.2
+  in three ways. Agreement is counted per whole column on `ι` at every fold level, where Theorem
+  5.2 lists codewords pointwise on `L ^ (2 ^ s)`. The thresholds are absolute counts of agreeing
+  positions, and each fold round lowers them by `R.loss`. The stage theorems prove round-by-round
+  knowledge soundness, which is stronger than the round-by-round soundness of Theorem 5.2.
+* **Where `MultiCandidate` is discharged.** On an input with two candidates, the disjunct
+  `MultiCandidate` makes a stage relation hold at every witness. A stage theorem alone therefore
+  says nothing about such an input. The disjunct enters at `oodOutRel` (`Security/Sample.lean`). The
+  level proof charges it to the collision event of the out-of-domain sample, or rules it out by a
+  list bound of one, and the relation `wordRel` of a whole level has no such disjunct.
 
 ## References
 
@@ -76,24 +96,10 @@ accessors of the same relation.
 namespace Whir
 
 open Finset Interactive Interactive.Choreo
+open ReedSolomon.HiddenDerivative (johnsonAgreement johnsonRhoMinus)
 
 variable {F : Type} [Field F] {ι : Type} {c : ℕ}
 
-/-- **The candidates for a word.** The messages `m` whose interleaved word `C.interleavedWord k m`
-agrees with `f` on at least `A` positions. A position agrees when the whole column agrees. -/
-def candidates [Fintype F] [Fintype ι] [DecidableEq F] (C : EvaluableCode F c ι) (k A : ℕ)
-    (f : ι → Fin (2 ^ k) → F) : Finset (Fin (2 ^ (k + c)) → F) :=
-  univ.filter fun m => A ≤ #(univ.filter fun x => C.interleavedWord k m x = f x)
-
-/-- **Membership in the candidate list**: the interleaved word of `m` agrees with `f` on at least
-`A` positions. -/
-@[simp]
-theorem mem_candidates [Fintype F] [Fintype ι] [DecidableEq F] (C : EvaluableCode F c ι)
-    (k A : ℕ) (f : ι → Fin (2 ^ k) → F) (m : Fin (2 ^ (k + c)) → F) :
-    m ∈ candidates C k A f ↔ A ≤ #(univ.filter fun x => C.interleavedWord k m x = f x) := by
-  simp [candidates]
-
-omit [Field F] in
 /-- **The messages over a list of field elements.** Given a list `elems` of field elements, the
 list of all functions `Fin n → F` with values in `elems`, in lexicographic order of the entries.
 If `elems` lists every element of the field, so does `messageList elems n` for the functions
@@ -113,6 +119,20 @@ theorem mem_messageList {elems : List F} (helems : ∀ a, a ∈ elems) {n : ℕ}
   | succ n ih =>
     simp only [messageList, List.mem_flatMap, List.mem_map]
     exact ⟨m 0, helems _, Fin.tail m, ih _, Fin.cons_self_tail m⟩
+
+/-- **The candidates for a word.** The messages `m` whose interleaved word `C.interleavedWord k m`
+agrees with `f` on at least `A` positions. A position agrees when the whole column agrees. -/
+def candidates [Fintype F] [Fintype ι] [DecidableEq F] (C : EvaluableCode F c ι) (k A : ℕ)
+    (f : ι → Fin (2 ^ k) → F) : Finset (Fin (2 ^ (k + c)) → F) :=
+  univ.filter fun m => A ≤ #(univ.filter fun x => C.interleavedWord k m x = f x)
+
+/-- **Membership in the candidate list**: the interleaved word of `m` agrees with `f` on at least
+`A` positions. -/
+@[simp]
+theorem mem_candidates [Fintype F] [Fintype ι] [DecidableEq F] (C : EvaluableCode F c ι)
+    (k A : ℕ) (f : ι → Fin (2 ^ k) → F) (m : Fin (2 ^ (k + c)) → F) :
+    m ∈ candidates C k A f ↔ A ≤ #(univ.filter fun x => C.interleavedWord k m x = f x) := by
+  simp [candidates]
 
 /-- **An injective encoder has an injective interleaved word.** Two messages with the same
 interleaved word have the same rows, and a message is determined by its rows. -/
@@ -183,14 +203,120 @@ theorem card_candidates_le_johnson [Fintype F] [Fintype ι] [DecidableEq F]
 so `card_candidates_le_johnson` applies. -/
 theorem card_candidates_le_johnson_productEncoding [Fintype F] [Fintype ι] [DecidableEq F]
     (E : ProductEncoding F c ι) (hcard : 2 ^ c ≤ Fintype.card ι) (k A D : ℕ) {r η : ℝ}
-    (hn : 0 < Fintype.card ι) (hr : 0 < r) (hη : 0 < η)
+    (hr : 0 < r) (hη : 0 < η)
     (hD : (D : ℝ) ≤ r * Fintype.card ι)
     (hpair : ∀ u ∈ Set.range E.toEvaluableCode.enc, ∀ v ∈ Set.range E.toEvaluableCode.enc,
       u ≠ v → Code.agree u v ≤ D)
     (hA : (√r + η) * Fintype.card ι ≤ A) (f : ι → Fin (2 ^ k) → F) :
     ((candidates E.toEvaluableCode k A f).card : ℝ) ≤ 1 / (2 * η * √r) :=
-  card_candidates_le_johnson E.toEvaluableCode (E.enc_injective hcard) k A D hn hr hη hD hpair
-    hA f
+  card_candidates_le_johnson E.toEvaluableCode (E.enc_injective hcard) k A D
+    (Nat.two_pow_pos c |>.trans_le hcard) hr hη hD hpair hA f
+
+/-- **Johnson bound for a product encoding at its degree.** Two distinct codewords of a product
+encoding agree on at most `2 ^ c - 1` positions (`ProductEncoding.agree_le`), so
+`card_candidates_le_johnson_productEncoding` applies with `D = 2 ^ c - 1`: for `r, η > 0` with
+`2 ^ c - 1 ≤ r * |ι|` and `(√r + η) * |ι| ≤ A`, every word has at most `1 / (2 * η * √r)`
+candidates. -/
+theorem ProductEncoding.card_candidates_le_johnson [Fintype F] [Fintype ι] [DecidableEq F]
+    (E : ProductEncoding F c ι) (hcard : 2 ^ c ≤ Fintype.card ι) (k A : ℕ) {r η : ℝ}
+    (hr : 0 < r) (hη : 0 < η) (hD : ((2 ^ c - 1 : ℕ) : ℝ) ≤ r * Fintype.card ι)
+    (hA : (√r + η) * Fintype.card ι ≤ A) (f : ι → Fin (2 ^ k) → F) :
+    ((candidates E.toEvaluableCode k A f).card : ℝ) ≤ 1 / (2 * η * √r) :=
+  card_candidates_le_johnson_productEncoding E hcard k A (2 ^ c - 1) hr hη hD
+    (fun _ hu _ hv hne => E.agree_le hu hv hne) hA f
+
+/-- **At most one candidate in the unique-decoding range.** If `|ι| + (2 ^ c - 1) < 2 * A`, two
+candidates of a product encoding agree with the word, and hence with each other, on at least
+`2 ^ c` common positions. These positions determine every row (`ProductEncoding.eq_of_enc_eqOn`),
+so the two candidates are equal. -/
+theorem ProductEncoding.card_candidates_le_one [Fintype F] [Fintype ι] [DecidableEq F]
+    (E : ProductEncoding F c ι) {A : ℕ} (hA : Fintype.card ι + (2 ^ c - 1) < 2 * A) (k : ℕ)
+    (f : ι → Fin (2 ^ k) → F) : (candidates E.toEvaluableCode k A f).card ≤ 1 := by
+  classical
+  refine Finset.card_le_one.mpr fun m₁ h₁ m₂ h₂ => ?_
+  let S (m : Fin (2 ^ (k + c)) → F) : Finset ι :=
+    univ.filter fun x => E.toEvaluableCode.interleavedWord k m x = f x
+  have h₁ : A ≤ (S m₁).card := (mem_candidates _ _ _ _ _).mp h₁
+  have h₂ : A ≤ (S m₂).card := (mem_candidates _ _ _ _ _).mp h₂
+  have hinter : 2 ^ c ≤ (S m₁ ∩ S m₂).card := by
+    have hsum := card_union_add_card_inter (S m₁) (S m₂)
+    have hunion := card_le_univ (S m₁ ∪ S m₂)
+    omega
+  rw [← ofRows_rows k m₁, ← ofRows_rows k m₂]
+  congr 1
+  funext u
+  refine E.eq_of_enc_eqOn hinter fun x hx => ?_
+  obtain ⟨hx₁, hx₂⟩ := mem_inter.mp hx
+  exact congrFun ((mem_filter.mp hx₁).2.trans (mem_filter.mp hx₂).2.symm) u
+
+/-! ## The list-size certificate -/
+
+/-- **A certificate that every word has at most `L` candidates** at the agreement threshold `A`,
+for the Reed–Solomon code of degree at most `d` on `n` points. The Johnson case is stated with the
+reduced rate `ρ₋ = d / n` (`ReedSolomon.HiddenDerivative.johnsonRhoMinus`), which is not the rate
+`(d + 1) / n`. Both cases require `A ≤ n`. A larger threshold leaves every word with no
+candidate, and a security statement under such a certificate would hold vacuously. -/
+inductive ListBoundCert (n d A L : ℕ) : Prop where
+  /-- **The Johnson case.** The degree `d` is positive and some `η > 0` puts the threshold `A` at
+  least `(√ρ₋ + η) n` (`johnsonAgreement n d η * n`) and the list bound `L` at least
+  `1 / (2 η √ρ₋)`. -/
+  | johnson (hAn : A ≤ n) (hd : 0 < d) (η : ℝ) (hη : 0 < η)
+      (hA : johnsonAgreement n d η * n ≤ A) (hL : 1 / (2 * η * √(johnsonRhoMinus n d)) ≤ L)
+  /-- **The unique-decoding case.** Two codewords that each agree with a word on `A` of the `n`
+  positions agree with each other on more than `d` positions when `n + d < 2 A`, so they are
+  equal, and any `L ≥ 1` bounds the list. -/
+  | unique (hAn : A ≤ n) (hA : n + d < 2 * A) (hL : 1 ≤ L)
+
+namespace ListBoundCert
+
+variable {n d A L : ℕ}
+
+/-- **The threshold of a certificate is at most the domain size.** -/
+theorem le (h : ListBoundCert n d A L) : A ≤ n := by
+  rcases h with ⟨hAn, -⟩ | ⟨hAn, -⟩ <;> exact hAn
+
+/-- **The threshold of a certificate exceeds the degree** on a nonempty domain. In the Johnson
+case `A ≤ n` forces `ρ₋ < 1`, so `d / n = ρ₋ ≤ √ρ₋ < A / n`. -/
+theorem lt (h : ListBoundCert n d A L) (hn : 0 < n) : d < A := by
+  rcases h with ⟨hAn, -, η, hη, hA, -⟩ | ⟨hAn, hA, -⟩
+  · simp only [johnsonAgreement] at hA
+    have hnR : (0 : ℝ) < n := by exact_mod_cast hn
+    set x := johnsonRhoMinus n d
+    have hx : 0 ≤ x := div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+    have hs := Real.sqrt_nonneg x
+    have h1 : √x + η ≤ 1 :=
+      (mul_le_iff_le_one_left hnR).mp (hA.trans (by exact_mod_cast hAn))
+    have hxx : x ≤ √x :=
+      calc x = √x * √x := (Real.mul_self_sqrt hx).symm
+        _ ≤ √x * 1 := by gcongr; linarith
+        _ = √x := mul_one _
+    have hd : (d : ℝ) = x * n := (div_mul_cancel₀ _ hnR.ne').symm
+    have hdA : (d : ℝ) < A :=
+      calc (d : ℝ) = x * n := hd
+        _ < (√x + η) * n := mul_lt_mul_of_pos_right (by linarith) hnR
+        _ ≤ A := hA
+    exact_mod_cast hdA
+  · omega
+
+/-- **The list bound of a certificate.** For a product encoding on a domain of at least `2 ^ c`
+points, a certificate at the degree `2 ^ c - 1` bounds every candidate list at the threshold `A`
+by `L`. The Johnson case is `ProductEncoding.card_candidates_le_johnson` at `r = ρ₋`, and the
+unique-decoding case is `ProductEncoding.card_candidates_le_one`. -/
+theorem card_candidates_le [Fintype F] [Fintype ι] [DecidableEq F] (E : ProductEncoding F c ι)
+    (hcard : 2 ^ c ≤ Fintype.card ι) (h : ListBoundCert (Fintype.card ι) (2 ^ c - 1) A L)
+    (k : ℕ) (f : ι → Fin (2 ^ k) → F) : (candidates E.toEvaluableCode k A f).card ≤ L := by
+  rcases h with ⟨-, hd, η, hη, hA, hL⟩ | ⟨-, hA, hL⟩
+  · have hnR : (0 : ℝ) < Fintype.card ι := by exact_mod_cast Nat.two_pow_pos c |>.trans_le hcard
+    have hr : 0 < johnsonRhoMinus (Fintype.card ι) (2 ^ c - 1) := by
+      unfold johnsonRhoMinus
+      exact div_pos (by exact_mod_cast hd) hnR
+    have hD : ((2 ^ c - 1 : ℕ) : ℝ) ≤ johnsonRhoMinus (Fintype.card ι) (2 ^ c - 1) *
+        Fintype.card ι := (div_mul_cancel₀ _ hnR.ne').ge
+    exact Nat.cast_le (α := ℝ) |>.mp
+      ((E.card_candidates_le_johnson hcard k A hr hη hD hA f).trans hL)
+  · exact (E.card_candidates_le_one hA k f).trans hL
+
+end ListBoundCert
 
 /-! ## The candidate relations -/
 

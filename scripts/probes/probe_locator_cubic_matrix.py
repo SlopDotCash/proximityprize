@@ -1,18 +1,19 @@
-#!/usr/bin/env python3
-"""Direct cubic specialization test for #4780. Requires python-flint.
+"""Direct cubic specialization test for #4780. Use python-flint or C++17.
 
-Each worker materializes a 7,924 by 6,435 modular matrix and a rank scratch
-copy. Start with --jobs 1. The support oracle independently predicts which
+Each FLINT worker materializes a 7,924 by 6,435 matrix and a rank scratch
+copy. The sparse replay uses one process. The support oracle independently predicts which
 specializations must gain rank when the four nonjoint checks are appended.
 """
 
 import argparse
+import subprocess
+import tempfile
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from itertools import combinations_with_replacement
 from math import prod
+from pathlib import Path
 
-from flint import nmod_mat
 from probe_locator_annihilator import cubic, direct, grid
 
 P = 65537
@@ -21,6 +22,8 @@ M = N - A + 1
 
 
 def specialize(case):
+    from flint import nmod_mat
+
     u, v, scalar, expected = case
     x = grid(N, P)
     y = [(a + scalar * b) % P for a, b in zip(u, v)]
@@ -58,10 +61,42 @@ def specialize(case):
     return nc - rank, gain
 
 
+def sparse(x, cases):
+    """Stream the same scalar instances to an independent exponent-vector solver."""
+    data = [*x]
+    for u, v, z, _ in cases:
+        data.extend((a + z * b) % P for a, b in zip(u, v))
+        data.extend(v)
+    assert len(cases) == 32 and len(data) == N * 65
+    source = Path(__file__).resolve().with_name("probe_locator_cubic_sparse.cpp")
+    with tempfile.TemporaryDirectory() as tmp:
+        exe = Path(tmp) / "matrix"
+        subprocess.run(
+            ["c++", "-std=c++17", "-O3", str(source), "-o", str(exe)], check=True
+        )
+        run = subprocess.run(
+            [str(exe)],
+            input=" ".join(map(str, data)),
+            stdout=subprocess.PIPE,
+            text=True,
+            check=True,
+        )
+    results = [tuple(map(int, row.split())) for row in run.stdout.splitlines()]
+    for (_, _, z, expected), (nullity, gain) in zip(cases, results, strict=True):
+        assert (gain > 0) == expected, (z, nullity, gain)
+        print("scalar, nullity, rank gain", z, nullity, gain)
+    return results
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--jobs", type=int, default=1)
+    parser.add_argument(
+        "--sparse", action="store_true", help="use the single-process C++17 replay"
+    )
     args = parser.parse_args()
+    if args.sparse and args.jobs != 1:
+        parser.error("--sparse requires --jobs 1")
     if not __debug__ or args.jobs < 1:
         parser.error("use assertions and a positive job count")
     x = grid(N, P)
@@ -73,7 +108,9 @@ def main():
     # A positive-dimensional family of joint witnesses, and one extra bad label.
     w = [0] * (N // 2) + [1] * (N // 2)
     cases.extend([([0] * N, w, t, t == 0) for t in (0, 1)])
-    if args.jobs == 1:
+    if args.sparse:
+        results = sparse(x, cases)
+    elif args.jobs == 1:
         results = list(map(specialize, cases))
     else:
         with ProcessPoolExecutor(max_workers=args.jobs) as pool:

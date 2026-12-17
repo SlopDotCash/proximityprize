@@ -3,7 +3,7 @@ Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chung Thai Nguyen, Yuxi Zheng, Michele Orrù
 
-Adapted from Verified-zkEVM/ArkLib at e2e5f070c8d1b91d8c2c0521a22b3799dc527228.
+Adapted from Verified-zkEVM/ArkLib at 13e95d4c84132e32926c6b4dcfff9b3ab4b627f4.
 -/
 module
 
@@ -46,8 +46,8 @@ private theorem zkSimulator_eq {δ : Nat} (protocol : ProtocolSpec) (codec : Cod
   cases view with
   | none => simp
   | some =>
-    simp only [map_eq_bind_pure_comp, bind_assoc]
-    exact bind_congr fun ⟨_, _⟩ => rfl
+    refine bind_congr fun r => ?_
+    cases r <;> rfl
 
 omit [VCVCompatible StmtIn] [DecidableEq U] in
 /-- Apply any proof-and-program continuation after the fixed-oracle second hop. -/

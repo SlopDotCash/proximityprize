@@ -36,7 +36,7 @@ capacity provenance reusable in the Lemma 5.8 `E_func` proof without exposing th
 wrapper's internal control flow.
 -/
 
-namespace DuplexSpongeFS.ProverTransform
+namespace InteractiveDSFS.ProverTransform
 
 variable {U : Type} [SpongeUnit U] [SpongeSize U]
 
@@ -87,12 +87,12 @@ lemma d2sSynthesisState_capacitySegment
     exact Eq.refl _
   · omega
 
-end DuplexSpongeFS.ProverTransform
+end InteractiveDSFS.ProverTransform
 
 
 open OracleComp OracleSpec
 
-namespace DuplexSpongeFS.ProverTransform
+namespace InteractiveDSFS.ProverTransform
 
 variable {U : Type} [SpongeUnit U] [SpongeSize U] [DecidableEq U]
 
@@ -443,11 +443,11 @@ omit [DecidableEq U] [SpongeUnit U] in
     = capacity
   exact materializeRateOnlyCacheEntry_capacitySegment _ _
 
-end DuplexSpongeFS.ProverTransform
+end InteractiveDSFS.ProverTransform
 
 /-! ## Independent sampling of hidden rate tails -/
 
-namespace DuplexSpongeFS.ProverTransform
+namespace InteractiveDSFS.ProverTransform
 variable {U : Type} [SpongeSize U] [SpongeUnit U] [DecidableEq U]
   [SampleableType (Vector U (SpongeSize.R U))]
 
@@ -637,4 +637,4 @@ theorem RateOnlyTail.complete_support (delivered : List (Vector U (SpongeSize.R 
   obtain ⟨suffix, _, rfl⟩ := h
   exact ⟨suffix.toList, rfl, suffix.toList_length, rfl⟩
 
-end DuplexSpongeFS.ProverTransform
+end InteractiveDSFS.ProverTransform

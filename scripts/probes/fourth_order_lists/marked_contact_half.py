@@ -7,7 +7,6 @@ The cone, chart and residual engines are inherited from combined_722298.
 
 import argparse
 import json
-import resource
 from fractions import Fraction as F
 from itertools import product
 from math import ceil
@@ -207,7 +206,8 @@ def reserved(low, cutoff):
 
 
 def part(name):
-    resource.setrlimit(resource.RLIMIT_AS, (4*1024**3, 4*1024**3))
+    from .worker_limit import cap_address_space
+    cap_address_space(4)
     require(__debug__, "Inherited verifiers require enabled assertions")
     if name == 25:
         return degree25(HITS)

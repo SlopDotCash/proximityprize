@@ -260,12 +260,12 @@ private theorem pr_bad_batch_of_cap (sample : SampleableType Ghash) (config : Co
 theorem batchedHead_rbrKnowledgeSoundness (sample : SampleableType Ghash) (config : Config)
     [NeZero config.toFri.logInvRate] (hDomain : config.toFri.logLength < 128)
     (hProfile : hasOpeningProfile config = true) (cap : ℕ) :
-    (headVerifier config).rbrKnowledgeSoundnessOfNodes
+    (headVerifier config).rbrKnowledgeSoundnessUsing
       (proximityRelationWithinCap config hDomain cap) (W := fun _ _ => RoundWitness Ghash config)
       (fun _ _ => suffixClaimProximity config hDomain)
       (@headUniformDraw Ghash sample (isMasked config))
       (batchedHeadError config cap (isMasked config)) :=
-  RBRKnowledgeCert.oracleVerifier_rbrKnowledgeSoundnessOfNodes _ _ _ _ _ fun claim =>
+  RBRKnowledgeCert.oracleVerifier_rbrKnowledgeSoundnessUsing _ _ _ _ _ fun claim =>
     batchedHeadCertOf sample config hDomain hProfile claim cap _
       (pr_bad_batch_of_cap sample config hDomain claim cap)
 

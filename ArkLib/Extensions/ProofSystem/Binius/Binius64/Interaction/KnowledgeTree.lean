@@ -295,10 +295,10 @@ theorem rbrKnowledgeSoundness_of_scheduledSuffixRules
     (hAccept : ∀ claim tr, V.validAcceptance claim tr Set.univ →
       let result := SuffixPrefix.complete config initial (.empty F) tr
       (rules claim).accepts result.1 result.2) :
-    V.rbrKnowledgeSoundnessOfNodes relIn (W := fun _ _ => Unit) (fun _ _ _ _ => True)
+    V.rbrKnowledgeSoundnessUsing relIn (W := fun _ _ => Unit) (fun _ _ _ _ => True)
       (suffixDraw F (initial ++ [queryMove config]))
       (suffixErrors F fieldError queryError (initial ++ [queryMove config])) := by
-  apply RBRKnowledgeCert.oracleVerifier_rbrKnowledgeSoundnessOfNodes
+  apply RBRKnowledgeCert.oracleVerifier_rbrKnowledgeSoundnessUsing
   intro claim
   exact (rules claim).certificate hq (relIn claim) (fun tr _ =>
     V.validAcceptance claim tr Set.univ) (hRoot claim) (hAccept claim)
@@ -318,7 +318,7 @@ theorem rbrKnowledgeSoundness_of_equalSchedule {StmtIn StmtOut : Type}
       let tr' := cast (congrArg (fun rest => OracleTranscript (protocolOf F rest)) moves) tr
       let result := SuffixPrefix.complete config initial (.empty F) tr'
       (rules claim).accepts result.1 result.2) :
-    V.rbrKnowledgeSoundnessOfNodes relIn (W := fun _ _ => Unit) (fun _ _ _ _ => True)
+    V.rbrKnowledgeSoundnessUsing relIn (W := fun _ _ => Unit) (fun _ _ _ _ => True)
       (suffixDraw F actual) (suffixErrors F fieldError queryError actual) := by
   subst actual
   exact rbrKnowledgeSoundness_of_scheduledSuffixRules V noQuery relIn rules hRoot hAccept
@@ -356,10 +356,10 @@ theorem rbrKnowledgeSoundness_of_suffixRules [CommRing F] [DecidableEq F]
     (hAccept : ∀ claim tr, (verifier config twiddle).validAcceptance claim tr Set.univ →
       let result := SuffixPrefix.complete config (preQuerySchedule config) (.empty F) tr
       (rules claim).accepts result.1 result.2) :
-    (verifier config twiddle).rbrKnowledgeSoundnessOfNodes relIn (W := fun _ _ => Unit)
+    (verifier config twiddle).rbrKnowledgeSoundnessUsing relIn (W := fun _ _ => Unit)
       (fun _ _ _ _ => True) (uniformDraw F config)
       (suffixErrors F fieldError queryError (schedule config)) := by
-  apply RBRKnowledgeCert.oracleVerifier_rbrKnowledgeSoundnessOfNodes
+  apply RBRKnowledgeCert.oracleVerifier_rbrKnowledgeSoundnessUsing
   intro claim
   exact (rules claim).certificate (relIn claim) (fun tr _ =>
     (verifier config twiddle).validAcceptance claim tr Set.univ) (hRoot claim) (hAccept claim)
@@ -482,7 +482,7 @@ theorem rbrKnowledgeSoundness_of_executableRules [CommRing F] [DecidableEq F]
       (rules claim).good (preQuerySchedule config) (.empty F) w → relIn claim w)
     (hAccept : ∀ claim p qs, (p.verify twiddle claim.1 claim.2 qs).isSome →
       (rules claim).accepts p qs) :
-    (verifier config twiddle).rbrKnowledgeSoundnessOfNodes relIn (W := fun _ _ => Unit)
+    (verifier config twiddle).rbrKnowledgeSoundnessUsing relIn (W := fun _ _ => Unit)
       (fun _ _ _ _ => True) (uniformDraw F config)
       (suffixErrors F fieldError queryError (schedule config)) := by
   apply rbrKnowledgeSoundness_of_suffixRules config twiddle relIn rules hRoot

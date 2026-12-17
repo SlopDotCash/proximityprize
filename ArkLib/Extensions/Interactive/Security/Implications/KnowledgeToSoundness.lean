@@ -30,7 +30,7 @@ universe u
 
 /-- Existentially quantifying input, intermediate and output witnesses turns node-indexed
 round-by-round knowledge soundness into round-by-round soundness with the same errors. -/
-theorem rbrSoundness_of_rbrKnowledgeSoundnessOfNodes
+theorem rbrSoundnessUsing_of_rbrKnowledgeSoundnessUsing
     {P : PFunctor.{u, 0}} (roles : PFunctor.Lens P rolePoly)
     {StmtIn : Type} {protocol : FreeM P Unit} {WitIn : StmtIn → Type}
     {W : StmtIn → Generic.Transcript roles protocol → Type}
@@ -38,8 +38,8 @@ theorem rbrSoundness_of_rbrKnowledgeSoundnessOfNodes
     {validOut : (stmt : StmtIn) → (tr : Generic.Transcript roles protocol) → W stmt tr → Prop}
     {draw : QueryImpl (challengeSpec roles protocol) ProbComp}
     {ε : ChallengeNode roles protocol → ℝ≥0∞}
-    (h : rbrKnowledgeSoundnessOfNodes roles protocol relIn validOut draw ε) :
-    rbrSoundness roles protocol {stmt | ∃ w, relIn stmt w}
+    (h : rbrKnowledgeSoundnessUsing roles protocol relIn validOut draw ε) :
+    rbrSoundnessUsing roles protocol {stmt | ∃ w, relIn stmt w}
       (fun stmt tr => ∃ w, validOut stmt tr w) draw ε := by
   obtain ⟨K, hK⟩ := h
   refine ⟨{
@@ -72,26 +72,26 @@ variable {protocol : OracleProtocolSpec} {StmtIn StmtOut : Type}
 
 /-- If the output witness is `Unit` and the output relation is `True`, round-by-round
 knowledge soundness implies round-by-round soundness for all accepted outputs. -/
-theorem rbrSoundness_of_rbrKnowledgeSoundnessOfNodes_trueUnit
-    (h : V.rbrKnowledgeSoundnessOfNodes relIn (W := fun _ _ => Unit)
+theorem rbrSoundnessUsing_of_rbrKnowledgeSoundnessUsing_trueUnit
+    (h : V.rbrKnowledgeSoundnessUsing relIn (W := fun _ _ => Unit)
       (fun _ _ _ _ => True) draw ε) :
-    V.rbrSoundness {stmt | ∃ w, relIn stmt w} Set.univ draw ε := by
-  apply (V.rbrSoundness_iff _ _ _ _).mpr
-  have hKnowledge := (V.rbrKnowledgeSoundnessOfNodes_iff_nodes relIn
+    V.rbrSoundnessUsing {stmt | ∃ w, relIn stmt w} Set.univ draw ε := by
+  apply (V.rbrSoundnessUsing_iff _ _ _ _).mpr
+  have hKnowledge := (V.rbrKnowledgeSoundnessUsing_iff relIn
     (W := fun _ _ => Unit) (fun _ _ _ _ => True) draw ε).mp h
-  have hSound := Interactive.rbrSoundness_of_rbrKnowledgeSoundnessOfNodes oracleRoles hKnowledge
+  have hSound := Interactive.rbrSoundnessUsing_of_rbrKnowledgeSoundnessUsing oracleRoles hKnowledge
   simpa only [Set.ofPred_true, exists_const] using hSound
 
 /-- Under fresh node draws, round-by-round knowledge soundness with unit output witnesses
 and the trivial output relation bounds ordinary acceptance on false inputs. The error
 is the supremum of the sums of the node errors over protocol paths. -/
-theorem soundness_of_rbrKnowledgeSoundnessOfNodes_trueUnit
-    (h : V.rbrKnowledgeSoundnessOfNodes relIn (W := fun _ _ => Unit)
+theorem nonAdaptiveSoundness_of_rbrKnowledgeSoundnessUsing_trueUnit
+    (h : V.rbrKnowledgeSoundnessUsing relIn (W := fun _ _ => Unit)
       (fun _ _ _ _ => True) draw ε) :
-    V.soundness (.ofStateless draw) {stmt | ∃ w, relIn stmt w} Set.univ
+    V.nonAdaptiveSoundness (.ofStateless draw) {stmt | ∃ w, relIn stmt w} Set.univ
       (⨆ path : Path protocol, ∑ c ∈ challengeNodesOn oracleRoles protocol path, ε c) :=
-  OracleVerifier.soundness_of_rbrSoundness
-    (rbrSoundness_of_rbrKnowledgeSoundnessOfNodes_trueUnit h)
+  OracleVerifier.nonAdaptiveSoundness_of_rbrSoundnessUsing
+    (rbrSoundnessUsing_of_rbrKnowledgeSoundnessUsing_trueUnit h)
 
 end OracleVerifier
 

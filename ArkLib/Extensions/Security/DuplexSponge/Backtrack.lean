@@ -31,7 +31,7 @@ Protocol-dependent parsing of the recovered units belongs to the compiler's soun
 
 open OracleComp OracleSpec
 
-namespace DuplexSpongeFS.Backtrack
+namespace InteractiveDSFS.Backtrack
 
 open DSTraceStorage
 
@@ -911,4 +911,4 @@ lemma linearScanBackwards_top_of_honestScanPrefix
 
 end BacktrackProcedure
 
-end DuplexSpongeFS.Backtrack
+end InteractiveDSFS.Backtrack

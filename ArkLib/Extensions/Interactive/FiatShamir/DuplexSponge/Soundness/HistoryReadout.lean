@@ -28,7 +28,7 @@ in a collision-free table reads the corresponding block of the completed word.
 namespace Interactive.DuplexSponge.D2SQuery
 
 open OracleComp OracleSpec Interaction PFunctor FreeM
-open DuplexSpongeFS ProverTransform DSTraceStorage
+open InteractiveDSFS ProverTransform DSTraceStorage
 
 variable {StmtIn U : Type} [SpongeSize U] [SpongeUnit U]
   [DecidableEq StmtIn] [DecidableEq U] {δ : Nat} {protocol : ProtocolSpec}

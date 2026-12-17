@@ -331,7 +331,7 @@ end Interactive.DuplexSponge
 namespace Interactive.DuplexSponge
 
 open OracleComp OracleSpec Interaction PFunctor FreeM Interaction.TwoParty.Lens
-open DuplexSpongeFS DSTraceStorage
+open InteractiveDSFS DSTraceStorage
 
 variable {ι StmtIn U Tag : Type} {ambient : OracleSpec ι}
   [SpongeSize U] [SpongeUnit U] [DecidableEq StmtIn] [DecidableEq U]
@@ -809,7 +809,7 @@ end Interactive.DuplexSponge
 
 namespace Interactive.DuplexSponge.TraceTransform
 open OracleComp OracleSpec Interaction PFunctor FreeM
-open DuplexSpongeFS DSTraceStorage D2SQuery
+open InteractiveDSFS DSTraceStorage D2SQuery
 variable {ι StmtIn U Tag : Type} {ambient : OracleSpec ι}
   [SpongeSize U] [SpongeUnit U] [DecidableEq StmtIn] [DecidableEq U]
   {δ : Nat} {protocol : ProtocolSpec}

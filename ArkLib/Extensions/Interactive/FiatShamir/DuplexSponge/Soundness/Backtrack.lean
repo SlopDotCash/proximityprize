@@ -38,7 +38,7 @@ recovered key is checked by replaying `honestSqueezeInput` against the supplied 
 namespace Interactive.DuplexSponge
 
 open OracleComp OracleSpec Interaction PFunctor FreeM Interaction.TwoParty.Lens
-open DuplexSpongeFS DSTraceStorage
+open InteractiveDSFS DSTraceStorage
 
 variable {StmtIn U : Type} [SpongeSize U]
 

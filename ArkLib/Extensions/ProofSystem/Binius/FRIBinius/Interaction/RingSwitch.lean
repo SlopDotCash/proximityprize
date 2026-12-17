@@ -155,7 +155,7 @@ theorem headPerfectCompleteness :
 omit [NeZero R] in
 /-- The native head has the same per-challenge knowledge error as the original tensor head. -/
 theorem headRbrKnowledgeSoundness :
-    (headVerifier κ K β b (ϑ := ϑ) h_rate h_dim).rbrKnowledgeSoundnessOfNodes
+    (headVerifier κ K β b (ϑ := ϑ) h_rate h_dim).rbrKnowledgeSoundnessUsing
       (fun x w => (x, w) ∈ TensorPrefix.relIn profile h_dim interface)
       (fun _ _ out w => (out, w) ∈ TensorPrefix.headRelOut profile h_dim interface)
       (Binius.Interaction.draw (pSpec := TensorPrefix.headPSpec profile))
@@ -165,7 +165,7 @@ theorem headRbrKnowledgeSoundness :
       (binaryBasefold_initialCompatibility_functional L b ℓ' R ϑ h_rate)
       Binius.Interaction.ambient.init Binius.Interaction.ambient.impl)
   have hagrees := (headVerifier_agrees κ K β b (ϑ := ϑ) h_rate h_dim).toPlain_eq
-  change (headVerifier κ K β b (ϑ := ϑ) h_rate h_dim).toPlain.rbrKnowledgeSoundnessOfNodes
+  change (headVerifier κ K β b (ϑ := ϑ) h_rate h_dim).toPlain.rbrKnowledgeSoundnessUsing
     _ _ _ _ _
   rw [hagrees]
   exact h
@@ -357,7 +357,7 @@ theorem perfectCompleteness :
 omit [NeZero R] in
 /-- The reduction preserves the existing round-by-round knowledge error on each challenge. -/
 theorem rbrKnowledgeSoundness :
-    (reduction κ K β b (ϑ := ϑ) h_rate h_dim).verifier.rbrKnowledgeSoundnessOfNodes
+    (reduction κ K β b (ϑ := ϑ) h_rate h_dim).verifier.rbrKnowledgeSoundnessUsing
       (fun x w => (x, w) ∈ TensorPrefix.relIn profile h_dim interface)
       (fun _ _ out w => (out, w) ∈
         (TensorPrefix.commitment interface).evalRelWithContext context)
@@ -365,7 +365,7 @@ theorem rbrKnowledgeSoundness :
   have h := Binius.Interaction.rbrKnowledgeSoundness _
     (FRIBinius.RingSwitch.verifier_rbrKnowledgeSoundness κ K β b (ϑ := ϑ) h_rate h_dim
       Binius.Interaction.ambient.init Binius.Interaction.ambient.impl)
-  change (reduction κ K β b (ϑ := ϑ) h_rate h_dim).verifier.toPlain.rbrKnowledgeSoundnessOfNodes
+  change (reduction κ K β b (ϑ := ϑ) h_rate h_dim).verifier.toPlain.rbrKnowledgeSoundnessUsing
     _ _ _ _ _
   rw [(verifier_agrees κ K β b (ϑ := ϑ) h_rate h_dim).toPlain_eq]
   exact h
@@ -373,13 +373,13 @@ theorem rbrKnowledgeSoundness :
 omit [NeZero R] in
 /-- The ordinary knowledge error is the batching error plus the relocation sumcheck error. -/
 theorem knowledgeSoundness :
-    (reduction κ K β b (ϑ := ϑ) h_rate h_dim).verifier.classicalKnowledgeSoundness
+    (reduction κ K β b (ϑ := ϑ) h_rate h_dim).verifier.nonAdaptiveKnowledgeSoundness
       Binius.Interaction.challengeOracle
       (TensorPrefix.relIn profile h_dim interface)
       ((TensorPrefix.commitment interface).evalRelWithContext context)
       (Interactive.Legacy.knowledgeOutputDecoderOn _)
       (κ / Fintype.card L + ℓ' * (2 / Fintype.card L) : ℝ≥0) := by
-  apply ((verifier_agrees κ K β b (ϑ := ϑ) h_rate h_dim).knowledgeSoundness_iff _ _ _ _ _).mpr
+  apply ((verifier_agrees κ K β b (ϑ := ϑ) h_rate h_dim).nonAdaptiveKnowledgeSoundness_iff _ _ _ _ _).mpr
   exact Binius.Interaction.knowledgeSoundness _
     (FRIBinius.RingSwitch.verifier_knowledgeSoundness κ K β b (ϑ := ϑ) h_rate h_dim
       Binius.Interaction.ambient.init Binius.Interaction.ambient.impl)

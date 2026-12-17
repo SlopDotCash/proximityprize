@@ -5,7 +5,6 @@ Production certificates use the written characteristic-uniform rank theorem.
 """
 import argparse
 import json
-import resource
 from fractions import Fraction as F
 from itertools import product
 from math import comb,prod
@@ -179,7 +178,8 @@ def main():
     p.add_argument('--report',type=Path)
     args = p.parse_args()
     j.require(__debug__, "Run without -O")
-    resource.setrlimit(resource.RLIMIT_AS,(3*1024**3,3*1024**3))
+    from .worker_limit import cap_address_space
+    cap_address_space(3)
     result = dict(chart_supports=charts(),quadratics=quadratics(),transfer=transfer(),descents=descents())
     if args.frozen_report:
         frozen(args.frozen_report)

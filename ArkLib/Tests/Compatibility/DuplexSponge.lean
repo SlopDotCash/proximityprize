@@ -5,6 +5,10 @@ Authors: Proximity Prize Contributors
 -/
 import ArkLib.OracleReduction.NARG.FiatShamir.DuplexSponge.Construction
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Defs
+import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.Backtrack
+import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.Lookahead
+import ArkLib.Extensions.Security.DuplexSponge.Backtrack
+import ArkLib.Extensions.Security.DuplexSponge.Lookahead
 import ArkLib.Data.Hash.DomainSep
 
 /-! Both duplex-sponge APIs can be imported by the same caller. -/
@@ -21,6 +25,19 @@ theorem capacity_eq (U : Type) [size : SpongeSize U] (legacy : LegacyDuplex.Spon
 #check ProtocolSpec.LegacyCodec
 #check Prover.duplexSpongeFiatShamir
 #check Prover.legacyDuplexSpongeFiatShamir
+-- Both trace representations and their query constructors must survive a joint import.
+#check OracleSpec.duplexSpongeTraceEntry
+#check InteractiveDSFS.duplexSpongeTraceEntry
+#check OracleSpec.dsHashQuery
+#check InteractiveDSFS.dsHashQuery
+#check OracleSpec.dsPermQuery
+#check InteractiveDSFS.dsPermQuery
+#check OracleSpec.dsPermInvQuery
+#check InteractiveDSFS.dsPermInvQuery
+#check DuplexSpongeFS.Backtrack.BacktrackSequence
+#check InteractiveDSFS.Backtrack.BacktrackSequence
+#check DuplexSpongeFS.Lookahead.LookaheadSequence
+#check InteractiveDSFS.Lookahead.LookaheadSequence
 #print axioms capacity_eq
 
 end ArkLibTest.Compatibility.DuplexSponge

@@ -3,11 +3,11 @@ Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chung Thai Nguyen, Yuxi Zheng, Michele Orrù
 
-Adapted from Verified-zkEVM/ArkLib at e2e5f070c8d1b91d8c2c0521a22b3799dc527228.
+Adapted from Verified-zkEVM/ArkLib at 13e95d4c84132e32926c6b4dcfff9b3ab4b627f4.
 -/
 module
 
-public import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Codec
+public import ArkLib.Interactive.FiatShamir.DuplexSponge.Codec
 public import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.StaticProtocol
 
 /-!
@@ -18,9 +18,11 @@ conditions (`alternatingSchedule` and positive encoded prover-message lengths). 
 the moves alternate, and the prover messages have positive encoded length. For a path starting
 with a prover message and ending with a verifier message, the corresponding sponge operations
 are `A(ℓ_P(1)), S(ℓ_V(1)), …, A(ℓ_P(k)), S(ℓ_V(k))`, where `ℓ_P(i) > 0`.
-The path may also begin with a verifier message or end with a prover message. (Unlike [CO25, §5]'s
-soundness nondegeneracy hypotheses, these ZK conditions guarantee that each challenge squeeze
-starts at an exhausted rate cursor.)
+The path may also begin with a verifier message or end with a prover message. Alternation matches
+the paper's alternating round model, and positive encoded prover-message lengths are needed
+because ArkLib's sponge leaves the squeeze cursor unchanged on an empty absorption (whereas
+[CO25, Construction 3.3] resets the cursor on empty input); together they guarantee that each
+challenge squeeze starts at an exhausted rate cursor.
 
 ## Main definitions
 

@@ -58,7 +58,7 @@ inconsistent tables. This local conflict test is not the BackTrack event `E_fork
 
 open OracleComp OracleSpec
 
-namespace DuplexSpongeFS.Lookahead
+namespace InteractiveDSFS.Lookahead
 
 open DSTraceStorage
 
@@ -717,7 +717,7 @@ private theorem takeVector_eq_ofFn_getD (length : Nat) (units : List U)
   ext i hi
   simp [takeVector, List.getD_eq_getElem?_getD, Nat.lt_of_lt_of_le hi h]
 
-variable {T : Type} [DuplexSpongeFS.DSTraceStorage.LawfulTraceTable T
+variable {T : Type} [InteractiveDSFS.DSTraceStorage.LawfulTraceTable T
   (CanonicalSpongeState U) (CanonicalSpongeState U)]
 
 /-- LookAhead's suffix consists of independent uniform blocks beyond the recorded prefix. -/
@@ -750,7 +750,7 @@ theorem lookAhead_evalDistEq_of_chain (table : T)
     (length : Nat) (hne : outputs ≠ [])
     (hlen : outputs.length ≤ numBlocks (U := U) length)
     (hchain : (input :: outputs).IsChain (fun before after =>
-      DuplexSpongeFS.DSTraceStorage.TraceTableOps.inlu table before = some after ∧
+      InteractiveDSFS.DSTraceStorage.TraceTableOps.inlu table before = some after ∧
         before.capacitySegment ≠ after.capacitySegment))
     (hstop : outputs.length < numBlocks (U := U) length →
       ∀ last, outputs.getLast? = some last → successorCandidates table last = []) :
@@ -759,7 +759,7 @@ theorem lookAhead_evalDistEq_of_chain (table : T)
       (do
         let fresh ← $ᵗ (List.Vector (Vector U (SpongeSize.R U))
           (numBlocks (U := U) length - outputs.length))
-        pure (DuplexSpongeFS.ExperimentOutput.some (Vector.ofFn fun i : Fin length =>
+        pure (InteractiveDSFS.ExperimentOutput.some (Vector.ofFn fun i : Fin length =>
           ((outputs.map CanonicalSpongeState.rateSegment ++ fresh.1).flatMap
             Vector.toList).getD i.val 0))) := by
   obtain ⟨seq, hscan, houtputs⟩ :=
@@ -779,11 +779,11 @@ theorem lookAhead_evalDistEq_of_chain (table : T)
     simp only [simulateQ_bind, simulateQ_pure]
     have hs := (sampleVerifierMessageFromSequence_evalDistEq seq length
       (by simpa only [seq.inputState_length_eq_outputState_length] using hlen)).bind_left
-        (fun word => pure (DuplexSpongeFS.ExperimentOutput.some word))
+        (fun word => pure (InteractiveDSFS.ExperimentOutput.some word))
     simpa only [bind_assoc, pure_bind] using hs
 
 end Sampling
 
 end
 
-end DuplexSpongeFS.Lookahead
+end InteractiveDSFS.Lookahead

@@ -244,10 +244,19 @@ at zero and $(2,0)$ at one. The two joint solutions at one therefore
 contribute no bad label. The test exercises the truncated module
 without deriving the generator by enumerating all field elements.
 
-Run with assertions enabled. Each worker allocates a dense matrix
-and rank workspace. The default is one worker.
+Run with assertions enabled. The default FLINT implementation allocates
+a dense matrix and rank workspace per worker. The optional
+[streaming verifier](../../../scripts/probes/probe_locator_cubic_sparse.cpp)
+uses a C++17 compiler and one process. It builds the same rows with
+exponent vectors and eliminates at the largest nonzero column, storing
+only the leading index and lower nonzero entries per normalized pivot.
+The accumulator starts below $16p$ and receives at most 6435 updates
+of size at most $(p-1)^2$ per entry, hence stays below $2^{45}$.
+Both implementations check all 32 cases against the expected nullities
+and check-row rank gains.
 
 ~~~sh
+python3 -B scripts/probes/probe_locator_cubic_matrix.py --sparse
 uv run --no-project --with python-flint python -B scripts/probes/probe_locator_cubic_matrix.py --jobs 5
 ~~~
 

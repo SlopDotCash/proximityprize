@@ -3,7 +3,7 @@ Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chung Thai Nguyen, Yuxi Zheng, Michele Orrù
 
-Adapted from Verified-zkEVM/ArkLib at e2e5f070c8d1b91d8c2c0521a22b3799dc527228.
+Adapted from Verified-zkEVM/ArkLib at 13e95d4c84132e32926c6b4dcfff9b3ab4b627f4.
 -/
 module
 
@@ -83,13 +83,13 @@ private theorem simulatedCore_swap {δ : Nat}
       let sponge0 ← simulateQ (hashImpl hash) (DuplexSponge.start stmt)
       let sponge ← simulateQ (fixedForward p) (sponge0.absorb salt.toList)
       let some view ← viewSimulator stmt | return none
-      let program ← compileFixed p protocol codec sampler view.2.1.1 sponge
+      let some program ← compileFixed p protocol codec sampler view.2.1.1 sponge | return none
       pure (some ((salt, view.1), program))) := by
   let finish (salt : Vector U δ) (sponge : CanonicalDuplexSponge U)
       (view : Option (HonestVerifierView ambient protocol)) :
       ProbComp (Option (Proof U δ protocol × PermutationProgram U)) := do
     let some view := view | return none
-    let program ← compileFixed p protocol codec sampler view.2.1.1 sponge
+    let some program ← compileFixed p protocol codec sampler view.2.1.1 sponge | return none
     pure (some ((salt, view.1), program))
   refine EvalDistEq.trans (my := (viewSimulator stmt >>= fun view => do
     let salt ← uniformSalt (U := U) δ
@@ -129,7 +129,7 @@ private theorem leadingSponge_tv_le (ambImpl : QueryImpl ambient ProbComp)
             (R.prover stmt wit) sponge
           pure (some ((salt, r.1), r.2) : Option (Proof U δ protocol × PermutationProgram U)))
       (do let some view ← viewSimulator stmt | return none
-          let program ← compileFixed p protocol codec sampler view.2.1.1 sponge
+          let some program ← compileFixed p protocol codec sampler view.2.1.1 sponge | return none
           pure (some ((salt, view.1), program))) ≤
       discreteTVDist (some <$> R.honestVerifierView (StatefulOracle.ofStateless ambImpl) stmt wit)
         (viewSimulator stmt) + bias.total := by
@@ -153,7 +153,7 @@ private theorem leadingSponge_tv_le (ambImpl : QueryImpl ambient ProbComp)
       (fun _ => hcursor)
   · let kernel (tr : Transcript protocol) :
         ProbComp (Option (Proof U δ protocol × PermutationProgram U)) := do
-      let program ← compileFixed p protocol codec sampler tr sponge
+      let some program ← compileFixed p protocol codec sampler tr sponge | return none
       pure (some ((salt, tr.path), program))
     let finish (view : Option (HonestVerifierView ambient protocol)) :
         ProbComp (Option (Proof U δ protocol × PermutationProgram U)) :=
@@ -165,15 +165,26 @@ private theorem leadingSponge_tv_le (ambImpl : QueryImpl ambient ProbComp)
         ((some <$> R.honestVerifierView (StatefulOracle.ofStateless ambImpl) stmt wit) >>=
           finish) := by
       have hs := (simulatedSponge_evalDistEq impl p protocol codec sampler (R.prover stmt wit)
-        draw sponge).bind_left wrap
-      refine hs.trans ?_
+        draw sponge hrounds.alternates hrounds.messagePositive (fun _ => hcursor)).bind_left
+        (fun r => (pure (Option.map (fun r => ((salt, r.1), r.2)) r) : ProbComp _))
+      have hs' :
+          simulatedSponge impl p protocol codec sampler (R.prover stmt wit) draw sponge >>= wrap =ᵈ
+            interact impl protocol (R.prover stmt wit) draw >>= kernel := by
+        rw [evalDistEq_iff_evalDist_eq]
+        refine Eq.trans ?_ (Eq.trans (evalDistEq_iff_evalDist_eq.mp hs) ?_)
+        · exact congrArg (fun m => @evalDist _ _ _ ⊤ m) (by simp [wrap])
+        · exact congrArg (fun m => @evalDist _ _ _ ⊤ m) (by
+            simp only [kernel, bind_assoc]
+            refine bind_congr fun tr => bind_congr fun prog => ?_
+            cases prog <;> simp)
+      refine hs'.trans ?_
       rw [bind_map_left]
       have hproj := (honestTranscript_ofStateless ambImpl R stmt wit).bind_left kernel
-      simpa only [kernel, wrap, bind_map_left, bind_assoc, LawfulMonad.pure_bind, finish]
+      simpa only [kernel, bind_map_left, bind_assoc, LawfulMonad.pure_bind, finish]
         using hproj.symm
     have hright :
         (do let some view ← viewSimulator stmt | return none
-            let program ← compileFixed p protocol codec sampler view.2.1.1 sponge
+            let some program ← compileFixed p protocol codec sampler view.2.1.1 sponge | return none
             pure (some ((salt, view.1), program))) = viewSimulator stmt >>= finish := by
       apply bind_congr
       intro view

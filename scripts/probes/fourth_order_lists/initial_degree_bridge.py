@@ -85,7 +85,7 @@ def primary_and_census():
     return primary, affine, sorted(old)
 
 
-def boundary_moments():
+def boundary_moments(*, section_limit=2):
     source = t.source_check()
     prices = c.moment_bank(True)
     records = []
@@ -132,7 +132,7 @@ def boundary_moments():
                     checks += n
                     sections = max(sections, len(seq))
         c.require(
-            patterns == {25: 1716, 26: 1945, 27: 1569}[d] and sections == 2,
+            patterns == {25: 1716, 26: 1945, 27: 1569}[d] and 2 <= sections <= section_limit,
             "boundary census",
         )
         c.require(exception_seen == (d == 25), "single signed exception coverage")
@@ -159,10 +159,10 @@ def boundary_moments():
     return records
 
 
-def signed_squarefree():
+def signed_squarefree(*, last_cap=15834):
     d, r = 25, 9
     part = (1,) * 16
-    sp = (100000, 78696, 137768, 15834, 485330)
+    sp = (100000, 78696, 137768, last_cap, 485330)
     m, W, V, cc, H = sp
     co = (32207204, 0, c.M)
     bill, local = c.local_prices(r, part, -1, 0, co)

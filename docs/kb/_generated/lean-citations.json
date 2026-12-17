@@ -1,8 +1,8 @@
 {
   "counts": {
-    "files_with_citations": 1745,
-    "keys_cited": 101,
-    "total_citation_edges": 2262
+    "files_with_citations": 1811,
+    "keys_cited": 102,
+    "total_citation_edges": 2341
   },
   "files": {
     "ArkLib/Commitments/Functional/Basic.lean": [
@@ -1443,6 +1443,10 @@
       "GG25",
       "Jo26"
     ],
+    "ArkLib/Data/CodingTheory/ProximityGap/CurveDecoding.lean": [
+      "GG25",
+      "LXYYZ26"
+    ],
     "ArkLib/Data/CodingTheory/ProximityGap/DG25/Basic.lean": [
       "DG25"
     ],
@@ -2457,6 +2461,9 @@
     "ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/FoldingSampling.lean": [
       "CWYZ26"
     ],
+    "ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/FreeThreshold.lean": [
+      "CWYZ26"
+    ],
     "ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/FrobeniusFactor.lean": [
       "CWYZ26"
     ],
@@ -2503,6 +2510,12 @@
       "CWYZ26"
     ],
     "ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/RationalPair.lean": [
+      "CWYZ26"
+    ],
+    "ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/RelativeFold.lean": [
+      "CWYZ26"
+    ],
+    "ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/RoundCheck.lean": [
       "CWYZ26"
     ],
     "ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/Separation.lean": [
@@ -3079,6 +3092,21 @@
     "ArkLib/Data/Probability/Uniform.lean": [
       "AGL24"
     ],
+    "ArkLib/Extensions/Commitments/Functional/Akita/PartialBinding.lean": [
+      "DBKVBGLZT26"
+    ],
+    "ArkLib/Extensions/Commitments/Functional/Akita/Slicing.lean": [
+      "DBKVBGLZT26"
+    ],
+    "ArkLib/Extensions/Commitments/Functional/Akita/SourceBinding.lean": [
+      "DBKVBGLZT26"
+    ],
+    "ArkLib/Extensions/Commitments/Functional/Akita/TraceEvaluation.lean": [
+      "DBKVBGLZT26"
+    ],
+    "ArkLib/Extensions/Commitments/Functional/Akita/WeakBinding.lean": [
+      "DBKVBGLZT26"
+    ],
     "ArkLib/Extensions/Commitments/Functional/Hachi/InnerOuter/Arithmetic.lean": [
       "LS18",
       "NOZ26",
@@ -3166,9 +3194,8 @@
     "ArkLib/Extensions/Data/CodingTheory/ProximityGap/CapacityBounds/UniqueDecoding/LossyCurves.lean": [
       "BCHKS25"
     ],
-    "ArkLib/Extensions/Data/CodingTheory/ProximityGap/CurveDecoding.lean": [
-      "GG25",
-      "LXYYZ26"
+    "ArkLib/Extensions/Data/CodingTheory/ProximityGap/CurveDecodingAnyField.lean": [
+      "Jo26"
     ],
     "ArkLib/Extensions/Data/CodingTheory/ProximityGap/Errors.lean": [
       "ABF26",
@@ -3189,15 +3216,6 @@
     ],
     "ArkLib/Extensions/Data/CodingTheory/ReedSolomon.lean": [
       "ACFY24"
-    ],
-    "ArkLib/Extensions/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/FreeThreshold.lean": [
-      "CWYZ26"
-    ],
-    "ArkLib/Extensions/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/RelativeFold.lean": [
-      "CWYZ26"
-    ],
-    "ArkLib/Extensions/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/RoundCheck.lean": [
-      "CWYZ26"
     ],
     "ArkLib/Extensions/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/Johnson/Curve.lean": [
       "BCHKS25",
@@ -3221,10 +3239,55 @@
       "NOZ26",
       "NS24"
     ],
+    "ArkLib/Extensions/Data/Lattices/CyclotomicRing/NormBounds/FilterAcceptance.lean": [
+      "DBKVBGLZT26"
+    ],
     "ArkLib/Extensions/Data/Lattices/CyclotomicRing/NormBounds/MicciancioYoung.lean": [
       "Mic07",
       "NOZ26",
       "NS24"
+    ],
+    "ArkLib/Extensions/Data/Lattices/CyclotomicRing/NormBounds/NegacyclicSpectrum.lean": [
+      "DBKVBGLZT26"
+    ],
+    "ArkLib/Extensions/Data/Lattices/CyclotomicRing/NormBounds/OperatorFilter.lean": [
+      "DBKVBGLZT26"
+    ],
+    "ArkLib/Extensions/Data/Lattices/CyclotomicRing/NormBounds/OperatorFilterRq.lean": [
+      "DBKVBGLZT26"
+    ],
+    "ArkLib/Extensions/Data/Lattices/CyclotomicRing/ResponseNorm/Direct.lean": [
+      "DBKVBGLZT26"
+    ],
+    "ArkLib/Extensions/Data/Lattices/CyclotomicRing/ResponseNorm/Expanded.lean": [
+      "DBKVBGLZT26"
+    ],
+    "ArkLib/Extensions/Data/Lattices/CyclotomicRing/ResponseNorm/Verification.lean": [
+      "DBKVBGLZT26"
+    ],
+    "ArkLib/Extensions/Data/Lattices/CyclotomicRing/SetupView.lean": [
+      "DBKVBGLZT26"
+    ],
+    "ArkLib/Extensions/Data/Lattices/CyclotomicRing/SharedSetup.lean": [
+      "DBKVBGLZT26"
+    ],
+    "ArkLib/Extensions/Data/Lattices/CyclotomicRing/Subfield/DirectPacking.lean": [
+      "DBKVBGLZT26"
+    ],
+    "ArkLib/Extensions/Data/Lattices/CyclotomicRing/Subfield/Stride.lean": [
+      "DBKVBGLZT26"
+    ],
+    "ArkLib/Extensions/Data/Lattices/ResponseTail.lean": [
+      "DBKVBGLZT26"
+    ],
+    "ArkLib/Extensions/Data/Lattices/ResponseTail/Admission.lean": [
+      "DBKVBGLZT26"
+    ],
+    "ArkLib/Extensions/Data/Lattices/ResponseTail/Filtered.lean": [
+      "DBKVBGLZT26"
+    ],
+    "ArkLib/Extensions/Data/Lattices/ResponseTail/Ring.lean": [
+      "DBKVBGLZT26"
     ],
     "ArkLib/Extensions/Data/Lattices/SignedShell.lean": [
       "DBKVBGLZT26"
@@ -3244,14 +3307,17 @@
     "ArkLib/Extensions/Data/Probability/Combinatorial.lean": [
       "ABF26"
     ],
+    "ArkLib/Extensions/Data/Probability/RejectionSampling.lean": [
+      "DBKVBGLZT26"
+    ],
+    "ArkLib/Extensions/Data/Probability/SharedPool.lean": [
+      "DBKVBGLZT26"
+    ],
     "ArkLib/Extensions/Data/Vector/LookupNormalization.lean": [
       "Hab22"
     ],
-    "ArkLib/Extensions/Interactive/FiatShamir/DuplexSponge/Codec.lean": [
-      "CO25"
-    ],
-    "ArkLib/Extensions/Interactive/FiatShamir/DuplexSponge/Compiler.lean": [
-      "CO25"
+    "ArkLib/Extensions/Interactive/Choreo/MeasuredFiatShamir.lean": [
+      "ChiesaYogev2024"
     ],
     "ArkLib/Extensions/Interactive/FiatShamir/DuplexSponge/DecoderBias.lean": [
       "CO25"
@@ -3356,9 +3422,6 @@
     "ArkLib/Extensions/ProofSystem/BatchedFri/Security.lean": [
       "BCIKS20"
     ],
-    "ArkLib/Extensions/ProofSystem/Batching/Knowledge.lean": [
-      "GWZC19"
-    ],
     "ArkLib/Extensions/ProofSystem/Binius/BinaryBasefold/General.lean": [
       "DP24"
     ],
@@ -3388,6 +3451,21 @@
     ],
     "ArkLib/Extensions/ProofSystem/Plonk/Basic.lean": [
       "GWZC19"
+    ],
+    "ArkLib/Extensions/ProofSystem/RingSwitching/Lift/MixedDegree.lean": [
+      "DBKVBGLZT26"
+    ],
+    "ArkLib/Extensions/ProofSystem/RingSwitching/Lift/PowerLadder.lean": [
+      "DBKVBGLZT26"
+    ],
+    "ArkLib/Extensions/ProofSystem/RingSwitching/Residue/Kernel.lean": [
+      "DBKVBGLZT26"
+    ],
+    "ArkLib/Extensions/ProofSystem/RingSwitching/Residue/Recurrence.lean": [
+      "DBKVBGLZT26"
+    ],
+    "ArkLib/Extensions/ProofSystem/RingSwitching/Residue/Soundness.lean": [
+      "DBKVBGLZT26"
     ],
     "ArkLib/Extensions/ProofSystem/Stir/Combine.lean": [
       "ACFY24stir"
@@ -3421,30 +3499,105 @@
     "ArkLib/Extensions/ProofSystem/ToyProblem/Spec/SimplifiedIOR.lean": [
       "ABF26"
     ],
-    "ArkLib/Extensions/ProofSystem/Whir/BatchSchedule.lean": [
-      "ACFY24",
-      "GWZC19",
-      "spartan"
+    "ArkLib/Extensions/ProofSystem/VanishingCheck/DigitRange.lean": [
+      "DBKVBGLZT26"
     ],
-    "ArkLib/Extensions/ProofSystem/Whir/FoldingRound.lean": [
-      "ACFY24",
-      "CWYZ26"
+    "ArkLib/Extensions/ProofSystem/VanishingCheck/DigitRangeFrontier.lean": [
+      "DBKVBGLZT26"
     ],
-    "ArkLib/Extensions/ProofSystem/Whir/FoldingRound/Affine.lean": [
-      "ACFY24",
-      "CWYZ26"
+    "ArkLib/Extensions/ProofSystem/VanishingCheck/DigitRangeStage.lean": [
+      "DBKVBGLZT26"
     ],
-    "ArkLib/Extensions/ProofSystem/Whir/FoldingRound/Scalar.lean": [
-      "ACFY24",
-      "CWYZ26"
+    "ArkLib/Extensions/ProofSystem/Whir/EntryWeight.lean": [
+      "CFW26"
     ],
-    "ArkLib/Extensions/ProofSystem/Whir/OutOfDomainSample.lean": [
+    "ArkLib/Extensions/ProofSystem/Whir/Hiding.lean": [
+      "CFW26"
+    ],
+    "ArkLib/Extensions/ProofSystem/Whir/Instances/ACFY24.lean": [
       "ACFY24"
     ],
-    "ArkLib/Extensions/ProofSystem/Whir/PositionSampler.lean": [
+    "ArkLib/Extensions/ProofSystem/Whir/Instances/ACFY24Reschedule.lean": [
+      "ACFY24"
+    ],
+    "ArkLib/Extensions/ProofSystem/Whir/Instances/BinaryAffine.lean": [
+      "ACFY24",
+      "CWYZ26",
+      "LCH14"
+    ],
+    "ArkLib/Extensions/ProofSystem/Whir/Instances/BinaryAffine/MulX.lean": [
+      "CWYZ26",
+      "LCH14"
+    ],
+    "ArkLib/Extensions/ProofSystem/Whir/Instances/BinaryAffine/Protocol.lean": [
+      "ACFY24",
+      "CWYZ26",
+      "LCH14"
+    ],
+    "ArkLib/Extensions/ProofSystem/Whir/Instances/BinaryAffine/Security.lean": [
+      "ACFY24",
+      "CWYZ26",
+      "LCH14"
+    ],
+    "ArkLib/Extensions/ProofSystem/Whir/Instances/FiberChart.lean": [
+      "ACFY24"
+    ],
+    "ArkLib/Extensions/ProofSystem/Whir/MaskWeight.lean": [
+      "CFW26"
+    ],
+    "ArkLib/Extensions/ProofSystem/Whir/Protocol.lean": [
+      "ACFY24"
+    ],
+    "ArkLib/Extensions/ProofSystem/Whir/Protocol/BatchSecurity.lean": [
+      "ACFY24"
+    ],
+    "ArkLib/Extensions/ProofSystem/Whir/Protocol/Chain.lean": [
+      "ACFY24"
+    ],
+    "ArkLib/Extensions/ProofSystem/Whir/Protocol/Close.lean": [
+      "ACFY24"
+    ],
+    "ArkLib/Extensions/ProofSystem/Whir/Protocol/CloseSecurity.lean": [
+      "ACFY24"
+    ],
+    "ArkLib/Extensions/ProofSystem/Whir/Protocol/Level.lean": [
+      "ACFY24"
+    ],
+    "ArkLib/Extensions/ProofSystem/Whir/Protocol/LevelSecurity.lean": [
+      "ACFY24"
+    ],
+    "ArkLib/Extensions/ProofSystem/Whir/Protocol/MeasuredKnowledge.lean": [
+      "ACFY24"
+    ],
+    "ArkLib/Extensions/ProofSystem/Whir/Protocol/Overflow.lean": [
+      "ACFY24"
+    ],
+    "ArkLib/Extensions/ProofSystem/Whir/Protocol/OverflowSecurity.lean": [
+      "ACFY24"
+    ],
+    "ArkLib/Extensions/ProofSystem/Whir/Protocol/ReadSecurity.lean": [
+      "ACFY24"
+    ],
+    "ArkLib/Extensions/ProofSystem/Whir/Protocol/Reschedule.lean": [
+      "ACFY24"
+    ],
+    "ArkLib/Extensions/ProofSystem/Whir/Protocol/SampleSecurity.lean": [
+      "ACFY24"
+    ],
+    "ArkLib/Extensions/ProofSystem/Whir/Protocol/Security.lean": [
+      "ACFY24"
+    ],
+    "ArkLib/Extensions/ProofSystem/Whir/Protocol/SupportedFold.lean": [
+      "ACFY24"
+    ],
+    "ArkLib/Extensions/ProofSystem/Whir/Protocol/SupportedProgram.lean": [
       "ACFY24"
     ],
     "ArkLib/Extensions/ProofSystem/Whir/Security.lean": [
+      "ACFY24",
+      "BCFW25"
+    ],
+    "ArkLib/Extensions/ProofSystem/Whir/Security/Batch.lean": [
       "ACFY24",
       "BCFW25"
     ],
@@ -3456,13 +3609,28 @@
       "ACFY24",
       "BCFW25"
     ],
+    "ArkLib/Extensions/ProofSystem/Whir/Security/Final.lean": [
+      "ACFY24",
+      "BCFW25"
+    ],
     "ArkLib/Extensions/ProofSystem/Whir/Security/Fold.lean": [
+      "ACFY24",
+      "BCFW25"
+    ],
+    "ArkLib/Extensions/ProofSystem/Whir/Security/Positions.lean": [
+      "ACFY24",
+      "BCFW25"
+    ],
+    "ArkLib/Extensions/ProofSystem/Whir/Security/Read.lean": [
       "ACFY24",
       "BCFW25"
     ],
     "ArkLib/Extensions/ProofSystem/Whir/Security/Sample.lean": [
       "ACFY24",
       "BCFW25"
+    ],
+    "ArkLib/Extensions/ProofSystem/Whir/Spec/SingleRound/FoldProver.lean": [
+      "ACFY24"
     ],
     "ArkLib/Extensions/ProofSystem/Whir/Stage.lean": [
       "ACFY24"
@@ -3498,9 +3666,6 @@
     "ArkLib/Extensions/Security/DuplexSponge/Trace.lean": [
       "CO25"
     ],
-    "ArkLib/Extensions/ToCompPoly/Multilinear/Restriction.lean": [
-      "Thaler2023"
-    ],
     "ArkLib/Interactive/Choreo/Basic.lean": [
       "CHY07",
       "CMP21",
@@ -3531,6 +3696,12 @@
     "ArkLib/Interactive/FiatShamir/Compiler.lean": [
       "CO25",
       "ChiesaYogev2024"
+    ],
+    "ArkLib/Interactive/FiatShamir/DuplexSponge/Codec.lean": [
+      "CO25"
+    ],
+    "ArkLib/Interactive/FiatShamir/DuplexSponge/Compiler.lean": [
+      "CO25"
     ],
     "ArkLib/Interactive/FiatShamir/Extractor.lean": [
       "CO25"
@@ -3564,6 +3735,9 @@
       "ChiesaYogev2024"
     ],
     "ArkLib/Interactive/ProtocolSpec/Salt.lean": [
+      "ChiesaYogev2024"
+    ],
+    "ArkLib/Interactive/Security/Adaptive.lean": [
       "ChiesaYogev2024"
     ],
     "ArkLib/Interactive/Security/Completeness.lean": [
@@ -3610,7 +3784,9 @@
     "ArkLib/Interactive/Security/RoundByRound/KnowledgeSoundness.lean": [
       "ABF26",
       "ACFY24",
-      "BCFW25"
+      "BCFW25",
+      "CCHLRRW19",
+      "ChiesaYogev2024"
     ],
     "ArkLib/Interactive/Security/RoundByRound/MeasuredExtraction.lean": [
       "BCFW25"
@@ -3747,9 +3923,6 @@
     "ArkLib/OracleReduction/NARG/FiatShamir/DuplexSponge/Construction.lean": [
       "CO25"
     ],
-    "ArkLib/OracleReduction/NARG/FiatShamir/DuplexSponge/Defs.lean": [
-      "CO25"
-    ],
     "ArkLib/OracleReduction/NARG/FiatShamir/DuplexSponge/Nondegeneracy.lean": [
       "CO25"
     ],
@@ -3760,9 +3933,6 @@
       "CO25"
     ],
     "ArkLib/OracleReduction/NARG/FiatShamir/DuplexSponge/Permutation/CapacityBounds.lean": [
-      "CO25"
-    ],
-    "ArkLib/OracleReduction/NARG/FiatShamir/DuplexSponge/Sponge.lean": [
       "CO25"
     ],
     "ArkLib/OracleReduction/ProtocolSpec/Basic.lean": [
@@ -3837,6 +4007,9 @@
     "ArkLib/ProofSystem/Batching/Generator.lean": [
       "GWZC19",
       "spartan"
+    ],
+    "ArkLib/ProofSystem/Batching/Knowledge.lean": [
+      "GWZC19"
     ],
     "ArkLib/ProofSystem/Binius/BinaryBasefold/Algebra.lean": [
       "DP24"
@@ -4228,6 +4401,11 @@
     "ArkLib/ProofSystem/VanishingCheck/Univariate/ZeroTest.lean": [
       "GWZC19"
     ],
+    "ArkLib/ProofSystem/Whir/BatchSchedule.lean": [
+      "ACFY24",
+      "GWZC19",
+      "spartan"
+    ],
     "ArkLib/ProofSystem/Whir/BlockRelDistance.lean": [
       "ACFY24"
     ],
@@ -4244,7 +4422,25 @@
     "ArkLib/ProofSystem/Whir/Folding.lean": [
       "ACFY24"
     ],
+    "ArkLib/ProofSystem/Whir/FoldingRound.lean": [
+      "ACFY24",
+      "CWYZ26"
+    ],
+    "ArkLib/ProofSystem/Whir/FoldingRound/Affine.lean": [
+      "ACFY24",
+      "CWYZ26"
+    ],
+    "ArkLib/ProofSystem/Whir/FoldingRound/Scalar.lean": [
+      "ACFY24",
+      "CWYZ26"
+    ],
     "ArkLib/ProofSystem/Whir/MutualCorrAgreement.lean": [
+      "ACFY24"
+    ],
+    "ArkLib/ProofSystem/Whir/OutOfDomainSample.lean": [
+      "ACFY24"
+    ],
+    "ArkLib/ProofSystem/Whir/PositionSampler.lean": [
       "ACFY24"
     ],
     "ArkLib/ProofSystem/Whir/ProductEncoding.lean": [
@@ -5059,6 +5255,12 @@
     "ArkLib/Research/ProximityGap/Support/UnifiedProducerWindowGlue.lean": [
       "BCIKS20"
     ],
+    "ArkLib/Security/DuplexSponge/Oracle.lean": [
+      "CO25"
+    ],
+    "ArkLib/Security/DuplexSponge/Sponge.lean": [
+      "CO25"
+    ],
     "ArkLib/Tests/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/ChartIncidence.lean": [
       "CWYZ26"
     ],
@@ -5097,6 +5299,9 @@
     ],
     "ArkLib/Tests/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/FirstOrder.lean": [
       "DKT26"
+    ],
+    "ArkLib/Tests/Data/Lattices/CyclotomicRing/NormBounds/FilterAcceptance.lean": [
+      "DBKVBGLZT26"
     ],
     "ArkLib/Tests/Data/Polynomial/UniversalHenselNumerator/Bounds.lean": [
       "CWYZ26"
@@ -5155,6 +5360,9 @@
     "ArkLib/Tests/ProofSystem/Stir/ProximityGap.lean": [
       "ACFY24stir"
     ],
+    "ArkLib/Tests/ProofSystem/Whir/Instances/ACFY24.lean": [
+      "ACFY24"
+    ],
     "ArkLib/Tests/ToMathlib/RingTheory/Nullstellensatz/BidegreeIncidence.lean": [
       "BCPZZ26"
     ],
@@ -5163,6 +5371,9 @@
     ],
     "ArkLib/ToCompPoly/Multilinear/NestedEvaluationTree.lean": [
       "NOZ26"
+    ],
+    "ArkLib/ToCompPoly/Multilinear/Restriction.lean": [
+      "Thaler2023"
     ],
     "ArkLib/ToCompPoly/Multilinear/Weight.lean": [
       "ACFY24"
@@ -6223,17 +6434,38 @@
       "ArkLib/Extensions/Data/CodingTheory/ProximityGap/Errors.lean",
       "ArkLib/Extensions/Data/CodingTheory/ReedSolomon.lean",
       "ArkLib/Extensions/Data/Polynomial/Indicator.lean",
-      "ArkLib/Extensions/ProofSystem/Whir/BatchSchedule.lean",
-      "ArkLib/Extensions/ProofSystem/Whir/FoldingRound/Affine.lean",
-      "ArkLib/Extensions/ProofSystem/Whir/FoldingRound/Scalar.lean",
-      "ArkLib/Extensions/ProofSystem/Whir/FoldingRound.lean",
-      "ArkLib/Extensions/ProofSystem/Whir/OutOfDomainSample.lean",
-      "ArkLib/Extensions/ProofSystem/Whir/PositionSampler.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Instances/ACFY24.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Instances/ACFY24Reschedule.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Instances/BinaryAffine/Protocol.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Instances/BinaryAffine/Security.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Instances/BinaryAffine.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Instances/FiberChart.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Protocol/BatchSecurity.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Protocol/Chain.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Protocol/Close.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Protocol/CloseSecurity.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Protocol/Level.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Protocol/LevelSecurity.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Protocol/MeasuredKnowledge.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Protocol/Overflow.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Protocol/OverflowSecurity.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Protocol/ReadSecurity.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Protocol/Reschedule.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Protocol/SampleSecurity.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Protocol/Security.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Protocol/SupportedFold.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Protocol/SupportedProgram.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Protocol.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Security/Batch.lean",
       "ArkLib/Extensions/ProofSystem/Whir/Security/Candidates.lean",
       "ArkLib/Extensions/ProofSystem/Whir/Security/Commit.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Security/Final.lean",
       "ArkLib/Extensions/ProofSystem/Whir/Security/Fold.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Security/Positions.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Security/Read.lean",
       "ArkLib/Extensions/ProofSystem/Whir/Security/Sample.lean",
       "ArkLib/Extensions/ProofSystem/Whir/Security.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Spec/SingleRound/FoldProver.lean",
       "ArkLib/Extensions/ProofSystem/Whir/Stage/Commit.lean",
       "ArkLib/Extensions/ProofSystem/Whir/Stage/Final.lean",
       "ArkLib/Extensions/ProofSystem/Whir/Stage/Fold.lean",
@@ -6242,17 +6474,24 @@
       "ArkLib/Extensions/ProofSystem/Whir/Stage/State.lean",
       "ArkLib/Extensions/ProofSystem/Whir/Stage.lean",
       "ArkLib/Interactive/Security/RoundByRound/KnowledgeSoundness.lean",
+      "ArkLib/ProofSystem/Whir/BatchSchedule.lean",
       "ArkLib/ProofSystem/Whir/BlockRelDistance.lean",
       "ArkLib/ProofSystem/Whir/Claim.lean",
       "ArkLib/ProofSystem/Whir/Constrained.lean",
       "ArkLib/ProofSystem/Whir/EvaluableCode.lean",
       "ArkLib/ProofSystem/Whir/Folding.lean",
+      "ArkLib/ProofSystem/Whir/FoldingRound/Affine.lean",
+      "ArkLib/ProofSystem/Whir/FoldingRound/Scalar.lean",
+      "ArkLib/ProofSystem/Whir/FoldingRound.lean",
       "ArkLib/ProofSystem/Whir/MutualCorrAgreement.lean",
+      "ArkLib/ProofSystem/Whir/OutOfDomainSample.lean",
+      "ArkLib/ProofSystem/Whir/PositionSampler.lean",
       "ArkLib/ProofSystem/Whir/ProductEncoding.lean",
       "ArkLib/ProofSystem/Whir/ProximityGen.lean",
       "ArkLib/ProofSystem/Whir/RBRSoundness.lean",
       "ArkLib/ProofSystem/Whir/Weight.lean",
       "ArkLib/Research/ProximityGap/Protocols/Stir/WindowCAFeed.lean",
+      "ArkLib/Tests/ProofSystem/Whir/Instances/ACFY24.lean",
       "ArkLib/ToCompPoly/Multilinear/Collision.lean",
       "ArkLib/ToCompPoly/Multilinear/Weight.lean",
       "ArkLib/ToMathlib/WhirBricksConstruction.lean"
@@ -6391,9 +6630,13 @@
     "BCFW25": [
       "ArkLib/Data/CodingTheory/ExtensionCodes.lean",
       "ArkLib/Extensions/Data/CodingTheory/ExtensionCodes.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Security/Batch.lean",
       "ArkLib/Extensions/ProofSystem/Whir/Security/Candidates.lean",
       "ArkLib/Extensions/ProofSystem/Whir/Security/Commit.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Security/Final.lean",
       "ArkLib/Extensions/ProofSystem/Whir/Security/Fold.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Security/Positions.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Security/Read.lean",
       "ArkLib/Extensions/ProofSystem/Whir/Security/Sample.lean",
       "ArkLib/Extensions/ProofSystem/Whir/Security.lean",
       "ArkLib/Interactive/Choreo/CheckedSteps.lean",
@@ -6900,11 +7143,17 @@
       "ArkLib/Data/CodingTheory/ProximityGap/CapacityBounds.lean"
     ],
     "CCHLRRW19": [
+      "ArkLib/Interactive/Security/RoundByRound/KnowledgeSoundness.lean",
       "ArkLib/Interactive/Security/RoundByRound/Soundness.lean",
       "ArkLib/Interactive/Security/RoundByRound/Tree.lean",
       "ArkLib/Interactive/Security/StateRestoration/Game.lean",
       "ArkLib/Interactive/Security/StateRestoration/OfRoundByRound.lean",
       "ArkLib/OracleReduction/Security/RoundByRound.lean"
+    ],
+    "CFW26": [
+      "ArkLib/Extensions/ProofSystem/Whir/EntryWeight.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Hiding.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/MaskWeight.lean"
     ],
     "CGKY25": [
       "ArkLib/Commitments/Functional/Basic.lean",
@@ -6932,8 +7181,6 @@
       "ArkLib/Interactive/Security/Implications/RoundByRound.lean"
     ],
     "CO25": [
-      "ArkLib/Extensions/Interactive/FiatShamir/DuplexSponge/Codec.lean",
-      "ArkLib/Extensions/Interactive/FiatShamir/DuplexSponge/Compiler.lean",
       "ArkLib/Extensions/Interactive/FiatShamir/DuplexSponge/DecoderBias.lean",
       "ArkLib/Extensions/Interactive/FiatShamir/DuplexSponge/KeyLemma/Canonical.lean",
       "ArkLib/Extensions/Interactive/FiatShamir/DuplexSponge/KeyLemma/DecoderBias.lean",
@@ -6969,6 +7216,8 @@
       "ArkLib/Extensions/Security/DuplexSponge/RateOnlyCache.lean",
       "ArkLib/Extensions/Security/DuplexSponge/Trace.lean",
       "ArkLib/Interactive/FiatShamir/Compiler.lean",
+      "ArkLib/Interactive/FiatShamir/DuplexSponge/Codec.lean",
+      "ArkLib/Interactive/FiatShamir/DuplexSponge/Compiler.lean",
       "ArkLib/Interactive/FiatShamir/Extractor.lean",
       "ArkLib/Interactive/FiatShamir/KnowledgeSoundness.lean",
       "ArkLib/Interactive/FiatShamir/Soundness.lean",
@@ -7007,14 +7256,14 @@
       "ArkLib/OracleReduction/NARG/FiatShamir/DuplexSponge/Completeness/ReferenceExecution.lean",
       "ArkLib/OracleReduction/NARG/FiatShamir/DuplexSponge/Completeness.lean",
       "ArkLib/OracleReduction/NARG/FiatShamir/DuplexSponge/Construction.lean",
-      "ArkLib/OracleReduction/NARG/FiatShamir/DuplexSponge/Defs.lean",
       "ArkLib/OracleReduction/NARG/FiatShamir/DuplexSponge/Nondegeneracy.lean",
       "ArkLib/OracleReduction/NARG/FiatShamir/DuplexSponge/Optimized/Construction.lean",
       "ArkLib/OracleReduction/NARG/FiatShamir/DuplexSponge/Optimized.lean",
       "ArkLib/OracleReduction/NARG/FiatShamir/DuplexSponge/Permutation/CapacityBounds.lean",
-      "ArkLib/OracleReduction/NARG/FiatShamir/DuplexSponge/Sponge.lean",
       "ArkLib/OracleReduction/ProtocolSpec/Basic.lean",
       "ArkLib/OracleReduction/ProtocolSpec/DeriveTranscript.lean",
+      "ArkLib/Security/DuplexSponge/Oracle.lean",
+      "ArkLib/Security/DuplexSponge/Sponge.lean",
       "ArkLib/Tests/OracleReduction/InteractiveProof/StateRestorationSoundness.lean"
     ],
     "CS25": [
@@ -7079,6 +7328,7 @@
       "ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/Folding.lean",
       "ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/FoldingRound.lean",
       "ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/FoldingSampling.lean",
+      "ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/FreeThreshold.lean",
       "ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/FrobeniusFactor.lean",
       "ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/IntegerCount.lean",
       "ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/IntegerParams.lean",
@@ -7095,18 +7345,21 @@
       "ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/Persistent.lean",
       "ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/Probability.lean",
       "ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/RationalPair.lean",
+      "ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/RelativeFold.lean",
+      "ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/RoundCheck.lean",
       "ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/Separation.lean",
       "ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/SubspaceSeparation.lean",
       "ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/TaylorChart.lean",
       "ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/TaylorSeries.lean",
       "ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/Theorem.lean",
       "ArkLib/Data/Polynomial/UniversalHenselNumerator/Bounds.lean",
-      "ArkLib/Extensions/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/FreeThreshold.lean",
-      "ArkLib/Extensions/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/RelativeFold.lean",
-      "ArkLib/Extensions/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/RoundCheck.lean",
-      "ArkLib/Extensions/ProofSystem/Whir/FoldingRound/Affine.lean",
-      "ArkLib/Extensions/ProofSystem/Whir/FoldingRound/Scalar.lean",
-      "ArkLib/Extensions/ProofSystem/Whir/FoldingRound.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Instances/BinaryAffine/MulX.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Instances/BinaryAffine/Protocol.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Instances/BinaryAffine/Security.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Instances/BinaryAffine.lean",
+      "ArkLib/ProofSystem/Whir/FoldingRound/Affine.lean",
+      "ArkLib/ProofSystem/Whir/FoldingRound/Scalar.lean",
+      "ArkLib/ProofSystem/Whir/FoldingRound.lean",
       "ArkLib/Tests/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/ChartIncidence.lean",
       "ArkLib/Tests/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/DeployedTable.lean",
       "ArkLib/Tests/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/ExceptionalCount.lean",
@@ -7143,6 +7396,7 @@
       "ArkLib/ToMathlib/CZ25DimensionCountProof.lean"
     ],
     "ChiesaYogev2024": [
+      "ArkLib/Extensions/Interactive/Choreo/MeasuredFiatShamir.lean",
       "ArkLib/Extensions/OracleReduction/BCS/Basic.lean",
       "ArkLib/Interactive/Choreo/Extraction.lean",
       "ArkLib/Interactive/FiatShamir/Compiler.lean",
@@ -7154,12 +7408,14 @@
       "ArkLib/Interactive/NonInteractive/Security.lean",
       "ArkLib/Interactive/ProtocolSpec/Grind.lean",
       "ArkLib/Interactive/ProtocolSpec/Salt.lean",
+      "ArkLib/Interactive/Security/Adaptive.lean",
       "ArkLib/Interactive/Security/Completeness.lean",
       "ArkLib/Interactive/Security/Implications/KnowledgeSoundness.lean",
       "ArkLib/Interactive/Security/Implications/RoundByRound.lean",
       "ArkLib/Interactive/Security/KnowledgeSoundness.lean",
       "ArkLib/Interactive/Security/MeasuredKnowledgeSoundness.lean",
       "ArkLib/Interactive/Security/RoundByRound/Grind.lean",
+      "ArkLib/Interactive/Security/RoundByRound/KnowledgeSoundness.lean",
       "ArkLib/Interactive/Security/RoundByRound/Salt.lean",
       "ArkLib/Interactive/Security/Soundness.lean",
       "ArkLib/Interactive/Security/StateRestoration/Game.lean",
@@ -7179,12 +7435,43 @@
       "ArkLib/ProofSystem/Fri/MeasuredKnowledgeSoundness.lean"
     ],
     "DBKVBGLZT26": [
+      "ArkLib/Extensions/Commitments/Functional/Akita/PartialBinding.lean",
+      "ArkLib/Extensions/Commitments/Functional/Akita/Slicing.lean",
+      "ArkLib/Extensions/Commitments/Functional/Akita/SourceBinding.lean",
+      "ArkLib/Extensions/Commitments/Functional/Akita/TraceEvaluation.lean",
+      "ArkLib/Extensions/Commitments/Functional/Akita/WeakBinding.lean",
+      "ArkLib/Extensions/Data/Lattices/CyclotomicRing/NormBounds/FilterAcceptance.lean",
+      "ArkLib/Extensions/Data/Lattices/CyclotomicRing/NormBounds/NegacyclicSpectrum.lean",
+      "ArkLib/Extensions/Data/Lattices/CyclotomicRing/NormBounds/OperatorFilter.lean",
+      "ArkLib/Extensions/Data/Lattices/CyclotomicRing/NormBounds/OperatorFilterRq.lean",
+      "ArkLib/Extensions/Data/Lattices/CyclotomicRing/ResponseNorm/Direct.lean",
+      "ArkLib/Extensions/Data/Lattices/CyclotomicRing/ResponseNorm/Expanded.lean",
+      "ArkLib/Extensions/Data/Lattices/CyclotomicRing/ResponseNorm/Verification.lean",
+      "ArkLib/Extensions/Data/Lattices/CyclotomicRing/SetupView.lean",
+      "ArkLib/Extensions/Data/Lattices/CyclotomicRing/SharedSetup.lean",
+      "ArkLib/Extensions/Data/Lattices/CyclotomicRing/Subfield/DirectPacking.lean",
+      "ArkLib/Extensions/Data/Lattices/CyclotomicRing/Subfield/Stride.lean",
+      "ArkLib/Extensions/Data/Lattices/ResponseTail/Admission.lean",
+      "ArkLib/Extensions/Data/Lattices/ResponseTail/Filtered.lean",
+      "ArkLib/Extensions/Data/Lattices/ResponseTail/Ring.lean",
+      "ArkLib/Extensions/Data/Lattices/ResponseTail.lean",
       "ArkLib/Extensions/Data/Lattices/SignedShell.lean",
+      "ArkLib/Extensions/Data/Probability/RejectionSampling.lean",
+      "ArkLib/Extensions/Data/Probability/SharedPool.lean",
+      "ArkLib/Extensions/ProofSystem/RingSwitching/Lift/MixedDegree.lean",
+      "ArkLib/Extensions/ProofSystem/RingSwitching/Lift/PowerLadder.lean",
+      "ArkLib/Extensions/ProofSystem/RingSwitching/Residue/Kernel.lean",
+      "ArkLib/Extensions/ProofSystem/RingSwitching/Residue/Recurrence.lean",
+      "ArkLib/Extensions/ProofSystem/RingSwitching/Residue/Soundness.lean",
+      "ArkLib/Extensions/ProofSystem/VanishingCheck/DigitRange.lean",
+      "ArkLib/Extensions/ProofSystem/VanishingCheck/DigitRangeFrontier.lean",
+      "ArkLib/Extensions/ProofSystem/VanishingCheck/DigitRangeStage.lean",
       "ArkLib/OracleReduction/Security/CoordinateWiseSpecialSoundness/BlockStructure.lean",
       "ArkLib/OracleReduction/Security/CoordinateWiseSpecialSoundness/Layout.lean",
       "ArkLib/OracleReduction/Security/CoordinateWiseSpecialSoundness/LayoutBlockFinder.lean",
       "ArkLib/OracleReduction/Security/CoordinateWiseSpecialSoundness/LayoutTreeFinder.lean",
-      "ArkLib/OracleReduction/Security/CoordinateWiseSpecialSoundness/LayoutVecTree.lean"
+      "ArkLib/OracleReduction/Security/CoordinateWiseSpecialSoundness/LayoutVecTree.lean",
+      "ArkLib/Tests/Data/Lattices/CyclotomicRing/NormBounds/FilterAcceptance.lean"
     ],
     "DG25": [
       "ArkLib/Data/CodingTheory/InterleavedCode.lean",
@@ -7566,6 +7853,7 @@
       "ArkLib/Data/CodingTheory/ProximityGap/CapacityBounds/SubspaceDesign.lean",
       "ArkLib/Data/CodingTheory/ProximityGap/CapacityBounds.lean",
       "ArkLib/Data/CodingTheory/ProximityGap/CurveDecodability.lean",
+      "ArkLib/Data/CodingTheory/ProximityGap/CurveDecoding.lean",
       "ArkLib/Data/CodingTheory/ProximityGap/GG25CurveDecodFromListSize.lean",
       "ArkLib/Data/CodingTheory/ProximityGap/GG25CurveDecodability.lean",
       "ArkLib/Data/CodingTheory/ProximityGap/GG25ExactPreservation.lean",
@@ -7577,7 +7865,6 @@
       "ArkLib/Data/CodingTheory/ProximityGap/LineDecoding.lean",
       "ArkLib/Data/CodingTheory/ProximityGap/LineDecodingCoverage.lean",
       "ArkLib/Data/CodingTheory/SubspaceDesign.lean",
-      "ArkLib/Extensions/Data/CodingTheory/ProximityGap/CurveDecoding.lean",
       "ArkLib/Extensions/Data/CodingTheory/ProximityGap/Errors.lean",
       "ArkLib/Extensions/Data/CodingTheory/ProximityGap/LineDecoding.lean",
       "ArkLib/Extensions/Data/CodingTheory/SubspaceDesign.lean",
@@ -7685,11 +7972,10 @@
       "ArkLib/Data/Polynomial/CyclicAccumulator.lean",
       "ArkLib/Data/Polynomial/EvaluationDomain.lean",
       "ArkLib/Data/Polynomial/FiniteDomainQuotient.lean",
-      "ArkLib/Extensions/ProofSystem/Batching/Knowledge.lean",
       "ArkLib/Extensions/ProofSystem/Plonk/Basic.lean",
-      "ArkLib/Extensions/ProofSystem/Whir/BatchSchedule.lean",
       "ArkLib/Interactive/Choreo/CompletenessError.lean",
       "ArkLib/ProofSystem/Batching/Generator.lean",
+      "ArkLib/ProofSystem/Batching/Knowledge.lean",
       "ArkLib/ProofSystem/Plonk/Circuit.lean",
       "ArkLib/ProofSystem/Plonk/Completeness.lean",
       "ArkLib/ProofSystem/Plonk/Fingerprint.lean",
@@ -7702,6 +7988,7 @@
       "ArkLib/ProofSystem/VanishingCheck/Univariate/GrandProduct.lean",
       "ArkLib/ProofSystem/VanishingCheck/Univariate/Residual.lean",
       "ArkLib/ProofSystem/VanishingCheck/Univariate/ZeroTest.lean",
+      "ArkLib/ProofSystem/Whir/BatchSchedule.lean",
       "ArkLib/Relation/OracleInterface/CPolynomial.lean"
     ],
     "GX13": [
@@ -7822,6 +8109,7 @@
       "ArkLib/Data/CodingTheory/ProximityGap/MarkedCurveDecodableMonotone.lean",
       "ArkLib/Data/CodingTheory/ProximityGap/SubspaceAvoidance.lean",
       "ArkLib/Data/CodingTheory/ProximityGenerator/Interleaving.lean",
+      "ArkLib/Extensions/Data/CodingTheory/ProximityGap/CurveDecodingAnyField.lean",
       "ArkLib/Extensions/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/Johnson/CurveProbability.lean",
       "ArkLib/Research/ProximityGap/Frontier/CurveDecodability.lean",
       "ArkLib/Research/ProximityGap/Frontier/Sweep_A27_CondLDtoMCA.lean",
@@ -7971,6 +8259,10 @@
       "ArkLib/ToMathlib/Polynomial/HasseTaylor/Lifting.lean"
     ],
     "LCH14": [
+      "ArkLib/Extensions/ProofSystem/Whir/Instances/BinaryAffine/MulX.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Instances/BinaryAffine/Protocol.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Instances/BinaryAffine/Security.lean",
+      "ArkLib/Extensions/ProofSystem/Whir/Instances/BinaryAffine.lean",
       "ArkLib/ProofSystem/Whir/ProductEncoding.lean"
     ],
     "LFKN92": [
@@ -8002,7 +8294,7 @@
       "ArkLib/Extensions/Commitments/Functional/Hachi/InnerOuter/Security.lean"
     ],
     "LXYYZ26": [
-      "ArkLib/Extensions/Data/CodingTheory/ProximityGap/CurveDecoding.lean"
+      "ArkLib/Data/CodingTheory/ProximityGap/CurveDecoding.lean"
     ],
     "Ligerito": [
       "ArkLib/Extensions/ProofSystem/Whir/Stage/Read.lean",
@@ -8199,8 +8491,8 @@
     "Thaler2023": [
       "ArkLib/Extensions/ProofSystem/GKR/Wiring.lean",
       "ArkLib/Extensions/ProofSystem/Sumcheck/TableFormula.lean",
-      "ArkLib/Extensions/ToCompPoly/Multilinear/Restriction.lean",
-      "ArkLib/ProofSystem/Sumcheck/Basic.lean"
+      "ArkLib/ProofSystem/Sumcheck/Basic.lean",
+      "ArkLib/ToCompPoly/Multilinear/Restriction.lean"
     ],
     "ZCF24": [
       "ArkLib/ProofSystem/Binius/BinaryBasefold/General.lean",
@@ -8216,12 +8508,12 @@
     "spartan": [
       "ArkLib/Data/CodingTheory/ProximityGenerator/ZeroEvading.lean",
       "ArkLib/Extensions/ProofSystem/Sumcheck/TableValues.lean",
-      "ArkLib/Extensions/ProofSystem/Whir/BatchSchedule.lean",
       "ArkLib/ProofSystem/Batching/Generator.lean",
       "ArkLib/ProofSystem/Spartan/FirstSumcheck.lean",
       "ArkLib/ProofSystem/Spartan/Protocol.lean",
       "ArkLib/ProofSystem/Spartan/RowValues.lean",
-      "ArkLib/ProofSystem/Spartan/SecondSumcheck.lean"
+      "ArkLib/ProofSystem/Spartan/SecondSumcheck.lean",
+      "ArkLib/ProofSystem/Whir/BatchSchedule.lean"
     ]
   },
   "lean_roots": [

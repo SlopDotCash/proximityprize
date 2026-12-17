@@ -19,7 +19,7 @@ namespace Interactive.Tests.DuplexSpongeBacktrack
 
 open Interactive.DuplexSponge OracleComp OracleSpec Interaction PFunctor FreeM
 open Interaction.TwoParty.Lens
-open DuplexSpongeFS DSTraceStorage
+open InteractiveDSFS DSTraceStorage
 
 private instance : SpongeSize UInt8 where
   N := 3

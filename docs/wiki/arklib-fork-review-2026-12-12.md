@@ -80,12 +80,163 @@ The seventh pass finished at 18:23 Eastern on 13 December. The same
 143 repositories advertised **6,869 heads, 647 tags and 468 recent tips**
 at the original September 12 cutoff. The [new curve-decoding branch](https://github.com/nambeethoven/ArkLib/commit/9643c28abca387e82b4c57b1816c68c75b63893c)
 is also [#1820](https://github.com/Verified-zkEVM/ArkLib/pull/1820).
-The [port](../../ArkLib/Extensions/Data/CodingTheory/ProximityGap/CurveDecoding.lean)
+The [canonical implementation](../../ArkLib/Data/CodingTheory/ProximityGap/CurveDecoding.lean)
 includes the three line helpers and the MCA estimate under the curve-decoding
 hypothesis. Its [test](../../ArkLib/Tests/Data/CodingTheory/ProximityGap/CurveDecoding.lean)
 uses the downstream import path. The [generated index update](https://github.com/chung-thai-nguyen/ArkLib/commit/2d3ec19741a5cd2b0c4d60bc2ddb3dd103d4ab3a)
 added four stubs already covered here. We retain the more detailed
 [book entry](../kb/papers/ChiesaYogev2024.md) with references to its TeX source.
+
+The eighth pass on 13 December at 19:09 Eastern covered all 143 forks
+again. Two branch tips changed. The [pvcgen rebase](https://github.com/dtumad/ArkLib/commit/760dfae56c817f0eec1ea5498816969171e91e4e)
+keeps the same 35 proof rewrites and updates the cost notes. The
+[knowledge-base update](https://github.com/quangvdao/ArkLib/commit/1779bc0b1d2933bb62e933a0d33b2418906d2d29)
+has the same patch as the previous revision. Retain the canonical proofs
+and the local documentation. All head, tag and recent tip counts are unchanged.
+
+The ninth pass on 13 December at 19:33 Eastern compared the same 143 forks.
+All 6,869 branch references and 647 tag references were unchanged.
+
+The tenth pass on 14 December covered **144 repositories, 7,082 branch
+heads and 665 tags**. Using the original inclusive cutoff, 47 active
+forks account for 3,466 heads and 298 tags. Across the network there are
+1,574 distinct tips, with 494 in the review window. The
+[additional fork](https://github.com/meerlinconrad-ops/ArkLib) copied 213
+branches and 18 tags. Of the 27 tips newly represented, one replaces the
+[former curve branch](https://github.com/nambeethoven/ArkLib/commit/1cea1f7a648b2a387fe8abe9d38afa338ed1e9d1).
+Its curve sources and tests match canonical [#1820](https://github.com/Verified-zkEVM/ArkLib/pull/1820).
+
+The [batched FRI branch](https://github.com/meerlinconrad-ops/ArkLib/commit/b91088489b8ccf70c66de6ee2171a9a8e319f855)
+predates the protocol rewrite in [#1737](https://github.com/Verified-zkEVM/ArkLib/pull/1737)
+and the move in [#1795](https://github.com/Verified-zkEVM/ArkLib/pull/1795).
+The canonical version retains the three soundness and completeness endpoints,
+all 37 named test helpers and the four evaluated examples. Keep the later
+knowledge and joint-distance checks. The Sum-check branches through
+`c0fbaf2075e` include frames that carry unrelated public data and an extra
+oracle unchanged. The downstream [frame module](../../ArkLib/Extensions/ProofSystem/Sumcheck/Frame.lean)
+and [client](../../ArkLib/Tests/ProofSystem/Sumcheck/Frame.lean) adapt these
+operations to the current protocol API.
+
+The [direct Spartan check](../../ArkLib/Extensions/ProofSystem/Spartan/ResidualEval.lean)
+from the same branch evaluates the residual after the first Sum-check.
+For matrix tables fixed by the index and a witness fixed before the first
+challenge, it has soundness error at most `4ℓ_m / |R|`. It reads
+`3 · 2^ℓ_n + 2^ℓ_w` entries. Its [test](../../ArkLib/Tests/ProofSystem/Spartan/ResidualEval.lean)
+checks rejection of a forged transcript, the full 14-query trace and an
+error bound of 8/17. The [canonical verifier](../../ArkLib/ProofSystem/Spartan/Security.lean)
+uses a second Sum-check with three matrix queries and one witness query.
+Its bound is `(4ℓ_m + 2ℓ_n + 1) / |R|`. Both are available so callers
+can choose between fewer queries and a smaller bound. The ledger lists
+all new tips and the exact references of the additional fork.
+
+## 17 December 2026
+
+At 16:35 UTC all **146 public forks** responded. GitHub listed 123 direct
+forks and 23 children. The 7,325 heads and 684 tags pointed to 1,613
+distinct commits after peeling. The same inclusive 12 September cutoff
+gave 49 active repositories with 3,709 heads and 317 tags. Across the
+whole network **533 tips** met the commit date cutoff. Of the 494 in the
+previous review, 490 remain advertised. All 43 newly represented commits
+are in the window.
+
+The [ledger](../../scripts/integration/forks-2026-12-12.json) records the
+changes under `december_17_refresh`. Git added 243 branch names and 19
+tags, including the new [nicarq](https://github.com/nicarq/ArkLib) and
+[mal1keth](https://github.com/mal1keth/ArkLib) forks. Five branch pointers
+changed. None disappeared. The 13 new peeled-tag rows bring the total
+to 8,365 rows. To reproduce the digest from the previous snapshot, add
+`added_rows_by_repository`, replace each `updated_heads` row after checking
+its previous value, and sort as above. The relative stems in
+`extension_client_pairs` name matching files under `ArkLib/Extensions/`
+and `ArkLib/Tests/`, with suffix `.lean`.
+
+### Results from the new tips
+
+- Fifteen tips match PR heads. The six [WHIR](https://github.com/nicarq/ArkLib/branches)
+  stage, invariant, stage proof, protocol, ACFY24 and binary-affine
+  snapshots are ancestors of #1824, #1826, #1828, #1831, #1832 and #1833
+  respectively. The [PR review](../../scripts/integration/arklib-pr-review-2026-12-12.json)
+  follows the newer versions.
+- [Nico Arqueros’s Akita work](https://github.com/nicarq/ArkLib/tree/c58c040c3d40a1dc3fd637c6a05e60adef321906)
+  and [pdezk’s shared pool](https://github.com/pdezk/ArkLib/tree/27a5c62c89506a74ade404941e9dc960f885f3e8)
+  contribute 31 extension modules and 30 acceptance clients, including
+  #1839–41, #1844–45 and #1847. The [paper page](../kb/papers/DBKVBGLZT26.md)
+  maps the assumptions and results. Two weighted Sum-check lemmas live in
+  [DeterminingCodec](../../ArkLib/Extensions/ProofSystem/Sumcheck/DeterminingCodec.lean).
+  The signed-shell rebase (#1707) retains the same library and test files.
+- [Devon Tuma’s verifier proof](https://github.com/dtumad/ArkLib/commit/beff69c064f5b65463e22fd970d483296587572e)
+  gives [acceptance before simulation](../../ArkLib/Extensions/ProofSystem/ToyProblem/Spec/Support.lean).
+  A successful output on a fixed transcript forces both checks to pass.
+  The [client](../../ArkLib/Tests/ProofSystem/ToyProblem/Spec/Support.lean)
+  tests the contrapositive and checks kernel dependencies. The other
+  verifier rewrites rely on a different VCVio revision. The six event
+  equation proofs at `5364527816` target Lean 4.37.
+- [Ferinko’s WHIR rebase](https://github.com/NethermindEth/ArkLibFri/commit/6ced436d760b3145f2a9ee78ac890e01848c4ecb)
+  imports the VCVio Foxglove bridge in its shared proofs and changes the
+  CompPoly pin. Its legacy completeness and soundness modules contain
+  four and three admissions respectively. The separate [Zook encoder](../../ArkLib/Extensions/ProofSystem/Whir/Zook/Encoding.lean)
+  groups message and randomness blocks. Its [client](../../ArkLib/Tests/ProofSystem/Whir/Zook/Encoding.lean)
+  checks that different masks produce different codewords for a fixed message
+  and seed. Query hiding and the cost of inversion remain open.
+- The two identical generated trees at `c467779835` and `c67cbbe353`
+  cover seven references with existing local pages. The other two
+  generated heads match their previous trees. Canonical FRI-Binius
+  already separates the additive and packing bases and retains the
+  geometric block coefficient.
+
+### Second pass on 17 December
+
+The second scan at 17:45 UTC covered all 146 public forks again. Of 7,325
+heads and 684 tags, one head moved. [Ferinko’s three WHIR commits](https://github.com/NethermindEth/ArkLibFri/compare/48c4fcb027e693ffc3f2d87f2cf844824c0d0b16...20d8b00d1aa47d366829a6a5281b9de9fda4dbd3)
+changed 31 files. The [inventory](../../scripts/integration/forks-2026-12-12.json)
+records both digests including peeled tags. The four proof files at that
+tip contain three and four admissions for interactive completeness and
+soundness, respectively, and four and nine for the legacy versions. The
+extension ports use the canonical dependencies and add no admissions.
+
+- [Zook masks](../../ArkLib/Extensions/ProofSystem/Whir/Zook/Mask.lean)
+  retain the order of the right action. Swapping the power and the suffix
+  requires commutation. The [matrix-unit test](../../ArkLib/Tests/ProofSystem/Whir/Zook/Mask.lean)
+  separates the two orders. The row identity and the existence of a close
+  masked encoding hold with the original order.
+- [WHIR completeness](../../ArkLib/Extensions/ProofSystem/Whir/Spec/Interaction/Completeness.lean)
+  covers the honest protocol, including zero folds. The
+  [collision argument](../../ArkLib/Extensions/ProofSystem/Whir/Spec/Shared/Collision.lean)
+  counts at most $\binom L2(2^m-1)$ bad points for a list of size $L$
+  in $m$ variables. Both verifier interfaces use this estimate. The
+  [final-query bound](../../ArkLib/Extensions/ProofSystem/Whir/Spec/Interaction/Constraints.lean)
+  handles arbitrary codes.
+- The [interaction proof](../../ArkLib/Extensions/ProofSystem/Whir/Spec/Interaction/Soundness.lean)
+  establishes round-by-round soundness given the domain, rate, list-decoding
+  and MCA hypotheses in `whir_rbrSoundness`. All four challenge estimates
+  are proved. For [Sum-check](../../ArkLib/Extensions/ProofSystem/Whir/Spec/Interaction/Sumcheck.lean),
+  folding reflects the list outside the MCA event. Each nearby candidate
+  contributes at most `degZ + degX` roots of a nonzero difference polynomial.
+  The [shift proof](../../ArkLib/Extensions/ProofSystem/Whir/Spec/Interaction/Shift.lean)
+  uses uniqueness outside the collision event and a polynomial root bound.
+  The [legacy proof](../../ArkLib/Extensions/ProofSystem/Whir/Spec/Legacy/ProtocolSoundness.lean)
+  establishes `reductionFinalFull_rbrSoundness` for the oracle reduction under
+  the domain, list-decoding, MCA and rate hypotheses stated there. Its
+  [Sum-check proof](../../ArkLib/Extensions/ProofSystem/Whir/Spec/Legacy/SumcheckSoundness.lean)
+  fixes the received word and original WHIR statement through all challenges.
+  The [fold and final checks](../../ArkLib/Extensions/ProofSystem/Whir/Spec/Legacy/ChallengeBounds.lean)
+  then use the same distance conditions as the interaction proof. Guarded
+  composition preserves the error assigned to each challenge in `fullError`.
+
+- [Legacy perfect completeness](../../ArkLib/Extensions/ProofSystem/Whir/Spec/Legacy/Completeness.lean)
+  holds for the entire schedule, including a prefix with zero iterations.
+  The two protocol implementations now have proofs for the results
+  corresponding to all 20 admissions identified at the reviewed fork tip.
+  The coding hypotheses of the soundness theorems remain explicit.
+
+Replay the [interaction](../../ArkLib/Tests/ProofSystem/Whir/Interaction.lean),
+[collision](../../ArkLib/Tests/ProofSystem/Whir/SpecCollision.lean),
+[legacy verifier](../../ArkLib/Tests/ProofSystem/Whir/LegacyVerifiers.lean),
+[partial Sum-check](../../ArkLib/Tests/ProofSystem/Whir/LegacySumcheck.lean),
+[full schedule](../../ArkLib/Tests/ProofSystem/Whir/LegacyProtocol.lean),
+[perfect completeness](../../ArkLib/Tests/ProofSystem/Whir/LegacyCompleteness.lean) and mask
+clients with `./scripts/lake-locked.sh test`. Their axiom checks complement
+the isolated elaboration of the changed files.
 
 ## Findings
 

@@ -22,7 +22,7 @@ section Fold
 
 variable {F : Type} [Field F]
   {log_order : ℕ}
-  {m : Type → Type} [Monad m]
+  {m : Type → Type*} [Monad m]
 
 /-- Combine evaluations at a point and its opposite in one round. -/
 def foldAtPoint

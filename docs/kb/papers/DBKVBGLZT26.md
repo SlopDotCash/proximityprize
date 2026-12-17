@@ -16,6 +16,36 @@ related_modules:
   - ArkLib/OracleReduction/Security/CoordinateWiseSpecialSoundness/LayoutTreeFinder.lean
   - ArkLib/Data/MvPolynomial/NestedEvaluationTree.lean
   - ArkLib/Data/MvPolynomial/VecTreeInterpolation.lean
+  - ArkLib/Extensions/Commitments/Functional/Akita/PartialBinding.lean
+  - ArkLib/Extensions/Commitments/Functional/Akita/Slicing.lean
+  - ArkLib/Extensions/Commitments/Functional/Akita/SourceBinding.lean
+  - ArkLib/Extensions/Commitments/Functional/Akita/TraceEvaluation.lean
+  - ArkLib/Extensions/Commitments/Functional/Akita/WeakBinding.lean
+  - ArkLib/Extensions/Data/Lattices/CyclotomicRing/NormBounds/FilterAcceptance.lean
+  - ArkLib/Extensions/Data/Lattices/CyclotomicRing/NormBounds/NegacyclicSpectrum.lean
+  - ArkLib/Extensions/Data/Lattices/CyclotomicRing/NormBounds/OperatorFilter.lean
+  - ArkLib/Extensions/Data/Lattices/CyclotomicRing/NormBounds/OperatorFilterRq.lean
+  - ArkLib/Extensions/Data/Lattices/CyclotomicRing/ResponseNorm/Direct.lean
+  - ArkLib/Extensions/Data/Lattices/CyclotomicRing/ResponseNorm/Expanded.lean
+  - ArkLib/Extensions/Data/Lattices/CyclotomicRing/ResponseNorm/Verification.lean
+  - ArkLib/Extensions/Data/Lattices/CyclotomicRing/SetupView.lean
+  - ArkLib/Extensions/Data/Lattices/CyclotomicRing/SharedSetup.lean
+  - ArkLib/Extensions/Data/Lattices/CyclotomicRing/Subfield/DirectPacking.lean
+  - ArkLib/Extensions/Data/Lattices/CyclotomicRing/Subfield/Stride.lean
+  - ArkLib/Extensions/Data/Lattices/ResponseTail.lean
+  - ArkLib/Extensions/Data/Lattices/ResponseTail/Admission.lean
+  - ArkLib/Extensions/Data/Lattices/ResponseTail/Filtered.lean
+  - ArkLib/Extensions/Data/Lattices/ResponseTail/Ring.lean
+  - ArkLib/Extensions/Data/Probability/RejectionSampling.lean
+  - ArkLib/Extensions/Data/Probability/SharedPool.lean
+  - ArkLib/Extensions/ProofSystem/RingSwitching/Lift/MixedDegree.lean
+  - ArkLib/Extensions/ProofSystem/RingSwitching/Lift/PowerLadder.lean
+  - ArkLib/Extensions/ProofSystem/RingSwitching/Residue/Kernel.lean
+  - ArkLib/Extensions/ProofSystem/RingSwitching/Residue/Recurrence.lean
+  - ArkLib/Extensions/ProofSystem/RingSwitching/Residue/Soundness.lean
+  - ArkLib/Extensions/ProofSystem/VanishingCheck/DigitRange.lean
+  - ArkLib/Extensions/ProofSystem/VanishingCheck/DigitRangeFrontier.lean
+  - ArkLib/Extensions/ProofSystem/VanishingCheck/DigitRangeStage.lean
 ---
 
 # DBKVBGLZT26
@@ -91,6 +121,49 @@ layer is milestone M0 ([#1472](https://github.com/Verified-zkEVM/ArkLib/issues/1
   `ArkLib/Tests/OracleReduction/Security/CoordinateWiseSpecialSoundness/BlockComposition.lean`,
   `ArkLib/Tests/OracleReduction/Security/CoordinateWiseSpecialSoundness/LayoutTreeFinder.lean`,
   `ArkLib/Tests/Data/MvPolynomial/VecTreeInterpolation.lean`.
+
+## Akita extensions
+
+The [fork review](../../wiki/arklib-fork-review-2026-12-12.md#17-december-2026)
+records the sources for these modules. Each linked extension has a matching
+client at the same relative path below `ArkLib/Tests/`.
+
+- **Sampling and setup.** [RejectionSampling](../../../ArkLib/Extensions/Data/Probability/RejectionSampling.lean)
+  handles conditional replacement of a decoded draw, the unused suffix,
+  independent coordinates and retries. [SharedPool](../../../ArkLib/Extensions/Data/Probability/SharedPool.lean)
+  counts reads and proves conditional uniformity for balanced inputs.
+  [SharedSetup](../../../ArkLib/Extensions/Data/Lattices/CyclotomicRing/SharedSetup.lean)
+  relates success under a shared uniform setup to the sum of the tagged
+  advantages. Its cutoff filters runs by reported time.
+- **Packing and filtering.** [DirectPacking](../../../ArkLib/Extensions/Data/Lattices/CyclotomicRing/Subfield/DirectPacking.lean)
+  transports norm bounds through the stride embedding and commutes
+  contraction with folding. [OperatorFilter](../../../ArkLib/Extensions/Data/Lattices/CyclotomicRing/NormBounds/OperatorFilter.lean)
+  certifies the rounding error of an integer table. [FilterAcceptance](../../../ArkLib/Extensions/Data/Lattices/CyclotomicRing/NormBounds/FilterAcceptance.lean)
+  gives a lower count from moment and polynomial certificates supplied by
+  the caller. [Admission](../../../ArkLib/Extensions/Data/Lattices/ResponseTail/Admission.lean)
+  bounds joint response failure using marginal estimates on the same draw.
+- **Digit and norm checks.** [DigitRangeFrontier](../../../ArkLib/Extensions/ProofSystem/VanishingCheck/DigitRangeFrontier.lean)
+  checks child claims before sampling a batching seed. For a fixed false
+  input with `n` child claims and `k` quaternary rounds, the probability
+  of accepting a true output is at most `(max(n − 1, 0) + 4k) / |F|`.
+  The final claim still requires verification.
+  [ResponseNorm](../../../ArkLib/Extensions/Data/Lattices/CyclotomicRing/ResponseNorm/Verification.lean)
+  checks a decoded energy by direct comparison or digit-plane reconstruction
+  under the digit, schedule and field hypotheses.
+- **Ring checks.** [MixedDegree](../../../ArkLib/Extensions/ProofSystem/RingSwitching/Lift/MixedDegree.lean)
+  fixes each quotient before drawing a shared point. The separate
+  [residue check](../../../ArkLib/Extensions/ProofSystem/RingSwitching/Residue/Soundness.lean)
+  uses reduced residuals. For fixed slots with at least one false row,
+  dimension at most `D` and `s` slot bits, its error is at most
+  `(D − 1 + s) / |F|`.
+- **Binding and evaluation.** [PartialBinding](../../../ArkLib/Extensions/Commitments/Functional/Akita/PartialBinding.lean)
+  takes fixed openings with enough accepting evaluations for interpolation.
+  [WeakBinding](../../../ArkLib/Extensions/Commitments/Functional/Akita/WeakBinding.lean)
+  handles one uncompressed fold.
+  [TraceEvaluation](../../../ArkLib/Extensions/Commitments/Functional/Akita/TraceEvaluation.lean)
+  derives the weights from a packed point and identifies the row with the
+  decoded multilinear evaluation. These results leave transcript extraction
+  and the full recursive security argument open.
 
 ## Version Notes
 

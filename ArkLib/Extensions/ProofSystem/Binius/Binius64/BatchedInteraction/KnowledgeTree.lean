@@ -53,7 +53,7 @@ theorem suffix_rbrKnowledgeSoundness_of_executableRules (config : Config)
     (hAccept : ∀ claim p qs,
       (verifyPrefix config gaoMateerTwiddle claim.1 claim.2 p qs).isSome →
       (rules claim).accepts p qs) :
-    (suffixVerifier config gaoMateerTwiddle).rbrKnowledgeSoundnessOfNodes
+    (suffixVerifier config gaoMateerTwiddle).rbrKnowledgeSoundnessUsing
       (suffixClaimProximity config hDomain) (W := fun _ _ => Unit) (fun _ _ _ _ => True)
       (Interaction.suffixDraw Ghash (suffixSchedule config))
       (Interaction.suffixErrors Ghash fieldError queryError (suffixSchedule config)) := by

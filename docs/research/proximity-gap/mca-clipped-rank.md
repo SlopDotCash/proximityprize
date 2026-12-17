@@ -258,7 +258,7 @@ of that triple, independent of decomposition. Perturb by a small
 ample base direction if necessary. The caps then vary in a compact
 subset of the interior of the chamber. Subdivide the projection
 into small rational boxes. On each box bound the base systems
-from below and above by fixed rational ample caps approaching
+coordinatewise from below and above by fixed rational ample caps approaching
 one another with the mesh. Along common divisible degrees each
 bound has leading dimension $d^3$ times its cubic intersection
 on C divided by six, again by restriction and the Hilbert polynomial.

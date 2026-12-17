@@ -112,7 +112,8 @@ remain written.
 
 At half rate [sharing one moving intersection](mca-clipped-rank.md)
 and [nesting squarefree discriminants](mca-nested-discriminants.md)
-add 765,000 safe errors. The [rank replay](../../../scripts/probes/probe_mca_clipped_rank.py)
+add 765,000 safe errors over partial restoration, or 761,595 over
+the degree-sixteen calculation. The [rank replay](../../../scripts/probes/probe_mca_clipped_rank.py)
 reduces an excess of labels to a regular factor of index at most ten.
 The [terminal replay](../../../scripts/probes/probe_mca_nested_discriminants.py)
 rules out the required load in 474,380 comparisons.
@@ -138,7 +139,15 @@ verifies the mixed fourth- and fifth-power exclusions given the
 geometric inputs. Exact replays cover 183,828 and 801,151 shapes at
 eighth and sixteenth rates respectively. The geometric argument is written.
 
-At half rate [counting both orders at an intersection](mca-partial-restoration.md)
+At half rate [two signed comparisons in degree sixteen](mca-degree-sixteen.md)
+add 3,405 safe errors to partial restoration. The larger primary
+height, one auxiliary index change and both signed sources are priced
+in [the replay](../../../scripts/probes/probe_mca_degree_sixteen.py).
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/McaDegreeSixteen.lean)
+checks the numerical implications and the limiting comparison.
+The population, rank and geometric inputs remain external.
+
+The earlier half-rate proof by [counting both orders at an intersection](mca-partial-restoration.md)
 adds another 75,000 safe errors. Twenty divisions can be made with
 no extra tightening in the highest-degree cases. Restoring four
 derivative powers then suffices. Lean checks the [product of orders
@@ -152,7 +161,8 @@ independent refinement of full Taylor restoration. It reduces the
 weight cutoff before interpolation and charges each terminal index once.
 The [Lean certificate](../../../ArkLib/Research/ProximityGap/Frontier/McaTaylorReservation.lean)
 checks the dimension inequalities, the two terminal slots and the
-tolerance implication. Partial restoration gives the stronger endpoint.
+tolerance implication. The degree-sixteen extension of partial
+restoration gives the stronger endpoint.
 
 At half rate [varying the scalar together with the four jets](mca-full-variations.md)
 adds 212,631 safe errors. A derivative restores all but one order per
@@ -431,10 +441,9 @@ The [resultant list proof](resultant-list-floors.md), its
 [unrestricted source counts](unrestricted-resultant-floors.md),
 [pinned Taylor cuts](pinned-list-floors.md),
 [weighted list certificates](weighted-list-profiles.md),
-[tapered list profiles](graded-list-layers.md), [shifted cubic MCA
-proof](shifted-cubic-mca.md), [degree-dependent supports](grade-dependent-half-mca.md)
-and [rebalanced classes](rebalanced-class-mca.md), together with the
-failure witnesses below, bound both operational answers on **each**
+[tapered list profiles](graded-list-layers.md) and the
+[one-cubic MCA theorem](../../../ArkLib/Research/ProximityGap/Frontier/_S16L30OneCubicProduction.lean),
+together with the failure witnesses below, bound both operational answers on **each**
 smooth domain of length $2^{30}$,
 at every positive width and tolerance $2^{-128}$ for primes
 $P_{\rm BLS}\le p<2^{256}$. The entries are inclusive bounds on the
@@ -443,10 +452,30 @@ unresolved tests are $a$ through $b-1$.
 
 | Rate | MCA lower bound | MCA upper bound | List lower bound | List upper bound |
 |---|---:|---:|---:|---:|
-| 1/2 | 334,706,660 | 520,093,677 | 347,782,882 | 524,287,996 |
-| 1/4 | 576,700,577 | 792,723,457 | 594,662,866 | 794,820,609 |
-| 1/8 | 739,433,444 | 926,941,185 | 757,021,939 | 931,135,489 |
-| 1/16 | 848,180,801 | 1,000,341,505 | 863,267,039 | 1,002,438,657 |
+| 1/2 | 339,297,732 | 520,093,677 | 347,782,882 | 524,287,996 |
+| 1/4 | 582,159,339 | 792,723,457 | 594,662,866 | 794,820,609 |
+| 1/8 | 744,433,327 | 926,941,185 | 757,021,939 | 931,135,489 |
+| 1/16 | 852,074,256 | 1,000,341,505 | 863,267,039 | 1,002,438,657 |
+
+The MCA proof charges the cubic term once across all top separant stages.
+The [four rate certificates](../../kb/swarm-2026-12-16/reports/lane-30.md#update-fourth-pass--step-1d-one-cubic-charge-for-all-top-stages)
+give **339,297,731**, **582,159,338**, **744,433,326** and **852,074,255**
+safe errors. In `S16L30OneCubicProduction`, `all_width` needs only an
+injective grid and a prime $p\ge P_{\rm BLS}$. The theorem `production`
+also assumes a smooth grid and $p<2^{256}$. It bounds the first failure
+returned by `RankReview.mcaAnswer` from below by the safe count plus one
+and from above by [`CubicParentMca.ceiling`](../../../ArkLib/Research/ProximityGap/Frontier/CubicParentMca.lean).
+At half rate that ceiling is 520,093,680. The table uses the stronger
+520,093,677 from [`production_all_adjacency`](../../../ArkLib/Research/ProximityGap/Frontier/McaPoleProduction.lean)
+under the same assumptions.
+
+For comparison, [degree-dependent supports](grade-dependent-half-mca.md)
+give a first-failure lower bound of 334,706,660 at half rate.
+[Rebalanced classes](rebalanced-class-mca.md) give 576,700,577 and
+848,180,801 at quarter and sixteenth rates. The
+[shifted cubic proof](shifted-cubic-mca.md) gives 739,433,444 at eighth
+rate. The table improves these four lower bounds by **4,591,072**,
+**5,458,762**, **4,999,883** and **3,893,455** in rate order.
 
 The list lower bounds exceed the earlier [adaptive half-rate](staircase-half-adaptive.md)
 and [coupled lower-rate](lower-rate-exchange.md) estimates even in the

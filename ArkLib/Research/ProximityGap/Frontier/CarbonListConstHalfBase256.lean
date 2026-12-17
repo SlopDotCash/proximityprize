@@ -407,6 +407,14 @@ theorem count_depth6 : 256 * 2 ^ 128 < (flatSet 6 7 129).card := by
     valid_g6 7 (by decide) 4 (by decide)
   exact lt_of_lt_of_le (by decide : 256 * 2 ^ 128 < (g6.row 7).get 4) hle
 
+/-- Keep the integer quotient by the 256 product and sign classes, subtracting
+one for the strict list bound used by the padded transfer. -/
+theorem count_depth6_130_density :
+    256 * 6333192075776136440857107281427975634943 < (flatSet 6 7 130).card := by
+  have hle := nextCell_le valid_g5 (v := 7) (by decide) 130
+  exact lt_of_lt_of_le (by decide :
+    256 * 6333192075776136440857107281427975634943 < nextCell 5 g5 7 130) hle
+
 /-- One step outside the stored window, for a dimension-129 quotient list before
 the MCA divided difference. Use the depth-five rows directly. -/
 theorem count_depth6_130 : 256 * 2 ^ 131 < (flatSet 6 7 130).card := by
@@ -1206,6 +1214,7 @@ end PrizeConsequences
 
 #print axioms count_depth6
 #print axioms count_depth6_130
+#print axioms count_depth6_130_density
 #print axioms count_depth8
 #print axioms smooth_half_dyadic_exceeds
 #print axioms rate_half_finite_failure

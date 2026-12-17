@@ -43,7 +43,7 @@ initial hash query.
 namespace Interactive.DuplexSponge
 
 open OracleComp OracleSpec Interaction PFunctor FreeM Interaction.TwoParty.Lens
-open DuplexSpongeFS
+open InteractiveDSFS
 
 section Lifts
 

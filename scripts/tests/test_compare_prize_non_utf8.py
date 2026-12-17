@@ -1,6 +1,5 @@
 """Non-UTF-8 names in an untrusted candidate repo must not crash the report."""
 
-import os
 import subprocess
 import sys
 import tempfile
@@ -36,11 +35,13 @@ class ComparePrizeNonUtf8Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp_name:
             root = Path(tmp_name)
             build_repo(root)
-            (root / os.fsdecode(b"bad-\xff.lean")).write_text(
-                "x", encoding="utf-8")
-            subprocess.check_call(
-                ["git", "-C", tmp_name, "add", "-A"],
-                stdout=subprocess.DEVNULL)
+            # Construct the tree entry directly. APFS rejects this byte
+            # sequence as a filename, but Git accepts it in a tree object.
+            blob = subprocess.check_output(
+                ["git", "-C", tmp_name, "hash-object", "-w", "--stdin"], input=b"x").strip()
+            subprocess.run(
+                ["git", "-C", tmp_name, "update-index", "-z", "--index-info"],
+                input=b"100644 " + blob + b"\tbad-\xff.lean\0", check=True)
             subprocess.check_call(
                 ["git", "-C", tmp_name, "commit", "-qm", "candidate"],
                 stdout=subprocess.DEVNULL)

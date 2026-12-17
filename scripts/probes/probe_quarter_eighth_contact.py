@@ -12,11 +12,22 @@ from fractions import Fraction as F
 from math import ceil, lcm
 from unittest.mock import patch
 
-import probe_quarter_filtration_extension as prior
+if __package__:
+    import sys
+    from pathlib import Path
+
+    # Older arithmetic dependencies use sibling imports.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    try:
+        import probe_quarter_filtration_extension as prior
+    finally:
+        sys.path.pop(0)
+else:
+    import probe_quarter_filtration_extension as prior
 
 if not __debug__:
     raise SystemExit("Run without -O or -OO")
-# The imported reserved calculation sets the Linux address-space limit.
+# The imported reserved calculation sets the worker limit once.
 contact, audit = prior.contact, prior.audit
 r, old, q = prior.r, prior.old, prior.q
 n, D, k = prior.n, prior.D, prior.k

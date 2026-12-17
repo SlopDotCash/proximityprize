@@ -43,7 +43,7 @@ answer is already recorded. This preserves repeated source-query occurrences for
 namespace Interactive.DuplexSponge.D2SQuery
 
 open OracleComp OracleSpec Interaction PFunctor FreeM Interaction.TwoParty.Lens
-open DuplexSpongeFS ProverTransform DSTraceStorage
+open InteractiveDSFS ProverTransform DSTraceStorage
 
 section Implementation
 

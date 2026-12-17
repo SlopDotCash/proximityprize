@@ -3,11 +3,12 @@ Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
 
-Adapted from Verified-zkEVM/ArkLib at 6033c6ed22588c957ace45ae9a4baacb6e33022b.
+Adapted from Verified-zkEVM/ArkLib
+  #1826 at 9fc659988f1eafa30a38ecb39f9b5add810396ed
 -/
 module
 
-public import ArkLib.Extensions.Interactive.Choreo.CountdownKnowledge
+public import ArkLib.Extensions.Interactive.Choreo.Knowledge
 public import ArkLib.Extensions.Interactive.Choreo.BadEventExtraction
 public import ArkLib.Extensions.ProofSystem.Whir.Stage.Commit
 
@@ -124,12 +125,14 @@ type `W` to the relation `fun out w => rel (out.1, out.2.1) w`, with the uniform
 `0`. The stage has no challenge and no check, and the extractor is the identity. -/
 theorem commit_rbrKnowledgeSoundness {X : Type} {B : OracleBundle} {W : Type}
     (C' : EvaluableCode F c' ι') (k' : ℕ) (rel : X × B.Data → W → Prop) :
-    (oracleVerifier (commit (B := B) C' k')).rbrKnowledgeSoundnessOfNodes rel
-      (fun _ _ out w => rel (out.1, out.2.1) w) ⟨uniformDraw (commitSpec F ι' k')⟩
+    (oracleVerifier (commit (B := B) C' k')).rbrKnowledgeSoundness rel
+      (fun _ _ out w => rel (out.1, out.2.1) w)
       (fun _ => 0) := by
-  exact oracleVerifier_rbrKnowledgeSoundness_of_badEvents (commit (B := B) C' k') _ _ _ _
-    (fun _ => .oracle fun _ => .done) (fun _ _ w => w)
-    (fun _ _ => trivial) (fun _ _ _ _ h => Or.inl h)
+  refine (OracleVerifier.rbrKnowledgeSoundnessUsing_iff_exists_locallyBounded ..).mpr
+    ⟨commitKnowledgeStateFunction C' k' rel, ?_⟩
+  unfold commitKnowledgeStateFunction
+  refine locallyBounded_badEventsKnowledgeStateFunction _ _ _ _ _ ?_ _
+  exact fun _ _ => trivial
 
 /-! ## The commit stage with overflow -/
 
@@ -176,11 +179,13 @@ uniform sampler and error `0`. The stage has no challenge and no check. -/
 theorem commitOverflow_rbrKnowledgeSoundness {X : Type} {B : OracleBundle}
     (C' : EvaluableCode F c' ι') (k' ℓ : ℕ)
     (rel : X × B.Data → (Fin (2 ^ (k' + c') + ℓ) → F) → Prop) :
-    (oracleVerifier (commitOverflow (B := B) C' k' ℓ)).rbrKnowledgeSoundnessOfNodes rel
+    (oracleVerifier (commitOverflow (B := B) C' k' ℓ)).rbrKnowledgeSoundness rel
       (fun _ _ out w => rel (out.1.1, out.2.1) (Fin.append w out.1.2))
-      ⟨uniformDraw (commitOverflowSpec F ι' k' ℓ)⟩ (fun _ => 0) := by
-  exact oracleVerifier_rbrKnowledgeSoundness_of_badEvents (commitOverflow (B := B) C' k' ℓ)
-    _ _ _ _ (fun _ => .oracle fun _ => .message fun _ => .done)
-    (fun _ tr w => Fin.append w tr.2.1) (fun _ _ _ => trivial) (fun _ _ _ _ h => Or.inl h)
+      (fun _ => 0) := by
+  refine (OracleVerifier.rbrKnowledgeSoundnessUsing_iff_exists_locallyBounded ..).mpr
+    ⟨commitOverflowKnowledgeStateFunction C' k' ℓ rel, ?_⟩
+  unfold commitOverflowKnowledgeStateFunction
+  refine locallyBounded_badEventsKnowledgeStateFunction _ _ _ _ _ ?_ _
+  exact fun _ _ _ => trivial
 
 end Whir

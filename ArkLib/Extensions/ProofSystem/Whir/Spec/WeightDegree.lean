@@ -62,7 +62,7 @@ open MvPolynomial
 
 /-- A product of polynomials of degree at most `n` in `v`, at most one of which involves `v`,
 has degree at most `n` in `v`. -/
-private theorem degreeOf_prod_le_of_unique {σ ι F : Type} [CommRing F] {n : ℕ}
+theorem degreeOf_prod_le_of_unique {σ ι F : Type} [CommRing F] {n : ℕ}
     (v : σ) (s : Finset ι) (f : ι → MvPolynomial σ F)
     (hf : ∀ i ∈ s, degreeOf v (f i) ≤ n)
     (huniq : ∀ i ∈ s, ∀ j ∈ s, degreeOf v (f i) ≠ 0 → degreeOf v (f j) ≠ 0 → i = j) :
@@ -100,7 +100,7 @@ theorem eval₂_C_mem_restrictDegree {σ τ F : Type} [CommRing F] {n : ℕ}
     · exact Nat.le_zero.mp (by simpa [h] using hpow i)
     · exact Nat.le_zero.mp (by simpa [h] using hpow j)
 
-private theorem degreeOf_eqFactor_le {n : ℕ} {F : Type} [Field F]
+theorem degreeOf_eqFactor_le {n : ℕ} {F : Type} [Field F]
     (b : F) (a v : Fin n) :
     degreeOf v (C b * X a + (1 - C b) * (1 - X a) : MvPolynomial (Fin n) F) ≤
       if v = a then 1 else 0 := by

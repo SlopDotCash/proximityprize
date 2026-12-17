@@ -8,7 +8,7 @@ Adapted from Verified-zkEVM/ArkLib at e2e5f070c8d1b91d8c2c0521a22b3799dc527228.
 module
 
 public import ArkLib.Interactive.Security.ZeroKnowledge
-public import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Compiler
+public import ArkLib.Interactive.FiatShamir.DuplexSponge.Compiler
 public import VCVio.OracleComp.StatefulOracle.Stages
 
 /-!

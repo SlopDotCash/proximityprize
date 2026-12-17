@@ -43,7 +43,7 @@ Consuming the tail samples one capacity and rekeys its remaining blocks at the n
 @[expose] public section
 namespace Interactive.DuplexSponge.D2SQuery
 open OracleComp OracleSpec Interaction PFunctor FreeM
-open DuplexSpongeFS ProverTransform DSTraceStorage
+open InteractiveDSFS ProverTransform DSTraceStorage
 section PendingInputs
 
 variable {StmtIn U : Type} [SpongeSize U] [DecidableEq U]

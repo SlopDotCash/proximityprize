@@ -2,11 +2,14 @@
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
+
+Adapted from Verified-zkEVM/ArkLib
+  #1832 at 5a8126f0384380c9ca4cafd86b8ef34e729c055d
 -/
 
 import ArkLib.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.Johnson.Curves
 import ArkLib.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.Johnson.FullCode
-import ArkLib.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.Johnson.Probability
+import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.Johnson.Probability
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.NormNum.Prime
@@ -219,3 +222,13 @@ example : mcaError (AffineLineGenerator (ZMod 7)) (code weightedJohnsonFiniteDom
   rw [ZMod.card] at h
   norm_num [johnsonWeightedRefinedExceptionCount] at h
   exact h
+
+/-- info: 'ReedSolomon.mcaError_affineLine_johnson_le_of_agreement' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ReedSolomon.mcaError_affineLine_johnson_le_of_agreement
+
+/-- info: 'ReedSolomon.mcaError_affineLine_johnson_le_of_sq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ReedSolomon.mcaError_affineLine_johnson_le_of_sq

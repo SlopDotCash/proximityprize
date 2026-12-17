@@ -8,7 +8,7 @@ Adapted from Verified-zkEVM/ArkLib at e2e5f070c8d1b91d8c2c0521a22b3799dc527228.
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import ArkLib.OracleReduction.NARG.FiatShamir.DuplexSponge.Sponge
+public import ArkLib.Security.DuplexSponge.Sponge
 public import VCVio.EvalDist.ProbabilityBounds
 public import VCVio.OracleComp.Constructions.SampleableType.Basic
 public import VCVio.OracleComp.EvalDist.Measure

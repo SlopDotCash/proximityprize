@@ -1,5 +1,14 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-17 · Large degrees alone permit mixed rank 16
+
+The [mixed-cut controls](mixed-cut-rank.md#reproduction-and-scope)
+use cuspidal systems of dimensions 67 and 68 with degree excesses
+8 and 16. Even after independent generic shortening to five, each
+contains a four-dimensional consecutive block up to multiplication
+by a fixed factor. Their product spans seven dimensions, so the total
+rank is at most 16. This blocks a degree-only proof of rank 21.
+The spaces supply no marked list on a common received word.
 ## 2026-12-17 · Changing the phase of a calibrated 131-fibre fold
 
 When the two received rows admit representatives on the calibration
@@ -37,7 +46,8 @@ the required affine chart.
 
 [Four and six sites](fixed-word-prolongation.md#why-independent-cuts-lose-the-word)
 give stable parent and child dimensions $(2,1,0)$ and $(3,1,0)$.
-In the latter example both child spaces are nontrivial. The projection
+In the latter example both shortened polynomial spaces are nonzero,
+but the locator cut has no nonzero stable sequence. The projection
 bound is valid on the marked list itself. Independent cuts need not
 preserve its word equations. The unlifted Pascal contraction survives.
 
@@ -94,6 +104,17 @@ third exponent one and site order 12. Its surplus goes from
 2353273154489606950 to −13007046310734323106 between 728,959,599
 and 728,959,598 agreements. These tests only rule out extending
 the fixed numerical certificate by substitution.
+
+## 2026-12-17 · Paired supports cannot supply a uniform moving-cofactor witness
+
+With a fixed denominator, common residue and one reserved site,
+[corrected locators](moving-locator.md) sharing $m$ ordinary roots coincide.
+At half rate, 131-sets containing at least 64 complete antipodal pairs
+contribute at most $\binom{127}{64}$ distinct products. At eighth rate,
+fully paired 68-sets contribute at most
+$\lfloor\binom{255}{34}/7515\rfloor$ by radius-one packing. Both counts
+are below $2^{128}$ for every cofactor degree. The eighth-rate count
+exceeds the BLS budget. These exclusions leave other supports open.
 
 ## 2026-12-17 · The cubic norm height cannot bound coefficient energy
 

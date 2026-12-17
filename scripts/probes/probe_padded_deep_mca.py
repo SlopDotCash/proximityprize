@@ -35,17 +35,32 @@ def window(d, v, count):
 
 def production():
     check(window(6, 7, 129) == 2855928204958610272006455846553625806503936, "window reference")
-    for h, j, t, ceiling in ((256, 128, 131, 520093697), (256, 64, 66, 792723457),
-                             (256, 32, 34, 926941185), (512, 32, 34, 1000341505)):
+    for h, j, t, ceiling, bits in (
+        (256, 128, 131, 520093697, 125),
+        (256, 64, 66, 792723457, 58),
+        (256, 32, 34, 926941185, 124),
+        (512, 32, 34, 1000341505, 89),
+    ):
         count = window(6, 7, 130) if j == 128 else comb(h, t)
         m = 2**30 // h
         check(count > h * 2**131, "source class too small")
         check((2**131 + 1) * (h - t) > h * 2**129, "missing-fiber loss")
         check((h - t - 1) * m + 1 == ceiling, "error count")
+        source_floor = (count - 1) // h
+        if j == 128:
+            check(source_floor == 6333192075776136440857107281427975634943, "half-rate window")
+        check(h * source_floor < count, "strict list bound")
+        cap = 2**(256 - bits)
+        check(h * (cap + cap // 8) < (source_floor + 1) * (h - t), "density retention")
+        check(2**bits >= 4096 >= h + 24 * j, "collision coefficient")
         for q in (h + 1, 2**128 - 1, 2**128, BLS, 2**256 - 1):
             budget = q // 2**128
             check(j * comb(2 * budget + 1, 2) < (q - h) * (budget + 1), "evaluation loss")
-        print(f"1/{h//j}  pre-bucket count {count}  failure at {ceiling:,}")
+            b = q // 2**bits
+            retained = b + b // 8 + 1
+            check(j * comb(retained, 2) < (q - h) * (retained - b), "density collisions")
+            check(q < (b + 1) * 2**bits, "strict density")
+        print(f"1/{h//j}  pre-bucket count {count}  failure at {ceiling:,}  density > 2^-{bits}")
 
 
 def evaluate(coeff, x, p):

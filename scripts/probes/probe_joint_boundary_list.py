@@ -7,7 +7,6 @@ See docs/research/proximity-gap/joint-boundary-list.md. Run without -O.
 
 import argparse
 import json
-import resource
 from fractions import Fraction as F
 from functools import cache
 from itertools import product
@@ -16,8 +15,15 @@ from multiprocessing import get_context
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
+
+# The child workers also import these modules by their full package names.
+if not __package__:
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
 from scripts.probes.fourth_order_lists import affine_degree_schedule as a
 from scripts.probes.fourth_order_lists import marked_contact_half as previous
+from scripts.probes.fourth_order_lists.worker_limit import cap_address_space
 
 HITS = 722283000
 N, D, REGULAR = a.N, a.D, a.REMAINING
@@ -30,7 +36,7 @@ MOMENT_SOURCE = (384000, 284211, 515244, 52684, 1803939)
 
 
 def memory_limit():
-    resource.setrlimit(resource.RLIMIT_AS, (4 * 1024**3, 4 * 1024**3))
+    cap_address_space(4)
     require(__debug__, "Inherited checks require enabled assertions; do not use -O")
 
 

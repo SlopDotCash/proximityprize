@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Replay the p30R3 tile checks from eighteen KoalaBear lower submissions.
+"""Replay the p30R3 tile checks from nineteen KoalaBear lower submissions.
 
 Source: https://github.com/proximity-prize/proximity-prize, commits in HEADS,
 under ProximityPrize/SubmissionLower. Jet4_Subcase2bAncillaryDefsD.lean
@@ -48,6 +48,7 @@ HEADS = {
     791: "768a429e9031ae9c453c3316879c011e3bfe7e29",
     792: "b8ecdb5a186f0170265b73f3775e641465032e87",
     795: "823a8228eb17f62c17f22baa05b6323a282a0ef2",
+    796: "3a002a1df96490e5f5429b11f9f104dddb0e3a29",
 }
 Cap = tuple[int, int, int]
 Tile = tuple[int, ...]

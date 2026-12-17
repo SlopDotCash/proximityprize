@@ -549,7 +549,7 @@ theorem SpongeTable.Records.backtrack_consistent
     {StmtIn : Type} [DecidableEq StmtIn] [DecidableEq U] {occurrences table : SpongeTable StmtIn U}
     (hrecord : SpongeTable.Records occurrences table) (hcf : table.CollisionFree)
     {input : CanonicalSpongeState U}
-    (chain : DuplexSpongeFS.Backtrack.BacktrackSequence occurrences.toQueryLog input)
+    (chain : InteractiveDSFS.Backtrack.BacktrackSequence occurrences.toQueryLog input)
     (sponge : CanonicalDuplexSponge U) :
     (⟨sponge, chain.inputState, chain.outputState⟩ : BacktrackReplay U).Consistent
       table.partialPermutation input := by
@@ -826,8 +826,9 @@ theorem backtrackSqueezeKey_eq_of_represents {δ : Nat} (schedule : StaticProtoc
     simpa only [List.append_nil, hfinal] using h
   obtain ⟨seq, hscan, hstmt, hinputs, houtputs⟩ :=
     hchain.backtrackChain_of_index hcf occurrences.toQueryLog
-      (DuplexSpongeFS.DSTraceStorage.ListBacked.DefaultTraceDelta.ofQueryLog occurrences.toQueryLog)
-      (DuplexSpongeFS.DSTraceStorage.TraceNabla.ofQueryLog_isSubset occurrences.toQueryLog) hindex
+      (InteractiveDSFS.DSTraceStorage.ListBacked.DefaultTraceDelta.ofQueryLog
+        occurrences.toQueryLog)
+      (InteractiveDSFS.DSTraceStorage.TraceNabla.ofQueryLog_isSubset occurrences.toQueryLog) hindex
       (by simpa [SpongeTable.toQueryLog] using hlen)
   let replay : BacktrackReplay U := ⟨startSponge capacity, seq.inputState, seq.outputState⟩
   have hrecords : replay.Records table.partialPermutation
@@ -863,7 +864,7 @@ theorem backtrackSqueezeKey_eq_of_represents {δ : Nat} (schedule : StaticProtoc
     rfl
   unfold backtrackSqueezeKey
   dsimp only
-  unfold DuplexSpongeFS.DSTraceStorage.ListBacked.DefaultTraceDelta.ofQueryLog at hscan ⊢
+  unfold InteractiveDSFS.DSTraceStorage.ListBacked.DefaultTraceDelta.ofQueryLog at hscan ⊢
   rw [hscan]
   dsimp only
   rw [hparse]
@@ -943,7 +944,7 @@ theorem parseBacktrackChain_sound {δ : Nat} (schedule : StaticProtocol)
     (sc : StaticCodec U schedule) (haligned : sc.ChallengesAligned)
     {occurrences table : SpongeTable StmtIn U} (hrecord : SpongeTable.Records occurrences table)
     (hcf : table.CollisionFree) (input : CanonicalSpongeState U)
-    (chain : DuplexSpongeFS.Backtrack.BacktrackSequence occurrences.toQueryLog input)
+    (chain : InteractiveDSFS.Backtrack.BacktrackSequence occurrences.toQueryLog input)
     (key : SqueezeKey StmtIn U δ schedule.toProtocol)
     (hparse : parseBacktrackChain (δ := δ) (toCodec schedule sc) occurrences input chain =
       some key) :

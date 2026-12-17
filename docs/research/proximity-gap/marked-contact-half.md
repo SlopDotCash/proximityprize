@@ -202,3 +202,10 @@ include 72 directly enumerated small supports, 144 actual chart matrices,
 and 1,701 finite contact-population comparisons. These tests check the
 implementations. The rank and geometric proofs remain written. No floating-point arithmetic, optimizer, downloaded
 data, or additional package is needed for the replay.
+
+The independent workers request a 4 GiB address-space cap and retain
+stricter inherited limits. On systems where the address-space limit
+aliases the resident-set limit, including macOS, they warn and leave
+that unrelated setting alone. A single worker reduces peak usage.
+See the [logarithmic derivative test](log-derivative-hankel.md) for a
+tight simultaneous histogram at two additional markings.

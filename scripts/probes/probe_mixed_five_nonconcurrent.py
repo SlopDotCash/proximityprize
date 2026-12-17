@@ -6,6 +6,7 @@ Rebuild each rectangle, then compare the graded propagation with a second
 calculation that just subtracts the number of charged paths.
 """
 
+import argparse
 from math import comb
 
 from probe_mixed_five_cuts import B, closure, price
@@ -104,5 +105,6 @@ def check(code):
 
 
 if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
     for pattern in CASES:
         check(pattern)

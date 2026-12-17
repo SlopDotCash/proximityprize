@@ -5,7 +5,7 @@ Authors: Quang Dao
 
 Adapted from Verified-zkEVM/ArkLib at ba319344ff1c1c2ae96aa1387e774d13c216f578.
 -/
-import ArkLib.Extensions.ProofSystem.Sumcheck.CodecField
+import ArkLib.ProofSystem.Sumcheck.CodecField
 import ArkLib.Extensions.ProofSystem.Sumcheck.InvariantRound
 import Mathlib.Algebra.Field.ZMod
 
@@ -245,7 +245,7 @@ example (t : F) (c : Fin 2 → F) (x : F) :
 /-- **A round has knowledge error `1 / 7`**, one `d / |F|` for its challenge, with `d = 1`. The
 check is part of the round, so the bound holds for every codec. -/
 theorem round_error :
-    (Choreo.oracleVerifier (Φ.round C 1)).rbrKnowledgeSoundnessOfNodes
+    (Choreo.oracleVerifier (Φ.round C 1)).rbrKnowledgeSoundnessUsing
       (fun c (w : Unit) => (c, w) ∈ Φ.rel 2) (fun _ _ o (w : Unit) => (o, w) ∈ Φ.rel 1)
       ⟨Choreo.uniformDraw C.roundProtocolSpec⟩
       (fun _ => (((1 : ℝ≥0) / Fintype.card F : ℝ≥0) : ℝ≥0∞)) :=
@@ -266,7 +266,7 @@ theorem rounds_error_path (path : Path (C.sumcheckProtocolSpec 2)) :
 
 /-- **The loop is knowledge sound**, at the error `C.sumcheckRbrError 2`. -/
 theorem rounds_error :
-    (Choreo.oracleVerifier (Φ.rounds C 2)).rbrKnowledgeSoundnessOfNodes
+    (Choreo.oracleVerifier (Φ.rounds C 2)).rbrKnowledgeSoundnessUsing
       (fun c (w : Unit) => (c, w) ∈ Φ.rel 2) (fun _ _ o (w : Unit) => (o, w) ∈ Φ.rel 0)
       ⟨Choreo.uniformDraw (C.sumcheckProtocolSpec 2)⟩ (C.sumcheckRbrError 2) :=
   Φ.rounds_rbrKnowledgeSoundness C 2 Φ_honest.toConsistent Φ_sound
@@ -361,7 +361,7 @@ theorem Ψ_sound : Ψ.Sound 1 := by
 
 /-- **A round of `Ψ` has knowledge error `1 / 7`**, one `d / |F|` for its challenge. -/
 theorem Ψ_round_error :
-    (Choreo.oracleVerifier (Ψ.round C 0)).rbrKnowledgeSoundnessOfNodes
+    (Choreo.oracleVerifier (Ψ.round C 0)).rbrKnowledgeSoundnessUsing
       (fun c (w : Unit) => (c, w) ∈ Ψ.rel 1) (fun _ _ o (w : Unit) => (o, w) ∈ Ψ.rel 0)
       ⟨Choreo.uniformDraw C.roundProtocolSpec⟩
       (fun _ => (((1 : ℝ≥0) / Fintype.card F : ℝ≥0) : ℝ≥0∞)) :=
@@ -596,19 +596,19 @@ info: 'Sumcheck.InvariantFamily.round_rbrKnowledgeSoundness_transport' depends o
 #print axioms Sumcheck.InvariantFamily.round_rbrKnowledgeSoundness_transport
 
 /--
-info: 'Interactive.Choreo.locallyBoundedOfNodes_repeatDownKnowledgeStateFunction' depends on axioms:
+info: 'Interactive.Choreo.locallyBounded_repeatDownKnowledgeStateFunction' depends on axioms:
 [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs (whitespace := lax) in
-#print axioms Interactive.Choreo.locallyBoundedOfNodes_repeatDownKnowledgeStateFunction
+#print axioms Interactive.Choreo.locallyBounded_repeatDownKnowledgeStateFunction
 
 /--
-info: 'Interactive.Choreo.locallyBoundedOfNodes_repeatDownKnowledgeStateFunction_uniform'
+info: 'Interactive.Choreo.locallyBounded_repeatDownKnowledgeStateFunction_uniform'
 depends on axioms:
 [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs (whitespace := lax) in
-#print axioms Interactive.Choreo.locallyBoundedOfNodes_repeatDownKnowledgeStateFunction_uniform
+#print axioms Interactive.Choreo.locallyBounded_repeatDownKnowledgeStateFunction_uniform
 
 /--
 info: 'Sumcheck.InvariantFamily.sendMsg_coeffs_perfectlyComplete' depends on axioms:
@@ -618,10 +618,10 @@ info: 'Sumcheck.InvariantFamily.sendMsg_coeffs_perfectlyComplete' depends on axi
 #print axioms Sumcheck.InvariantFamily.sendMsg_coeffs_perfectlyComplete
 
 /--
-info: 'Interactive.Choreo.rbrKnowledgeSoundness_repeatDown' depends on axioms:
+info: 'Interactive.Choreo.rbrKnowledgeSoundnessUsing_repeatDown' depends on axioms:
 [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs (whitespace := lax) in
-#print axioms Interactive.Choreo.rbrKnowledgeSoundness_repeatDown
+#print axioms Interactive.Choreo.rbrKnowledgeSoundnessUsing_repeatDown
 
 end Sumcheck.InvariantRoundTest

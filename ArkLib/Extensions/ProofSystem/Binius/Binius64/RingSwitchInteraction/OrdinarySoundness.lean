@@ -88,7 +88,7 @@ theorem iSup_sum_rbrError (config : Fri.Config) :
 acceptance of inputs outside the proximity language. -/
 theorem oracleProof_soundness_concrete (config : Fri.Config) (s : ℕ)
     [NeZero config.logInvRate] (hValid : config.isValid = true) (hDomain : config.logLength < 128) :
-    (oracleProof config s).verifier.soundness (.ofStateless (uniformDraw config))
+    (oracleProof config s).verifier.nonAdaptiveSoundness (.ofStateless (uniformDraw config))
       {claim | ∃ w, (claim, w) ∈ proximityRelation config s} Set.univ
       (ordinaryError config) := by
   rw [← iSup_sum_rbrError]

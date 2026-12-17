@@ -268,6 +268,80 @@ first-failure floors are **334,706,660**, **576,700,577** and **848,180,801**
 on smooth domains in the BLS-to-256-bit range at every positive width.
 The written lower bounds and the failure witnesses remain unchanged.
 
+**2026-12-17 · Half-rate joint list safety through 351,462,667 errors.**
+[Two high-contact trajectories](contact-high-sites.md) force a
+coefficient constraint on the grade-87 comparison. A new signed order,
+a seven-section moment schedule and two weight-twelve repairs add
+**1,108** safe errors to the written bound on every injective grid.
+Lean checks the two-message argument from the chart coefficients,
+37 price inequalities and the strict numerical crossing. The rank
+and geometric inputs to the 268-case count remain external.
+
+**2026-12-17 · Half-rate lists are safe through 351,461,559 errors in the written proof.**
+[One coefficient](coefficient-list.md) limits forward contact at all sites,
+adding **1,683** safe errors over the switching schedule. The 268-case
+integer census uses the same regular-population reserve. Lean checks
+the order inequality and the sum over sites. The same estimate rules
+out the relaxed excess-zero [Hankel example](log-derivative-hankel.md).
+
+**2026-12-17 · Lean shortens full MCA supports through every anchor size below the dimension.**
+[Anchor shortening](mca-anchor-shortening.md) preserves the chosen
+decoder's full hits off the anchor and preserves nonjointness in both
+directions. On any sixteen distinct field sites at any width, Lean
+bounds weak cubic families at eight errors by **68** and the stated
+one-rich case by **66**. A further
+[coupled argument](cubic-anchor-shortening.md) gives written caps of 66
+on injective grids and 65 on smooth cosets under its stated conditions.
+
+**2026-12-17 · Half-rate MCA safety through 344,860,229 errors.**
+[Two degree-sixteen comparisons](mca-degree-sixteen.md) add **3,405**
+safe errors beyond partial restoration on every injective grid of
+length $2^{30}$, for every positive width and prime at least the BLS
+scalar prime. The exact replay reprices 2,279 allocations and tests
+41,820 signed comparisons. Lean checks the dimension and budget
+implications and the adjacent failure of the limiting comparison.
+The geometric reduction remains written.
+
+**2026-12-17 · Five mixed relations required at combined dimension 134.**
+[Independent cuts](mixed-cut-rank.md) force product rank at most **20**
+after shortening both systems to dimension five on the smooth BLS
+half-rate predecessor. A surviving relation on one side gives several
+independent evaluations on the other. Lean verifies the abstract
+dimension inequality, 150 integer prices and the conditional case
+split. The geometric inputs are written. The subsequent
+[two-slot argument](mixed-five-nonconcurrent.md) excludes this layer
+in writing at the specified BLS parameters. The unrestricted threshold
+remains open.
+
+**2026-12-17 · Base points reduce the regular MCA direct charge.**
+[Common Taylor vanishing](mca-taylor-base-charge.md) pays for persistent
+curves while retaining the last jet. In the earlier eighth-rate
+comparison the limiting direct height advances from 273 to **342**.
+At sixteenth rate the former quadratic maximum falls by about 21
+percent and the limiting shape moves to linear index nine. Full
+replays cover all three profiles. Lean verifies the weighted recurrence
+and fee arithmetic. The geometric proof is written, and no production
+threshold changes.
+
+**2026-12-17 · A stopping rule for diagonal lifts and outer splits at sum 134.**
+[Successive projections](projected-lifts.md) give the exact dimension formula
+for the dyadic dimension-two product family at every depth. At the smooth
+BLS half-rate predecessor, combining the existing intrinsic-degree estimates
+with the whole graded count forces **61–73 message dimensions** for an
+over-budget list at combined dimension 134. Both results are written.
+Lean verifies the finite rank and filtration steps. The exact probe includes
+the thirteen septics and a counterexample to imposing shortened tails.
+The interior splits and unrestricted first failure remain open.
+
+**2026-12-17 · A squarefree annihilator counts nonjoint MCA labels.**
+[The written proof](locator-label-degree.md) identifies the check annihilator,
+including extra hits and persistent joint components. It gives an exact
+message-degree cutoff and a finite certificate bound. Lean verifies the
+diagonal criterion and the equivalence of the degree test with the
+operational rank search. Two exact calculations recover 29 labels for
+the sixteen-site cubic example. Both methods still have exponential
+cost at the production parameters.
+
 **2026-12-17 · Lean verifies the tapered list profile at rate 1/2.**
 [Decreasing the derivative ceiling on late layers](graded-list-layers.md)
 adds **20,918** safe errors over the constant-cap argument. Lean checks

@@ -2,12 +2,10 @@
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
-
-Adapted from Verified-zkEVM/ArkLib at 78fdc2b3c1acb33c730a7435d7de6be3b186b6ab.
 -/
-import ArkLib.Extensions.ProofSystem.Whir.BatchSchedule
-import ArkLib.Extensions.ProofSystem.Whir.OutOfDomainSample
-import ArkLib.Extensions.ProofSystem.Whir.PositionSampler
+import ArkLib.ProofSystem.Whir.BatchSchedule
+import ArkLib.ProofSystem.Whir.OutOfDomainSample
+import ArkLib.ProofSystem.Whir.PositionSampler
 import ArkLib.Data.Polynomial.FrobeniusMap
 import ArkLib.Tests.ProofSystem.Whir.EvaluableCode
 import Mathlib.Algebra.Field.ZMod
@@ -15,9 +13,8 @@ import Mathlib.Algebra.Field.ZMod
 /-!
 # Tests for out-of-domain samples, position samplers and batching schedules
 
-These tests cover `ArkLib.Extensions.ProofSystem.Whir.OutOfDomainSample`,
-`ArkLib.Extensions.ProofSystem.Whir.PositionSampler` and
-`ArkLib.Extensions.ProofSystem.Whir.BatchSchedule` over
+These tests cover `ArkLib.ProofSystem.Whir.OutOfDomainSample`,
+`ArkLib.ProofSystem.Whir.PositionSampler` and `ArkLib.ProofSystem.Whir.BatchSchedule` over
 `ZMod 17`. The file contains four kinds of check.
 
 * **Value checks** evaluate the executable parameters: out-of-domain sample weights and
@@ -33,9 +30,9 @@ These tests cover `ArkLib.Extensions.ProofSystem.Whir.OutOfDomainSample`,
 
 ## References
 
-* `ArkLib.Extensions.ProofSystem.Whir.OutOfDomainSample`
-* `ArkLib.Extensions.ProofSystem.Whir.PositionSampler`
-* `ArkLib.Extensions.ProofSystem.Whir.BatchSchedule`
+* `ArkLib.ProofSystem.Whir.OutOfDomainSample`
+* `ArkLib.ProofSystem.Whir.PositionSampler`
+* `ArkLib.ProofSystem.Whir.BatchSchedule`
 -/
 
 namespace WhirSamplingAndBatchingTest
