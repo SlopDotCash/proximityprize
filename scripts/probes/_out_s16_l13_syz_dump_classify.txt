@@ -1,0 +1,38 @@
+n=12 d=3 file=/home/user/l13work/dump_12_3.txt: generic delta1=4
+  delta1=3 gap=3 m_inv=1 m_perm=1: 12 triples
+  delta1=3 gap=3 m_inv=3 m_perm=3: 4 triples  [pullback: delta1(quotient)=1.0]
+n=12 d=4 file=/home/user/l13work/dump_12_4.txt: generic delta1=6
+  delta1=4 gap=4 m_inv=1 m_perm=3: 4 triples
+  delta1=4 gap=4 m_inv=2 m_perm=4: 3 triples  [pullback: delta1(quotient)=2.0]
+  delta1=4 gap=4 m_inv=4 m_perm=12: 1 triples  [pullback: delta1(quotient)=1.0]
+n=16 d=3 file=/home/user/l13work/dump_16_3.txt: generic delta1=4
+  delta1=3 gap=3 m_inv=1 m_perm=1: 64 triples
+n=16 d=4 file=/home/user/l13work/dump_16_4.txt: generic delta1=6
+  delta1=4 gap=4 m_inv=1 m_perm=1: 32 triples
+  delta1=4 gap=4 m_inv=2 m_perm=2: 32 triples  [pullback: delta1(quotient)=2.0]
+  delta1=4 gap=4 m_inv=2 m_perm=4: 4 triples  [pullback: delta1(quotient)=2.0]
+  delta1=4 gap=4 m_inv=4 m_perm=4: 4 triples  [pullback: delta1(quotient)=1.0]
+  delta1=5 gap=2 m_inv=1 m_perm=1: 4256 triples
+n=18 d=6 file=/home/user/l13work/dump_18_6.txt: generic delta1=9
+  delta1=6 gap=6 m_inv=3 m_perm=6: 3 triples  [pullback: delta1(quotient)=2.0]
+  delta1=6 gap=6 m_inv=6 m_perm=18: 1 triples  [pullback: delta1(quotient)=1.0]
+  delta1=8 gap=2 m_inv=1 m_perm=1: 10782 triples
+  delta1=8 gap=2 m_inv=1 m_perm=2: 153 triples
+  delta1=8 gap=2 m_inv=1 m_perm=3: 18 triples
+  delta1=8 gap=2 m_inv=2 m_perm=2: 270 triples  [pullback: delta1(quotient)=4.0]
+  delta1=8 gap=2 m_inv=2 m_perm=6: 9 triples  [pullback: delta1(quotient)=4.0]
+n=21 d=7 file=/home/user/l13work/dump_21_7.txt: generic delta1=10
+  delta1=7 gap=7 m_inv=7 m_perm=21: 1 triples  [pullback: delta1(quotient)=1.0]
+  delta1=9 gap=3 m_inv=1 m_perm=1: 189 triples
+n=24 d=8 file=/home/user/l13work/dump_24_8.txt: generic delta1=12
+  delta1=8 gap=8 m_inv=2 m_perm=6: 4 triples  [pullback: delta1(quotient)=4.0]
+  delta1=8 gap=8 m_inv=4 m_perm=8: 3 triples  [pullback: delta1(quotient)=2.0]
+  delta1=8 gap=8 m_inv=8 m_perm=24: 1 triples  [pullback: delta1(quotient)=1.0]
+  delta1=10 gap=4 m_inv=1 m_perm=1: 1584 triples
+  delta1=10 gap=4 m_inv=1 m_perm=3: 96 triples
+  delta1=11 gap=2 m_inv=1 m_perm=1: 8688 triples
+  delta1=11 gap=2 m_inv=1 m_perm=3: 80 triples
+n=20 d=6 file=/home/user/l13work/dump_20_6.txt: generic delta1=9
+  delta1=8 gap=2 m_inv=1 m_perm=1: 115580 triples
+  delta1=8 gap=2 m_inv=1 m_perm=2: 160 triples
+  delta1=8 gap=2 m_inv=2 m_perm=2: 2800 triples  [pullback: delta1(quotient)=4.0]
