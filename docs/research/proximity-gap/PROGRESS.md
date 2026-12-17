@@ -31,6 +31,20 @@ Four exact runs covered 3,928,573,952 prefixes. After power substitution,
 three disjoint translates of such a quintic support cannot be fibres
 of a production pencil. This applies to the specified translates only.
 
+**2026-12-17 · Site-cost rows of the half-rate secondary step in Lean.**
+[`HalfListOrderRows`](../../../ArkLib/Research/ProximityGap/Frontier/HalfListOrderRows.lean)
+proves the basic rows of input (b) of the [half-rate kernel-floor map](half-list-kernel-floors.md).
+An irreducible first-order equation of positive derivative degree has
+contact order at most its degree in the function plus its degree in the
+derivative at every point. The squared site occupancies of a family of
+polynomials of degree at most $w$ sum to at most $|G|^2w+|G|n$. Together
+with the weighted contact budget these bound the mean contact order of a
+factor over the sites. `HeavyGroupBound` remains a hypothesis: the
+surplus inequality is not a concave function of the orders, so the mean
+does not yet give it. The kernel-checked floors 314,491,700 and
+314,491,713 do not move.
+[Lane log](swarm-2026-12-16-lean-closure.md)
+
 **2026-12-17 · Cubic fibres on 64 smooth sites.**
 [A reciprocal determinant and four finite-field censuses](pp26-secants.md)
 show that a degree-three rational map has at most three full fibres
