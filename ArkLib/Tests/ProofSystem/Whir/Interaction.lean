@@ -31,11 +31,16 @@ private def schedule : FoldingParams 3 where
   num_queries _ := 2
 
 /-- An ordinary iteration followed by a final one, with distinct degree bounds. -/
-example (domain : Domain.SmoothCosetFftDomain 3 F)
-    (hf : HonestFold F 2 1) (hl : HonestFinal F 2 1) :
+example (domain : Domain.SmoothCosetFftDomain 3 F) :
     PerfectlyComplete (whir (degZ := 2) (degX := 1) domain schedule)
       (roundRelation domain 0) Set.univ :=
-  whir_perfectlyComplete hf hl domain schedule le_rfl
+  whir_perfectlyComplete domain schedule le_rfl
+
+/-- Zero folds are allowed even on a singleton domain. -/
+example (domain : Domain.SmoothCosetFftDomain 0 F) :
+    PerfectlyComplete (finalRound (num_vars := 0) (degZ := 2) (degX := 1) domain 0 0)
+      (roundRelation domain 0) Set.univ :=
+  finalRound_perfectlyComplete domain 0 0 le_rfl
 
 #print axioms Whir.Spec.eval_foldAtPoint
 #print axioms Whir.Spec.eval_foldAtPointRec
@@ -43,6 +48,9 @@ example (domain : Domain.SmoothCosetFftDomain 3 F)
 #print axioms Whir.Spec.eval_sumcheckRound
 #print axioms Whir.Spec.honest_sumcheckRound
 #print axioms Whir.Spec.sumcheckRound_perfectlyComplete
+#print axioms Whir.Spec.fold_encode
+#print axioms Whir.Spec.honest_foldRound
+#print axioms Whir.Spec.honest_finalRound
 #print axioms Whir.Spec.eval_foldRound
 #print axioms Whir.Spec.eval_finalRound
 #print axioms Whir.Spec.whir_rbrSoundness
