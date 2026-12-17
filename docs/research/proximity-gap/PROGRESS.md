@@ -9,6 +9,13 @@ further triples over every field. Lean proves the coordinate obstructions
 and projection uniqueness. The finite incidence and projection censuses
 are separate exact checks.
 
+**2026-12-17 · Weighted Taylor cuts for lifted solution sets.**
+[Two simultaneous degree bounds](weighted-pinned-taylor.md) control each
+cleared Taylor evaluation after a polynomial substitution. The incidence
+proof can stop on subsets whose entire image is one initial jet when the
+fibre fits the density bound. All three modules passed Lean and the axiom
+checks. The numerical endpoints are unchanged at this step.
+
 **2026-12-17 · Lean reaches budget 704 on smooth 32-site grids.**
 [Small-plane exclusions](affine-small-grid-exclusions.md) extend the
 end-to-end operational interval to **704–1127**. At dimension two and
