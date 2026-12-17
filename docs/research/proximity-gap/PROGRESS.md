@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Half-rate list first failure at least 345,008,792 in Lean.**
+At the BLS prime the gain is **137,505 errors**. A [degree-dependent
+support](layered-bls-half.md) and [cap on positive derivative
+factors](flag-bls-half.md) give smaller interpolation ranks. At
+[multiplicity 104](flag-bls-half104.md) the resulting proof reaches
+`RankReview.listAnswer` at every positive width. Larger primes retain
+any stronger adaptive floors. The written bound of 351,392,825 still
+needs further geometric work in Lean.
+
 **2026-12-17 · P2 quarter-rate safety through 530,085,876 errors.**
 [Quadratic interpolation costs](quadratic-hasse-quarter-safety.md)
 reduce the required surface degrees. Lean bounds the number of bad
