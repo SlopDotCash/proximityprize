@@ -17,7 +17,7 @@ import ArkLib.Extensions.Interactive.Choreo.Moves
 # Tests for the transfer from oracle to plain verifiers
 
 This file checks the axioms of the state-restoration and Fiat–Shamir theorems in
-`ArkLib.Extensions.Interactive.Choreo.MeasuredFiatShamir`, including their measured extractors. It also
+`ArkLib.Extensions.Interactive.Choreo.MeasuredFiatShamir` and their measured extractors. It also
 checks the conversion in `KnowledgeToPlain`, the bounds in `Moves`, the bad-event extractor and
 perfect completeness at one input (`Choreo.PerfectlyComplete.bind_at`).
 -/
