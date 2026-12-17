@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-16 · Nine more exact quarter-rate budgets at length 16.**
+The first MCA failure is **eight** for every smooth domain and positive
+width at budgets **18–26**. A [triangle of three cubic heads](sixteen-cubic-triangle.md)
+yields 27 bad parameters for one received pair. The seven-error upper
+bound of 16 survives the three additional characteristics in this window.
+The full result is a written proof with exact computation. Lean verifies
+the algebra and the passage from core agreements to individual bad events.
+
 **2026-12-17 · Lossless affine lifting for operational MCA.**
 An upper bound of $P$ bad scalars per pair gives error at most $P/q$
 in every affine input dimension, including for vector alphabets.
