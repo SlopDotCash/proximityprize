@@ -63,6 +63,44 @@ char-0 field is exactly `C(64,31)/64`.
 
 `_S16L29ClassCountDP.lean`: `dpRun_correct` (verified subset-sum DP), used for exact class counts.
 
+### 1.5 `n = 128`, rate 1/2, agreement 65 (radius 63)
+
+`_S16L29R1Rate12N128.lean`, `r1_rate_half_n128_charZero` (char 0, unconditional):
+
+* every list has at most `P(128,64) = C(128,63)/128 =
+  184,239,584,937,908,329,739,504,521,356,773,475` codewords;
+* the bound is attained by the product class;
+* a word with a non-rational centre has at most `0.73·P`;
+* so every maximiser is product class.
+
+The class counts come from characters, in `_S16L29ClassCountChar.lean`, because the DP needed
+more than 28 GB:
+
+* `cnt_range_odd`, the rotation/uniformity step: for `n = 2^ν` and odd `e`, every class of
+  `e`-subsets of `ℤ/n` has exactly `C(n,e)/n` elements.
+* `cnt_erase_zero_le`, the anchored classes: `n·#{m-subsets of ℤ/n∖{0}, sum ≡ s}` is at most
+  `C(n-1,m) + (n-1)·n·2^(n/2)`. At `n = 128` this is `0.4922 P`, against the exact `0.4922 P`.
+
+How these are proved:
+
+* Orthogonality gives `n·cnt = Σ_j ω^{-js} e_m(ω^{ja})`.
+* For `j ≠ 0`, `∏_{a<n}(X+η^a) = (X^d-1)^{n/d}` with `d` even. This uses Vieta,
+  `X_pow_sub_one_eq_prod`, and `X ↦ -X`.
+* The coefficients of `(X^d-1)^{n/d}` vanish in odd degree, which gives exactness. They are at
+  most `2^{n/d}` in absolute value, and dividing by `X+1` costs a factor `n`.
+
+The worst anchor complexity is `j = 62`, with ratio `0.7293`.
+
+Over other fields, `_S16L29FpTransferGen.lean` proves:
+
+* `classifies_of_charP_gen`: `ClassifiesTriples ζ m` holds in every characteristic
+  `p > 12^(2^m)`, for `m ≥ 3`;
+* `r1_rate_half_n128_of_charP`: R1 at `n = 128` in every characteristic `p > 12^64`;
+* `r1_rate_half_n128_zmod_pBig128`: the explicit field `𝔽_p` with `p = 2^136·3^59 + 1`, with a
+  Lucas certificate and `ζ = 5^((p-1)/128)`.
+
+All of these are axiom-clean.
+
 ## 2. Written steps checked
 
 No written step of Theorem R1 was found wrong. Made explicit while formalising:
@@ -114,15 +152,17 @@ Reaching lane 18's exact thresholds in Lean would need one of two things:
   `0.7293` (worst `j = 62`) at `n = 128`.
 * Kernel feasibility: `decide +kernel` on the `n = 64` DP takes about 30 s. The `n = 128`
   analogue (row 62 of `dpRun 128 62 [1..127]`) used more than 28 GB in under 6 minutes, and I
-  killed it. Do not retry it on a shared box.
+  killed it. Do not retry it on a shared box. The character bounds replace it.
 
 ## 5. Open leads (ranked)
 
-1. `n = 128` and larger at rate 1/2. The core needs nothing new. The obstacle is the class
-   counts `P(128,64)` and the one-anchor maximum `P_1`. Two routes: a kernel DP with
-   `Nat.rec`-friendly arrays or a better reduction, or an analytic proof. For the analytic
-   proof, `e` odd gives uniform classes `C(n,e)/n` exactly by the rotation action. A bound
-   `P_1 ≤ (1/2 + o(1)) P` with an explicit error suffices.
-2. All `n ≥ 64`: the same, plus a general numeric lemma replacing `numeric_n64`.
-3. F_p, lower threshold: formalise the `Σ c_j^2` refinement (AM-GM over the 32 conjugates,
-   which gives `46^16`). Lane 18's `7.08e8` needs exact norms and is out of kernel reach.
+1. All `n = 2^ν ≥ 64` at rate 1/2. The class counts are now general (`cnt_range_odd`,
+   `cnt_erase_zero_le`), and so are the bridge lemmas (`card_class_le_gen`,
+   `card_anchor_class_le_gen`). What remains is a general-`n` version of the numeric step
+   (`numeric_n64` and `numeric_n128` are per-`n` `interval_cases`), with `C(n,e-2)/P ≈ n` and
+   `P_1/P → 1/2`. The survey's ratio decreases with `n` (`0.90`, then `0.71`, ...), so one
+   asymptotic inequality plus finitely many checks should close it.
+2. A lower `F_p` threshold. `12^(2^m)` is crude. The ℓ2/AM-GM refinement gives `46^16` at
+   `n = 64`. Lane 18's computed `7.08e8` needs exact norms and is beyond kernel reach.
+3. In-tree `closeCodewords` corollaries at `n = 128`. The bridge is written only for
+   `Fin 64`; generalising `dom64` is routine.
