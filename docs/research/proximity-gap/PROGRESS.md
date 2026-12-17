@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Two near-equality cases in the 32-site plane count are impossible.**
+[Ten sites with thirteen triples](tight-plane-exclusion.md) and no four
+collinear have no injective projection onto an order-32 coset. Both runs
+exhausted all 755,160 frames in the exceptional characteristic five.
+At nine sites a ten-triple arrangement with a degree-two site forces two
+further triples over every field. Lean proves the coordinate obstructions
+and projection uniqueness. The finite incidence and projection censuses
+are separate exact checks.
+
 **2026-12-17 · Lean reaches budget 704 on smooth 32-site grids.**
 [Small-plane exclusions](affine-small-grid-exclusions.md) extend the
 end-to-end operational interval to **704–1127**. At dimension two and
