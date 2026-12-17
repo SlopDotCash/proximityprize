@@ -13,6 +13,14 @@ hybrid beats order three: its advantage is on arc-aligned errors, the binding
 attacks are coset-aligned (J6). Exact probe `arc_equidistribution.py` (PASS).
 The surviving route is a coset dichotomy for the minor (Target D05). [C/P]
 
+**2026-12-17 · Two list bounds by recursive elimination.**
+[The three-step certificates](recursive-resultants.md#production-certificates)
+raise the Lean list first-failure lower bounds to **346,562,532** at half
+rate and **593,416,493** at quarter rate. These gains of **5,028** and
+**39,482** errors use the full 128-bit budget. The proofs apply to every
+injective length-$2^{30}$ grid over primes at least the BLS scalar prime.
+Both supports exceed the same budget with the previous single elimination.
+
 **2026-12-17 · What the Paley lane can deliver for the prize.**
 [No proved chain runs from a Paley estimate to a prize bound](paley-prize-bridge.md).
 Every Paley link to Reed–Solomon codes goes from a list bound to Paley,
