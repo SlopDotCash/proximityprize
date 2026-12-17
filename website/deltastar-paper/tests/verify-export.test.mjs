@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const script = fileURLToPath(new URL("../scripts/verify-export.mjs", import.meta.url));
 
-function fixture(t, { blobPath, blobRef = "abc123", asset = "/_next/static/chunk.js", linkSource, linkAsset, records, omitAsset, extraHtml = "" }) {
+function fixture(t, { blobPath, blobRef = "abc123", asset = "/_next/static/chunk.js", linkSource, linkAsset, linkDeployment, records, omitAsset, extraHtml = "" }) {
   const parent = mkdtempSync(join(tmpdir(), "verify-export-"));
   t.after(() => rmSync(parent, { recursive: true, force: true }));
   const root = join(parent, "repo");
@@ -36,6 +36,7 @@ function fixture(t, { blobPath, blobRef = "abc123", asset = "/_next/static/chunk
   }
   if (linkSource) symlinkSync(linkSource === "outside" ? join(parent, "outside-secret.txt") : join(root, "docs/plain.md"), join(root, "docs/link.md"));
   if (linkAsset) symlinkSync(linkAsset === "outside" ? join(parent, "outside-secret.txt") : join(site, "out/_next/static/chunk.js"), join(site, "out/_next/static/link.js"));
+  if (linkDeployment) symlinkSync(join(parent, "outside-secret.txt"), join(site, "out/deployment.json"));
   write(
     join(site, "out/index.html"),
     `<html><head><link rel="canonical" href="https://proximityprize.pages.dev"></head><body>` +
@@ -164,4 +165,13 @@ test("verify-export accepts branch blob links to an existing source", (t) => {
     const result = fixture(t, { blobRef, blobPath: "docs/plain.md" });
     assert.equal(result.status, 0, blobRef + result.stdout + result.stderr);
   }
+});
+
+test("verify-export refuses to write deployment.json through a symlink", (t) => {
+  // writeFileSync follows the link, so a deployment.json symlink left in
+  // out/ overwrote its target outside the export with the manifest while
+  // the export verified clean.
+  const result = fixture(t, { blobPath: "docs/plain.md", linkDeployment: true });
+  assert.notEqual(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stderr, /deployment\.json through a linked/);
 });
