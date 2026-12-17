@@ -417,6 +417,7 @@ import ArkLib.Research.ProximityGap.Frontier.DeltaStarPinF13Order4Deg2
 import ArkLib.Research.ProximityGap.Frontier.DeltaStarRungGranularity
 import ArkLib.Research.ProximityGap.Frontier.DeltaStarTableN16Fermat
 import ArkLib.Research.ProximityGap.Frontier.DemandFloorReduction
+import ArkLib.Research.ProximityGap.Frontier.DenseGridFibres
 import ArkLib.Research.ProximityGap.Frontier.DenseMobiusRigidity
 import ArkLib.Research.ProximityGap.Frontier.DenseMobiusTranspositions
 import ArkLib.Research.ProximityGap.Frontier.DenseOddRedundancy

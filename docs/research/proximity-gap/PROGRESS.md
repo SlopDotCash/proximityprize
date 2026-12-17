@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Surplus two excluded on the smooth production grid.**
+[Dense complete fibres](dense-grid-fibres.md) force a rational map to
+be cyclic or dihedral by interpolation of a logarithmic derivative.
+At the half-rate BLS predecessor any over-budget list, at every marking,
+has at least **144** locator parameter roots and parameter height at most
+**5,064,819**. At dimension sum 134 the corresponding bounds are **148**
+and **4,925,421**, and the two intrinsic degrees are at least $r+4,s+7$.
+The geometric argument is written. Lean checks the field identity,
+interpolation and height implications. Higher surplus remains open.
+
 **2026-12-17 · Sporadic finite-field three-fibre pencils vanish quickly.**
 [A finite-field census at n = 32](half-three-fiber-sporadic-census.md) maps the one object the
 P1 rate-1/2 MCA first count depends on: a degree-`n/4-1` three-full-fibre pencil on `μ_n`, which
