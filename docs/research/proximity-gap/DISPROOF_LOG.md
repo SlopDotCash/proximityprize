@@ -1,5 +1,35 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-17 · Parity changes the cubic coefficient of a proper cut
+
+At body $(10,7,4,2)$, factor $(6,5,6,3)$ and auxiliary $(13,9,9,5)$,
+the third difference with step six of the four-term lattice count is
+2,322,000. The continuous Hessian predicts only 2,301,480. The
+[exact count](retained-cascade.md) shows that two odd shifts can
+expose the degree-three parity term. Enlarging the auxiliary cap to
+the next even integer for pricing suffices.
+
+## 2026-12-17 · A normalized pair count need not count distinct neighbors
+
+On $x=z^2+1$, $y=1+z(z^2-1)$ over $\mathbb F_{17}$, the two parameters
+$z=1,-1$ give distinct branches above the same point of $\mu_8^2$.
+Both coordinate maps are unramified there. An orbit estimate using
+one neighbor per normalized point would need an extra injectivity
+hypothesis. The [weighted estimate](apolar-orbit-weights.md) instead
+charges repeated pairs to the arithmetic genus defect. The example
+refutes the general counting step alone and has no asserted MCA family.
+
+## 2026-12-17 · Four residual roots need not give five conditions per step
+
+The [denominator multiplicity bound](pp26-bundles.md) gives
+$\dim W_a(U_2,V_j)\le(j-4a)_+$ in its high-degree case.
+[Two sparse series](pp26-anchorcurve.md) satisfy the degree and
+growth assumptions of that example, yet at $(a,j)=(2,13)$ the
+dimension is four, above the proposed bound of three. Every
+nonconstant rational pencil grows by at least three on the locator
+space. Any stronger argument must use additional information such as
+the connection between messages and marked agreements.
+
 ## 2026-12-17 · Dropping arbitrary coefficient heights invalidates the pivot count
 
 For first jets at order three with cap one, allowing only $H^2$ at

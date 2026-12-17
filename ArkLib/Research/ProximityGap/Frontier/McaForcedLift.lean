@@ -67,7 +67,7 @@ theorem prefix_value {A B C : ℕ → K} {S : Set ℕ}
       Edge A B C (i/2) (i/2) (2*(i/2)) ∧
       (i % 2 = 1 → Edge A B C (2*(i/2)) 0 (2*(i/2)) ∧ Edge A B C (2*(i/2)) 1 i))
     (n : ℕ) (hn : n ∈ S) : C n - C 0 = (n : K) * (C 1 - C 0) := by
-  induction n using Nat.strongRecOn with
+  induction n using Nat.strong_induction_on with
   | ind i ih =>
     by_cases hi : 2 ≤ i
     · obtain ⟨hs, hu, hv, hd, hw⟩ := steps i hn hi

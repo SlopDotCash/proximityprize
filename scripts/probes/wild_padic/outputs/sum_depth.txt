@@ -1,0 +1,7 @@
+n=16 p=17: 108 vanishing 4-sums mod p; 28 characteristic-0 (two antipodal pairs); depth histogram {1: 80, 3: 28}; random model for accidents of depth>=2: 6.20
+n=32 p=97: 408 vanishing 4-sums mod p; 120 characteristic-0 (two antipodal pairs); depth histogram {1: 288, 3: 120}; random model for accidents of depth>=2: 3.81
+n=32 p=193: 248 vanishing 4-sums mod p; 120 characteristic-0 (two antipodal pairs); depth histogram {1: 128, 3: 120}; random model for accidents of depth>=2: 0.96
+n=64 p=193: 3440 vanishing 4-sums mod p; 496 characteristic-0 (two antipodal pairs); depth histogram {1: 2944, 3: 496}; random model for accidents of depth>=2: 17.04
+n=64 p=257: 2672 vanishing 4-sums mod p; 496 characteristic-0 (two antipodal pairs); depth histogram {1: 2176, 3: 496}; random model for accidents of depth>=2: 9.61
+n=128 p=257: 41696 vanishing 4-sums mod p; 2016 characteristic-0 (two antipodal pairs); depth histogram {1: 39424, 2: 256, 3: 2016}; random model for accidents of depth>=2: 161.49
+n=128 p=641: 17504 vanishing 4-sums mod p; 2016 characteristic-0 (two antipodal pairs); depth histogram {1: 15488, 3: 2016}; random model for accidents of depth>=2: 25.96

@@ -1,0 +1,8 @@
+(n, d, p) = (64, 11, 193): identity verified for all 193 values of a; distribution of R(f_a): {0: 163, 1: 23, 2: 4, 11: 3}; completely split members at a = [0, 1, 49]
+(n, d, p) = (64, 11, 257): identity verified for all 257 values of a; distribution of R(f_a): {0: 224, 1: 30, 11: 3}; completely split members at a = [0, 1, 217]
+(n, d, p) = (64, 11, 449): identity verified for all 449 values of a; distribution of R(f_a): {0: 415, 1: 31, 11: 3}; completely split members at a = [0, 1, 63]
+(n, d, p) = (64, 14, 193): identity verified for all 193 values of a; distribution of R(f_a): {0: 170, 1: 18, 2: 2, 14: 3}; completely split members at a = [0, 1, 177]
+(n, d, p) = (32, 7, 193): identity verified for all 193 values of a; distribution of R(f_a): {0: 179, 1: 11, 7: 3}; completely split members at a = [0, 1, 98]
+(n, d, p) = (32, 7, 257): identity verified for all 257 values of a; distribution of R(f_a): {0: 243, 1: 11, 7: 3}; completely split members at a = [0, 1, 228]
+(n, d, p) = (32, 7, 353): identity verified for all 353 values of a; distribution of R(f_a): {0: 339, 1: 11, 7: 3}; completely split members at a = [0, 1, 253]
+(n, d, p) = (32, 6, 97): identity verified for all 97 values of a; distribution of R(f_a): {0: 80, 1: 14, 6: 3}; completely split members at a = [0, 1, 11]

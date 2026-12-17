@@ -430,6 +430,13 @@ for sufficiently large $n$.
 
 ## Checks and scope
 
+[Lean proves the short-kernel lemma and the two-omission inequality](pp26-pigeonhole.md).
+The formal lemma even permits $A=2sR$ and gives strict rank greater
+than $s/4$ for all but at most one omission under the stated row-span
+and tuple hypotheses. A separate [semilinear rank theorem](pp26-galoisrank.md)
+gives an alternative product-set estimate. The block and lattice
+argument for (5) remains written.
+
 The [companion check](../../../scripts/probes/probe_dyadic_gradient.py)
 exercises the ratio estimate, the two-omission argument, the
 short-power rank inequality and the finite counting factors.

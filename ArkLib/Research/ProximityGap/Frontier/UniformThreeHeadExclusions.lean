@@ -998,10 +998,8 @@ theorem uniform_cubic_label_cap [Infinite K] [DecidableEq F] {k : ℕ} (hk : 2 ^
         rw [← permute_section]
         apply Polynomial.ext; intro j
         rw [permute_coeff, permute_coeff, Bivariate.swap_swap_apply]
-      -- Transport the known root along the section identity without reducing
-      -- the large monomial index type while searching the local hypotheses.
-      exact (congrArg (fun g => (mapPlane (evalRingHom (φ z)) g).eval ((fam.q z).map φ))
-        hperm).trans hzero
+      rw [hperm]
+      exact hzero
     · rw [hf]; omega
   · have hflat := Classical.not_not.mp hproper
     have he := local_generic f hi (by omega)

@@ -3,8 +3,7 @@ Copyright (c) 2026 Proximity Prize Contributors. All rights reserved.
 SPDX-License-Identifier: MIT OR Apache-2.0
 -/
 import ArkLib.Research.ProximityGap.Frontier.McaListProjection
-import ArkLib.Research.ProximityGap.Frontier.HalfMcaDegreeSlots
-import ArkLib.Research.ProximityGap.Frontier.ClassCapColumnMca
+import ArkLib.Research.ProximityGap.Frontier.PositiveJetCoverMca
 
 /-!
 # Exact equality of full list sizes on the large prime grids
@@ -20,10 +19,10 @@ open Code CoreDefinitions ProximityPrize
 open scoped NNReal ENNReal
 
 /-- Certified MCA safety, in decreasing order of code rate. -/
-def mcaRadius : Fin 4 → ℕ := ![332964310, 575795696, 738374265, 846719714]
+def mcaRadius : Fin 4 → ℕ := PositiveJetCoverMca.safe
 
 /-- Maximum error counts obtained by halving the sum of distance and MCA radius. -/
-def listRadius : Fin 4 → ℕ := ![434917611, 690551032, 838949181, 926676337]
+def listRadius : Fin 4 → ℕ := ![435659284, 690868655, 839422201, 927300165]
 
 private theorem dimensions (j : Fin 4) :
     let n := Fintype.card (Fin (2 ^ 30))
@@ -44,13 +43,7 @@ theorem mca_lt_one (hlo : BlsScalarSubgroup.P ≤ p)
   let : SampleableType (ZMod p) := SampleableType.ofFintype _
   rw [epsMCA_eq_mcaError]
   refine lt_of_le_of_lt (b := ((prizeThreshold : ℝ≥0) : ℝ≥0∞)) ?_ ?_
-  · by_cases hj : j = 0
-    · subst j
-      exact HalfMcaDegreeSlots.safety hlo grid
-    · have heq : mcaRadius j = ClassCapColumnMca.safe j := by
-        fin_cases j <;> first | rfl | exact (hj rfl).elim
-      rw [heq]
-      exact ClassCapColumnMca.safety hlo grid j
+  · exact PositiveJetCoverMca.safety hlo grid j
   · norm_num [prizeThreshold]
 
 /-- Full list equality on the four production grids through `listRadius` errors.

@@ -1,11 +1,12 @@
 /-
 Copyright (c) 2026 Proximity Prize Contributors. All rights reserved.
-SPDX - License - Identifier: MIT OR Apache - 2.0
+SPDX-License-Identifier: MIT OR Apache-2.0
 -/
 import ArkLib.Research.ProximityGap.Frontier.TruncatedColumnMca
 /-! # Origin-rank control on each total-jet grade
+
 Row restrictions commute with the origin comparison. Keeping that comparison
-separate for every grade permits rank - sized row selection with its scalar
+separate for every grade permits rank-sized row selection with its scalar
 height discount retained. The block encodings come from SecondOrderOriginBlocks.
 -/
 set_option autoImplicit false

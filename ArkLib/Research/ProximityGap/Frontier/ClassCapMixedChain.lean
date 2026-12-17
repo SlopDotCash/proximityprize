@@ -1,11 +1,12 @@
 /-
 Copyright (c) 2026 Proximity Prize Contributors. All rights reserved.
-SPDX - License - Identifier: MIT OR Apache - 2.0
+SPDX-License-Identifier: MIT OR Apache-2.0
 -/
 import ArkLib.Research.ProximityGap.Frontier.SharpMixedChain
 /-! # Class-dependent degree caps in the mixed MCA separant charge
+
 The support invariant follows `StaircaseCharge.Stays`, generalized from fields
-to commutative rings. Each top - jet separant uses its own surviving degree cap.
+to commutative rings. Each top-jet separant uses its own surviving degree cap.
 -/
 set_option autoImplicit false
 namespace ProximityGap.ClassCapMixedChain
