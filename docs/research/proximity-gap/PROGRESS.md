@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-17 · The six remaining spare degrees at half rate.**
+A [primitive graph](apolar-spare-graph.md) describes the unused root
+of the locator over every deficient coordinate. It is constant exactly
+when the $e+2$ marked parameters extend to $e+3$ projective hits.
+All other cases have degree one through six. The [component
+argument](apolar-spare-normalization.md) bounds each of them by eleven
+geometric components on the production subgroups. Lean checks the
+arithmetic, while the geometry and reconstruction are written proofs.
+The six degrees and saturation remain possible under these bounds.
+
 **2026-12-17 · At most eleven components in the saturated predecessor.**
 If $e+3$ bad parameters occur at the half-rate predecessor on either
 designated production subgroup, every locator component has first

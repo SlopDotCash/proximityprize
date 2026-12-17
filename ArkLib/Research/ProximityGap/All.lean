@@ -124,6 +124,7 @@ import ArkLib.Research.ProximityGap.Frontier.ApolarRootTransition
 import ArkLib.Research.ProximityGap.Frontier.ApolarSaturatedWronskian
 import ArkLib.Research.ProximityGap.Frontier.ApolarSmoothProduct
 import ArkLib.Research.ProximityGap.Frontier.ApolarSmoothProductObstruction
+import ArkLib.Research.ProximityGap.Frontier.ApolarSpareNormalization
 import ArkLib.Research.ProximityGap.Frontier.ApolarSparseInterpolation
 import ArkLib.Research.ProximityGap.Frontier.ApolarSparseRankBound
 import ArkLib.Research.ProximityGap.Frontier.ApolarSparseSpecialization
