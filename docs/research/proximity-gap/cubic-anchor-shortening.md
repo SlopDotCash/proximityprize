@@ -1,5 +1,9 @@
 # Cubic MCA through pairs and triples of fixed sites
 
+The later [common-pair argument](cubic-pair-closure.md) lowers the uniform
+bound to **63** and proves a sharp pair bound of 15. The earlier estimates
+below provide its deletion table and geometric reductions.
+
 On every injective grid of sixteen sites over any field, at eight errors
 there are **at most 66 projective bad labels** for degree below four.
 This works at every positive finite width. On smooth sixteen-site cosets
