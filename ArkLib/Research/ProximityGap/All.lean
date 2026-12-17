@@ -997,6 +997,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaFourCaps
 import ArkLib.Research.ProximityGap.Frontier.McaFourCapsCount
 import ArkLib.Research.ProximityGap.Frontier.McaFourCapsPrice
 import ArkLib.Research.ProximityGap.Frontier.McaFreshHits
+import ArkLib.Research.ProximityGap.Frontier.McaFullVariationBudget
 import ArkLib.Research.ProximityGap.Frontier.McaHalfLayers
 import ArkLib.Research.ProximityGap.Frontier.McaHeightTransfer
 import ArkLib.Research.ProximityGap.Frontier.McaHigherVariation
@@ -1036,6 +1037,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaSparseLowLift
 import ArkLib.Research.ProximityGap.Frontier.McaSupportRigidity
 import ArkLib.Research.ProximityGap.Frontier.McaSurfaceRows
 import ArkLib.Research.ProximityGap.Frontier.McaTangentRank
+import ArkLib.Research.ProximityGap.Frontier.McaTaylorRestoration
 import ArkLib.Research.ProximityGap.Frontier.McaThirdBudget
 import ArkLib.Research.ProximityGap.Frontier.McaThirdFlags
 import ArkLib.Research.ProximityGap.Frontier.McaThirdTangent

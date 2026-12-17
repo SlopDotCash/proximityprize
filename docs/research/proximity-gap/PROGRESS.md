@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Half-rate MCA safety through 344,781,824 errors.**
+The [full Taylor variation](mca-full-variations.md) increases the
+written first-failure floor by **212,631** for every injective grid
+of length $2^{30}$, positive width and prime at least the BLS scalar
+prime. The [verifier](../../../scripts/probes/probe_mca_full_variations.py)
+tests 12 auxiliary orders, 41,820 signed comparisons and 1,269
+allocations. Lean proves restoration at arbitrary points and checks
+the budget given the rank and geometric inputs.
+
 **2026-12-17 · Half-rate MCA safety through 344,569,193 errors.**
 The [moving primary argument](mca-moving-primary.md) raises the
 written first-failure floor by **20,308** on every injective grid
