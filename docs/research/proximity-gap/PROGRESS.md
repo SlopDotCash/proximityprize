@@ -1,5 +1,37 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Half-rate failure witnesses, list classes and Paley signs.**
+The [parent-dependent mask prices](mca-pole-adjacency.md) give Lean
+MCA failure witnesses by **520,093,677** errors across the field range,
+**520,093,643** through $2^{255}$ and **520,093,634** at the BLS scalar
+prime. The first matches the sorted written count. The [mask
+limit](mca-pole-limit.md) and [two-pole obstruction](mca-pole-obstruction.md)
+explain why the specified 131-root construction stops at 20 extra sites.
+The [root-height argument](mca-root-discriminant.md) addresses a
+separate local step on the safety side.
+
+At **722,292,558 hits**, [counting partial fibres](fibre-class-separation.md)
+bounds the number of scalar classes containing at least ten candidates
+by **17** for each fixed fibre size and residue. At most one class can
+contain 16. The [unique difference theorem](../../../ArkLib/Research/ProximityGap/Frontier/ListSidon.lean)
+applies to arbitrary interleavings on any injective grid of this length.
+[Several simultaneous shifts](fibre-multishift.md) constrain smaller
+classes in the scalar case. The total list size remains open.
+The [58-case formalization](extended-reduction.md) now includes the
+[two-cut dimension calculation](section-boundary.md) and a
+[one-fraction estimate](section-interpolation.md) with explicit geometric
+hypotheses. The full written list bound still needs an end-to-end Lean proof.
+
+For Paley, the [corner calculation](paley-quarter-gap-box.md) lowers the
+limiting bound for a restricted block to **0.249994** in its stated range.
+[Signed blocks](paley-block-equivalence.md) of weak characters admit a
+power saving up to the indicated size. [Opposing Jacobi terms](paley-jacobi-opposition.md)
+occur on actual sparse rectangles and on [nearly full subsets](paley-balanced-opposition.md).
+For [two independently chosen geometric directions](paley-two-directions.md),
+the written proof bounds the net sum for most pairs of generators and
+arbitrary adaptive rows. The column set must expand slowly under
+the indicated short shifts. Unrestricted sets remain open.
+
 **2026-12-17 · Quarter-rate MCA safety reaches 588,148,622 errors in the written proof.**
 [A separate interpolation space for joint degree two](quarter-joint-two-extension.md)
 adds **11,800** safe errors at every positive width on injective grids
