@@ -719,7 +719,7 @@ def covers(intervals, lo, hi):
     return start > hi
 
 
-def finish(caps):
+def finish(caps, *, reprice=None):
     early = caps["early"]
     middle = tuple((max(caps["height"][j], caps["middle"][j]) for j in range(3)))
     initial = [early, middle]
@@ -862,6 +862,8 @@ def finish(caps):
                         if (w, a, d) == (7, 2, 20) and h >= 430
                         else single(k, A, h, d, w, a)
                     )
+                    if reprice is not None:
+                        price = reprice(k, A, h, d, w, a, price)
                     total = prefix(h, d, w) + price
                     peak = max(peak, (total, h, d, w, a, price))
             peaks[w, a] = peak

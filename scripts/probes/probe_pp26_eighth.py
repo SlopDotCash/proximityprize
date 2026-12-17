@@ -118,7 +118,7 @@ def uniform():
     return tests, caps
 
 
-def signed(name, row, z):
+def signed(name, row, z, *, limit=direct_limit):
     """All g, all d, and the affine h/delta endpoints outside the direct region."""
     w, a, x, y, dlo, dhi, lo, hi, m, W, L, V, H, i, b = row
     U = None
@@ -159,7 +159,7 @@ def signed(name, row, z):
     count = 0
     critical = None
     for d in range(dlo, dhi + 1):
-        left = max(x, d, direct_limit(d, w, a) + 1)
+        left = max(x, d, limit(d, w, a) + 1)
         if left > y:
             continue
         P0, K0 = pop(W - w, L - a, V - d, H, reduced_u)
@@ -181,17 +181,19 @@ def signed(name, row, z):
                     assert val > 0, (name, z, h, d, delta, g, val)
                     count += 1
                     values.append((F(val, m * dim), h, d, delta, g))
-                    if (name, z, h, d, delta, g) == ('E1', 2, 274, 9, 9 * D, 5):
+                    if (name, z, h, d, delta, g) == ('E1', 2, limit(9, 6, 1) + 1, 9, 9 * D, 5):
                         critical = val, m * dim, val - dim * (m + 4 * i)
     fee = c.mixed(k, A, (y, max(dhi, w + 3), w), (H, V, W), a == 1)
     # All signed routes are also affordable with the unreserved prefix.
     assert prefix((0, 0, 0)) + fee <= B
+    if not values and limit is not direct_limit:
+        return 0, None, fee
     vmin, *where = min(values)
     print('signed', name, z, 'comparisons', count, 'floor', vmin // 1, 'at', where, 'fee', fee, flush=True)
     return count, critical, fee
 
 
-def coverage(rows, tests, caps, fees):
+def coverage(rows, tests, caps, fees, *, cost=direct_total, limit=direct_limit):
     """Every residual shape and every integer weighted degree, plus pairs/empty."""
     ordinary = prefix((0, 0, 0))
     last = [c.mixed(k, A, (560, 32, w), u) for w, u in zip((7, 5), caps[-2:], strict=True)]
@@ -216,11 +218,11 @@ def coverage(rows, tests, caps, fees):
                             ints.append((int(b * D), ac.P if eta == A - D else 4 * D + 3 * eta + 2, x, 560))
                 for z, aa, x, y, u, v, lo, hi, *_ in rows.values():
                     if (w, a) == (z, aa) and u <= d <= v:
-                        ints.append((max(lo, d * D), hi, max(x, d, direct_limit(d, w, a) + 1), y))
+                        ints.append((max(lo, d * D), hi, max(x, d, limit(d, w, a) + 1), y))
                 ints.sort()
                 for h in range(d, 561):
-                    if direct_total(h, d, w, a) <= B:
-                        peak = max(peak, (direct_total(h, d, w, a), f'direct {h} {d} {w} {a}'))
+                    if cost(h, d, w, a) <= B:
+                        peak = max(peak, (cost(h, d, w, a), f'direct {h} {d} {w} {a}'))
                         counts[0] += 1
                         continue
                     start = max(4 * D + 3, d * D)
@@ -243,8 +245,10 @@ def coverage(rows, tests, caps, fees):
     pair = max(2 * pre[560, 32], max(small(h, d, 4) + pre[560 - h, 32 - d] for d in range(2, 33) for h in range(d, 561)))
     assert ordinary + pair <= B and ordinary <= B
     peak = max(peak, (ordinary + pair, 'pair'))
-    assert counts == [56395, 61095, 0]
-    assert peak == (154090623782345794713161385296339627039, 'direct 61 23 7 1')
+    assert sum(counts) == 117490
+    if cost is direct_total and limit is direct_limit:
+        assert counts == [56395, 61095, 0]
+        assert peak == (154090623782345794713161385296339627039, 'direct 61 23 7 1')
     print('coverage direct/signed-or-uniform/box', counts, 'total', sum(counts))
     print('ordinary prefix', ordinary, 'pair', pair)
     print('largest complete bill', peak, 'spare', B - peak[0])

@@ -9,6 +9,16 @@ dimension inequality, 150 integer prices and the conditional case
 split. The geometric inputs are written. Exclusion of this dimension
 layer and the unrestricted threshold remain open.
 
+**2026-12-17 · Base points reduce the regular MCA direct charge.**
+[Common Taylor vanishing](mca-taylor-base-loci.md) pays for persistent
+curves while retaining the last jet. In the earlier eighth-rate
+comparison the limiting direct height advances from 273 to **342**.
+At sixteenth rate the former quadratic maximum falls by about 21
+percent and the limiting shape moves to linear index nine. Full
+replays cover all three profiles. Lean verifies the weighted recurrence
+and fee arithmetic. The geometric proof is written, and no production
+threshold changes.
+
 **2026-12-17 · A stopping rule for diagonal lifts and outer splits at sum 134.**
 [Successive projections](projected-lifts.md) give the exact dimension formula
 for the dyadic dimension-two product family at every depth. At the smooth
