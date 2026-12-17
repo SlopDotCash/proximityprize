@@ -774,6 +774,7 @@ import ArkLib.Research.ProximityGap.Frontier.GradedColumnRank
 import ArkLib.Research.ProximityGap.Frontier.GradedCovariance
 import ArkLib.Research.ProximityGap.Frontier.GradedCurvature
 import ArkLib.Research.ProximityGap.Frontier.GradedInterpolation
+import ArkLib.Research.ProximityGap.Frontier.GradedLayeredList
 import ArkLib.Research.ProximityGap.Frontier.GradedLoss
 import ArkLib.Research.ProximityGap.Frontier.GradedMatrix
 import ArkLib.Research.ProximityGap.Frontier.GradedPinnedList
@@ -1410,6 +1411,7 @@ import ArkLib.Research.ProximityGap.Frontier.PinnedBlsSixteenth
 import ArkLib.Research.ProximityGap.Frontier.PinnedCappedList
 import ArkLib.Research.ProximityGap.Frontier.PinnedJetCount
 import ArkLib.Research.ProximityGap.Frontier.PinnedJetCuts
+import ArkLib.Research.ProximityGap.Frontier.PinnedLayeredList
 import ArkLib.Research.ProximityGap.Frontier.PinnedLocalTests
 import ArkLib.Research.ProximityGap.Frontier.PinnedProfileEighth
 import ArkLib.Research.ProximityGap.Frontier.PinnedProfileEighthRank0
@@ -2279,6 +2281,7 @@ import ArkLib.Research.ProximityGap.Frontier.ThirdOrderTieredLists
 import ArkLib.Research.ProximityGap.Frontier.ThirdTaylorParent
 import ArkLib.Research.ProximityGap.Frontier.ThirdTaylorParentBand
 import ArkLib.Research.ProximityGap.Frontier.ThirdTriangularRank
+import ArkLib.Research.ProximityGap.Frontier.ThirdTriangularTail
 import ArkLib.Research.ProximityGap.Frontier.ThirteenSeptics
 import ArkLib.Research.ProximityGap.Frontier.ThirtyTwoAffineOperational
 import ArkLib.Research.ProximityGap.Frontier.ThornerZamanInstance

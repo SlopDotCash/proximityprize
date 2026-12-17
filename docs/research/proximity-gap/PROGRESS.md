@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · The list proof allows a decreasing derivative-index cap.**
+[Layered interpolation](graded-list-layers.md) preserves the affine
+grade through the supported kernel. Lean proves the general all-width
+bound and a closed terminal-layer formula. Four independently replayed
+profiles improve on constant caps by **20,918**, **3,875**, **4,092**
+and **3,404** errors. Profile arithmetic is separate from the operational
+Lean table and the stronger written bounds.
+
 **2026-12-17 · The 32-site smooth Lean interval starts at budget 635.**
 [Mixed incidences](affine-mixed-envelope-07i.md) bound the number of
 five-site or larger full nonjoint planes by 635 for arbitrary injective
