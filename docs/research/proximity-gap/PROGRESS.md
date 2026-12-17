@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Exact dimension of grouped basis products.**
+[The ideal description and recurrence](pp26-matroidrank.md) handle arbitrary
+multiplier order, including overlapping rank losses on small sets. The
+proof gives a corrected contraction rule and keeps higher-dimensional
+intersections when point conditions alone give a false count. Exact
+finite-field calculations cover 2,922 configurations and 695 independent
+ideal checks. The application at dimension sum 133 is a historical
+benchmark. The general formula is a written proof.
+
 **2026-12-17 · Accidental split pencils at the production shape reach p = 9697 on 32 sites.**
 [A characteristic-0 norm test lists every accident prime at once](split-pencil-accident-census.md).
 On $\mu_{16}$ the largest primes with an accidental three-full-fibre pencil are 449, 337 and 17
