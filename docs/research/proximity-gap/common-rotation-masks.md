@@ -1,5 +1,9 @@
 # How many rotations distinguish two messages?
 
+[Rotation determinants](geometric-block-compatibility.md) impose additional
+constraints on triples at one receiver. [Four-message tests](rotated-agreement-multiplicity.md)
+can detect an obstruction that every triple misses.
+
 At the half-rate predecessors, **14 consecutive nonidentity rotations for
 P1/P2, or 44 for BLS, identify each qualifying polynomial from the zero masks
 of its twisted norms**. These counts are sharp: one fewer rotation admits two
