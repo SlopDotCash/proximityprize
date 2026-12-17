@@ -1591,6 +1591,7 @@ import ArkLib.Research.ProximityGap.Frontier.PlaneCap
 import ArkLib.Research.ProximityGap.Frontier.PlaneCurveFunctionField
 import ArkLib.Research.ProximityGap.Frontier.PlaneCurveLinearAlgebra
 import ArkLib.Research.ProximityGap.Frontier.PlaneCurveReflexivity
+import ArkLib.Research.ProximityGap.Frontier.PlaneElevenProjection
 import ArkLib.Research.ProximityGap.Frontier.PlaneMargin
 import ArkLib.Research.ProximityGap.Frontier.PlanePaschFlags
 import ArkLib.Research.ProximityGap.Frontier.PlanePolarCap
@@ -2241,6 +2242,7 @@ import ArkLib.Research.ProximityGap.Frontier.SixteenAffinePencilKernel
 import ArkLib.Research.ProximityGap.Frontier.SixteenCosetListLower
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicAnchoredPrices
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicBudgetWindow
+import ArkLib.Research.ProximityGap.Frontier.SixteenCubicCharacteristicThree
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicCoupledGram
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicDirectionPrices
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicExceptionalCoexistence

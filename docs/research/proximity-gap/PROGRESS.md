@@ -1,5 +1,21 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Eleven sites on the smooth grid support at most fifteen triples.**
+The [order-32 projection proof](plane-eleven-exclusion.md) applies at
+budgets 1,128 through 1,412 with no four sites collinear. Of eighteen
+possible incidence types with sixteen triples, only one can survive
+the chart equations. Its golden-ratio parameter fails every eligible
+projection. Lean checks the projection identities. Two exact replays
+check the charts, norms and exceptional characteristics.
+
+**2026-12-17 · Exactly eight cubic decoders in characteristic three.**
+The [local classification](sixteen-cubic-seven-rigidity.md#why-characteristic-three-needs-separate-treatment)
+has an end-to-end Lean proof. On any eight distinct field points,
+at most eight cubics agree with a given word at five or more points.
+On the eighth roots in characteristic three, the fifth-power word
+attains eight and Lean determines the entire list by a single
+factorization. The sixteen-site MCA cap is unchanged.
+
 **2026-12-17 · Twelve sites support at most nineteen triples.**
 Over any field, with no four collinear, the corresponding thirteen-site
 cap is 24. The [proof](plane-twelve-exclusion.md) reduces 440 rooted
