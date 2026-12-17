@@ -2533,6 +2533,7 @@ import ArkLib.Research.ProximityGap.Frontier.TriangularThreeLarge
 import ArkLib.Research.ProximityGap.Frontier.TriangularThreeList
 import ArkLib.Research.ProximityGap.Frontier.TriangularThreeRank
 import ArkLib.Research.ProximityGap.Frontier.TriangularThreeUpper
+import ArkLib.Research.ProximityGap.Frontier.TripleCoefficient
 import ArkLib.Research.ProximityGap.Frontier.TruncatedColumnMca
 import ArkLib.Research.ProximityGap.Frontier.TruncatedJetMultipliers
 import ArkLib.Research.ProximityGap.Frontier.TwelveSeptics

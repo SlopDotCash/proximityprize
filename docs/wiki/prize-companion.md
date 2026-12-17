@@ -79,6 +79,34 @@ export the same theorem type and use different arguments.
   decoder outputs $(1,0,0,0,0,0)$. Those coefficients are specific to
   this field. None of the local checks verifies an extractor proof.
 
+### What transfers from the 64.52 proposal
+
+[RKursatV’s coefficient test](https://github.com/proximity-prize/proximity-prize/blob/6cf6cdf3764fcf3d605fdf06b48eee2dd3a69bb5/ProximityPrize/SubmissionBinaryLower/JTop52.lean)
+separates a triple product from pair products. In
+[TripleCoefficient](../../ArkLib/Research/ProximityGap/Frontier/TripleCoefficient.lean),
+take any positive scale $s$ and allow each factor arbitrary support in
+$[0,s]$ together with $2s,4s,8s$. Multiply by a polynomial of degree below
+$s$ and a polynomial supported on multiples of $8s$. Every pair term
+misses the slot $8sn+7s+d$ for every $n$ and $0\le d<s$. If $d=n$
+is the degree of the small multiplier and the other multiplier has
+degree $8sn$, a triple contributes its coefficient at $7s$ times the
+two leading coefficients. This identity works over any field.
+
+The binary specialization uses $s=16$ and the 128th power for the
+dilation. A nonzero coefficient at 112 obstructs the stated fractional
+linear relation for all four multiplier degrees through **15**. The
+original test needed degrees through four. The bound on the low band
+matters. At degree 16, $X^{16}(X^{32}X^{64})$ already contributes at 112.
+
+At `6cf6cdf3`, the independent replay gives the binary coefficient
+1,021,429,033,484,112,475 from six permutations. It checks 12 decoder
+coordinates, 75,747 parameter cases across 24 [grids](https://github.com/proximity-prize/proximity-prize/blob/6cf6cdf3764fcf3d605fdf06b48eee2dd3a69bb5/ProximityPrize/SubmissionBinaryLower/JGrid52.lean)
+and seven small squares. The smallest degree slack is 69 and the smallest
+dimension surplus is one. The program reads the vectors and grid shapes
+from the pinned blobs. The branch conditions and costs were transcribed.
+These arithmetic checks assume the frame and offset results. They
+do not certify the full extractor or improve a submitted score.
+
 ## Earlier PRs and reusable work
 
 * [#748](https://github.com/proximity-prize/proximity-prize/pull/748) at `a2a6e743` submits binary 64.11, 1,482,028 agreements. Its integer loss bounds specialize to the older binary proof. The promoted score is now 39 centibits higher.
@@ -361,6 +389,7 @@ python3 scripts/integration/compare_prize.py /tmp/prize \
   13d7a0f9 a2a6e743 caa0db7f 39dda5a0 fc1f097b 745d3cb4 6cf6cdf3
 python3 scripts/integration/check_prize_contacts.py /tmp/prize
 python3 scripts/tests/test_check_prize_contacts.py
+scripts/pg-iterate.sh ArkLib/Research/ProximityGap/Frontier/TripleCoefficient.lean
 python3 scripts/integration/check_prize_tiles.py /tmp/prize
 uv run --no-project --python 3.12 python scripts/tests/test_check_prize_tiles.py
 uv run --no-project --python 3.12 python scripts/tests/test_prize_windows.py
