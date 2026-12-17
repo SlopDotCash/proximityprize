@@ -76,9 +76,15 @@ static long subsets_of(uint32_t R,int d,uint32_t *out){
   return cnt;
 }
 int main(int argc,char**argv){
-  if(argc<5){ fprintf(stderr,"usage: census|verify n d p [file]\n"); return 2; }
-  NN=atoi(argv[2]); DD=atoi(argv[3]); P=strtoull(argv[4],0,10); PINV=1.0/(double)P;
+  if(argc<5 || argc>6 || (strcmp(argv[1],"census") &&
+      (strcmp(argv[1],"verify") || argc!=6))){ fprintf(stderr,"usage: census|verify n d p [file]\n"); return 2; }
+  NN=atoi(argv[2]); DD=atoi(argv[3]); P=strtoull(argv[4],0,10);
+  if(NN<3 || NN>31 || DD<1 || DD>MAXD || 3*DD>NN || P<2){
+    fprintf(stderr,"need 1 <= d, 3d <= n <= 31 and a prime p\n"); return 2;
+  }
+  PINV=1.0/(double)P;
   if((P-1)%NN || P>=(1ull<<31)){ fprintf(stderr,"need p = 1 mod n, p < 2^31\n"); return 2; }
+  for(u64 q=2;q*q<=P;q++) if(P%q==0){ fprintf(stderr,"need prime p\n"); return 2; }
   u64 g=0; for(u64 h=2;h<P;h++){ g=powm(h,(P-1)/NN); int ok=1;
     for(int q=2;q<=NN;q++) if(NN%q==0){ int pr=1; for(int t=2;t*t<=q;t++) if(q%t==0) pr=0;
       if(pr && powm(g,NN/q)==1) ok=0; }
@@ -87,18 +93,32 @@ int main(int argc,char**argv){
   int gen=(3*DD)/2;
   if(!strcmp(argv[1],"verify")){
     FILE*f=fopen(argv[5],"r"); unsigned a,b,c; int d1; long tot=0,same=0,lower=0,higher=0;
+    if(!f){ perror(argv[5]); return 2; }
     long hist[64]={0};
-    while(fscanf(f,"%x %x %x %d",&a,&b,&c,&d1)==4){
+    char line[128], extra;
+    while(fgets(line,sizeof(line),f)){
+      if(sscanf(line,"%x %x %x %d %c",&a,&b,&c,&d1,&extra)!=4 ||
+         ((a|b|c)>>NN) || (a&b) || (b&c) || (a&c) ||
+         __builtin_popcount(a)!=DD || __builtin_popcount(b)!=DD || __builtin_popcount(c)!=DD){
+        fprintf(stderr,"invalid dump record %ld\n",tot+1); fclose(f); return 2;
+      }
       u64 wa[MAXD+2],wb[MAXD+2],wc[MAXD+2]; wpoly(a,wa); wpoly(b,wb); wpoly(c,wc);
       int e=delta1_of(wa,wb,wc); tot++; hist[e]++;
       if(e==d1) same++; else if(e<d1) lower++; else higher++; }
+    if(ferror(f)){ perror(argv[5]); fclose(f); return 2; }
+    fclose(f);
     printf("verify n=%d d=%d p=%llu g=%llu listed=%ld same=%ld lower=%ld higher=%ld | delta1 hist:",NN,DD,(unsigned long long)P,(unsigned long long)g,tot,same,lower,higher);
     for(int i=DD;i<=gen;i++) printf(" %d:%ld",i,hist[i]); printf("\n"); return 0;
   }
-  uint32_t full=(NN==32)?0xffffffffu:((1u<<NN)-1);
+  uint32_t full=(1u<<NN)-1;
+  // The submask buffers below each hold at most four million entries.
+  u64 count=1;
+  for(int i=1;i<=DD;i++) count=count*(NN-i+1)/i;
+  if(count>4000000){ fprintf(stderr,"too many subsets for census\n"); return 2; }
   uint32_t *As=malloc(sizeof(uint32_t)*4000000); long nA=subsets_of(full,DD,As);
   long hist[64]={0}; long total=0;
   FILE*dump = argc>5? fopen(argv[5],"w"):NULL;
+  if(argc>5 && !dump){ perror(argv[5]); return 2; }
   #pragma omp parallel
   {
     uint32_t *Bs=malloc(sizeof(uint32_t)*4000000), *Cs=malloc(sizeof(uint32_t)*4000000);
@@ -135,5 +155,7 @@ int main(int argc,char**argv){
   }
   printf("census n=%d d=%d p=%llu g=%llu triples=%ld gen_delta1=%d | delta1 hist:",NN,DD,(unsigned long long)P,(unsigned long long)g,total,gen);
   for(int i=DD;i<=gen;i++) printf(" %d:%ld",i,hist[i]);
-  printf("\n"); if(dump) fclose(dump); return 0;
+  printf("\n");
+  if(dump && (ferror(dump) || fclose(dump))){ perror(argv[5]); return 2; }
+  return 0;
 }

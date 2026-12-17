@@ -4,9 +4,10 @@
 # Stage 2: n = 16 sweeps over all primes p = 1 mod 16 below 100,000 and a log-spaced sample to 2^30.
 # Stage 3: the same cells over F_{p^2} (base change).
 # Stage 4: analysis.
-set -e
+set -euo pipefail
 W=${L22WORK:-$HOME/l22work}
 mkdir -p "$W"
+g++ -O3 -march=native -fopenmp -o "$W/domain_compare" scripts/probes/s16_l22_domain_compare.cpp
 g++ -O3 -march=native -fopenmp -o "$W/small_cases" scripts/probes/s16_l22_small_cases.cpp
 g++ -O3 -o "$W/brute" scripts/probes/s16_l22_bruteforce_check.cpp
 BIN=$W/small_cases
@@ -17,9 +18,11 @@ export OMP_NUM_THREADS=${OMP_NUM_THREADS:-8}
     set -- $cell
     b=$("$W/brute" $1 $2 $3 $4 | sed 's/.*L=//')
     # the line method needs r | N-2 with r = N-e; cells that do not satisfy it are brute force only
-    if l=$($BIN $1 $2 $3 2 0 $4 2>/dev/null | awk '!/^#/ {print $2}') && [ -n "$l" ]; then
-      [ "$l" = "$b" ] && v=PASS || v=FAIL
+    if (( ( $1 - $2 - 2 ) % ( $1 - $2 - $3 ) == 0 )); then
+      l=$("$BIN" $1 $2 $3 2 0 $4 | awk '!/^#/ {print $2}')
+      [[ -n "$l" && "$l" == "$b" ]] && v=PASS || v=FAIL
       echo "n=$1 k=$2 e=$3 p=$4  brute L=$b  line-method L=$l  $v"
+      [[ "$v" == PASS ]] || exit 1
     else
       echo "n=$1 k=$2 e=$3 p=$4  brute L=$b  (line method not applicable)"
     fi
@@ -51,18 +54,18 @@ while x < 2**30 - 2**20:
 print(" ".join(map(str, sorted(set(ps)))))
 PY
 PR=$(cat "$W/primes16.txt")
-$BIN 16 8 5 5 20000000 $PR > scripts/probes/_out_s16_l22_small_cases_n16_k8_e5.txt
-$BIN 16 10 4 2 0 $PR > scripts/probes/_out_s16_l22_small_cases_n16_k10_e4.txt
-$BIN 16 6 6 2 0 $PR > scripts/probes/_out_s16_l22_small_cases_n16_k6_e6.txt
-$BIN 16 12 3 2 0 $PR > scripts/probes/_out_s16_l22_small_cases_n16_k12_e3.txt
+"$BIN" 16 8 5 5 20000000 $PR > scripts/probes/_out_s16_l22_small_cases_n16_k8_e5.txt
+"$BIN" 16 10 4 2 0 $PR > scripts/probes/_out_s16_l22_small_cases_n16_k10_e4.txt
+"$BIN" 16 6 6 2 0 $PR > scripts/probes/_out_s16_l22_small_cases_n16_k6_e6.txt
+"$BIN" 16 12 3 2 0 $PR > scripts/probes/_out_s16_l22_small_cases_n16_k12_e3.txt
 
 # base change: mu_16 inside F_p (first nine) and mu_16 only in F_{p^2} (last six)
 EXT="17x 97x 113x 193x 241x 257x 337x 353x 401x 41x 73x 89x 137x 233x 281x"
 {
-  $BIN 16 8 5 4 10000000 $EXT
-  $BIN 16 10 4 4 10000000 $EXT
-  $BIN 16 6 6 4 10000000 $EXT
-  $BIN 16 12 3 4 10000000 $EXT
+  "$BIN" 16 8 5 4 10000000 $EXT
+  "$BIN" 16 10 4 4 10000000 $EXT
+  "$BIN" 16 6 6 4 10000000 $EXT
+  "$BIN" 16 12 3 4 10000000 $EXT
 } > scripts/probes/_out_s16_l22_small_cases_n16_extension_fields.txt
 
 python3 scripts/probes/s16_l22_analyse_small_cases.py > scripts/probes/_out_s16_l22_analyse_small_cases.txt

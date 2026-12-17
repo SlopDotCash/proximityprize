@@ -371,7 +371,7 @@ def main():
         b = brute_check(16, p, 4, None)
         pred = p in r4
         ok &= (b == pred)
-        print(f"    p={p:<5} brute accident={b!s:<5} norm prediction={pred!s:<5}")
+        print(f"    p={p:<5} brute accident={b!s:<5} norm prediction={pred!s}")
     print("  cross-check agrees:", ok)
     assert ok
     part_b2(16, 8)

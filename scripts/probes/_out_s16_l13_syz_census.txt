@@ -111,4 +111,3 @@ census n=20 d=6 p=100361 g=62030 triples=543182640 gen_delta1=9 | delta1 hist: 6
 census n=20 d=6 p=1000081 g=605181 triples=543182640 gen_delta1=9 | delta1 hist: 6:0 7:0 8:119060 9:543063580
 census n=20 d=6 p=100000081 g=16305591 triples=543182640 gen_delta1=9 | delta1 hist: 6:0 7:0 8:118540 9:543064100
 census n=20 d=6 p=2146483681 g=1663350270 triples=543182640 gen_delta1=9 | delta1 hist: 6:0 7:0 8:118540 9:543064100
-

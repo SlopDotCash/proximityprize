@@ -1,6 +1,7 @@
 #!/bin/bash
 # Lane 13: p-sweep driver for s16_l13_syz_census.c (see that file for the definitions).
 # usage: s16_l13_syz_census_run.sh <census-binary> > _out_s16_l13_syz_census.txt
+set -euo pipefail
 BIN=${1:-./s16_l13_syz_census}
 export OMP_NUM_THREADS=${OMP_NUM_THREADS:-4}
 primes() { # n, count of small primes, then a few large ones: all = 1 mod n, < 2^31
@@ -27,6 +28,7 @@ PY
 }
 for nd in "12 3 14" "12 4 14" "16 4 14" "16 5 14" "18 6 14" "20 6 8" "20 5 5"; do
   set -- $nd
-  for p in $(primes $1 $3); do $BIN census $1 $2 $p; done
-  echo
+  if [ "$1 $2" != "12 3" ]; then echo; fi
+  ps=$(primes "$1" "$3")
+  for p in $ps; do "$BIN" census "$1" "$2" "$p"; done
 done

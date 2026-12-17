@@ -43,8 +43,8 @@ class VacuousUmbrellaTests(unittest.TestCase):
             root = Path(directory)
             target = self.make_repo(root, [])
             result = self.run_generator(root)
-            self.assertNotEqual(result.returncode, 0,
-                                result.stdout + result.stderr)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("No tracked Lean modules", result.stderr)
             self.assertNotIn("Traceback", result.stderr)
             self.assertEqual(
                 target.read_text(encoding="utf-8"),
@@ -53,13 +53,13 @@ class VacuousUmbrellaTests(unittest.TestCase):
     def test_tracked_module_still_generates_umbrella(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            target = self.make_repo(root, ["Kept.lean"])
+            target = self.make_repo(root, ["New.lean"])
             result = self.run_generator(root)
             self.assertEqual(result.returncode, 0,
                              result.stdout + result.stderr)
             self.assertEqual(
                 target.read_text(encoding="utf-8"),
-                "import ArkLib.Research.ProximityGap.Kept\n")
+                "import ArkLib.Research.ProximityGap.New\n")
 
 
 if __name__ == "__main__":

@@ -385,7 +385,7 @@ def main():
     nviol = 0
     for res in results:
         tag = tags.get(res["p"], "")
-        print(fmt_summary(res), tag)
+        print((fmt_summary(res) + " " + tag).rstrip())
         if a.verbose:
             for r, m, raw, wrap, w in res["rows"]:
                 print("    r=%2d  m_r=%.6f  E_r/Wick=%.6e  pW_r/n^2r=%.6f" % (

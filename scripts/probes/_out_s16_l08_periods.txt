@@ -221,4 +221,3 @@ validate n=4096 p=4206593 depths 1..5: max relative error of m_r against exact i
   P(largest y: obs > model) = 0.472, P(K*: obs > model) = 0.448  (0.5 if same law; s.e. ~ 0.058)
   largest K* = 1.1514 at p=1290858497
   Gumbel chi^2_1 law for max y at N=387433: 10%=20.506 50%=22.809 90%=26.439 99%=30.990 | obs max y: 10%=20.778 50%=22.827 90%=26.351 | obs fraction above the Gumbel 99% point = 0.000
-

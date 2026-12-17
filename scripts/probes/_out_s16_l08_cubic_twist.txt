@@ -225,4 +225,3 @@ n=8 p=5737 theta=0.240  max S^2/n: axis b=0 7.23, axis a=0 7.23 (2 ln(p/n)=13.15
    r=6 E0=357713664  W=E-E0=0 (n^2r/p=11978294.7)  W2=J-E0=0 (n^2r/p^2=2087.90)  E-J=0 | twisted E^(b)-E0 over b!=0: mean=-0.00 sd=0.0 min=-0.0 max=0.0  sd/W=nan  pointwise loss (p-1)max(0,-min)/W=nan
    r=7 E0=16993726464  W=E-E0=0 (n^2r/p=766610861.3)  W2=J-E0=0 (n^2r/p^2=133625.74)  E-J=0 | twisted E^(b)-E0 over b!=0: mean=-0.00 sd=0.0 min=-0.0 max=0.0  sd/W=nan  pointwise loss (p-1)max(0,-min)/W=nan
    r=8 E0=839358285480  W=E-E0=1921920 (n^2r/p=49063095121.3)  W2=J-E0=0 (n^2r/p^2=8552047.26)  E-J=1921920 | twisted E^(b)-E0 over b!=0: mean=-335.06 sd=679086.5 min=-1826822.2 max=1788284.6  sd/W=0.353  pointwise loss (p-1)max(0,-min)/W=5452.2
-

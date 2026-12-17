@@ -23,16 +23,16 @@
 
   brute-force F_p cross-check on mu_16 (exchange weight <= 4):
     primes = 1 mod 16 below 40000: 521; accident primes among them: 101; first accident-free: [2753, 3169, 3313, 3329, 3889, 4289]
-    p=17    brute accident=True  norm prediction=True 
-    p=97    brute accident=True  norm prediction=True 
-    p=113   brute accident=True  norm prediction=True 
-    p=193   brute accident=True  norm prediction=True 
-    p=241   brute accident=True  norm prediction=True 
-    p=257   brute accident=True  norm prediction=True 
-    p=10369 brute accident=True  norm prediction=True 
-    p=14321 brute accident=True  norm prediction=True 
-    p=15569 brute accident=True  norm prediction=True 
-    p=15761 brute accident=True  norm prediction=True 
+    p=17    brute accident=True  norm prediction=True
+    p=97    brute accident=True  norm prediction=True
+    p=113   brute accident=True  norm prediction=True
+    p=193   brute accident=True  norm prediction=True
+    p=241   brute accident=True  norm prediction=True
+    p=257   brute accident=True  norm prediction=True
+    p=10369 brute accident=True  norm prediction=True
+    p=14321 brute accident=True  norm prediction=True
+    p=15569 brute accident=True  norm prediction=True
+    p=15761 brute accident=True  norm prediction=True
     p=2753  brute accident=False norm prediction=False
     p=3169  brute accident=False norm prediction=False
     p=3313  brute accident=False norm prediction=False

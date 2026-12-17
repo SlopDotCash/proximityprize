@@ -462,4 +462,3 @@ best admissible `m`. "UDR" is ABF26 Thm 4.9.1 = BCIKS20 Thm 1.4 (`ε ≤ n/|F|` 
 - Probes: `s16_l21_certified_ceilings.py` (certified ceilings, §8.1), `s16_l21_field_classes.py`
   (§8.4), `s16_l21_extension_brackets.py` (first-round float evaluation, superseded for the
   integers), `s16_l21_cs25_pole_line.py`, `s16_l21_cubic_periods.py`, each with its `_out_` file.
-

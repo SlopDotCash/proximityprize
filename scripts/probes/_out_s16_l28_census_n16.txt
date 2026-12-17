@@ -18,17 +18,17 @@
 ## (the climber prints a local maximum only if it is within 'slack' of the best seen so far, so these are not full histograms)
 ## restarts: (16,8,k+2) 2x20000, (16,4,k+2) 2x60000; k+3 cells: one run each (search is weak there: see report)
 ## small-prime sweep (1500 / 3000 restarts per prime): p, best list at (16,8,k+2) / (16,4,k+2)
-17 final best 35 
-97 final best 13 
-113 final best 13 
-193 final best 13 
-241 final best 13 
-257 final best 13 
-337 final best 13 
-353 final best 13 
-401 final best 13 
-433 final best 13 
-449 final best 13 
+17 final best 35
+97 final best 13
+113 final best 13
+193 final best 13
+241 final best 13
+257 final best 13
+337 final best 13
+353 final best 13
+401 final best 13
+433 final best 13
+449 final best 13
 --
 17 final best 33
 97 final best 21

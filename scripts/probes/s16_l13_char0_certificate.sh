@@ -17,11 +17,18 @@
 # The script picks K primes just below 2^31 with product above the bound for the worst case
 # c = 3 (floor(3d/2) - d) (D = generic - 1), and reruns the census binary in verify mode at each.
 # The certificate holds iff every line reports same = listed.
+set -euo pipefail
+if [[ $# != 4 || ! -s "$4" ]]; then
+    echo "Usage: $0 census-binary n d nonempty-dumpfile" >&2
+    exit 2
+fi
 BIN=$1; N=$2; D=$3; DUMP=$4
-python3 - "$N" "$D" <<'PY' > /tmp/l13_cert_primes_${N}_${D}.txt
+primes=$(python3 - "$N" "$D" <<'PY'
 import sys
 from math import comb, log2, gcd
 n, d = int(sys.argv[1]), int(sys.argv[2])
+if not (2 <= d and 3 * d <= n <= 31):
+    sys.exit("Expected 2 <= d, 3d <= n <= 31")
 phi = sum(1 for a in range(1, n + 1) if gcd(a, n) == 1)
 c = 3 * ((3 * d) // 2 - d)
 bits = c * phi * log2(c ** 0.5 * comb(d, d // 2))
@@ -39,5 +46,14 @@ while tot <= bits + 1:
 print("# n=%d d=%d phi=%d columns=%d norm bound 2^%.1f, %d primes with product 2^%.1f" % (n, d, phi, c, bits, len(ps), tot), file=sys.stderr)
 print(*ps)
 PY
-echo "certificate n=$N d=$D dump=$(basename $DUMP) listed=$(wc -l < $DUMP)"
-for p in $(cat /tmp/l13_cert_primes_${N}_${D}.txt); do $BIN verify $N $D $p $DUMP; done
+)
+listed=$(awk 'END {print NR}' "$DUMP")
+echo "certificate n=$N d=$D dump=$(basename "$DUMP") listed=$listed"
+for p in $primes; do
+    report=$("$BIN" verify "$N" "$D" "$p" "$DUMP")
+    echo "$report"
+    if [[ "$report" != *" listed=$listed same=$listed lower=0 higher=0 "* ]]; then
+        echo "Verification failed at p=$p" >&2
+        exit 1
+    fi
+done

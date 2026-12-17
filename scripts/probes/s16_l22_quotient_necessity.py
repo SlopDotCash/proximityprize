@@ -122,7 +122,7 @@ print()
 summary = Counter()
 for name, logB, logp, lst, mca in REGIMES:
     print('== %s (log2 p ~ %.2f) ==' % (name, logp))
-    print('  %-5s %-6s %-6s %-12s %-6s %-9s %-9s %-9s %-11s %-17s %-17s' % (
+    print('  %-5s %-6s %-6s %-12s %-6s %-9s %-9s %-9s %-11s %-17s %s' % (
         'rate', 'log2d', "n'", 'e', 't', 'log2 C', 'log2 F0', 'acc-free', 'class', 'list bracket', 'MCA bracket'))
     for inv in (2, 4, 8, 16):
         k = N // inv
@@ -152,7 +152,7 @@ for name, logB, logp, lst, mca in REGIMES:
             summary[(cls, wl)] += 1
             if (cls == 'vacuous' and np_ < 8) or (cls == 'ceiling' and np_ > 1024):
                 continue
-            print('  1/%-3d %-6d %-6d %-12d %-6d %-9.1f %-9.1f %-9.1f %-11s %-17s %-17s' % (
+            print('  1/%-3d %-6d %-6d %-12d %-6d %-9.1f %-9.1f %-9.1f %-11s %-17s %s' % (
                 inv, b, np_, e, t, lc, lf, accfree, cls, wl, wm))
     print()
 print('== summary over all regimes, rates and d: (class, position of e in the list bracket) -> count ==')
