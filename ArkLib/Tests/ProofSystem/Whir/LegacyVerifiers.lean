@@ -40,6 +40,7 @@ run_cmd do
   for decl in [``Whir.Spec.Soundness.foldVerifier_spec,
       ``Whir.Spec.Soundness.verifierFinal_spec,
       ``Whir.Spec.Soundness.foldReduction_rbrSoundness_of_shift_bound,
+      ``Whir.Spec.Soundness.foldReduction_rbrSoundness,
       ``Whir.Spec.Soundness.relationPre_iff_roundLanguage,
       ``Whir.Spec.Soundness.relationMid_iff_roundLanguage,
       ``Whir.Spec.Soundness.shiftBound_of_interaction,

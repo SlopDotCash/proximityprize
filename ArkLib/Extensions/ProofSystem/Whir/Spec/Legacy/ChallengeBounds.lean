@@ -11,7 +11,8 @@ public import ArkLib.Extensions.ProofSystem.Whir.Spec.OutOfDomain
 /-!
 # Soundness of the legacy WHIR fold and final rounds
 
-The fold proof needs a bound for the shift challenge. For the final round,
+The shift bound and the final query bound both transfer from the interaction model.
+For the final round,
 the interaction proof applies to the same oracle word with the current sumcheck
 target substituted for the target at the beginning of the round.
 -/
@@ -107,6 +108,29 @@ theorem foldReduction_rbrSoundness_of_shift_bound
   exact foldReduction_rbrSoundness_of_bounds init impl domain k t δ δ' ℓ
     (legacy_outOfDomainBound _ _ _ _)
     h_shift (foldVerifier_spec init impl domain k t) h_domain h_list
+
+/-- Soundness of one fold given the size and list-decodability conditions.
+The shift estimate transfers from the interaction model. -/
+theorem foldReduction_rbrSoundness
+    [Fintype F] [Inhabited F] [NeZero degZ] [NeZero degX]
+    (domain : Domain.SmoothCosetFftDomain log_order F)
+    (k : Fin (num_vars + 1))
+    (t : ℕ)
+    (δ δ' ℓ : ℝ≥0)
+    (h_domain : num_vars ≤ log_order)
+    (h_list : Code.IsListDecodable
+      (ReedSolomon.code (domain.subdomain k : Fin (2 ^ (log_order - k)) ↪ F)
+        (2 ^ (num_vars - k)) : Set (Fin (2 ^ (log_order - k)) → F)) δ' ℓ) :
+    (foldReduction oSpec domain num_vars (degZ := degZ) (degX := degX) k t).verifier.rbrSoundness
+      init impl
+      (relationMid domain num_vars k δ).language
+      (relationPre (domain.subdomain k) (num_vars - k) δ').language
+      (fun i ↦
+        if i = foldPSpec.outOfDomainSample
+        then outOfDomainError F (num_vars - k) ℓ
+        else shiftError F t δ ℓ) := by
+  exact foldReduction_rbrSoundness_of_shift_bound init impl domain k t δ δ' ℓ
+    (shiftBound_of_interaction shift_challenge_spec domain k t δ δ' ℓ) h_domain h_list
 
 omit [SampleableType F] in
 /-- The final interaction bound applies at every intermediate WHIR state. -/
