@@ -1,5 +1,12 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Weighted Taylor counting now covers singular solutions and all widths.**
+[The full list estimate](weighted-pinned-taylor.md#from-a-differential-equation-to-an-interleaved-list)
+uses affine weights at order three, then follows the lower-order
+resultants to order zero. Lean derives both degree caps from the same
+support and transfers the scalar bound to arbitrary interleavings. The
+numerical profiles require separate source and rank checks.
+
 **2026-12-17 · Half-rate joint list safety reaches 351,448,824 errors.**
 [A weighted degree cut and a new weight-eight comparison](combined-722293.md)
 add **3,513** safe errors on every injective grid of length $2^{30}$

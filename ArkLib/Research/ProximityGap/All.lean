@@ -2359,11 +2359,13 @@ import ArkLib.Research.ProximityGap.Frontier.WF407_T357_10_FoldTransportColocati
 import ArkLib.Research.ProximityGap.Frontier.WF407_T371_01_CensusMomentDepth
 import ArkLib.Research.ProximityGap.Frontier.WF407_T389_03_PhaseInert
 import ArkLib.Research.ProximityGap.Frontier.WF407_T400_05_defect
+import ArkLib.Research.ProximityGap.Frontier.WeightedCappedList
 import ArkLib.Research.ProximityGap.Frontier.WeightedHessianResultant
 import ArkLib.Research.ProximityGap.Frontier.WeightedHodgeWindows
 import ArkLib.Research.ProximityGap.Frontier.WeightedJetResultant
 import ArkLib.Research.ProximityGap.Frontier.WeightedList64
 import ArkLib.Research.ProximityGap.Frontier.WeightedPinnedCount
+import ArkLib.Research.ProximityGap.Frontier.WeightedPinnedList
 import ArkLib.Research.ProximityGap.Frontier.WeightedPinnedTaylor
 import ArkLib.Research.ProximityGap.Frontier.WeightedPinnedTests
 import ArkLib.Research.ProximityGap.Frontier.WeightedRegularStep
