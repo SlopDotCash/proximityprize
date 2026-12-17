@@ -94,6 +94,11 @@ and `p` admits the configuration iff a prime above `p` divides every `δ_{ij}`, 
 | `p = 193` | `2^12 · 193^2` |
 | `p = 257` | `2^6 · 257^2` |
 
+A complementary sample (`sample_defect.py`, 150 random disjoint triples at `n = 32`): **every one
+has defect-norm gcd a pure power of 2** — odd part `1`, so a generic triple admits a three-fibre
+pencil at **no** odd prime. Pencil-admitting triples are therefore rare and special; the census
+located them at `97, 193, 257` and found none at the tested primes `4,001`–`2³¹`.
+
 In every case the gcd of the minor norms is `2^a · p^2` with `p` the **unique** admitting prime
 `≡ 1 (mod 32)` — the admitting prime appears to the **second power**, and no other odd prime
 divides it. So a configuration admits at `p` exactly when `p` divides this defect norm, and at
@@ -142,3 +147,5 @@ kernel-checked interval `[268,435,457; 313,174,699]` is unchanged.
   reports any four-fibre pencils.
 - `scripts/probes/p1_mca_half/defect_norm.py n  Z… / P… / V…` — exact cyclotomic defect norm of
   one configuration (run with `python3 -I`); prints `gcd_{ij} N(δ_{ij})` and its factorization.
+- `scripts/probes/p1_mca_half/sample_defect.py n m count [seed]` — samples random triples and
+  tabulates defect-norm odd parts (run with `python3 -I`).
