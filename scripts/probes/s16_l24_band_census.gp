@@ -56,9 +56,32 @@ census_incremental(n, p, z, Wmax, CAP) =
   [lam, wt, e2, done, cnt];
 }
 
+\\ External enumerator (EXTERNAL = 1, used for n = 128): BKZ here, then the exact
+\\ Schnorr-Euchner enumeration of s16_l24_enum.cpp (compiled to ./s16_l24_enum), which
+\\ counts every vector of the ball and reports the minima.  Same output fields.
+EXTERNAL = 0;
+census_external(n, p, z, Wmax, CAP) =
+{
+  my(h = n/2, g = Mod(znprimroot(p), p)^((p-1)/n));
+  my(A = matrix(z, h, i, j, lift(g^((2*i-1)*(j-1)))));
+  my(Kr = matkermod(A, p));
+  my(H = mathnf(concat(Kr, p*matid(h))));
+  my(Bm = bkz(H, BKZBETA, 4), W = Wmax, ld = z*log(p), fn, out);
+  while (W > 1 && log_ball_count(h, W, ld) > log(CAP), W--);
+  fn = Str("/tmp/s16l24_basis_", n, "_", p, "_", z, ".txt");
+
+  write1(fn, Str(h, "\n"));
+  for (i = 1, h, write(fn, strjoin(apply(x -> Str(x), Vec(Bm[,i])), " ")));
+  out = externstr(Str("./s16_l24_enum ", fn, " ", W, "; rm -f ", fn));
+  my(v = eval(Vec(strsplit(out[1], " "))));
+  \\ v = [count, lam, wt, e2, nodes]
+  [v[2], v[3], v[4], W, v[1]];
+}
+
 census_one(n, p, z, Wmax, CAP) =
 {
   if (INCREMENTAL, return(census_incremental(n, p, z, Wmax, CAP)));
+  if (EXTERNAL, return(census_external(n, p, z, Wmax, CAP)));
   my(h = n/2, g = Mod(znprimroot(p), p)^((p-1)/n));
   my(A = matrix(z, h, i, j, lift(g^((2*i-1)*(j-1)))));
   my(Kr = matkermod(A, p));
@@ -116,4 +139,31 @@ run_block(n, P, Wmax, CAP, allz) =
         R[4], R[5], zt, ze);
       if (R[2] >= 0, found++);
       if (!allz && found >= 2, break)));
+}
+
+\\ Bracketing search (used for n = 128): only the boundary matters, since existence is
+\\ monotone in z.  Start at the counting prediction z_c (largest z with expected accident
+\\ orbits >= 1/2), and move until a z with a ternary element sits directly below a z with
+\\ none (complete).  Then z* = largest z with an accident is exact.
+z_count(n, p) =
+{
+  my(h = n/2, lt = log(sum(w = 1, h, binomial(h, w)*2^w)) - log(n));
+  max(0, floor((lt - log(1/2))/log(p)));
+}
+
+run_bracket(n, P, Wmax, CAP) =
+{
+  my(h = n/2);
+  for (t = 1, #P,
+    my(p = P[t], lp = log(p)/log(2), zc = z_count(n, p), zt = floor((h/2)*log(h)/log(p)));
+    my(seen = Map(), z = min(max(zc + 1, 1), zt), hi = -1, lo = -1);
+    while (1,
+      my(R = census_one(n, p, z, Wmax, CAP));
+      printf("n=%d p=%d log2p=%.2f z=%d K/n=%.4f lam=%d wt=%s e2=%s done=%d cnt=%d zt=%d zc=%d\n",
+        n, p, lp, z, 2*z/n, R[1], if(R[2] < 0, "none", Str(R[2])), if(R[3] < 0, "none", Str(R[3])),
+        R[4], R[5], zt, zc);
+      if (R[2] >= 0,
+        lo = z; if (hi == z + 1 || z >= zt, break); z++,
+        if (R[4] < Wmax, break);   \\ incomplete: no verdict at this z
+        hi = z; if (lo == z - 1 || z <= 1, break); z--)));
 }
