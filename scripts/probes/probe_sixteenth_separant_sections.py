@@ -21,6 +21,11 @@ D = k - 1
 A = 213711000
 CONTACT_MODE = False
 LOW_START = 457
+LOW_END = 620
+EIGHT_END = 19
+NINE_END = 13
+FRONTIER_MODE = False
+JOINT_MODE = False
 REBATES = {}
 P = 52435875175126190479447740508185965837690552500527637822603658699938581184513
 B = P // 2**128
@@ -823,22 +828,24 @@ def finish(caps):
                     if name.startswith("short") and (w == 10 or (w >= 8 and a >= 2)):
                         continue
                     for x, y, ww, t, *opts in corners:
+                        if FRONTIER_MODE and name == "ten" and a != 1:
+                            continue
                         power, eta = opts + [1, A - D][len(opts) :]
                         if w >= ww and a >= power and (d >= y):
                             end = P if eta == A - D else 4 * D + 3 * eta + 2
                             windows.append((t * D, end, x, 1350))
                 if a == 2:
-                    if w == 8 and d <= 18:
-                        windows.append((max(4 * D + 3, d * D), 19 * D, 3, 1350))
-                    elif w == 9 and d <= 12:
-                        windows.append((max(8 * D, d * D), 13 * D, 3, 1350))
+                    if w == 8 and d < EIGHT_END:
+                        windows.append((max(4 * D + 3, d * D), EIGHT_END * D, 3, 1350))
+                    elif w == 9 and d < NINE_END:
+                        windows.append((max(8 * D, d * D), NINE_END * D, 3, 1350))
                     elif w == 7:
                         if d <= 20:
                             windows.append(
-                                (max(4 * D + 3, d * D), 24 * D, LOW_START, 620)
+                                (max(4 * D + 3, d * D), 24 * D, LOW_START, LOW_END)
                             )
                         elif d <= 23:
-                            windows.append((d * D, 24 * D, 360, 620))
+                            windows.append((d * D, 24 * D, 360, LOW_END))
                 windows.sort()
                 for h in range(d, 1351):
                     examined += 1
@@ -1070,7 +1077,8 @@ def single(k, A, h, d, w, power):
         a - 1, b - 1, c - 3, h - 1, d - 1, w - 3
     )
     require(value > 0, "value > 0")
-    return ((k + 1) ** 4 * value + 1079) // 1080
+    old = ((k + 1) ** 4 * value + 1079) // 1080
+    return min(old, joint_linear_terminal(k, A, h, d)) if JOINT_MODE and w == 8 else old
 
 
 def polynomial_derivative(source, body, *directions):
@@ -1195,7 +1203,7 @@ def check_uniform():
 def signed_coverage():
     """No interpolation between sampled site degrees: union closed intervals."""
     for z in (4, 5):
-        for d in range(3, 19):
+        for d in range(3, EIGHT_END):
             spans = [
                 (lo, hi)
                 for idx, dd, V, lo, hi in SIGNED_INTERVALS
@@ -1203,15 +1211,15 @@ def signed_coverage():
                 and SIGNED_BODIES[idx][:3] == (8, 3, 1350)
                 and (SIGNED_BODIES[idx][-1] == z)
             ]
-            require(covers(spans, max(4 * D + 3, d * D), 19 * D), (8, z, d))
-    for d in range(3, 13):
+            require(covers(spans, max(4 * D + 3, d * D), EIGHT_END * D), (8, z, d))
+    for d in range(3, NINE_END):
         spans = [
             (lo, hi)
             for idx, dd, V, lo, hi in SIGNED_INTERVALS
             if dd == d and SIGNED_BODIES[idx][:3] == (9, 3, 1350)
         ]
-        require(covers(spans, max(8 * D, d * D), 13 * D), (9, d))
-    for hl, hr in [(LOW_START, 469), (470, 499), (500, 620)]:
+        require(covers(spans, max(8 * D, d * D), NINE_END * D), (9, d))
+    for hl, hr in [(LOW_START, 469), (470, 499), (500, LOW_END)]:
         for d in range(3, 21):
             spans = [
                 (lo, hi)
@@ -1229,7 +1237,7 @@ def signed_coverage():
             if dd == d
             and SIGNED_BODIES[idx][0] == 7
             and (SIGNED_BODIES[idx][1] <= 360)
-            and (SIGNED_BODIES[idx][2] >= 620)
+            and (SIGNED_BODIES[idx][2] >= LOW_END)
         ]
         require(covers(spans, d * D, 24 * D), (7, "upper", d))
     print("signed closed-interval coverage passed", flush=True)
@@ -1300,7 +1308,10 @@ def signed_intervals():
     cases = SIGNED_INTERVALS + (
         []
         if CONTACT_MODE
-        else [(23, 13, 310931, 13 * D, 19 * D), (24, 13, 941568, 13 * D, 19 * D)]
+        else [
+            (23, 13, 310931, 13 * D, EIGHT_END * D),
+            (24, 13, 941568, 13 * D, EIGHT_END * D),
+        ]
     )
     out = []
     margins = []
@@ -1318,7 +1329,7 @@ def signed_intervals():
         lo, hi = oldlo, oldhi
         if CONTACT_MODE:
             lo = max(d * D, 8 * D if w == 9 else 4 * D + 3)
-            hi = (13 if w == 9 else 19 if w == 8 else 24) * D
+            hi = (NINE_END if w == 9 else EIGHT_END if w == 8 else 24) * D
         checks = []
         for h, loss in local_costs(body):
             Np, Jp = population(H - h, V - d, W - w, L - 2, U - z)
@@ -1397,6 +1408,7 @@ def controls():
         )
     accounting_regressions()
     projection_controls()
+    contact_tail_negative_control()
     for h in (430, 443, 456):
         ell = (h - 1, 19, 5, 3)
         g = (h, 20, 7, 4)
@@ -1435,23 +1447,64 @@ def controls():
     )
 
 
+def contact_tail_negative_control():
+    """A too-short scan falsely accepts replacing the separant budget."""
+    body = SIGNED_BODIES[5]
+    w, _, _, q0, W, L, H, i, z = body
+    U = SIGNED_INTERVAL_CAP[body]
+    h, d, V, agreement = 13, 13, 311646, 213700000
+    delta = 13 * D
+    N, J = population(H, V, W, L, U)
+    Np, Jp = population(H - h, V - d, W - w, L - 2, U - z)
+    E = N - Np
+    cutoff = (q0 - i) * agreement + 2 * i * D - i * delta
+    margins = []
+    for g in range(9):
+        order = q0 - i * g + i * (min(2, g // 4) - 1)
+        loss = rankj(order, W, L, H, U) - rankj(order - g, W - w, L - 2, H - h, U - z)
+        margins.append(
+            F(E * cutoff + Np * delta - D * (J - Jp) - n * loss, (q0 - i) * E)
+        )
+    require(
+        min(margins[:8]) > 0 and margins[8] < 0,
+        "negative control must reject truncated contact range",
+    )
+    print(
+        "negative control: contacts 0..7 falsely pass; contact eight rejects",
+        flush=True,
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument(
-        "--profile", choices=["sections", "contact"], default="sections"
+        "--profile",
+        choices=["sections", "contact", "frontier", "joint", "graded"],
+        default="sections",
     )
     parser.add_argument("--only", choices=["all", "controls", "signed"], default="all")
     parser.add_argument("--agreement", type=int)
     args = parser.parse_args()
+    defaults = {
+        "sections": A,
+        "contact": 213696000,
+        "frontier": 213660000,
+        "joint": 213650000,
+        "graded": 213630000,
+    }
     global_agreement = (
-        args.agreement
-        if args.agreement is not None
-        else (213696000 if args.profile == "contact" else A)
+        args.agreement if args.agreement is not None else defaults[args.profile]
     )
     require(k < global_agreement <= n, "agreement range")
     globals()["A"] = global_agreement
     if args.profile == "contact":
         configure_contact()
+    elif args.profile == "frontier":
+        configure_frontier()
+    elif args.profile == "joint":
+        configure_joint()
+    elif args.profile == "graded":
+        configure_graded()
     if args.only in ("all", "controls"):
         controls()
     if args.only == "controls":
@@ -1656,6 +1709,150 @@ def projection_controls():
             )
             checks += 3
     print("projected cubic identities: determining grid checks", checks, flush=True)
+
+
+def configure_frontier():
+    """Literal full certificate with three single-factor excess windows."""
+    global CONTACT_MODE, FRONTIER_MODE, LOW_START, LOW_END, EIGHT_END, NINE_END, g0
+    CONTACT_MODE = True
+    FRONTIER_MODE = True
+    LOW_START = 459
+    LOW_END = 632
+    EIGHT_END = 20
+    NINE_END = 14
+    g0 = (5100, (80 * A - 1) // D, 94)
+    UNIFORM[0] = ("primary", 80, 94, 5100, 22, 44, [])
+    UNIFORM[1] = ("early", 141, 167, 9879, 40, 80, UNIFORM[1][-1])
+    replacement_corners = {
+        "ten": [(4, 4, 10, 8, 1, 5 * D // 3), (4, 4, 10, 9, 1, 2 * D), (4, 4, 10, 10)],
+        "quadratic": [(3, 3, 8, 20, 2), (3, 3, 7, 24, 2)],
+        "nine": [(3, 3, 9, 18)],
+        "eight": [(3, 3, 8, 24)],
+        "seven": [(3, 3, 7, 28)],
+        "nine2": [(3, 3, 9, 14, 2)],
+        "short8": [(615, 3, 8, 4), (549, 3, 9, 16)],
+        "short8d": [(527, 3, 8, 21)],
+        "short7": [(632, 3, 7, 4)],
+    }
+    for idx, row in enumerate(UNIFORM):
+        if row[0] in replacement_corners:
+            UNIFORM[idx] = (*row[:-1], replacement_corners[row[0]])
+    for idx in (17, 19, 20):
+        old = SIGNED_BODIES[idx]
+        new = (*old[:2], LOW_END, *old[3:])
+        SIGNED_BODIES[idx] = new
+        SIGNED_INTERVAL_CAP[new] = SIGNED_INTERVAL_CAP[old]
+    old = SIGNED_BODIES[16]
+    new = (old[0], LOW_START, *old[2:])
+    SIGNED_BODIES[16] = new
+    SIGNED_INTERVAL_CAP[new] = SIGNED_INTERVAL_CAP[old]
+    for body in SIGNED_BODIES:
+        REBATES[body] = (
+            body[7] // 3 if body[0] == 9 else body[7] // 20 if body[0] == 8 else 0
+        )
+    joins = (7, LOW_START, LOW_END, 691743, 673474, 137580, 14300000000, 20047, 4)
+    upper = (7, 360, LOW_END, 504251, 500486, 98292, 9600000000, 14745, 4)
+    SIGNED_BODIES.extend([joins, upper])
+    SIGNED_INTERVAL_CAP[joins] = 287080
+    REBATES[joins] = 200
+    SIGNED_INTERVAL_CAP[upper] = 213667
+    REBATES[upper] = 147
+    SIGNED_INTERVALS.extend(
+        [
+            (23, 19, 1776000, 19 * D, 24 * D),
+            (23, 20, 1761627, 20 * D, 24 * D),
+            (24, 21, 1260173, 21 * D, 24 * D),
+            (10, 19, 154500, 19 * D, 20 * D),
+            (15, 19, 155600, 19 * D, 20 * D),
+            (22, 13, 123900, 13 * D, 14 * D),
+        ]
+    )
+
+
+def joint_linear_terminal(k, A, h, d):
+    """All three actual combined-degree classes for linear index eight."""
+    b = max(d - 1, 7)
+    a = max(h - 1, b + 1, (n - A + k) // k)
+    require(a > b >= 7 and k * a >= n - A + 1, "joint terminal chamber")
+    cross = b * h + a * d - b * d
+    numerators = (
+        9457 - 4392 * a - 600 * b * b - 677 * h + 1200 * a * b + 232 * cross,
+        22680 - 11104 * a - 1488 * b * b - 2000 * h + 2976 * a * b + 704 * cross,
+        29024 - 14528 * a - 1920 * b * b - 2784 * h + 3840 * a * b + 992 * cross,
+    )
+    require(min(numerators) > 0, "positive simultaneous-cap terminal fees")
+    return ((k + 2) ** 4 * max(numerators) + 7) // 8
+
+
+def configure_joint():
+    global JOINT_MODE, LOW_END, g0
+    configure_frontier()
+    JOINT_MODE = True
+    LOW_END = 635
+    heights = {"primary": 5160, "nine2": 200000000}
+    for idx, row in enumerate(UNIFORM):
+        name, m, W, H, L, U, corners = row
+        if name == "short8d":
+            corners = [(531, 3, 8, 21)]
+        if name == "short7":
+            corners = [(635, 3, 7, 4)]
+        UNIFORM[idx] = (name, m, W, heights.get(name, H), L, U, corners)
+    g0 = (5160, (80 * A - 1) // D, 94)
+    for idx in (17, 19, 20, 23, 24):
+        old = SIGNED_BODIES[idx]
+        new = (*old[:2], LOW_END, *old[3:])
+        SIGNED_BODIES[idx] = new
+        SIGNED_INTERVAL_CAP[new] = SIGNED_INTERVAL_CAP[old]
+        REBATES[new] = REBATES[old]
+    SIGNED_INTERVALS.append((23, 18, 1800000, 18 * D, 24 * D))
+    lower_join = (7, LOW_START, LOW_END, 691743, 670784, 144595, 14300000000, 21214, 4)
+    SIGNED_BODIES.append(lower_join)
+    SIGNED_INTERVAL_CAP[lower_join] = 286220
+    REBATES[lower_join] = 1499
+    SIGNED_INTERVALS.extend(
+        (25, d, V, d * D, 24 * D)
+        for d, V in [(18, 1780000), (19, 1750000), (20, 1731865)]
+    )
+
+
+def configure_graded():
+    """Use actual jet degree to tailor the final uniform removal strips."""
+    global LOW_END, NINE_END, g0
+    configure_joint()
+    LOW_END = 642
+    NINE_END = 15
+    heights = {
+        "primary": 5300,
+        "middle": 2000000,
+        "quadratic": 100000000,
+        "nine2": 100000000,
+    }
+    for idx, row in enumerate(UNIFORM):
+        name, m, W, H, L, U, corners = row
+        if name == "early":
+            m, W, H, L, U = 144, 171, 9775, 41, 82
+        if name == "nine2":
+            corners = [(3, 3, 9, 15, 2)]
+        if name == "short8":
+            corners = [
+                (621, 3, 8, 4),
+                (560, 3, 9, 16),
+                (551, 16, 9, 16),
+                (546, 17, 9, 17),
+            ]
+        if name == "short8d":
+            corners = [(538, 21, 8, 21), (530, 22, 8, 22), (522, 23, 8, 23)]
+        if name == "short7":
+            corners = [(642, 3, 7, 4)]
+        UNIFORM[idx] = (name, m, W, heights.get(name, H), L, U, corners)
+    g0 = (5300, (80 * A - 1) // D, 94)
+    for idx in (17, 19, 20, 23, 24, 25):
+        old = SIGNED_BODIES[idx]
+        new = (*old[:2], LOW_END, *old[3:])
+        SIGNED_BODIES[idx] = new
+        SIGNED_INTERVAL_CAP[new] = SIGNED_INTERVAL_CAP[old]
+        REBATES[new] = REBATES[old]
+    SIGNED_INTERVALS.append((22, 14, 122500, 14 * D, 15 * D))
 
 
 if __name__ == "__main__":

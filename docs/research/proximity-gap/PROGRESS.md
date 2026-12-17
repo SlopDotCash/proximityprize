@@ -1,5 +1,16 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Sixteenth-rate MCA safety through 860,111,824 errors.**
+[Charging the actual jet degree](sixteenth-contact-windows.md) and
+[retaining two terminal caps](joint-linear-terminal.md) raise the written
+first-failure bound by **66,000**, to **860,111,825**. This holds at
+length $2^{30}$ on all injective grids over primes at least the BLS
+scalar prime, at tolerance $2^{-128}$ and every positive finite width.
+The certificate checks 129 signed intervals and 801,151 shapes, retaining
+each witness's own support. Lean verifies the strict ordering of the
+three terminal prices and the final arithmetic. The geometric steps
+remain written.
+
 **2026-12-17 · Quarter-rate MCA safety through 588,133,422 errors.**
 [Lower-degree filtration and separate contact caps](quarter-filtration-extension.md)
 add **1,800** safe errors beyond the degree-nine band for every prime at
