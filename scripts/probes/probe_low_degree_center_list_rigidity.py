@@ -5,6 +5,8 @@ if __name__ == "__main__":
     import sys as _sys
     if len(_sys.argv) > 1:
         _sys.exit("usage: probe_low_degree_center_list_rigidity.py")
+    if not __debug__:
+        _sys.exit("Run with assertions enabled")
 
 
 from collections import defaultdict
