@@ -4653,6 +4653,7 @@ import ArkLib.Research.ProximityGap.Frontier._S16L20SharpAveragedLedger
 import ArkLib.Research.ProximityGap.Frontier._S16L21ConstantIndexWall
 import ArkLib.Research.ProximityGap.Frontier._S16L21ExtensionFieldBaseDomain
 import ArkLib.Research.ProximityGap.Frontier._S16L21PoleLineCeiling
+import ArkLib.Research.ProximityGap.Frontier._S16L22NecessityAudit
 import ArkLib.Research.ProximityGap.Frontier._S16L23CollaborativeDictionary
 import ArkLib.Research.ProximityGap.Frontier._S16L24BandAccident
 import ArkLib.Research.ProximityGap.Frontier._S16L24WindowNormDescent
