@@ -1,5 +1,14 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-17 · Parity changes the cubic coefficient of a proper cut
+
+At body $(10,7,4,2)$, factor $(6,5,6,3)$ and auxiliary $(13,9,9,5)$,
+the third difference with step six of the four-term lattice count is
+2,322,000. The continuous Hessian predicts only 2,301,480. The
+[exact count](retained-cascade.md) shows that two odd shifts can
+expose the degree-three parity term. Enlarging the auxiliary cap to
+the next even integer for pricing suffices.
+
 ## 2026-12-17 · A normalized pair count need not count distinct neighbors
 
 On $x=z^2+1$, $y=1+z(z^2-1)$ over $\mathbb F_{17}$, the two parameters

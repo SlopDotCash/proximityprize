@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Another 25,000 safe MCA errors at rate one eighth.**
+[Retaining the joint exponent](retained-cascade.md) through the
+terminal recurrence and using factor-dependent interpolation gives
+first failure at least **751,766,825** on every injective grid of
+length $2^{30}$ over primes at least the BLS scalar prime, at every
+positive width. The exact replay covers all 183,828 shapes and
+10,864 signed comparisons. Lean checks parts of the algebra and
+accounting. The geometric argument is written.
+
 **2026-12-17 · Half-rate list first failure at least 345,008,792 in Lean.**
 At the BLS prime the gain is **137,505 errors**. A [degree-dependent
 support](layered-bls-half.md) and [cap on positive derivative
