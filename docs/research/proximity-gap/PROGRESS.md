@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Lean certifies 1,131,411 more quarter-rate MCA errors at the second prime.**
+The [integer union estimate](integer-quadratic-quarter-safety.md) adds
+32,744 errors. [Received-line orders and tangent heights](received-line-quarter-safety.md)
+add 1,098,667 more. Safety now holds through **531,217,287** errors on
+every injective grid of length $2^{30}$ at every positive width, over
+fields of size at least $2^{159}$ and characteristic above 1,197,894,177,604.
+On smooth domains at the second prime, Lean places first failure in
+**[531,217,288, 553,648,129]**. The [written floor](mca-quarter-variance.md)
+of 536,020,001 is 4,802,713 errors beyond this formal floor.
+
 **2026-12-17 · Surplus three excluded at combined dimension 134.**
 [A Schwarzian fourth-order test](schwarzian-fibres.md) forces a rational
 map with sufficiently many complete grid fibres to have degree at most
