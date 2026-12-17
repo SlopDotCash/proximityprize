@@ -784,6 +784,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaProjectionLoss
 import ArkLib.Research.ProximityGap.Frontier.McaQuarticFibers
 import ArkLib.Research.ProximityGap.Frontier.McaQuotient
 import ArkLib.Research.ProximityGap.Frontier.McaQuotientBudget
+import ArkLib.Research.ProximityGap.Frontier.McaQuotientRepair
 import ArkLib.Research.ProximityGap.Frontier.McaRationalMultiplicity
 import ArkLib.Research.ProximityGap.Frontier.McaReciprocal
 import ArkLib.Research.ProximityGap.Frontier.McaRepeatedSums
