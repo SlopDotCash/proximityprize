@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · When arbitrary generators preserve the MCA error.**
+If affine-line error is below one, [every generator](operational-generator-lossless.md)
+has exactly the same operational error after any nonempty interleaving,
+even with more seeds than field elements. At the boundary the
+[conic module example](conic-generator.md#the-module-example-in-lean)
+attains the full width-two loss over every odd finite field.
+Lean proves both statements at the canonical probability interface.
+
 **2026-12-16 · Two unequal pairs extend the quarter-rate field range.**
 The [paired-target construction](quarter-paired-targets.md) improves the
 MCA upper endpoint by one error to **792,723,456** on an additional field

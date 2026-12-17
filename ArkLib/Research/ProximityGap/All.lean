@@ -284,6 +284,11 @@ import ArkLib.Research.ProximityGap.Frontier.ConcreteSqrtSevenWorstPeriodFloor
 import ArkLib.Research.ProximityGap.Frontier.ConcreteTrivialCeiling
 import ArkLib.Research.ProximityGap.Frontier.ConcreteTwoSidedBracket
 import ArkLib.Research.ProximityGap.Frontier.CongruenceSizeBlindNoGo
+import ArkLib.Research.ProximityGap.Frontier.ConicGeneratorBoundary
+import ArkLib.Research.ProximityGap.Frontier.ConicGeneratorCode
+import ArkLib.Research.ProximityGap.Frontier.ConicGeneratorGeometry
+import ArkLib.Research.ProximityGap.Frontier.ConicGeneratorOperational
+import ArkLib.Research.ProximityGap.Frontier.ConicGeneratorSharpness
 import ArkLib.Research.ProximityGap.Frontier.ConstantIndexGaussBarrier
 import ArkLib.Research.ProximityGap.Frontier.ContactBox
 import ArkLib.Research.ProximityGap.Frontier.ContactDeficit
@@ -989,6 +994,9 @@ import ArkLib.Research.ProximityGap.Frontier.OneErasureDimensionDrop
 import ArkLib.Research.ProximityGap.Frontier.OnePunctureCubicThreshold
 import ArkLib.Research.ProximityGap.Frontier.OnePunctureRetention
 import ArkLib.Research.ProximityGap.Frontier.OneSupportBelow
+import ArkLib.Research.ProximityGap.Frontier.OperationalGeneratorJo26
+import ArkLib.Research.ProximityGap.Frontier.OperationalGeneratorLossless
+import ArkLib.Research.ProximityGap.Frontier.OperationalGeneratorProduction
 import ArkLib.Research.ProximityGap.Frontier.OperationalLosslessLift
 import ArkLib.Research.ProximityGap.Frontier.OperationalSubspaceEscape
 import ArkLib.Research.ProximityGap.Frontier.OptimalOverlapPacking

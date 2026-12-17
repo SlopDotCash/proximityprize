@@ -169,3 +169,28 @@ $(v_i)\mapsto\sum_i L_i v_i$ for linear-form symbols, and erases one
 symbol. Then the no-active-tag argument already gives the same sharp
 ratio over every odd finite field. The three-column construction above
 addresses the additional supports introduced by a scalar alphabet.
+
+## The module example in Lean
+
+For the vector-alphabet variant, Lean proves the error separation over
+every odd finite field. The proof uses the full operational definition,
+including supports that omit no sites and pairs of rank below two.
+
+* [Geometry](../../../ArkLib/Research/ProximityGap/Frontier/ConicGeneratorGeometry.lean)
+  rules out a bijection from the quadratic incidence map in odd characteristic.
+* [The module code](../../../ArkLib/Research/ProximityGap/Frontier/ConicGeneratorCode.lean)
+  turns projected agreement into the incidence event and computes its maximum.
+* [Sharpness](../../../ArkLib/Research/ProximityGap/Frontier/ConicGeneratorSharpness.lean)
+  constructs an interleaved witness at every seed and proves equality in
+  the Jo26 bound.
+* [The operational statement](../../../ArkLib/Research/ProximityGap/Frontier/ConicGeneratorOperational.lean)
+  uses the [common generator bridge](operational-generator-lossless.md)
+  and installs the finite sampler inside `canonical_sharpness`.
+* [The characteristic boundary](../../../ArkLib/Research/ProximityGap/Frontier/ConicGeneratorBoundary.lean)
+  proves that the same base code already has error one in characteristic
+  two. Squaring permutes the finite field, so the quadratic map can cover
+  every projective direction.
+
+The scalar alphabet above adds private tags to the syndrome and permits
+three erased coordinates. Its extra mixed-support argument is separate
+from these module-alphabet proofs.
