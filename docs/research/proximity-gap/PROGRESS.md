@@ -46,6 +46,25 @@ operational rank search. Two exact calculations recover 29 labels for
 the sixteen-site cubic example. Both methods still have exponential
 cost at the production parameters.
 
+**2026-12-17 · Lean verifies list safety through 863,267,038 errors at rate 1/16.**
+The [weighted Taylor calculation](weighted-list-profiles.md) adds
+**521,665** safe errors to the previous pinned count. The first
+failure is at least **863,267,039** on every smooth grid in the BLS-to-256-bit
+range at every positive width. The proof includes the singular solutions.
+The stronger written bounds and the failure witnesses are unchanged.
+
+**2026-12-17 · A smaller auxiliary space for full restoration.**
+[Reserving the terminal index](mca-taylor-reservation.md) extends the
+full Taylor proof by 3,071 errors at half rate. The stronger
+[partial restoration proof](mca-partial-restoration.md) supplies the
+production bound. The independent calculation tightens
+the support before interpolation and through every division. The
+[verifier](../../../scripts/probes/probe_mca_taylor_reservation.py)
+covers 41,820 comparisons and 1,269 allocations and checks 146 table
+entries against Lean. The kernel checks the dimension inequalities
+and the allocation argument. The geometric and rank inputs remain
+written.
+
 **2026-12-17 · Half-rate MCA safety through 344,856,824 errors.**
 The [partial restoration proof](mca-partial-restoration.md) saves
 75,000 more errors on every injective grid at length $2^{30}$, every

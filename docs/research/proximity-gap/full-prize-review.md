@@ -101,6 +101,13 @@ and [budget implication](../../../ArkLib/Research/ProximityGap/Frontier/McaParti
 The [exact replay](../../../scripts/probes/probe_mca_partial_restoration.py)
 covers 2,279 allocations. The global geometric argument remains written.
 
+[Reserving the terminal index](mca-taylor-reservation.md) is an
+independent refinement of full Taylor restoration. It reduces the
+weight cutoff before interpolation and charges each terminal index once.
+The [Lean certificate](../../../ArkLib/Research/ProximityGap/Frontier/McaTaylorReservation.lean)
+checks the dimension inequalities, the two terminal slots and the
+tolerance implication. Partial restoration gives the stronger endpoint.
+
 At half rate [varying the scalar together with the four jets](mca-full-variations.md)
 adds 212,631 safe errors. A derivative restores all but one order per
 division even at singular points. The resulting multiplicity reduces
@@ -363,7 +370,7 @@ unresolved tests are $a$ through $b-1$.
 | 1/2 | 334,677,596 | 520,093,677 | 347,761,964 | 524,287,996 |
 | 1/4 | 576,699,986 | 792,723,457 | 594,658,991 | 794,820,609 |
 | 1/8 | 739,433,444 | 926,941,185 | 756,446,319 | 931,135,489 |
-| 1/16 | 848,180,423 | 1,000,341,505 | 862,745,374 | 1,002,438,657 |
+| 1/16 | 848,180,423 | 1,000,341,505 | 863,267,039 | 1,002,438,657 |
 
 The list lower bounds exceed the earlier [adaptive half-rate](staircase-half-adaptive.md)
 and [coupled lower-rate](lower-rate-exchange.md) estimates even in the
