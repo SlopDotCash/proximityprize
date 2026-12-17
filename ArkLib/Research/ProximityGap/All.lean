@@ -406,6 +406,7 @@ import ArkLib.Research.ProximityGap.Frontier.DiBenedettoSavingTendsto
 import ArkLib.Research.ProximityGap.Frontier.DifferentialCuts
 import ArkLib.Research.ProximityGap.Frontier.DifferentialInfinity
 import ArkLib.Research.ProximityGap.Frontier.DifferentialRowSpan
+import ArkLib.Research.ProximityGap.Frontier.DigitRigidityCarry
 import ArkLib.Research.ProximityGap.Frontier.DilationDoublingLevelSet
 import ArkLib.Research.ProximityGap.Frontier.DilationDoublingMassHalf
 import ArkLib.Research.ProximityGap.Frontier.DilationDoublingMassNoCompose

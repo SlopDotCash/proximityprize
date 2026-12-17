@@ -89,3 +89,7 @@ no lifting criterion for configurations. Not usable for the transfer wall or for
   `g^(2m) - g^m + 1`, whose degree-one primes at level `2m` are `(X^{2u} + g X^u + g^2)`. For
   `g = 2`, `m = 32` this is the Goldilocks prime: a subset of `mu_64` there has a vanishing odd
   power sum only if it is a union of antipodal pairs [P]. AM-GM covers folded weight at most 15.
+- Lean [L]: `ProximityGap.DigitRigidity.digit_rigidity`
+  (`ArkLib/Research/ProximityGap/Frontier/DigitRigidityCarry.lean`) kernel-checks the carry lemma
+  and its iteration for antiperiodic integer sequences. The ideal-theoretic corollaries are
+  written proofs only.

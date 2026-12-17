@@ -49,6 +49,14 @@ a contradiction. Since the coefficients are integers, `|a|_inf >= (g - 1) M + 1`
 
 *Proof.* Induction on `z` with Lemma 1. ∎
 
+**Lean [L].** Lemma 1 and Theorem 1 are kernel-checked in the coefficient-sequence form
+(sequences `b : Z -> Z` with `b (i + m) = -b i`, the factor `X^u - g` acting by
+`i -> b (i - u) - g b i`) as `ProximityGap.DigitRigidity.carry_lemma` and
+`ProximityGap.DigitRigidity.digit_rigidity` in
+[`DigitRigidityCarry.lean`](../../../ArkLib/Research/ProximityGap/Frontier/DigitRigidityCarry.lean),
+with axioms `propext`, `Classical.choice`, `Quot.sound`; `bound_two` gives `z + 1` for `g = 2`.
+The identification of the primes with principal ideals (Corollaries 2 and 7) is not formalized.
+
 The bound is attained for `z = 1` by `X - g`, and for `g = 2`, `z = 2`, `m = 16` by 7,040 vectors
 (Section 3).
 
