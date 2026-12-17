@@ -780,6 +780,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaPrivateSubsets
 import ArkLib.Research.ProximityGap.Frontier.McaProfileConcentration
 import ArkLib.Research.ProximityGap.Frontier.McaProjectedJets
 import ArkLib.Research.ProximityGap.Frontier.McaProjectedList
+import ArkLib.Research.ProximityGap.Frontier.McaProjectionLoss
 import ArkLib.Research.ProximityGap.Frontier.McaQuarticFibers
 import ArkLib.Research.ProximityGap.Frontier.McaQuotient
 import ArkLib.Research.ProximityGap.Frontier.McaQuotientBudget
