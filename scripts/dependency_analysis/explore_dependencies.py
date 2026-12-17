@@ -13,24 +13,6 @@ else:
     from generate_dependency_graph import canonical_module_name, is_internal_module, split_module_list
 
 
-def _no_duplicate_keys(pairs):
-    """Build a JSON object, rejecting duplicate keys instead of keeping the last.
-
-    Plain ``json.load`` keeps the last duplicate silently, so a graph
-    spelled ``{"nodes": [...], "nodes": [], "edges": []}`` dropped the
-    first node list and every view reported on the smaller graph as if
-    it were the whole one. The generator never emits duplicates;
-    ``scripts/check-warning-log.py`` and ``scripts/build_timing_metadata.py``
-    reject them the same way.
-    """
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError(f"duplicate key {key!r} in dependency graph")
-        result[key] = value
-    return result
-
-
 def load_dependencies(json_file: str):
     """Load dependency data from JSON file.
 
@@ -38,9 +20,32 @@ def load_dependencies(json_file: str):
     every mode below indexes nodes/edges and their id/type/source/target
     fields directly, so a malformed graph otherwise crashed with a
     KeyError/TypeError traceback instead of a clean error.
+
+    Quoted spellings of one module (`«ArkLib».Foo`, `ArkLib.«Foo»`)
+    are canonicalised the way the generator canonicalises its graph
+    nodes, so a lookup by either spelling finds the module and
+    duplicate spellings merge into one node.
     """
+    def no_duplicate_keys(pairs):
+        # Plain json.load keeps the last duplicate silently, so a graph
+        # with a duplicated "nodes"/"edges" key (e.g. from a bad merge)
+        # explored whichever copy happened to come last.
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(
+                    f"malformed dependency graph: {json_file!r} "
+                    f"(duplicate key {key!r})")
+            result[key] = value
+        return result
+
     with open(json_file, 'r', encoding='utf-8') as f:
-        data = json.load(f, object_pairs_hook=_no_duplicate_keys)
+        try:
+            data = json.load(f, object_pairs_hook=no_duplicate_keys)
+        except RecursionError:
+            # Report nesting errors through the same path as malformed graphs.
+            raise ValueError(
+                f"malformed dependency graph: {json_file!r}") from None
     if not isinstance(data, dict) \
             or not isinstance(data.get('nodes'), list) \
             or not isinstance(data.get('edges'), list) \
@@ -57,7 +62,22 @@ def load_dependencies(json_file: str):
         # a duplicated id listed the module twice in the category view
         # with an inflated count.
         raise ValueError(f"malformed dependency graph: {json_file!r}")
-    return data
+    nodes = {}
+    for node in data['nodes']:
+        canonical = canonical_module_name(node['id'])
+        nodes.setdefault(canonical,
+                         {'id': canonical, 'type': node['type']})
+    # Edges that differed only in quoting become one edge, as the
+    # nodes do above.
+    edges = []
+    seen = set()
+    for edge in data['edges']:
+        pair = (canonical_module_name(edge['source']),
+                canonical_module_name(edge['target']))
+        if pair not in seen:
+            seen.add(pair)
+            edges.append({'source': pair[0], 'target': pair[1]})
+    return {'nodes': list(nodes.values()), 'edges': edges}
 
 def normalize_module_name(name: str) -> str:
     """Prefix short names with ArkLib., keeping the root module as-is.
@@ -180,29 +200,25 @@ def show_dependency_path(data, source: str, target: str) -> bool:
             print(f"Module '{module_name}' not found.")
             return False
 
-    # Simple BFS to find path
-    visited = set()
-    queue = [(source, [source])]
+    dependencies = {}
+    for edge in data['edges']:
+        if edge['source'] in node_ids:
+            dependencies.setdefault(edge['target'], []).append(edge['source'])
 
-    while queue:
-        current, path = queue.pop(0)
+    visited = {source}
+    queue = [(source, [source])]
+    head = 0
+    while head < len(queue):
+        current, path = queue[head]
+        head += 1
         if current == target:
             print(f"\nDependency path from {source} to {target}:")
             print(" -> ".join(path))
             return True
-
-        if current in visited:
-            continue
-
-        visited.add(current)
-
-        for edge in data['edges']:
-            if edge['target'] == current:
-                next_module = edge['source']
-                # A path may only run through modules the graph lists;
-                # an endpoint missing from `nodes` is a phantom hop.
-                if next_module in node_ids and next_module not in visited:
-                    queue.append((next_module, path + [next_module]))
+        for next_module in dependencies.get(current, []):
+            if next_module not in visited:
+                visited.add(next_module)
+                queue.append((next_module, path + [next_module]))
 
     print(f"No dependency path found from {source} to {target}")
     return True
