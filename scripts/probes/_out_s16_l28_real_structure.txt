@@ -1,0 +1,11 @@
+# s16_l28_real_structure.py: rigid lists at agreement k+2 re-realised over C; Phi'(X^m) = conj Phi(X^{N-1-m})
+# nullity 1 = rigid (centre unique up to scale); |Phi' - lam Phi| ~ 0 with |lam| = 1 = self-conjugate, as the Lean lemma rigid_selfConj predicts
+## (16,8,k+2), the three 13-lists of top8.txt
+L=13 exact members used=12  nullity=1  residual=2.3e-15  |Phi'-lam Phi|=4.25e-16 |lam|=1.000000
+L=13 exact members used=12  nullity=1  residual=1.7e-15  |Phi'-lam Phi|=6.36e-16 |lam|=1.000000
+L=13 exact members used=12  nullity=1  residual=1.4e-15  |Phi'-lam Phi|=6.31e-16 |lam|=1.000000
+## (16,4,k+2), 21-lists
+L=21 exact members used=21  nullity=1  residual=3.1e-15  |Phi'-lam Phi|=2.81e-15 |lam|=1.000000
+## (32,8,k+2): 578-list (coset family) and 544-list
+L=578 exact members used=567  nullity=1  residual=2.9e-12  |Phi'-lam Phi|=2.00e-13 |lam|=1.000000
+L=544 exact members used=544  nullity=1  residual=3.4e-12  |Phi'-lam Phi|=4.60e-14 |lam|=1.000000

@@ -11,8 +11,9 @@ import Mathlib.Algebra.Field.ZMod
 /-!
 # Knowledge soundness of batching by powers over `ZMod 7`
 
-These checks test `ArkLib.Extensions.ProofSystem.Batching.Knowledge`. They run `Batching.combineByPowers`
-over `F = ZMod 7` with claims about one oracle that holds the true values `t : Fin k → F`, and
+These checks test `ArkLib.Extensions.ProofSystem.Batching.Knowledge`. They run
+`Batching.combineByPowers` over `F = ZMod 7` with claims about one oracle
+that holds the true values `t : Fin k → F`, and
 with a prover state of type `Bool`. The input relation holds when every target is the true value,
 and the output relation holds when the combined target is the combination of the true values.
 
@@ -31,7 +32,8 @@ with the output `(ρ, t)`: two seeds give different outputs with the same combin
 
 ## References
 
-* `ArkLib.Extensions.ProofSystem.Batching.Knowledge`: the module under test. Its power-batching statements
+* `ArkLib.Extensions.ProofSystem.Batching.Knowledge`: the module under test. Its
+  power-batching statements
   are `Batching.combineByPowers_perfectlyComplete`, `Batching.card_badSeed_combineByPowers_le`,
   `Batching.card_badSeed_combineByPowers_le_of_exists` and
   `Batching.combineByPowers_rbrKnowledgeSoundness`. For the general output map they are

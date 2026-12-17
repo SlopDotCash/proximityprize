@@ -1,0 +1,27 @@
+## Part 1: exhaustive check of the pole-line identity (all lam in F_{p^e})
+p=  17 e=2 |F|=   289 n=8 k=2 f=4: base list=2 predicted bad=2 exhaustive bad=2 match=True u1 far=True
+p=  17 e=3 |F|=  4913 n=8 k=2 f=4: base list=6 predicted bad=6 exhaustive bad=6 match=True u1 far=True
+p=  41 e=2 |F|=  1681 n=8 k=2 f=4: base list=3 predicted bad=3 exhaustive bad=3 match=True u1 far=True
+p=  73 e=2 |F|=  5329 n=8 k=2 f=4: base list=3 predicted bad=3 exhaustive bad=3 match=True u1 far=True
+p=  89 e=2 |F|=  7921 n=8 k=2 f=4: base list=2 predicted bad=2 exhaustive bad=2 match=True u1 far=True
+p=  97 e=2 |F|=  9409 n=8 k=2 f=4: base list=2 predicted bad=2 exhaustive bad=2 match=True u1 far=True
+p= 113 e=2 |F|= 12769 n=8 k=2 f=4: base list=3 predicted bad=3 exhaustive bad=3 match=True u1 far=True
+## Part 2: exact bad-scalar counts via the identity; extension (base-field domain) vs prime field
+n= 16 k=2 f=10 (delta=0.625, cap=0.875) | ext F_17^2 |F|=   289: bad=    3 eps=0.0104 | prime F_257 : bad=   0 eps=0.00000
+n= 16 k=3 f=10 (delta=0.625, cap=0.812) | ext F_17^2 |F|=   289: bad=   23 eps=0.0796 | prime F_257 : bad=   1 eps=0.00389
+n= 16 k=4 f=10 (delta=0.625, cap=0.750) | ext F_17^2 |F|=   289: bad=  210 eps=0.7266 | prime F_257 : bad=  38 eps=0.14786
+n= 16 k=2 f=10 (delta=0.625, cap=0.875) | ext F_17^3 |F|=  4913: bad=    2 eps=0.0004 | prime F_4817 : bad=   0 eps=0.00000
+n= 16 k=3 f=10 (delta=0.625, cap=0.812) | ext F_17^3 |F|=  4913: bad=   23 eps=0.0047 | prime F_4817 : bad=   0 eps=0.00000
+n= 16 k=4 f=10 (delta=0.625, cap=0.750) | ext F_17^3 |F|=  4913: bad=  313 eps=0.0637 | prime F_4817 : bad=   6 eps=0.00125
+n= 16 k=2 f=10 (delta=0.625, cap=0.875) | ext F_97^2 |F|=  9409: bad=    0 eps=0.0000 | prime F_9377 : bad=   0 eps=0.00000
+n= 16 k=3 f=10 (delta=0.625, cap=0.812) | ext F_97^2 |F|=  9409: bad=    3 eps=0.0003 | prime F_9377 : bad=   0 eps=0.00000
+n= 16 k=4 f=10 (delta=0.625, cap=0.750) | ext F_97^2 |F|=  9409: bad=   94 eps=0.0100 | prime F_9377 : bad=   3 eps=0.00032
+n= 16 k=2 f=10 (delta=0.625, cap=0.875) | ext F_113^2 |F|= 12769: bad=    1 eps=0.0001 | prime F_12721 : bad=   0 eps=0.00000
+n= 16 k=3 f=10 (delta=0.625, cap=0.812) | ext F_113^2 |F|= 12769: bad=    3 eps=0.0002 | prime F_12721 : bad=   0 eps=0.00000
+n= 16 k=4 f=10 (delta=0.625, cap=0.750) | ext F_113^2 |F|= 12769: bad=   79 eps=0.0062 | prime F_12721 : bad=   3 eps=0.00024
+n= 32 k=2 f=18 (delta=0.562, cap=0.938) | ext F_97^2 |F|=  9409: bad=    0 eps=0.0000 | prime F_9377 : bad=   0 eps=0.00000
+n= 32 k=3 f=18 (delta=0.562, cap=0.906) | ext F_97^2 |F|=  9409: bad=    0 eps=0.0000 | prime F_9377 : bad=   0 eps=0.00000
+n= 32 k=4 f=26 (delta=0.812, cap=0.875) | ext F_97^2 |F|=  9409: bad= 5279 eps=0.5611 | prime F_9377 : bad= 118 eps=0.01258
+n= 32 k=2 f=18 (delta=0.562, cap=0.938) | ext F_193^2 |F|= 37249: bad=    0 eps=0.0000 | prime F_37217 : bad=   0 eps=0.00000
+n= 32 k=3 f=18 (delta=0.562, cap=0.906) | ext F_193^2 |F|= 37249: bad=    0 eps=0.0000 | prime F_37217 : bad=   0 eps=0.00000
+n= 32 k=4 f=26 (delta=0.812, cap=0.875) | ext F_193^2 |F|= 37249: bad= 4061 eps=0.1090 | prime F_37217 : bad=  32 eps=0.00086

@@ -13,9 +13,9 @@ import Mathlib.Algebra.Field.ZMod
 /-!
 # Tests of the WHIR stage library
 
-Checks of `ArkLib.Extensions.ProofSystem.Whir.Stage` over `ZMod 17`. Each check runs a stage on concrete
-inputs, either through `Choreo.eval` on a transcript or through the honest prover and the
-verifier (`Choreo.oracleReduction`) with fixed challenges.
+Checks of `ArkLib.Extensions.ProofSystem.Whir.Stage` over `ZMod 17`. Each check runs a
+stage on concrete inputs, either through `Choreo.eval` on a transcript or through the
+honest prover and the verifier (`Choreo.oracleReduction`) with fixed challenges.
 
 * `foldRound` and `foldLoop`, with the scalar and the deployed affine folding rounds. The affine
   loop is consistent with the old word: its folded columns are the encoding of the folded message.

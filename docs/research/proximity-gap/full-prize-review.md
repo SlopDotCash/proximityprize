@@ -48,16 +48,22 @@ three-family construction attains it on the subgroup.
 At 24 errors the [maximum is 107](affine-core-prices.md). This
 uses a written counting proof and a finite integer verifier.
 For budgets 631 through 1,127, [four directions at infinity](affine-direction-prices.md)
-give first MCA failure at 28 errors. For budgets 1,373 through 4,959,
-[odd-plane pairing](odd-plane-pencils.md) and
+give first MCA failure at 28 errors. For budgets 1,371 through 4,959,
+[site charges](plane-site-debits.md), [odd-plane pairing](odd-plane-pencils.md) and
 [charges along three-site lines](affine-line-pencils.md) with an
 [exact field-size sieve](hesse-budget-sieve.md) and
 [three-line rigidity](affine-four-hit-rigidity.md)
 give first MCA failure at 29 errors. First list failure occurs at 31
 errors on both intervals on every smooth 32-site coset.
-Lean proves the complete statements for [budgets 704 through 1,127
-on smooth cosets](affine-small-grid-exclusions.md) and [1,419 through
-4,959 on arbitrary injective grids](affine-full-plane-kernel.md). These proofs include every positive width.
+Lean proves the complete statements for [budgets 672 through 1,127
+on smooth cosets](affine-pencil-kernel.md), [1,413 through 4,959 on
+injective grids in odd characteristic](affine-odd-kernel.md), and
+[1,419 through 4,959 on arbitrary injective grids](affine-full-plane-kernel.md).
+A smooth 32-site coset automatically has odd characteristic. Budgets
+631 through 671 and 1,371 through 1,412 still use the written geometry.
+The [sixteen-site dimension-two theorem](sixteen-affine-kernel.md) gives
+first failures 12 for MCA and 14 for lists at budgets 74 through 115
+on smooth cosets. These proofs include every positive width.
 
 On sixteen sites in characteristic zero or above $2^{80}$, the
 [six-hit census](six-hit-census.md) gives exactly 21 cubics at ten
@@ -81,10 +87,17 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
-| 1/2 | 344,548,886 | 520,093,677 | 520,093,638 |
-| 1/4 | 588,136,823 | 792,723,457 | 792,723,456 |
+| 1/2 | 344,569,194 | 520,093,677 | 520,093,638 |
+| 1/4 | 588,148,623 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,799,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 860,151,825 | 1,000,341,505 | 1,000,341,505 |
+
+At half rate [using the whole primary interpolation space](mca-moving-primary.md)
+adds 20,308 safe errors. Small evaluation rank allows a common divisor
+outside the grid. Large rank gives a lower bound on the moving part
+of an intersection. Lean checks the [rank alternative](../../../ArkLib/Research/ProximityGap/Frontier/McaColumnShortening.lean)
+and [numerical estimates](../../../ArkLib/Research/ProximityGap/Frontier/McaMovingPrimary.lean).
+The geometric proof and its use for MCA remain written.
 
 At rate $1/8$, [sharing the determinant bound](joint-contact-budget.md)
 between exceptional sites and excess degree adds 32,000 safe errors.
@@ -109,6 +122,12 @@ safe errors to the [two-contact bound](quadratic-contact-rebates.md).
 This holds on all injective grids. Lean checks the terminal comparisons
 and budget subtraction. The geometry remains written and the finite
 case split uses an exact integer and rational replay.
+
+The [enlarged joint-degree-two comparison](quarter-joint-two-extension.md)
+adds another **11,800** safe errors at quarter rate. The full written
+argument checks all 64,360 allocations, including 58 endpoint comparisons
+for the larger source. The local inequalities and the final budget
+comparison are in Lean.
 
 At rate $1/4$, the [order-eight contact argument](quarter-eighth-contact.md)
 adds **3,400** safe errors to the filtration estimate. When the fourth-jet
@@ -212,10 +231,16 @@ degree. For the remaining equation a discriminant estimate controls
 the variance of the root counts. The production implication uses
 written geometry and exact rank calculations.
 
-[Unequal sibling targets](quarter-paired-targets.md) extend the quarter-rate
-ceiling of **792,723,456** beyond the [four-leaf construction](quarter-block-anchor.md)
-to field orders below
-$68770345248463737470024803523479887446975366909187226323555075791077513363456$. At half rate,
+[Bounding the opposite signatures](bounded-opposite-palette.md) extends
+the [paired-target](quarter-paired-targets.md) quarter-rate ceiling of
+**792,723,456** to field orders from $2^{254}$ up to but excluding
+$68780724271634431287498827087055125251718281701899335370446535927681171587072$.
+[Allocating multiple hits](quarter-multihit-staircase.md) gives
+**792,723,455** from $2^{254}$ up to but excluding
+$34139637968562887330542428132017158847831967947978157083548567206281900720128$.
+The first interval includes the BLS scalar field. Both results use
+the supplied smooth domain and every positive interleaving width.
+At half rate,
 [159 field intervals](mca-pole-intervals.md) refine the two uniform
 ceilings for intermediate field orders. An alternative proof using
 [balanced discriminant weights](mca-balanced-discriminant.md)
@@ -297,7 +322,8 @@ The [resultant list proof](resultant-list-floors.md), its
 [stabilized quarter-rate extension](mixed-resultant-quarter.md),
 [repeated elimination](recursive-resultants.md#production-certificates),
 [unrestricted source counts](unrestricted-resultant-floors.md),
-[pinned Taylor cuts](pinned-list-floors.md) and the
+[pinned Taylor cuts](pinned-list-floors.md),
+[weighted list certificates](weighted-list-profiles.md) and the
 [shifted cubic MCA proof](shifted-cubic-mca.md), together with the
 failure witnesses below, bound both operational answers on **each**
 smooth domain of length $2^{30}$,
@@ -308,8 +334,8 @@ unresolved tests are $a$ through $b-1$.
 
 | Rate | MCA lower bound | MCA upper bound | List lower bound | List upper bound |
 |---|---:|---:|---:|---:|
-| 1/2 | 334,677,596 | 520,093,680 | 347,262,784 | 524,287,996 |
-| 1/4 | 576,699,986 | 792,723,457 | 594,075,857 | 794,820,609 |
+| 1/2 | 334,677,596 | 520,093,680 | 347,761,964 | 524,287,996 |
+| 1/4 | 576,699,986 | 792,723,457 | 594,658,991 | 794,820,609 |
 | 1/8 | 739,433,444 | 926,941,185 | 756,446,319 | 931,135,489 |
 | 1/16 | 848,180,423 | 1,000,341,505 | 862,745,374 | 1,002,438,657 |
 
@@ -385,8 +411,9 @@ domain over any field. This leaves **29 ≤ M₈ ≤ 71** on smooth domains
 in characteristic zero or above 113. At budgets **71–279** the first
 failure is nine or ten. On smooth grids in characteristic zero or with
 $p^b>2^{160}$, [matching prices](sixteen-cubic-matching-prices.md)
-give **29 ≤ M₈ ≤ 68**. The same nine-or-ten conclusion then includes
-**68–70**. For **266–279** it is exactly ten when
+give **29 ≤ M₈ ≤ 68**. [Joint matching charges](sixteen-cubic-joint-matchings.md)
+then give **29 ≤ M₈ ≤ 67** under the same guard. The nine-or-ten conclusion
+now includes **67–70**. For **266–279** it is exactly ten when
 $p^b>2^{160}$ with $b=|⟨p,-1⟩ \bmod 16|$, by the
 [nine-error bound](sixteen-cubic-all-directions.md). The upper bounds
 are written proofs with exact arithmetic checks and Lean lemmas for

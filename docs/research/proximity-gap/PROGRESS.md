@@ -1,5 +1,136 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Three dimension-two intervals proved in Lean.**
+At length 32 the [full five-agreement argument](affine-pencil-kernel.md)
+extends the smooth 28-error first MCA failure to budgets **672–1,127**.
+[Excluding Fano on the received rows](affine-odd-kernel.md) gives
+first failure **29** at budgets **1,413–4,959** on every injective
+odd-characteristic grid. Both list endpoints are **31**. The
+[sixteen-site proof](sixteen-affine-kernel.md) gives first MCA failure
+**12** and first list failure **14** for budgets **74–115** on smooth
+cosets. Each result covers every positive width. The four concrete
+endpoint fields have checked Lucas certificates and subgroup generators.
+
+**2026-12-17 · Cubic locator ranks and a four-point projectivity cap.**
+[Trace estimates](pp26-sharpheight.md) preserve all ranks through
+three at order 128 on both smaller primes and order 256 on BLS.
+A separate [bounded-height projectivity test](pp26-galoisheight.md)
+covers all 2,779,904 gap classes at order 512 in each field. The
+four-point cap and the rank estimates concern different steps of
+the three-error argument. Unrestricted rank four at these larger
+orders and the production thresholds remain open.
+
+**2026-12-17 · Lean verifies list safety through 594,658,990 errors at rate 1/4.**
+The [weighted Taylor calculation](weighted-list-profiles.md) adds
+**583,134** safe errors to the previous pinned count. The first
+failure is at least **594,658,991** on every smooth grid in the BLS-to-256-bit
+range at every positive width. The proof includes the singular solutions.
+The stronger written bounds and the failure witnesses are unchanged.
+
+**2026-12-17 · Lean verifies list safety through 347,761,963 errors at rate 1/2.**
+The [weighted Taylor calculation](weighted-list-profiles.md) adds
+**499,180** safe errors to the previous pinned count. The first
+failure is at least **347,761,964** on every smooth grid in the BLS-to-256-bit
+range at every positive width. The proof includes the singular solutions.
+The stronger written bounds and the failure witnesses are unchanged.
+
+**2026-12-17 · At least 161 active values at combined dimension 134.**
+[Five-site omissions](five-site-omissions.md) force the two intrinsic
+degree excesses to sum to at least **24** on the smooth half-rate
+predecessor. The exceptional labels are charged to disjoint coordinate
+classes on one support. Independent subsets on the other labels supply
+quintic products. Lean verifies the cost inequality and the numerical
+conclusion. The written counts also pass direct checks on 60,229 binary
+configurations. Larger sums and the unrestricted threshold remain open.
+
+**2026-12-17 · The regular Taylor count now allows more lifts per solution.**
+[Finite fibres](fiber-cut-incidence.md) replace the product bound
+$\prod_i w_i\le R$ with individual coordinate bounds, automatic when
+$r<k$. Lean checks the affine and rational incidence arguments and
+the weighted regular count over any field satisfying the stated
+characteristic conditions. This extends the admissible weights and
+leaves the numerical certificates unchanged.
+
+**2026-12-17 · Half-rate MCA safety through 344,569,193 errors.**
+The [moving primary argument](mca-moving-primary.md) raises the
+written first-failure floor by **20,308** on every injective grid
+of length $2^{30}$ at every positive width over primes at least the
+BLS scalar prime. The [replay](../../../scripts/probes/probe_mca_moving_primary.py)
+checks 15,294 terminal comparisons and both large-index cases.
+Lean proves the rank alternative and numerical bounds given the
+interpolation counts and intersection hypotheses.
+
+**2026-12-17 · Quarter-rate failure witnesses in two field intervals.**
+[Allocating several sites to each locator value](quarter-multihit-staircase.md)
+gives a first MCA failure of at most **792,723,455 errors** on smooth
+length-$2^{30}$ grids for $2^{254}\le q<3.4139\cdot10^{76}$, with
+the exact larger cutoff and ten field ranges in the note.
+[Bounding opposite signatures](bounded-opposite-palette.md) extends the
+**792,723,456** ceiling past $6.8780\cdot10^{76}$. Both hold at every
+positive width. The BLS ceiling stays unchanged. Lean checks the field
+examples, arithmetic, collision implications and degree obstruction.
+The support counts use exact finite replays and the assembly is written.
+
+**2026-12-17 · Quarter-rate MCA safety reaches 588,148,622 errors in the written proof.**
+[A separate interpolation space for joint degree two](quarter-joint-two-extension.md)
+adds **11,800** safe errors at every positive width on injective grids
+over primes at least the BLS scalar prime. Independent lattice counts
+agree across all 64,360 allocations. Five Lean lemmas verify local
+inequalities and the final budget comparison. The end-to-end Lean
+MCA lower bound remains separate.
+
+**2026-12-17 · Two further smooth 32-site budgets by charging outside sites.**
+[One quarter per outside site](plane-site-debits.md) gives the cap
+**1,371** at four agreements. At dimension two the first MCA failure
+is **29** and first list failure **31** for budgets **1,371–4,959**
+at every positive width. The proof separates the charges for overlapping
+planes and for odd partners. The only remaining equality case requires
+six neighbors among three sites. Lean verifies the price and counting
+lemmas, an exact replay checks the 218,604 local profiles, and the
+geometric assembly is written.
+
+**2026-12-17 · Two uniform growth bounds at combined dimension 134.**
+On the smooth half-rate predecessor, [every rational pencil of height
+one through three](short-pencil-growth.md) in the common parameter
+adds at least **four** message dimensions and **six** locator dimensions
+to any overbudget list at that split. A bivariate relation descends
+through both families of cuts. The enlarged side forces a short ratio
+on the opposite side. Lean checks all 200 numerical comparisons and
+the replay checks the contraction formulas. The geometry is written.
+The unrestricted threshold remains open.
+
+**2026-12-17 · Smooth cubic MCA at sixteen sites now lies between 29 and 67 labels.**
+[Joint matching charges](sixteen-cubic-joint-matchings.md) rule out 68
+bad labels at eight errors in characteristic zero or when $p^b>2^{160}$
+for the order $b$ of the subgroup generated by $p,-1$ modulo 16. The
+written proof uses a matching census and Lean inequalities. At budget
+67 the first failure must be nine or ten under this guard.
+
+**2026-12-17 · Written half-rate list safety reaches 351,449,266 errors.**
+[Two joint degree caps](joint-caps-half.md) add **442** safe errors beyond
+the weighted grade result on every injective grid and at every positive
+width over primes at least the BLS scalar prime. The exact verifier checks
+the 268 possible residual cases, and the independent audit checks the
+moment comparisons. Lean proves the grade ranges and the endpoint
+arithmetic. The complete geometric reduction remains written.
+
+**2026-12-17 · Weighted Taylor counting now covers singular solutions and all widths.**
+[The full list estimate](weighted-pinned-taylor.md#from-a-differential-equation-to-an-interleaved-list)
+uses affine weights at order three, then follows the lower-order
+resultants to order zero. Lean derives both degree caps from the same
+support and transfers the scalar bound to arbitrary interleavings. The
+numerical profiles require separate source and rank checks.
+
+**2026-12-17 · Half-rate joint list safety reaches 351,448,824 errors.**
+[A weighted degree cut and a new weight-eight comparison](combined-722293.md)
+add **3,513** safe errors on every injective grid of length $2^{30}$
+over primes at least the BLS scalar prime, at every positive finite width.
+First list failure requires at least **351,448,825** errors at tolerance
+$2^{-128}$. The exact replay covers all 268 cases, including 1,992
+Newton states in the new comparison. Lean checks elementary grade
+inequalities and a finite cover. The complete geometric reduction
+remains written. The nonjoint MCA endpoint is unchanged.
+
 **2026-12-17 · Written second-prime quarter-rate floor rises to 536,030,001.**
 [Integer head occupancy](integer-head-occupancy.md) adds **10,000** safe
 errors on every injective grid. The exact allocation replay caps the bad

@@ -16,7 +16,8 @@ import Mathlib.Algebra.Field.ZMod
 # Tests for out-of-domain samples, position samplers and batching schedules
 
 These tests cover `ArkLib.Extensions.ProofSystem.Whir.OutOfDomainSample`,
-`ArkLib.Extensions.ProofSystem.Whir.PositionSampler` and `ArkLib.Extensions.ProofSystem.Whir.BatchSchedule` over
+`ArkLib.Extensions.ProofSystem.Whir.PositionSampler` and
+`ArkLib.Extensions.ProofSystem.Whir.BatchSchedule` over
 `ZMod 17`. The file contains four kinds of check.
 
 * **Value checks** evaluate the executable parameters: out-of-domain sample weights and

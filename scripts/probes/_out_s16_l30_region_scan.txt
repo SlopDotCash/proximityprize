@@ -1,0 +1,20 @@
+rate 1/2 mode=l27: A=737967347 H=6876 safe=335774477 cost/budget=0.999944
+rate 1/2 mode=flat: A=737795574 H=51788 safe=335946250 cost/budget=0.999982
+rate 1/2 mode=exact: A=737781972 H=107805 safe=335959852 cost/budget=0.999926
+rate 1/2: interpolation alone feasible down to A=737769406 (safe 335972418)
+  W=19 stage index caps=[19, 17, 15, 13, 11, 9, 7, 5]
+rate 1/4 mode=l27: A=495960132 H=6674 safe=577781692 cost/budget=0.999930
+rate 1/4 mode=flat: A=495711377 H=43410 safe=578030447 cost/budget=0.999985
+rate 1/4 mode=exact: A=495686816 H=95766 safe=578055008 cost/budget=0.999966
+rate 1/4: interpolation alone feasible down to A=495666472 (safe 578075352)
+  W=25 stage index caps=[25, 23, 21, 19, 17, 15, 13, 11, 9, 7, 5]
+rate 1/8 mode=l27: A=333420103 H=6453 safe=740321721 cost/budget=0.999849
+rate 1/8 mode=flat: A=333097214 H=46583 safe=740644610 cost/budget=1.000000
+rate 1/8 mode=exact: A=333070628 H=96281 safe=740671196 cost/budget=0.999994
+rate 1/8: interpolation alone feasible down to A=333045738 (safe 740696086)
+  W=31 stage index caps=[31, 29, 27, 25, 23, 21, 19, 17, 15, 12, 9, 6]
+rate 1/16 mode=l27: A=224858781 H=5857 safe=848883043 cost/budget=0.999964
+rate 1/16 mode=flat: A=224468226 H=45920 safe=849273598 cost/budget=0.999992
+rate 1/16 mode=exact: A=224438600 H=96665 safe=849303224 cost/budget=0.999974
+rate 1/16: interpolation alone feasible down to A=224411834 (safe 849329990)
+  W=39 stage index caps=[39, 37, 35, 33, 31, 29, 27, 24, 21, 18, 15, 12, 9, 6]

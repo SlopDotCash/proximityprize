@@ -1,0 +1,21 @@
+POOLED all n>=64: N=1464 mean_u=1.0207 (se 0.0262) median=0.7185 KS_p=0.4537 ; mean log u=-0.5609 (Exp(1): -0.5772)
+POOLED n>=64, J>=8: N=654 mean_u=1.0646 (se 0.0422) median=0.7565 KS_p=0.2112 ; mean log u=-0.5207 (Exp(1): -0.5772)
+POOLED n>=64, beta>=3: N=906 mean_u=1.0329 (se 0.0310) median=0.7543 KS_p=0.0528 ; mean log u=-0.5200 (Exp(1): -0.5772)
+POOLED n>=64, beta<2.2: N=119 mean_u=0.9819 (se 0.0910) median=0.6819 KS_p=0.8623 ; mean log u=-0.5553 (Exp(1): -0.5772)
+POOLED tree n>=64: N=1072 sibling-of-max mean=0.0275 se=0.0312 sd=1.0216 ; signed sibling of 32 largest: mean=-0.00126 se=0.00575
+POOLED max|D|/max|P|: mean=1.0067 sd=0.0968
+n=64: N4 total=104448 predicted total=130296 ratio=0.802 ; fraction of primes with N4=0: 0.935 ; z2 sd=0.297 (Poisson model with orbits of size 24n: 0.5; iid sampling: 1)
+    beta in [0.0,2.2): primes=19 N4 mean=2061.5 pred=2699.4 zero-fraction=0.32 Poisson prediction exp(-n^3/24p) mean=0.19
+    beta in [2.2,3.2): primes=162 N4 mean=403.0 pred=480.4 zero-fraction=0.79 Poisson prediction exp(-n^3/24p) mean=0.76
+    beta in [3.2,9.0): primes=539 N4 mean=-0.0 pred=2.2 zero-fraction=1.00 Poisson prediction exp(-n^3/24p) mean=1.00
+n=256: N4 total=2055168 predicted total=2097866 ratio=0.980 ; fraction of primes with N4=0: 0.808 ; z2 sd=0.481 (Poisson model with orbits of size 24n: 0.5; iid sampling: 1)
+    beta in [0.0,2.2): primes=40 N4 mean=45542.4 pred=47292.8 zero-fraction=0.00 Poisson prediction exp(-n^3/24p) mean=0.00
+    beta in [2.2,3.2): primes=160 N4 mean=1459.2 pred=1280.2 zero-fraction=0.82 Poisson prediction exp(-n^3/24p) mean=0.84
+    beta in [3.2,9.0): primes=160 N4 mean=-0.0 pred=8.2 zero-fraction=1.00 Poisson prediction exp(-n^3/24p) mean=1.00
+n=1024: N4 total=31580142 predicted total=34132659 ratio=0.925 ; fraction of primes with N4=0: 0.571 ; z2 sd=0.424 (Poisson model with orbits of size 24n: 0.5; iid sampling: 1)
+    beta in [0.0,2.2): primes=30 N4 mean=922009.0 pred=985541.6 zero-fraction=0.00 Poisson prediction exp(-n^3/24p) mean=0.00
+    beta in [2.2,3.2): primes=150 N4 mean=26132.5 pred=30341.0 zero-fraction=0.51 Poisson prediction exp(-n^3/24p) mean=0.48
+    beta in [3.2,9.0): primes=60 N4 mean=-0.0 pred=254.4 zero-fraction=1.00 Poisson prediction exp(-n^3/24p) mean=0.99
+n=4096: N4 total=520372338 predicted total=518091345 ratio=1.004 ; fraction of primes with N4=0: 0.215 ; z2 sd=0.475 (Poisson model with orbits of size 24n: 0.5; iid sampling: 1)
+    beta in [0.0,2.2): primes=30 N4 mean=14732497.0 pred=14546444.3 zero-fraction=0.00 Poisson prediction exp(-n^3/24p) mean=0.00
+    beta in [2.2,3.2): primes=114 N4 mean=687696.7 pred=716649.3 zero-fraction=0.27 Poisson prediction exp(-n^3/24p) mean=0.22

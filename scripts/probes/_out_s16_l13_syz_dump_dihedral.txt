@@ -1,0 +1,44 @@
+n=16 d=4 delta1=4 (floor) total=72
+   triple-stabilizer rot=1 refl=1 | setwise rot=1 refl=0 : 32
+   triple-stabilizer rot=2 refl=2 | setwise rot=2 refl=0 : 16
+   triple-stabilizer rot=2 refl=2 | setwise rot=2 refl=2 : 16
+   triple-stabilizer rot=4 refl=4 | setwise rot=2 refl=2 : 4
+   triple-stabilizer rot=4 refl=4 | setwise rot=4 refl=0 : 4
+n=16 d=4 delta1=5 (near-balance) total=4256
+   triple-stabilizer rot=1 refl=0 | setwise rot=1 refl=0 : 4256
+n=18 d=6 delta1=6 (floor) total=4
+   triple-stabilizer rot=6 refl=6 | setwise rot=3 refl=3 : 3
+   triple-stabilizer rot=18 refl=18 | setwise rot=6 refl=0 : 1
+n=18 d=6 delta1=8 (near-balance) total=11232
+   triple-stabilizer rot=1 refl=0 | setwise rot=1 refl=0 : 576
+   triple-stabilizer rot=1 refl=1 | setwise rot=1 refl=0 : 7830
+   triple-stabilizer rot=1 refl=1 | setwise rot=1 refl=1 : 2376
+   triple-stabilizer rot=2 refl=0 | setwise rot=1 refl=0 : 18
+   triple-stabilizer rot=2 refl=0 | setwise rot=2 refl=0 : 162
+   triple-stabilizer rot=2 refl=2 | setwise rot=1 refl=1 : 135
+   triple-stabilizer rot=2 refl=2 | setwise rot=2 refl=0 : 108
+   triple-stabilizer rot=3 refl=3 | setwise rot=1 refl=0 : 18
+   triple-stabilizer rot=6 refl=6 | setwise rot=2 refl=0 : 9
+n=21 d=7 delta1=7 (floor) total=1
+   triple-stabilizer rot=21 refl=21 | setwise rot=7 refl=0 : 1
+n=21 d=7 delta1=9 (near-balance) total=189
+   triple-stabilizer rot=1 refl=0 | setwise rot=1 refl=0 : 42
+   triple-stabilizer rot=1 refl=1 | setwise rot=1 refl=0 : 147
+n=24 d=8 delta1=8 (floor) total=8
+   triple-stabilizer rot=6 refl=6 | setwise rot=2 refl=0 : 4
+   triple-stabilizer rot=8 refl=8 | setwise rot=4 refl=4 : 3
+   triple-stabilizer rot=24 refl=24 | setwise rot=8 refl=0 : 1
+n=24 d=8 delta1=10 (MIDDLE) total=1680
+   triple-stabilizer rot=1 refl=0 | setwise rot=1 refl=0 : 1056
+   triple-stabilizer rot=1 refl=1 | setwise rot=1 refl=0 : 528
+   triple-stabilizer rot=3 refl=3 | setwise rot=1 refl=0 : 96
+n=24 d=8 delta1=11 (near-balance) total=8768
+   triple-stabilizer rot=1 refl=0 | setwise rot=1 refl=0 : 8688
+   triple-stabilizer rot=3 refl=0 | setwise rot=1 refl=0 : 80
+n=20 d=6 delta1=8 (near-balance) total=118540
+   triple-stabilizer rot=1 refl=0 | setwise rot=1 refl=0 : 4600
+   triple-stabilizer rot=1 refl=1 | setwise rot=1 refl=0 : 80320
+   triple-stabilizer rot=1 refl=1 | setwise rot=1 refl=1 : 30660
+   triple-stabilizer rot=2 refl=0 | setwise rot=2 refl=0 : 2640
+   triple-stabilizer rot=2 refl=2 | setwise rot=1 refl=1 : 160
+   triple-stabilizer rot=2 refl=2 | setwise rot=2 refl=0 : 160

@@ -6,14 +6,13 @@ Authors: Quang Dao
 Adapted from Verified-zkEVM/ArkLib at 85c5441ce72f11140f958dddde33dc2f2b04fc5b.
 -/
 
-import
-  ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.RoundCheck
+import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.RoundCheck
 
 /-!
 # Deployed fold rounds acceptance cases
 
 This file tests `ReedSolomon.levelOK` of
-`ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.RoundCheck`
+`AffineCombiner.RoundCheck`
 on the interpolation parameters of every deployed fold round.
 
 `foldTable`, indexed first by `R - 1` and then by `log_n - 16`, where the stack contains

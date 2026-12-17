@@ -1,0 +1,152 @@
+== check: characteristic-zero maximal fibre formula against brute force ==
+  n' =  4  brute [1, 1, 2, 1, 1]  formula [1, 1, 2, 1, 1]  equal
+  n' =  8  brute [1, 1, 4, 3, 6, 3, 4, 1, 1]  formula [1, 1, 4, 3, 6, 3, 4, 1, 1]  equal
+  n' = 16  brute [1, 1, 8, 7, 28, 21, 56, 35, 70, 35, 56, 21, 28, 7, 8, 1, 1]  formula [1, 1, 8, 7, 28, 21, 56, 35, 70, 35, 56, 21, 28, 7, 8, 1, 1]  equal
+
+== first designated prime, B = 2^30 (log2 p ~ 158.00) ==
+  rate  log2d  n'     e            t      log2 C    log2 F0   acc-free  class       list bracket      MCA bracket
+  1/2   20     1024   535822336    513    1018.7    506.2     2816.0    ceiling     at/above ceiling  at/above ceiling
+  1/2   21     512    534773760    257    507.2     250.7     1280.0    ceiling     at/above ceiling  at/above ceiling
+  1/2   22     256    532676608    129    251.7     123.2     576.0     ceiling     at/above ceiling  at/above ceiling
+  1/2   23     128    528482304    65     124.1     59.7      256.0     ceiling     at/above ceiling  at/above ceiling
+  1/2   24     64     520093696    33     60.6      28.2      112.0     provable    at/above ceiling  at/above ceiling
+  1/2   25     32     503316480    17     29.1      12.7      48.0      vacuous     at/above ceiling  at/above ceiling
+  1/2   26     16     469762048    9      13.5      5.1       20.0      vacuous     INSIDE            at/above ceiling
+  1/2   27     8      402653184    5      5.8       1.6       8.0       vacuous     INSIDE            at/above ceiling
+  1/4   20     1024   804257792    257    827.2     410.3     2816.0    ceiling     at/above ceiling  at/above ceiling
+  1/4   21     512    803209216    129    412.3     203.2     1280.0    ceiling     at/above ceiling  at/above ceiling
+  1/4   22     256    801112064    65     205.1     99.8      576.0     ceiling     at/above ceiling  at/above ceiling
+  1/4   23     128    796917760    33     101.8     48.4      256.0     ceiling     at/above ceiling  at/above ceiling
+  1/4   24     64     788529152    17     50.3      22.9      112.0     provable    at/above ceiling  at/above ceiling
+  1/4   25     32     771751936    9      24.7      10.4      48.0      vacuous     at/above ceiling  at/above ceiling
+  1/4   26     16     738197504    5      12.1      4.4       20.0      vacuous     INSIDE            at/above ceiling
+  1/4   27     8      671088640    3      5.8       1.6       8.0       vacuous     INSIDE            at/above ceiling
+  1/8   20     1024   938475520    129    554.7     273.9     2816.0    ceiling     at/above ceiling  at/above ceiling
+  1/8   21     512    937426944    65     276.9     135.2     1280.0    ceiling     at/above ceiling  at/above ceiling
+  1/8   22     256    935329792    33     138.2     66.1      576.0     ceiling     at/above ceiling  at/above ceiling
+  1/8   23     128    931135488    17     69.1      31.9      256.0     ceiling     at/above ceiling  at/above ceiling
+  1/8   24     64     922746880    9      34.7      14.9      112.0     provable    at/above ceiling  at/above ceiling
+  1/8   25     32     905969664    5      17.6      6.7       48.0      vacuous     INSIDE            at/above ceiling
+  1/8   26     16     872415232    3      9.1       2.8       20.0      vacuous     INSIDE            at/above ceiling
+  1/8   27     8      805306368    2      4.8       2.0       8.0       vacuous     INSIDE            at/above ceiling
+  1/16  20     1024   1005584384   65     345.0     168.8     2816.0    ceiling     at/above ceiling  at/above ceiling
+  1/16  21     512    1004535808   33     172.8     83.0      1280.0    ceiling     at/above ceiling  at/above ceiling
+  1/16  22     256    1002438656   17     86.9      40.3      576.0     ceiling     at/above ceiling  at/above ceiling
+  1/16  23     128    998244352    9      44.1      19.2      256.0     arithmetic  at/above ceiling  at/above ceiling
+  1/16  24     64     989855744    5      22.9      8.9       112.0     vacuous     at/above ceiling  at/above ceiling
+  1/16  25     32     973078528    3      12.3      3.9       48.0      vacuous     INSIDE            at/above ceiling
+  1/16  26     16     939524096    2      6.9       3.0       20.0      vacuous     INSIDE            at/above ceiling
+
+== second designated prime, B = 2^31 (log2 p ~ 159.00) ==
+  rate  log2d  n'     e            t      log2 C    log2 F0   acc-free  class       list bracket      MCA bracket
+  1/2   20     1024   535822336    513    1018.7    506.2     2816.0    ceiling     at/above ceiling  at/above ceiling
+  1/2   21     512    534773760    257    507.2     250.7     1280.0    ceiling     at/above ceiling  at/above ceiling
+  1/2   22     256    532676608    129    251.7     123.2     576.0     ceiling     at/above ceiling  at/above ceiling
+  1/2   23     128    528482304    65     124.1     59.7      256.0     ceiling     at/above ceiling  at/above ceiling
+  1/2   24     64     520093696    33     60.6      28.2      112.0     provable    at/above ceiling  at/above ceiling
+  1/2   25     32     503316480    17     29.1      12.7      48.0      vacuous     at/above ceiling  at/above ceiling
+  1/2   26     16     469762048    9      13.5      5.1       20.0      vacuous     INSIDE            at/above ceiling
+  1/2   27     8      402653184    5      5.8       1.6       8.0       vacuous     INSIDE            at/above ceiling
+  1/4   20     1024   804257792    257    827.2     410.3     2816.0    ceiling     at/above ceiling  at/above ceiling
+  1/4   21     512    803209216    129    412.3     203.2     1280.0    ceiling     at/above ceiling  at/above ceiling
+  1/4   22     256    801112064    65     205.1     99.8      576.0     ceiling     at/above ceiling  at/above ceiling
+  1/4   23     128    796917760    33     101.8     48.4      256.0     ceiling     at/above ceiling  at/above ceiling
+  1/4   24     64     788529152    17     50.3      22.9      112.0     provable    at/above ceiling  at/above ceiling
+  1/4   25     32     771751936    9      24.7      10.4      48.0      vacuous     at/above ceiling  at/above ceiling
+  1/4   26     16     738197504    5      12.1      4.4       20.0      vacuous     INSIDE            at/above ceiling
+  1/4   27     8      671088640    3      5.8       1.6       8.0       vacuous     INSIDE            at/above ceiling
+  1/8   20     1024   938475520    129    554.7     273.9     2816.0    ceiling     at/above ceiling  at/above ceiling
+  1/8   21     512    937426944    65     276.9     135.2     1280.0    ceiling     at/above ceiling  at/above ceiling
+  1/8   22     256    935329792    33     138.2     66.1      576.0     ceiling     at/above ceiling  at/above ceiling
+  1/8   23     128    931135488    17     69.1      31.9      256.0     ceiling     at/above ceiling  at/above ceiling
+  1/8   24     64     922746880    9      34.7      14.9      112.0     provable    at/above ceiling  at/above ceiling
+  1/8   25     32     905969664    5      17.6      6.7       48.0      vacuous     INSIDE            at/above ceiling
+  1/8   26     16     872415232    3      9.1       2.8       20.0      vacuous     INSIDE            at/above ceiling
+  1/8   27     8      805306368    2      4.8       2.0       8.0       vacuous     INSIDE            at/above ceiling
+  1/16  20     1024   1005584384   65     345.0     168.8     2816.0    ceiling     at/above ceiling  at/above ceiling
+  1/16  21     512    1004535808   33     172.8     83.0      1280.0    ceiling     at/above ceiling  at/above ceiling
+  1/16  22     256    1002438656   17     86.9      40.3      576.0     ceiling     at/above ceiling  at/above ceiling
+  1/16  23     128    998244352    9      44.1      19.2      256.0     arithmetic  at/above ceiling  at/above ceiling
+  1/16  24     64     989855744    5      22.9      8.9       112.0     vacuous     at/above ceiling  at/above ceiling
+  1/16  25     32     973078528    3      12.3      3.9       48.0      vacuous     INSIDE            at/above ceiling
+  1/16  26     16     939524096    2      6.9       3.0       20.0      vacuous     INSIDE            at/above ceiling
+
+== sponsor regime, BLS12-381 prime, B = 2^126.86 (log2 p ~ 254.86) ==
+  rate  log2d  n'     e            t      log2 C    log2 F0   acc-free  class       list bracket      MCA bracket
+  1/2   20     1024   535822336    513    1018.7    506.2     2816.0    ceiling     at/above ceiling  at/above ceiling
+  1/2   21     512    534773760    257    507.2     250.7     1280.0    ceiling     at/above ceiling  at/above ceiling
+  1/2   22     256    532676608    129    251.7     123.2     576.0     arithmetic  at/above ceiling  at/above ceiling
+  1/2   23     128    528482304    65     124.1     59.7      256.0     vacuous     at/above ceiling  at/above ceiling
+  1/2   24     64     520093696    33     60.6      28.2      112.0     vacuous     INSIDE            at/above ceiling
+  1/2   25     32     503316480    17     29.1      12.7      48.0      vacuous     INSIDE            INSIDE
+  1/2   26     16     469762048    9      13.5      5.1       20.0      vacuous     INSIDE            INSIDE
+  1/2   27     8      402653184    5      5.8       1.6       8.0       vacuous     INSIDE            INSIDE
+  1/4   20     1024   804257792    257    827.2     410.3     2816.0    ceiling     at/above ceiling  at/above ceiling
+  1/4   21     512    803209216    129    412.3     203.2     1280.0    ceiling     at/above ceiling  at/above ceiling
+  1/4   22     256    801112064    65     205.1     99.8      576.0     arithmetic  at/above ceiling  at/above ceiling
+  1/4   23     128    796917760    33     101.8     48.4      256.0     vacuous     at/above ceiling  at/above ceiling
+  1/4   24     64     788529152    17     50.3      22.9      112.0     vacuous     INSIDE            INSIDE
+  1/4   25     32     771751936    9      24.7      10.4      48.0      vacuous     INSIDE            INSIDE
+  1/4   26     16     738197504    5      12.1      4.4       20.0      vacuous     INSIDE            INSIDE
+  1/4   27     8      671088640    3      5.8       1.6       8.0       vacuous     INSIDE            INSIDE
+  1/8   20     1024   938475520    129    554.7     273.9     2816.0    ceiling     at/above ceiling  at/above ceiling
+  1/8   21     512    937426944    65     276.9     135.2     1280.0    ceiling     at/above ceiling  at/above ceiling
+  1/8   22     256    935329792    33     138.2     66.1      576.0     arithmetic  at/above ceiling  at/above ceiling
+  1/8   23     128    931135488    17     69.1      31.9      256.0     vacuous     INSIDE            at/above ceiling
+  1/8   24     64     922746880    9      34.7      14.9      112.0     vacuous     INSIDE            INSIDE
+  1/8   25     32     905969664    5      17.6      6.7       48.0      vacuous     INSIDE            INSIDE
+  1/8   26     16     872415232    3      9.1       2.8       20.0      vacuous     INSIDE            INSIDE
+  1/8   27     8      805306368    2      4.8       2.0       8.0       vacuous     INSIDE            INSIDE
+  1/16  20     1024   1005584384   65     345.0     168.8     2816.0    ceiling     at/above ceiling  at/above ceiling
+  1/16  21     512    1004535808   33     172.8     83.0      1280.0    arithmetic  at/above ceiling  at/above ceiling
+  1/16  22     256    1002438656   17     86.9      40.3      576.0     vacuous     INSIDE            at/above ceiling
+  1/16  23     128    998244352    9      44.1      19.2      256.0     vacuous     INSIDE            INSIDE
+  1/16  24     64     989855744    5      22.9      8.9       112.0     vacuous     INSIDE            INSIDE
+  1/16  25     32     973078528    3      12.3      3.9       48.0      vacuous     INSIDE            INSIDE
+  1/16  26     16     939524096    2      6.9       3.0       20.0      vacuous     INSIDE            INSIDE
+
+== sponsor regime, p just below 2^256, B = 2^127.99 (log2 p ~ 255.99) ==
+  rate  log2d  n'     e            t      log2 C    log2 F0   acc-free  class       list bracket      MCA bracket
+  1/2   20     1024   535822336    513    1018.7    506.2     2816.0    ceiling     at/above ceiling  at/above ceiling
+  1/2   21     512    534773760    257    507.2     250.7     1280.0    ceiling     at/above ceiling  at/above ceiling
+  1/2   22     256    532676608    129    251.7     123.2     576.0     arithmetic  at/above ceiling  at/above ceiling
+  1/2   23     128    528482304    65     124.1     59.7      256.0     vacuous     at/above ceiling  at/above ceiling
+  1/2   24     64     520093696    33     60.6      28.2      112.0     vacuous     INSIDE            at/above ceiling
+  1/2   25     32     503316480    17     29.1      12.7      48.0      vacuous     INSIDE            INSIDE
+  1/2   26     16     469762048    9      13.5      5.1       20.0      vacuous     INSIDE            INSIDE
+  1/2   27     8      402653184    5      5.8       1.6       8.0       vacuous     INSIDE            INSIDE
+  1/4   20     1024   804257792    257    827.2     410.3     2816.0    ceiling     at/above ceiling  at/above ceiling
+  1/4   21     512    803209216    129    412.3     203.2     1280.0    ceiling     at/above ceiling  at/above ceiling
+  1/4   22     256    801112064    65     205.1     99.8      576.0     arithmetic  at/above ceiling  at/above ceiling
+  1/4   23     128    796917760    33     101.8     48.4      256.0     vacuous     at/above ceiling  at/above ceiling
+  1/4   24     64     788529152    17     50.3      22.9      112.0     vacuous     INSIDE            INSIDE
+  1/4   25     32     771751936    9      24.7      10.4      48.0      vacuous     INSIDE            INSIDE
+  1/4   26     16     738197504    5      12.1      4.4       20.0      vacuous     INSIDE            INSIDE
+  1/4   27     8      671088640    3      5.8       1.6       8.0       vacuous     INSIDE            INSIDE
+  1/8   20     1024   938475520    129    554.7     273.9     2816.0    ceiling     at/above ceiling  at/above ceiling
+  1/8   21     512    937426944    65     276.9     135.2     1280.0    ceiling     at/above ceiling  at/above ceiling
+  1/8   22     256    935329792    33     138.2     66.1      576.0     arithmetic  at/above ceiling  at/above ceiling
+  1/8   23     128    931135488    17     69.1      31.9      256.0     vacuous     INSIDE            at/above ceiling
+  1/8   24     64     922746880    9      34.7      14.9      112.0     vacuous     INSIDE            INSIDE
+  1/8   25     32     905969664    5      17.6      6.7       48.0      vacuous     INSIDE            INSIDE
+  1/8   26     16     872415232    3      9.1       2.8       20.0      vacuous     INSIDE            INSIDE
+  1/8   27     8      805306368    2      4.8       2.0       8.0       vacuous     INSIDE            INSIDE
+  1/16  20     1024   1005584384   65     345.0     168.8     2816.0    ceiling     at/above ceiling  at/above ceiling
+  1/16  21     512    1004535808   33     172.8     83.0      1280.0    arithmetic  at/above ceiling  at/above ceiling
+  1/16  22     256    1002438656   17     86.9      40.3      576.0     vacuous     INSIDE            at/above ceiling
+  1/16  23     128    998244352    9      44.1      19.2      256.0     vacuous     INSIDE            INSIDE
+  1/16  24     64     989855744    5      22.9      8.9       112.0     vacuous     INSIDE            INSIDE
+  1/16  25     32     973078528    3      12.3      3.9       48.0      vacuous     INSIDE            INSIDE
+  1/16  26     16     939524096    2      6.9       3.0       20.0      vacuous     INSIDE            INSIDE
+
+== summary over all regimes, rates and d: (class, position of e in the list bracket) -> count ==
+  arithmetic   at/above ceiling  10
+  ceiling      at/above ceiling  348
+  provable     at/above ceiling  6
+  vacuous      INSIDE            54
+  vacuous      at/above ceiling  10
+  vacuous      below floor       12
+
+Reading: a list bound at a radius INSIDE or below the bracket forces a nontrivial subset-sum
+statement only in the classes provable / arithmetic.  Omitted rows: vacuous with n' < 8, ceiling with n' > 1024.
+Rows where the forced statement is nontrivial AND e lies inside or below the list bracket: 0

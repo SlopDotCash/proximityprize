@@ -12,7 +12,8 @@ import Mathlib.Algebra.Field.ZMod
 /-!
 # The table formula Sum-check: claims, binding orders and nodes
 
-These checks exercise `Sumcheck.TableFormula` from `ArkLib.Extensions.ProofSystem.Sumcheck.TableFormula`
+These checks exercise `Sumcheck.TableFormula` from
+`ArkLib.Extensions.ProofSystem.Sumcheck.TableFormula`
 and the restriction helpers of `ArkLib.Extensions.ToCompPoly.Multilinear.Restriction`.
 
 * **Two tables over `ZMod 7`.** The tables are `[1, 2, 3, 4]` and `[2, 0, 1, 5]` on two variables,

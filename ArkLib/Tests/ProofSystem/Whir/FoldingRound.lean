@@ -34,8 +34,8 @@ small examples over `ZMod 17` distinguish the exceptional challenges of the thre
 
 * `ArkLib.Extensions.ProofSystem.Whir.FoldingRound`: the interface and its security properties.
 * `ArkLib.Extensions.ProofSystem.Whir.FoldingRound.Scalar`: the scalar folding round.
-* `ArkLib.Extensions.ProofSystem.Whir.FoldingRound.Affine`: the deployed and equal-degree affine folding
-  rounds.
+* `ArkLib.Extensions.ProofSystem.Whir.FoldingRound.Affine`: the deployed and equal-degree
+  affine folding rounds.
 -/
 
 namespace WhirFoldingRoundTest

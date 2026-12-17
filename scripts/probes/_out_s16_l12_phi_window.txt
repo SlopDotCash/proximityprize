@@ -1,0 +1,79 @@
+S16 lane 12: exact Phi half-window tables at the three length-2^30 moduli
+==========================================================================
+
+Statement tested (in-tree definition, _G139ArithmeticCertificate.lean):
+  PhiWindowInjective g n  :=  for all r, s in [1, n/2]:  (g^r - 1)^n = (g^s - 1)^n  ->  r = s.
+In-tree equivalences (g primitive n-th root, n even): SidonModNeg (rootsFinset g n), zero
+normalized rung-2 accidents, additive energy E_2(mu_n) = 3n^2 - 3n.
+
+Program: scripts/probes/s16_l12_phi_window.c
+  build:  gcc -O2 -pthread -o phiwin scripts/probes/s16_l12_phi_window.c
+  run:    ./phiwin K P G THREADS WORKDIR | tee >(wc -c) | sha256sum      (n = 2^K)
+The program computes all n/2 values (g^r - 1)^n mod P exactly (3-limb Montgomery arithmetic),
+sorts them, counts equal neighbours (collision_count), and writes the sorted image as canonical
+JSON (["v0","v1",...]\n, ascending decimal strings), the format of probe_g139_phi_certificate.py.
+It checks g^(n/2) = -1 and g^n = 1 (so g has order exactly n) and that the indices r seen after
+the sort sum to (n/2)(n/2+1)/2 (index_sum_ok).  Primality of P is NOT checked by the program;
+it is kernel-checked in-tree for all three moduli (_G139ArithmeticCertificate.lean,
+_PrizeShapePrimeP30.lean, _PrizeShapePrimeP30Second.lean).
+
+Validation against archived rows of scripts/probes/_out_g139_phi_certificate.txt
+---------------------------------------------------------------------------------
+K=6   P=17318209   G=9133071     collision_count=3  pairs (23,30) (2,13) (4,11)
+      sha256=1575f203...dcdb9   (matches archived row; collisions match)
+K=9   P=138027521  G=48322652    collision_count=3  pairs (228,237) (197,244) (216,225)
+      sha256=25f45c1f...2485    (matches archived row; collisions match)
+K=20  P=51108469604461341804533103198209  G=29764259699423872041002825428936
+      collision_count=0  sha256=bf9cafd2...8b71   (matches archived row)
+
+Production runs (K = 30, n = 2^30, half-window = 536870912 values, 4 threads)
+------------------------------------------------------------------------------
+
+[G139]  the G139 certificate prime  P = 2^30 * (2^128 + 263) + 1
+  P = 365375409332725729550921208179070755196377235457
+  G = 26841566604131443990650262696798142924116991820
+  n=2^30 bitlen(p)=159 g^(n/2)==-1:1 g^n==1:1
+  phase1 records=536870912
+  merged_count=536870912 domain_size=536870912 collision_count=0 injective=true index_sum_ok=1
+  image stream bytes = 27217170869
+  image sha256 = 47e60af06c23828d8b4353255b0dca55a4f8b7580692778ec03f6f3f8fabbc6a
+  wall 9m41s
+  This is byte-for-byte the phi_image_sha256 recorded in
+  scripts/probes/_out_g139_n2e30_arithmetic_contract.txt for the external G139 release, whose
+  128 chunk binaries are not in the repository.  The table has now been recomputed
+  independently, by a different program, with the same hash and collision_count = 0.
+
+[P1]  first designated prize prime (PrizeShapePrimeP30)
+  P = 365375409332725729550921208179070755120141565953
+  G = 303645430271030343624574566109998498685964493478
+  n=2^30 bitlen(p)=159 g^(n/2)==-1:1 g^n==1:1
+  phase1 records=536870912
+  merged_count=536870912 domain_size=536870912 collision_count=0 injective=true index_sum_ok=1
+  image stream bytes = 27217148793
+  image sha256 = 9d76b8f5b1337e87329f65cd86fa1ce5d4088d73de814c4bf6a98e7b919c3bf0
+  wall 9m39s
+
+[P2]  second designated prize prime (PrizeShapePrimeP30Second)
+  P = 730750818665451459101842416358141509841924915201
+  G = 192152681249815148642741928588691886362054863855
+  n=2^30 bitlen(p)=160 g^(n/2)==-1:1 g^n==1:1
+  phase1 records=536870912
+  merged_count=536870912 domain_size=536870912 collision_count=0 injective=true index_sum_ok=1
+  image stream bytes = 27298776754
+  image sha256 = 50a63e014e22ed7dd597df57b603760768f3f820f953a3f65785684f1456dec3
+  wall 9m20s
+
+Result
+------
+collision_count = 0 at all three moduli: PhiWindowInjective g 2^30 holds at the G139 prime and
+at both designated prize primes, as an exact computation (not a kernel proof).  Equivalently
+(in-tree, _S16L12PrizePrimePhiSidon.lean, conditional on this table): mu_{2^30} is Sidon modulo
+negation in each field, its additive energy is exactly 3n^2 - 3n, and the normalized rung-2
+accident set is empty.
+
+What this does not give: nothing about rungs r >= 3 (6-term and longer relations), no bound on
+Gauss periods, no MCA or list-decoding threshold, no delta*.  It is not a Lean theorem: a
+kernel proof would need a sorting certificate of about 1.8 GB and about 4*10^10 kernel
+modular multiplications.
+
+Independent consistency check of the tables: scripts/probes/_out_s16_l12_phi_moments.txt.

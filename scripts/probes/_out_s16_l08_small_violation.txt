@@ -1,0 +1,54 @@
+# n=2: 549 primes p == 1 (mod n) below 4000, all depths r < 3 checked, 0 primes with a violation
+# n=4: 269 primes p == 1 (mod n) below 4000, all depths r < 6 checked, 0 primes with a violation
+# n=8: 129 primes p == 1 (mod n) below 4000, all depths r < 11 checked, 0 primes with a violation
+# n=16: 64 primes p == 1 (mod n) below 4000, all depths r < 22 checked, 0 primes with a violation
+n=32 p=449 violated depths [2] E_r at the first: 5664
+n=32 p=577 violated depths [2, 3, 4] E_r at the first: 5664
+n=32 p=641 violated depths [2, 3, 4, 5] E_r at the first: 5664
+n=32 p=929 violated depths [2, 3, 4] E_r at the first: 4512
+n=32 p=1217 violated depths [2, 3] E_r at the first: 4512
+n=32 p=2113 violated depths [2, 3] E_r at the first: 4128
+# n=32: 32 primes p == 1 (mod n) below 4000, all depths r < 44 checked, 11 primes with a violation, first p=449
+
+real	0m7.071s
+user	0m7.057s
+sys	0m0.006s
+
+# command: python3 s16_l08_dc_fluctuation.py --census --n 8 --lo 4000 --hi 160001 --R 10 --jobs 6   (viol columns only)
+# census n=8 primes p==1 mod n in [4000,160001]: 3519 primes, depths 1..10
+# selfcheck: E_r(p) >= E0_r for all, and E_1 = n
+# model 0: mean (p-1)E0_r, var p n (E0_2r - E0_r^2).  model 1 (refined): the l1-norm-2 vectors are
+#   never in the ideal lattice, so mean (p-1)E0_r - A_r, var p n (E0_2r - E0_r^2 - B_r).
+# r | slack=1-E0/Wick | median Keff | model0: mean z, var z | model1: mean z, var z, varfrac | viol observed | predicted Gauss model0, model1 | predMC | max m_r | first violator
+r= 1 slack=0.00000  viol=0/3519=0.0000 | max_m_r=1.0000 ex=None
+r= 2 slack=0.12500  viol=0/3519=0.0000 | max_m_r=0.8749 ex=None
+r= 3 slack=0.33333  viol=0/3519=0.0000 | max_m_r=0.6665 ex=None
+r= 4 slack=0.55794  viol=0/3519=0.0000 | max_m_r=0.4418 ex=None
+r= 5 slack=0.74362  viol=0/3519=0.0000 | max_m_r=0.2562 ex=None
+r= 6 slack=0.86873  viol=0/3519=0.0000 | max_m_r=0.1311 ex=None
+r= 7 slack=0.94004  viol=0/3519=0.0000 | max_m_r=0.0599 ex=None
+r= 8 slack=0.97532  viol=0/3519=0.0000 | max_m_r=0.0246 ex=None
+r= 9 slack=0.99076  viol=0/3519=0.0000 | max_m_r=0.0092 ex=None
+r=10 slack=0.99683  viol=0/3519=0.0000 | max_m_r=0.0032 ex=None
+
+# command: python3 s16_l08_dc_fluctuation.py --census --n 16 --lo 4000 --hi 1048576 --R 15 --jobs 6   (viol columns only)
+# census n=16 primes p==1 mod n in [4000,1048576]: 10157 primes, depths 1..15
+# selfcheck: E_r(p) >= E0_r for all, and E_1 = n
+# model 0: mean (p-1)E0_r, var p n (E0_2r - E0_r^2).  model 1 (refined): the l1-norm-2 vectors are
+#   never in the ideal lattice, so mean (p-1)E0_r - A_r, var p n (E0_2r - E0_r^2 - B_r).
+# r | slack=1-E0/Wick | median Keff | model0: mean z, var z | model1: mean z, var z, varfrac | viol observed | predicted Gauss model0, model1 | predMC | max m_r | first violator
+r= 1 slack=0.00000  viol=0/10157=0.0000 | max_m_r=1.0000 ex=None
+r= 2 slack=0.06250  viol=0/10157=0.0000 | max_m_r=0.9374 ex=None
+r= 3 slack=0.17708  viol=0/10157=0.0000 | max_m_r=0.8242 ex=None
+r= 4 slack=0.32430  viol=0/10157=0.0000 | max_m_r=0.6956 ex=None
+r= 5 slack=0.48125  viol=0/10157=0.0000 | max_m_r=0.5526 ex=None
+r= 6 slack=0.62763  viol=0/10157=0.0000 | max_m_r=0.4077 ex=None
+r= 7 slack=0.74993  viol=0/10157=0.0000 | max_m_r=0.2770 ex=None
+r= 8 slack=0.84272  viol=0/10157=0.0000 | max_m_r=0.1751 ex=None
+r= 9 slack=0.90722  viol=0/10157=0.0000 | max_m_r=0.1052 ex=None
+r=10 slack=0.94857  viol=0/10157=0.0000 | max_m_r=0.0589 ex=None
+r=11 slack=0.97315  viol=0/10157=0.0000 | max_m_r=0.0308 ex=None
+r=12 slack=0.98677  viol=0/10157=0.0000 | max_m_r=0.0150 ex=None
+r=13 slack=0.99384  viol=0/10157=0.0000 | max_m_r=0.0069 ex=None
+r=14 slack=0.99728  viol=0/10157=0.0000 | max_m_r=0.0030 ex=None
+r=15 slack=0.99886  viol=0/10157=0.0000 | max_m_r=0.0012 ex=None

@@ -6,14 +6,13 @@ Authors: Quang Dao
 Adapted from Verified-zkEVM/ArkLib at 85c5441ce72f11140f958dddde33dc2f2b04fc5b.
 -/
 
-import
-  ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.RoundCheck
+import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.RoundCheck
 
 /-!
 # Fold round check acceptance cases
 
 This file tests the results of
-`ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.RoundCheck`,
+`AffineCombiner.RoundCheck`,
 ported from leanVM.
 
 The examples use the first level `(κ, R, k, Aend) = (10, 1, 6, 1478)` of the ladder with rate

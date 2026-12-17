@@ -104,7 +104,9 @@ def graded_reserved(cutoff):
         print("graded reserved direct", row, flush=True)
 
 
-def weights_eight_ten():
+def weights_eight_ten(*, reserve_check=None):
+    if reserve_check is None:
+        reserve_check = graded_reserved
     e, a, s = af.e, af.a, af.s
     u, er, nw = e.u, e.er, e.nw
     MAXIMUM = af.MAXIMUM
@@ -305,7 +307,7 @@ def weights_eight_ten():
             if idx == 2:
                 af.graded_direct(row)
             elif idx == 3:
-                graded_reserved(CUTOFF)
+                reserve_check(CUTOFF)
             else:
                 e.direct(row, A, CUTOFF)
         require(
@@ -446,7 +448,7 @@ def main():
         args.report.write_text(json.dumps(REPORT, indent=2) + "\n")
 
 
-def verify(hits):
+def verify(hits, *, reserve_check=None):
     global A, G
     A = hits
     G = A - D + 4
@@ -463,7 +465,7 @@ def verify(hits):
             )
         REPORT["primary"] = base.REPORT["primary"]
         fm.controls()
-        return weights_eight_ten()
+        return weights_eight_ten(reserve_check=reserve_check)
 
 
 if __name__ == "__main__":

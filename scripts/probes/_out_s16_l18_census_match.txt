@@ -1,0 +1,4 @@
+n=16: concurrent triples with a chord through 1: 498 ; completions N_b of the chord {1, zeta^b}: [35, 23, 35, 27, 35, 23, 35, 72]
+      classes with the first root set normalised by the dihedral group (b = 1..n/2): 285 ; of which three diameters (pullbacks under X -> X^2): 21 ; not a pullback: 264
+n=32: concurrent triples with a chord through 1: 4410 ; completions N_b of the chord {1, zeta^b}: [143, 123, 143, 123, 143, 123, 143, 127, 143, 123, 143, 123, 143, 123, 143, 392]
+      classes with the first root set normalised by the dihedral group (b = 1..n/2): 2401 ; of which three diameters (pullbacks under X -> X^2): 105 ; not a pullback: 2296

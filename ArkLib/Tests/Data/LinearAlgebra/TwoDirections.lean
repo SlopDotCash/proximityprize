@@ -23,11 +23,11 @@ example {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
     (V : ℕ → Submodule K E) (A B : E →ₗ[K] E)
     [∀ i, FiniteDimensional K (V i)]
     (hv : Antitone V)
-    (ha : ∀ n, ∀ x ∈ V (n+1), A x ∈ V n)
-    (hb : ∀ n, ∀ x ∈ V (n+1), B x ∈ V n)
+    (ha : ∀ n, ∀ x ∈ V (n + 1), A x ∈ V n)
+    (hb : ∀ n, ∀ x ∈ V (n + 1), B x ∈ V n)
     (comm : ∀ x, A (B x) = B (A x))
-    (detect : ∀ i < 750, ∀ x ∈ V (i+1), A x ∈ V (i+1) →
-      B x ∈ V (i+1) → x ∈ V (i+2))
+    (detect : ∀ i < 750, ∀ x ∈ V (i + 1), A x ∈ V (i + 1) →
+      B x ∈ V (i + 1) → x ∈ V (i + 2))
     (h₀ : finrank K (V 0) ≤ 1911342284634230)
     (h₁ : finrank K (V 442) ≤ 411414780973513)
     (h₂ : finrank K (V 750) = 0) :
@@ -44,11 +44,11 @@ example {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
     (V : ℕ → Submodule K E) (A B : E →ₗ[K] E)
     [∀ i, FiniteDimensional K (V i)]
     (hv : Antitone V)
-    (ha : ∀ n, ∀ x ∈ V (n+1), A x ∈ V n)
-    (hb : ∀ n, ∀ x ∈ V (n+1), B x ∈ V n)
+    (ha : ∀ n, ∀ x ∈ V (n + 1), A x ∈ V n)
+    (hb : ∀ n, ∀ x ∈ V (n + 1), B x ∈ V n)
     (comm : ∀ x, A (B x) = B (A x))
-    (detect : ∀ i, i + 1 < 5 → ∀ x ∈ V (i+1), A x ∈ V (i+1) →
-      B x ∈ V (i+1) → x ∈ V (i+2))
+    (detect : ∀ i, i + 1 < 5 → ∀ x ∈ V (i + 1), A x ∈ V (i + 1) →
+      B x ∈ V (i + 1) → x ∈ V (i + 2))
     (h₀ : finrank K (V 0) ≤ 100)
     (h₅ : finrank K (V 5) ≤ 40)
     (htail : (∑ r ∈ Icc 5 10, finrank K (V r)) ≤ 150) :
