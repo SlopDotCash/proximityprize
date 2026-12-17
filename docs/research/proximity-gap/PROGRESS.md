@@ -1,5 +1,12 @@
 # Proximity Prize research progress
 
+**2026-12-17 · At most 1,367 planes when the large planes are disjoint.**
+[The disjoint case](plane-eight-disjoint.md) at deficit eight now
+covers all 147 profiles from the first sieve. With two exceptional
+planes the minimum bill is $49/6$. The remaining cases use the exact
+site charges and parity in projections. This is a written result with
+a rational replay under the smooth-grid local exclusions.
+
 **2026-12-17 · Quarter-rate MCA through 588,218,622 errors.**
 [Two intersections with a quartic](quarter-multiplicity.md) add
 12,993 safe errors on all injective grids of length $2^{30}$ over
