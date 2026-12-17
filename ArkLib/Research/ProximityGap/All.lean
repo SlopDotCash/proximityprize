@@ -252,6 +252,9 @@ import ArkLib.Research.ProximityGap.Frontier.CharZeroStepLawSlackHigh
 import ArkLib.Research.ProximityGap.Frontier.ChartFiberHessian
 import ArkLib.Research.ProximityGap.Frontier.CircuitBudgetRadius
 import ArkLib.Research.ProximityGap.Frontier.CircuitDensity
+import ArkLib.Research.ProximityGap.Frontier.ClassCapColumnMca
+import ArkLib.Research.ProximityGap.Frontier.ClassCapColumnSlots
+import ArkLib.Research.ProximityGap.Frontier.ClassCapMixedChain
 import ArkLib.Research.ProximityGap.Frontier.ClassInjectiveCount
 import ArkLib.Research.ProximityGap.Frontier.ClippedTerminal
 import ArkLib.Research.ProximityGap.Frontier.CliqueDecayPigeonholeVacuous
@@ -641,11 +644,15 @@ import ArkLib.Research.ProximityGap.Frontier.GradedAdaptive
 import ArkLib.Research.ProximityGap.Frontier.GradedAntipodalVanishingLower
 import ArkLib.Research.ProximityGap.Frontier.GradedBivar
 import ArkLib.Research.ProximityGap.Frontier.GradedChart
+import ArkLib.Research.ProximityGap.Frontier.GradedColumnCertificate
+import ArkLib.Research.ProximityGap.Frontier.GradedColumnMca
+import ArkLib.Research.ProximityGap.Frontier.GradedColumnRank
 import ArkLib.Research.ProximityGap.Frontier.GradedCovariance
 import ArkLib.Research.ProximityGap.Frontier.GradedCurvature
 import ArkLib.Research.ProximityGap.Frontier.GradedInterpolation
 import ArkLib.Research.ProximityGap.Frontier.GradedLoss
 import ArkLib.Research.ProximityGap.Frontier.GradedMatrix
+import ArkLib.Research.ProximityGap.Frontier.GradedPolynomialKernel
 import ArkLib.Research.ProximityGap.Frontier.GradedPrimary
 import ArkLib.Research.ProximityGap.Frontier.GradedPromotion
 import ArkLib.Research.ProximityGap.Frontier.GradedPullContact
@@ -1530,6 +1537,7 @@ import ArkLib.Research.ProximityGap.Frontier.RepetitionFirstPrimeThreshold
 import ArkLib.Research.ProximityGap.Frontier.RepetitionFourCenterAttack
 import ArkLib.Research.ProximityGap.Frontier.RepetitionLightLineDeficit
 import ArkLib.Research.ProximityGap.Frontier.RepetitionSecondPrimeThreshold
+import ArkLib.Research.ProximityGap.Frontier.ReservedCollisionBudget
 import ArkLib.Research.ProximityGap.Frontier.ReservedFiberList
 import ArkLib.Research.ProximityGap.Frontier.ResolveFieldIndependent
 import ArkLib.Research.ProximityGap.Frontier.ReverseHessianAffineSection

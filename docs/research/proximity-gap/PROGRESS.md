@@ -9,6 +9,20 @@ and 142 additional weight-twelve patterns account for the change.
 Lean checks the largest numerical comparison. The full proof uses
 written geometry and exact counts.
 
+**2026-12-16 · Graded MCA interpolation on the three lower rates.**
+At length $2^{30}$ the [graded row and class-cap proofs](graded-classcap-mca.md)
+raise the Lean first-failure lower bounds to **575,795,697**,
+**738,374,266** and **846,719,715** at rates $1/4$, $1/8$ and $1/16$.
+The increases are 1,235,721, 726,677 and 384,742 errors over the
+[uniform truncation](truncated-column-mca.md). The [full-list projection](../../../ArkLib/Research/ProximityGap/Frontier/McaProjectionProduction.lean)
+now uses these bounds.
+
+**2026-12-16 · Savings in evaluation collisions.**
+If each candidate marks $r$ points of a common set $V$, double counting
+forces shared marks across pairs. [Lean proves a collision inequality](../../../ArkLib/Research/ProximityGap/Frontier/ReservedCollisionBudget.lean)
+that subtracts those marks whenever they consume part of the same
+pairwise degree bound as the evaluation collisions.
+
 **2026-12-17 · A sharp loss for a generator with one extra seed.**
 The [three-column construction](conic-generator.md) gives a scalar
 linear code with worst error $q/(q+1)$ at width one and $1$ at width
