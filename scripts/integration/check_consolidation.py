@@ -184,7 +184,10 @@ def check(require_ancestor: bool = False) -> tuple[list[str], dict[str, int]]:
                  "local_modules": 0, "local_import_edges": 0})
     try:
         blobs = pinned_blobs(revision)
-    except (OSError, subprocess.CalledProcessError) as error:
+    except (OSError, UnicodeDecodeError, subprocess.CalledProcessError) as error:
+        # A pinned tree entry whose path is not valid UTF-8 cannot name a
+        # canonical module; report it like any other unreadable revision
+        # instead of crashing on the decode in pinned_blobs.
         return ([f"Cannot read pinned revision {revision} from upstream manifest: {error}"], counts)
     expected = {p for p in blobs if p.endswith(".lean")}
     errors = []
@@ -206,7 +209,11 @@ def check(require_ancestor: bool = False) -> tuple[list[str], dict[str, int]]:
         if not file.is_file():
             errors.append(f"Missing canonical upstream source: {path}")
             continue
-        content = file.read_bytes()
+        try:
+            content = file.read_bytes()
+        except OSError as error:
+            errors.append(f"Unreadable canonical upstream source: {path} ({error})")
+            continue
         live = hashlib.sha1(b"blob " + str(len(content)).encode() + b"\0" + content).hexdigest()
         reviewed = adaptations.get(path)
         if reviewed and hashlib.sha256(content).hexdigest() != reviewed.get("sha256"):
@@ -241,7 +248,16 @@ def check(require_ancestor: bool = False) -> tuple[list[str], dict[str, int]]:
     graph = {}
     canonical_modules = {module_name(p) for p in canonical} | {"ArkLib"}
     for name, relative in sorted(sources.items()):
-        direct = imports((ROOT / relative).read_text())
+        try:
+            text = (ROOT / relative).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as error:
+            # A source that is not valid UTF-8 (or cannot be read) is a
+            # finding like any other, as in check-research-boundary.py:
+            # crashing here hid every other error the check had found.
+            errors.append(f"Unreadable local source: {relative} ({error})")
+            graph[name] = []
+            continue
+        direct = imports(text)
         local = [target for token in direct if (target := local_import_target(token)) is not None]
         graph[name] = sorted(set(local))
         for target in local:
@@ -251,8 +267,14 @@ def check(require_ancestor: bool = False) -> tuple[list[str], dict[str, int]]:
                 errors.append(f"Canonical module imports downstream/test source: {relative} -> {target}")
 
     if (ROOT / "ArkLib.lean").is_file():
-        umbrella = [local_import_target(token) or token
-                    for token in imports((ROOT / "ArkLib.lean").read_text())]
+        try:
+            umbrella_text = (ROOT / "ArkLib.lean").read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as error:
+            errors.append(f"Unreadable ArkLib.lean umbrella ({error})")
+            umbrella = []
+        else:
+            umbrella = [local_import_target(token) or token
+                        for token in imports(umbrella_text)]
     else:
         errors.append("Missing ArkLib.lean umbrella")
         umbrella = []
