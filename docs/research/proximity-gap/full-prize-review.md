@@ -77,9 +77,15 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
 | 1/2 | 344,548,886 | 520,093,677 | 520,093,638 |
-| 1/4 | 588,103,062 | 792,723,457 | 792,723,456 |
+| 1/4 | 588,118,973 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,767,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 860,041,825 | 1,000,341,505 | 1,000,341,505 |
+
+At rate $1/4$, [weighted contact and a local order reduction](quarter-contact-discriminant.md)
+add 15,911 safe errors. Two discriminant bounds force a rational graph
+through many sites. Witnesses outside that graph can hit few of them.
+Lean proves the integer contact estimates. Factor selection, the local
+valuation argument and geometric cuts remain written.
 
 At rate $1/4$, [reserving the final factor](quarter-mca-reserved.md)
 through three rounds and [applying the fourth-power argument](quarter-fourth-reserved.md)

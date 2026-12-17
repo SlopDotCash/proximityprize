@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Quarter-rate MCA by weighted contact.**
+[Two discriminant estimates](quarter-contact-discriminant.md) force a
+rational graph through enough sites to lower their interpolation order.
+The written first-failure floor is now **588,118,973**, up **15,911**,
+on all injective grids at length $2^{30}$ over primes at least the BLS
+scalar prime. Lean proves the integer contact estimates. The exact
+replay includes the identity labels and both cases of the joint degree.
+
 **2026-12-17 · Short vectors at generalized Fermat primes.**
 [A carry argument in base g](digit-rigidity-generalized-fermat.md) shows
 that a nonzero product of $z$ factors $X^u-g$ in $\mathbb Z[X]/(X^m+1)$
