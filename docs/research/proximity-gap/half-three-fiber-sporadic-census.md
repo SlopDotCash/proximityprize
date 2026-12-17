@@ -56,21 +56,26 @@ higher. As expected for odd part `3`.
 **`n = 32`, `m = 7` (char-0 excluded, odd part `7`).** `[C]` Every pencil here is a genuine
 finite-field accident (none lifts to `C`). Distinct three-fibre pencils, primes `p ≡ 1 (mod 32)`:
 
-| `p` | 97 | 193 | 257 | 353 | 577 | 1,153 | 4,001 | 65,537 | 786,433 | ≈2³¹ |
-|---|---|---|---|---|---|---|---|---|---|---|
-| distinct three-fibre pencils | 598 | 10 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `p` | 97 | 193 | 257 | 353 | 449 | 577 | 641 | 673 | 769 | 929 | 4,001 | 65,537 | 786,433 | ≈2³¹ |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| distinct pencils | 598 | 10 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-Among the tested primes, sporadic three-fibre degree-7 pencils occur at `97, 193, 257, 353`
-(counts `598, 10, 2, 2`) and at none of `577, 1153, 4001, 65537, 786433, ≈2³¹` — each verdict
-exhaustive over all `52{,}819` dihedral reps, so "`0`" is a complete statement about that prime.
-The counts follow the `p^{-6}` heuristic below (expected count drops below `1` near `p ≈ 400`), so
-admission becomes hit-or-miss just above `353`: `577, 1153` happen to miss. **Caveat:** these are
-the *correct* (dihedral-reps) counts; the earlier full-affine search reported `0` at several of
-these small primes — e.g. `353` — which were false negatives (completeness note above), so only
-dihedral-reps verdicts are reliable. The largest *found* admitting prime is `353`; the census tests
-specific primes, not an interval, and (next section) the magnitude bound allows `n=32` admitting
-primes far larger, so `353` is not a proven maximum. One `p = 97` witness, independently verified
-rank-1:
+**Every** prime `p ≡ 1 (mod 32)` below `1000` has been tested (they are `97, 193, 257, 353, 449,
+577, 641, 673, 769, 929`), so this is a *complete* statement there:
+
+> `[C]` The primes `p ≡ 1 (mod 32)` below `1000` at which a degree-7 three-fibre pencil exists on
+> `μ_32` are **exactly** `{97, 193, 257, 353}` (with `598, 10, 2, 2` distinct pencils); every other
+> such prime below `1000`, and each of the tested larger primes `4001, 65537, 786433, ≈2³¹`, admits
+> none. Each verdict is exhaustive over all `52{,}819` dihedral reps.
+
+The counts follow the `p^{-6}` heuristic below (expected count `<1` near `p ≈ 400`), so admission
+is hit-or-miss above `353`. **Caveat:** these corrected (dihedral-reps) counts differ from the
+earlier full-affine search, which reported `0` at several admitting small primes (e.g. `353`) —
+false negatives of the completeness bug, so only dihedral-reps verdicts are reliable. The largest
+*found* admitting prime is `353`; the census tests specific primes, so for primes above `1000`
+(other than the four tested) and in particular at `P1`, admission is a defect-norm question (next
+section), and the magnitude bound allows much larger `n=32` admitting primes, so `353` is not a
+proven maximum. One `p = 97` witness, independently verified rank-1:
 `Z = {0,1,2,3,4,6,10}`, `P = {5,12,18,19,24,25,27}`, `V = {9,14,15,16,23,26,29}` (exponents of
 `μ_32`), locator-difference direction `(1,76,83,29,83,7,41)` over `F_97`.
 
