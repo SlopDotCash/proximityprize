@@ -73,6 +73,7 @@ import ArkLib.Research.ProximityGap.Frontier.AffineFourHitBound
 import ArkLib.Research.ProximityGap.Frontier.AffineFullPlanes
 import ArkLib.Research.ProximityGap.Frontier.AffineGeometricMcaBound
 import ArkLib.Research.ProximityGap.Frontier.AffineHeadBudget
+import ArkLib.Research.ProximityGap.Frontier.AffineLinePencils
 import ArkLib.Research.ProximityGap.Frontier.AffineListIncidences
 import ArkLib.Research.ProximityGap.Frontier.AffineLocalPriceCertificates
 import ArkLib.Research.ProximityGap.Frontier.AffineLowerEndpointFields

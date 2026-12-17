@@ -1,5 +1,16 @@
 # Proximity Prize research progress
 
+**2026-12-17 · The four-hit plane cap drops to 1374 on the smooth budget band.**
+[Charging planes along a three-site line](affine-line-pencils.md) gives
+first MCA failure **29** and first list failure **31** at length 32,
+dimension two and every positive width for budgets **1374–4959**.
+The 25 additional budgets use the eight-point Hesse exclusion, two
+eleven-site contradictions and a partition argument at near equality.
+The exact checker covers 218,604 plane profiles. Lean proves the
+line prices, the two normalized contradictions, the active-plane bound
+and the final partition inequality. The geometric argument and finite
+classification are separate. The sharp smooth four-hit maximum remains open.
+
 **2026-12-17 · Broken pair constraints of the cubic quartet form a Reed–Solomon code.**
 [The image calculation](pp26-puncture.md) covers arbitrary punctures.
 Lean proves the direction bound for two and three directions. On 64 sites,
