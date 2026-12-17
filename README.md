@@ -20,10 +20,10 @@ the assumptions behind them.
 
 ## How close are the two prize solutions?
 
-**17 December 2026** · [Starting revision](https://github.com/SlopDotCash/proximityprize/tree/a4b431257dbc7db344e4a35fd2401505e0abf6c6) · [Updated Lean MCA ceiling](docs/research/proximity-gap/mca-pole-adjacency.md) · [Written list bound](docs/research/proximity-gap/joint-caps-half.md)
+**17 December 2026** · [Bound tables](https://github.com/SlopDotCash/proximityprize/tree/03fab801b45a83cc78c9357900ab20310810b7ce) · [Updated Lean MCA ceiling](docs/research/proximity-gap/mca-pole-adjacency.md) · [Written list bound](docs/research/proximity-gap/joint-caps-half.md)
 
 **Both exact thresholds remain open in the general case.** At half rate,
-the written proofs leave **175,524,483** undecided error counts for MCA
+the written proofs leave **175,311,852** undecided error counts for MCA
 and **172,838,700** for list decoding. The new Lean construction brings
 the uniform MCA failure ceiling down by three errors to **520,093,677**,
 matching the written ceiling.
@@ -36,7 +36,7 @@ count and exhibit failure at the next one.
 
 | Challenge | Gap closed in Lean | Gap closed with written proofs | Gap still open | Proof infrastructure (est.) | Full solution (est.) |
 |---|---:|---:|---:|---:|---:|
-| Mutual correlated agreement (MCA) | 20.95% | 25.82% | **74.18%** | 75–85% | 20–30% |
+| Mutual correlated agreement (MCA) | 20.95% | 25.85% | **74.15%** | 75–85% | 20–30% |
 | List decoding | 26.29% | 28.64% | **71.36%** | 80–90% | 25–35% |
 
 ![Share of the four-rate gap closed in Lean, covered by additional written bounds and still open](docs/research/proximity-gap/prize-gaps-2026-12-17.svg)
@@ -52,7 +52,7 @@ time to completion.
 Since the [14 December snapshot](https://github.com/SlopDotCash/proximityprize/tree/ba61d48da9204a869ffad3d4d20d8e8d58d082c0),
 the four Lean intervals have narrowed by **7,553,385** error counts for
 MCA and **10,695,754** for lists. The corresponding written intervals
-have narrowed by **557,308** and **58,735**. The Lean gains largely bring
+have narrowed by **769,939** and **58,735**. The Lean gains largely bring
 previously written results into the formal proofs. These counts include
 all contributors and overlap, so they should not be added together.
 
@@ -65,20 +65,20 @@ the fraction of sites that can be in error while the written bound still holds.
 
 | Rate | First-order reference | MCA safe (relative gain) | MCA gap open | List safe (relative gain) | List gap open |
 |---|---:|---:|---:|---:|---:|
-| 1/2 | 31.010% | 32.091% (+3.48%) | 78.93% | 32.731% (+5.55%) | 77.72% |
+| 1/2 | 31.010% | 32.110% (+3.55%) | 78.83% | 32.731% (+5.55%) | 77.72% |
 | 1/4 | 53.121% | 54.776% (+3.12%) | 76.21% | 55.848% (+5.13%) | 72.70% |
 | 1/8 | 68.094% | 70.017% (+2.82%) | 71.37% | 71.066% (+4.37%) | 68.48% |
 | 1/16 | 78.189% | 80.108% (+2.45%) | 69.63% | 80.973% (+3.56%) | 66.06% |
 
 The reference is the [Dao–Kominers–Thaler first-order curve](https://opencryptology.org/2026/2056),
 evaluated at each rate in the [literature survey](docs/research/proximity-gap/surveys/2026-11-27-contract-and-literature.md).
-At half rate the written bounds exceed that curve by **1.080 percentage points
+At half rate the written bounds exceed that curve by **1.100 percentage points
 for MCA** and **1.721 points for lists**. Lean alone certifies **31.1693%**
 for MCA (+0.51% relative) and **32.3879%** for lists (+4.44% relative).
 
 Across the four rates, the reference accounts for **13.15%** of the
 Johnson-to-capacity interval. Written safety bounds cover another
-**7.53 percentage points for MCA** and **11.69 for lists**. Failure examples
+**7.55 percentage points for MCA** and **11.69 for lists**. Failure examples
 exclude **5.14** and **3.80** points respectively at the capacity end.
 These figures compare with one published curve. They do not establish
 a percentage lead over all prior work. For instance, [results up to
@@ -104,7 +104,7 @@ the first-order reference, minus one.
 
 | Rate | MCA first failure | Unresolved MCA tests | List first failure | Unresolved list tests |
 |---|---:|---:|---:|---:|
-| 1/2 | 344,569,194–520,093,677 | 175,524,483 | 351,449,267–524,287,967 | 172,838,700 |
+| 1/2 | 344,781,825–520,093,677 | 175,311,852 | 351,449,267–524,287,967 | 172,838,700 |
 | 1/4 | 588,148,623–792,723,457 | 204,574,834 | 599,662,225–794,820,609 | 195,158,384 |
 | 1/8 | 751,799,825–926,941,185 | 175,141,360 | 763,069,706–931,135,489 | 168,065,783 |
 | 1/16 | 860,151,825–1,000,341,505 | 140,189,680 | 869,444,372–1,002,438,657 | 132,994,285 |
@@ -125,8 +125,8 @@ since the start of the comparison, using its own pinned revision.
 ### What to tackle next
 
 1. **MCA safety.** Prove the interpolation ranks and intersection counts
-   for arbitrary received words in Lean. The [moving primary argument](docs/research/proximity-gap/mca-moving-primary.md)
-   would add **9,891,598** certified safe errors at half rate. The
+   for arbitrary received words in Lean. The [full Taylor argument](docs/research/proximity-gap/mca-full-variations.md)
+   would add **10,104,229** certified safe errors at half rate. The
    [root multiplicity estimate](docs/research/proximity-gap/mca-root-discriminant.md)
    handles one local step. Quarter rate has the widest unresolved interval
    for both challenges.
