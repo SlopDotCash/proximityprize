@@ -219,6 +219,8 @@ def run_split_coverage():
               f"{mids}")
 
 if __name__=="__main__":
+    if not __debug__:
+        raise SystemExit("Run with assertions enabled")
     run_forensics()
     run_split_coverage()
     print("\nDONE.")
