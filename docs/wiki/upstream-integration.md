@@ -552,6 +552,11 @@ generic-group encodings require separate hardness arguments.
 
 ## Integrating another upstream snapshot
 
+Large integrations can exceed GitHub’s PR diff limit (HTTP 406). The
+[triage workflow](../../.github/claude/README.md) labels incomplete diffs
+`needs-human-review` and skips automated review. Review the full local
+comparison against the downstream base before merging the pinned snapshot.
+
 For proofs with large concrete finite intervals, prove the interval identity and bound with
 a symbolic endpoint, then instantiate that theorem at the numeric endpoint. Rewriting a closed
 interval can force the kernel to expand millions of elements. The
