@@ -4374,7 +4374,9 @@ import ArkLib.Research.ProximityGap.Frontier._S16L18PolygonInvolution
 import ArkLib.Research.ProximityGap.Frontier._S16L20DepthFiveSixAlmostAllPrimes
 import ArkLib.Research.ProximityGap.Frontier._S16L20ResultantRootMultiplicity
 import ArkLib.Research.ProximityGap.Frontier._S16L20SharpAveragedLedger
+import ArkLib.Research.ProximityGap.Frontier._S16L21ConstantIndexWall
 import ArkLib.Research.ProximityGap.Frontier._S16L21ExtensionFieldBaseDomain
+import ArkLib.Research.ProximityGap.Frontier._S16L21PoleLineCeiling
 import ArkLib.Research.ProximityGap.Frontier._S16L23CollaborativeDictionary
 import ArkLib.Research.ProximityGap.Frontier._S2NonSymTower
 import ArkLib.Research.ProximityGap.Frontier._S2PuncturedJohnsonDischarge
