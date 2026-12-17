@@ -499,6 +499,7 @@ import ArkLib.Extensions.ProofSystem.Stir.Combine
 import ArkLib.Extensions.ProofSystem.Stir.MainThm
 import ArkLib.Extensions.ProofSystem.Stir.ProximityGap
 import ArkLib.Extensions.ProofSystem.Stir.Quotienting
+import ArkLib.Extensions.ProofSystem.Sumcheck.CodecField
 import ArkLib.Extensions.ProofSystem.Sumcheck.DeterminingCodec
 import ArkLib.Extensions.ProofSystem.Sumcheck.Domain
 import ArkLib.Extensions.ProofSystem.Sumcheck.Frame

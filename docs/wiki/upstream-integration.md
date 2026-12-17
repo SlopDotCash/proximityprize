@@ -130,6 +130,16 @@ For probability measures, Mathlib's total variation is twice that quantity. The
 the half-L1 formula for this case. Keep the event-based distance for games with
 unequal total mass.
 
+### Invariant Sum-check rounds
+
+Use the [canonical field codec](../../ArkLib/ProofSystem/Sumcheck/CodecField.lean)
+for the encoding and decoding operations. The [extension for invariant rounds](../../ArkLib/Extensions/ProofSystem/Sumcheck/CodecField.lean)
+retains the weighted-domain theorems from [#1821](https://github.com/Verified-zkEVM/ArkLib/pull/1821).
+The omitted coefficient needs a nonzero weight for the codec to be lawful.
+The knowledge bound for the checked round still holds at weight zero.
+The [characteristic-two client](../../ArkLib/Tests/ProofSystem/Sumcheck/InvariantCodecField.lean)
+shows how dropping the check can force the knowledge error to be at least one.
+
 ### Affine error bounds and batched Sum-check
 
 The [affine Johnson bounds](../../ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/Theorem.lean)
