@@ -991,6 +991,7 @@ import ArkLib.Research.ProximityGap.Frontier.MixedContactDefect
 import ArkLib.Research.ProximityGap.Frontier.MixedInclusionOmissionJohnson
 import ArkLib.Research.ProximityGap.Frontier.MixedJetDescent
 import ArkLib.Research.ProximityGap.Frontier.MixedJetElimination
+import ArkLib.Research.ProximityGap.Frontier.MixedLinePairPrices
 import ArkLib.Research.ProximityGap.Frontier.MixedSlopeBudget
 import ArkLib.Research.ProximityGap.Frontier.MixedTopFitBudgetIncompatibility
 import ArkLib.Research.ProximityGap.Frontier.MobiusSeamCoordinateSupply

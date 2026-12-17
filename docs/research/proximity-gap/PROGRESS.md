@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · The five-agreement cap drops from 662 to 642.**
+[Charging intersections of three- and four-site lines](mixed-line-pair-prices.md)
+settles twenty more dimension-two budgets, **642–661**. On every smooth
+32-site coset and every positive finite width, the first MCA and list
+failures are 28 and 31 errors respectively. The geometric proof is
+written. Two exact replays covered 4,186,495 local profiles and all
+96 point profiles. Lean checks the summation and component arithmetic.
+
 **2026-12-17 · Ten more exact budgets on 32 sites.**
 [Charging line pencils by their pair partitions](affine-flat-pair-prices.md)
 bounds the number of five-hit bad labels by **662** at dimension two
