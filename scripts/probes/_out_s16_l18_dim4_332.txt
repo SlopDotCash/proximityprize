@@ -1,0 +1,29 @@
+n = 8: solutions with a = 0 (all b): 0   [false positives of the modular filter removed by the exact test: 0]
+   termwise 0, duplication type 0; symmetric 0, asymmetric 0 (asymmetric termwise 0, asymmetric duplication 0)
+   solutions by b (nonzero only, b <= n/2): {}
+   examples of asymmetric duplication-type solutions (b, J1, J2): []
+   [0s]
+n = 16: solutions with a = 0 (all b): 1100   [false positives of the modular filter removed by the exact test: 0]
+   termwise 232, duplication type 868; symmetric 4, asymmetric 1096 (asymmetric termwise 232, asymmetric duplication 864)
+   solutions by b (nonzero only, b <= n/2): {1: 82, 2: 28, 3: 82, 4: 70, 5: 82, 6: 28, 7: 82, 8: 192}
+   examples of asymmetric duplication-type solutions (b, J1, J2): [(1, [4, 6, 14], [7, 8, 11]), (1, [4, 7, 15], [5, 12, 14]), (2, [4, 6, 15], [5, 11, 13]), (2, [4, 6, 15], [8, 10, 11]), (3, [1, 5, 8], [2, 10, 12]), (3, [1, 4, 14], [2, 12, 13])]
+   [0s]
+   growth exponents (log2 ratio to previous n): total -, termwise -, duplication -, symmetric -, asym-termwise -, asym-duplication -
+n = 32: solutions with a = 0 (all b): 25188   [false positives of the modular filter removed by the exact test: 0]
+   termwise 4152, duplication type 21036; symmetric 12, asymmetric 25176 (asymmetric termwise 4152, asymmetric duplication 21024)
+   solutions by b (nonzero only, b <= n/2): {1: 756, 2: 610, 3: 756, 4: 606, 5: 756, 6: 610, 7: 756, 8: 878, 9: 756, 10: 610, 11: 756, 12: 606, 13: 756, 14: 610, 15: 756, 16: 4032}
+   examples of asymmetric duplication-type solutions (b, J1, J2): [(1, [5, 15, 25], [10, 12, 17]), (1, [11, 14, 30], [21, 22, 28]), (2, [10, 23, 30], [22, 26, 27]), (2, [4, 13, 20], [5, 6, 24]), (3, [10, 13, 29], [17, 20, 23]), (3, [4, 10, 27], [5, 9, 17])]
+   [0s]
+   growth exponents (log2 ratio to previous n): total 4.52, termwise 4.16, duplication 4.60, symmetric 1.58, asym-termwise 4.16, asym-duplication 4.60
+n = 64: solutions with a = 0 (all b): 267956   [false positives of the modular filter removed by the exact test: 0]
+   termwise 47320, duplication type 220636; symmetric 28, asymmetric 267928 (asymmetric termwise 47320, asymmetric duplication 220608)
+   solutions by b (nonzero only, b <= n/2): {1: 3604, 2: 3498, 3: 3604, 4: 3424, 5: 3604, 6: 3498, 7: 3604, 8: 3542, 9: 3604, 10: 3498, 11: 3604, 12: 3424, 13: 3604, 14: 3498, 15: 3604, 16: 4030, 17: 3604, 18: 3498, 19: 3604, 20: 3424, 21: 3604, 22: 3498, 23: 3604, 24: 3542, 25: 3604, 26: 3498, 27: 3604, 28: 3424, 29: 3604, 30: 3498, 31: 3604, 32: 47040}
+   examples of asymmetric duplication-type solutions (b, J1, J2): [(1, [24, 33, 56], [31, 47, 49]), (1, [2, 60, 63], [6, 30, 62]), (2, [26, 54, 58], [27, 50, 59]), (2, [8, 34, 36], [14, 18, 26]), (3, [12, 26, 61], [38, 49, 52]), (3, [12, 26, 46], [13, 24, 45])]
+   [4s]
+   growth exponents (log2 ratio to previous n): total 3.41, termwise 3.51, duplication 3.39, symmetric 1.22, asym-termwise 3.51, asym-duplication 3.39
+n = 128: solutions with a = 0 (all b): 2383124   [false positives of the modular filter removed by the exact test: 0]
+   termwise 447000, duplication type 1936124; symmetric 60, asymmetric 2383064 (asymmetric termwise 447000, asymmetric duplication 1936064)
+   solutions by b (nonzero only, b <= n/2): {1: 15444, 2: 15254, 3: 15444, 4: 15212, 5: 15444, 6: 15254, 7: 15444, 8: 15320, 9: 15444, 10: 15254, 11: 15444, 12: 15212, 13: 15444, 14: 15254, 15: 15444, 16: 15318, 17: 15444, 18: 15254, 19: 15444, 20: 15212, 21: 15444, 22: 15254, 23: 15444, 24: 15320, 25: 15444, 26: 15254, 27: 15444, 28: 15212, 29: 15444, 30: 15254, 31: 15444, 32: 16478, 33: 15444, 34: 15254, 35: 15444, 36: 15212, 37: 15444, 38: 15254, 39: 15444, 40: 15320, 41: 15444, 42: 15254, 43: 15444, 44: 15212, 45: 15444, 46: 15254, 47: 15444, 48: 15318, 49: 15444, 50: 15254, 51: 15444, 52: 15212, 53: 15444, 54: 15254, 55: 15444, 56: 15320, 57: 15444, 58: 15254, 59: 15444, 60: 15212, 61: 15444, 62: 15254, 63: 15444, 64: 446400}
+   examples of asymmetric duplication-type solutions (b, J1, J2): [(1, [38, 54, 115], [76, 78, 101]), (1, [31, 33, 113], [65, 66, 80]), (2, [48, 66, 112], [62, 94, 98]), (2, [3, 120, 127], [8, 61, 125]), (3, [22, 46, 86], [23, 41, 88]), (3, [5, 120, 121], [14, 60, 62])]
+   [100s]
+   growth exponents (log2 ratio to previous n): total 3.15, termwise 3.24, duplication 3.13, symmetric 1.10, asym-termwise 3.24, asym-duplication 3.13

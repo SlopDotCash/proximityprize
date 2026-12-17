@@ -1,46 +1,134 @@
 STATUS: EXHAUSTED
 
-Lane 18 (hypergraph / higher-order MDS on roots of unity). The brief was executed in full. No
-production statement is closed and nothing here moves a benchmark integer. What exists is: a
-dictionary between the agreement-hypergraph machinery and the repository's SYZ arc, a complete
-characteristic-zero classification of the order-3 higher-MDS failures of the dimension-three
-Reed-Solomon code on `mu_{2^nu}` (four torsion-coset families, one of them new and asymmetric), the
-involution lemma IL_3 for every `n = 2^nu` in characteristic zero (it was computed for `n <= 256`
-and conjectured beyond), the reason the conic-torus construction of arXiv 2612.07795 avoids these
-failures and `mu_n` does not, and a domain-free form of the in-tree rate-1/2 counterexample.
+Lane 18 (hypergraph / higher-order MDS on roots of unity), two rounds. No production statement is
+closed and nothing here moves a benchmark integer. What exists:
 
-Everything below is a fixed-dimension (`k = 3`) or fixed-list-size (`L = 2`) statement unless it
-says otherwise. None of it is a constant-rate capacity statement.
+* **Kernel-checked (round 2):** the involution lemma IL_3 for every `n = 2^nu` in characteristic 0
+  (`card_chords_le_three_charZero`), together with the classification of concurrent chord triples
+  it rests on (`triple_in_coset`, `n >= 16`). IL_3 had been computed for `n <= 256` and conjectured
+  beyond. No `native_decide`.
+* a dictionary between the agreement-hypergraph machinery and the repository's SYZ arc;
+* the complete characteristic-0 list of order-3 higher-MDS failures of the dimension-three
+  Reed-Solomon code on `mu_{2^nu}` (four torsion-coset families);
+* exact finite sets of primes at which that classification, and IL_3, fail to transfer to `F_p`
+  for `n = 16, 32, 64`;
+* the reason the conic-torus construction of arXiv 2612.07795 avoids these failures and `mu_n` does
+  not, and a domain-free form of the in-tree rate-1/2 counterexample;
+* a first map of dimension four (pattern `(3,3,2)`), where asymmetric families are the rule.
+
+**Correction to round 1 (prior art).** Round 1 presented family T, and Theorems A and B, as new.
+That was wrong for concurrency points inside the circle: those parts are the case `n = 2^nu` of
+Poonen and Rubinstein (1998). Section 1.2 states exactly what is known and what is not; the Lean
+docstrings and the survey note now cite the paper.
+
+**Correction to round 1 (heuristic).** Round 1 said the heuristic number of accidental concurrent
+triples at production size is about `4 * 10^4`. Accidents come in rotation orbits of size `n`; the
+quantity that matters is the expected number of orbits, about `4 * 10^-5` per prime (Section 1.4).
+
+Everything below is a fixed-dimension (`k = 3` or `4`) or fixed-list-size statement unless it says
+otherwise. None of it is a constant-rate capacity statement.
 
 ## 1. Results
 
 ### 1.1 Kernel-checked (Lean, standard axioms only)
 
-File `ArkLib/Research/ProximityGap/Frontier/_S16L18PolygonInvolution.lean`
-(namespace `ArkLib.ProximityGap.Frontier.S16L18`, one import:
-`ArkLib.Data.CodingTheory.HigherOrderMDSOrderThreeFail`). All statements are unconditional.
+**(a) `ArkLib/Research/ProximityGap/Frontier/_S16L18InvolutionLemmaThree.lean`** (namespace
+`ArkLib.ProximityGap.Frontier.S16L18IL3`; imports `LamLeungTwoPow` and one Mathlib file).
+
+| theorem | statement | status |
+|---|---|---|
+| `card_chords_le_three_charZero` | `F` any field of characteristic 0, `k` any natural number, `(p, q) != (0, 0)`, `p q != 1`: at most three two-element sets `{a, b}` of `2^k`-th roots of unity in `F` satisfy `a + b = p + q ab` | unconditional |
+| `card_chords_le_three`, `no_four_chords`, `no_four_chords_exponents` | the same for a field containing a primitive `2^(m+1)`-th root of unity, `m >= 3`, in counting, point and exponent form | unconditional (char 0) |
+| `triple_in_coset` | char 0, `n = 2^(m+1) >= 16`: three chords of `mu_n` on a common line `a + b = p + q ab` with distinct endpoints lie in one of sixteen explicit cosets (families P, D, M, T) | unconditional (char 0) |
+| `card_chords_le_three_of_classifies` | IL_3 in **any** field with a primitive `2^(m+1)`-th root of unity in which the classification (`ClassifiesTriples`) holds | **conditional** on `ClassifiesTriples`; proved here only in characteristic 0 |
+| `prove_sound` | soundness of the prover (elimination with odd pivots, halving `2y = 0` into `y = 0 or y = n/2`, pairing of a balanced list) in an abstract exponent group | unconditional |
+| `stageA_check`, `stageB_check` | the two kernel computations (`decide +kernel`; 4801 nodes; 256 coset pairs) | unconditional |
+| `bal_of_sum_eq_zero` | from in-tree `LamLeungTwoPow.vanishing_iff_antipodal_coeffs`: a list of `2^(m+1)`-th roots of unity with zero sum is invariant under `x -> -x` as a multiset | unconditional (char 0) |
+
+`(p, q) != (0, 0)`, `p q != 1` says the Moebius involution `x -> (p - x)/(1 - q x)` is neither
+`x -> -x`, nor degenerate; `x -> c/x` is not of this shape at all. So this is IL_3 of
+`surveys/2026-11-29-list-inverse-theorem.md` (Computation 3.5) in algebraic form. Over `C` it says:
+a point other than the centre and off the circle lies on at most three chords of the regular
+`2^k`-gon.
+
+What it says about lists, so that it is not read as more. The survey's Theorem R1 bounds lists of
+`RS[mu_n, k]` at agreement **exactly `k + 1`** in terms of a constant `c` valid in the involution
+lemma; its Corollary R1 had a `c = 3` column marked "proved for `n <= 256`, conditional on IL_3
+beyond" (rate 1/2 from `n >= 64`, 1/4 from `n >= 512`, 1/8 from `n >= 4096`, 1/16 from
+`n >= 32768`). The Lean theorem supplies that hypothesis for all `n = 2^nu` in characteristic 0.
+Theorem R1 and Corollary R1 themselves are written proofs with probe-computed class counts; they
+are **not** formalised, so the list statement is not kernel-checked. It concerns agreement `k + 1`
+only, in characteristic 0. Over `F_p` it needs `ClassifiesTriples`, which holds when `p` divides
+no norm of a nonzero twelve-term determinant; `p > 46^(n/4)` suffices for `n <= 64` by computation
+(`12^(n/2)` in general), and that is far above any 256-bit prime once `n >= 256`. Nothing follows
+for `n = 2^30` over a prize prime, for any smaller agreement, or for proximity gaps.
+
+**(b) `_S16L18PolygonInvolution.lean`** (round 1; namespace `...S16L18`; one import,
+`HigherOrderMDSOrderThreeFail`). All statements unconditional.
 
 | theorem | content |
 |---|---|
 | `involutionDet_eq_det` | 2612.07795 Lemma 2.6: `(a1-b2)(a2-b3)(a3-b1) - (a1-b3)(a2-b1)(a3-b2)` is the determinant of `[1, a_i+b_i, a_i b_i]` |
-| `involutionDet_commonProd` | family P: three pairs with a common product are in involution (any commutative ring) |
-| `involutionDet_antipodal` | family D: three antipodal pairs |
-| `involutionDet_mirror` | family M: `{d,-d}` with two pairs satisfying `a2 a3 = d^2 = b2 b3` |
-| `involutionDet_doubling` | family T: `{c, cSU}, {cS, cU^2}, {cS^2, -cU}` for all `c, S, U` (any commutative ring) |
+| `involutionDet_commonProd`, `_antipodal`, `_mirror`, `_doubling` | the determinant vanishes on families P, D, M, T (any commutative ring) |
 | `involutionDet_example_mod97` | a member of T on `mu_16` in `F_97` with distinct products and no antipodal pair |
 | `reedSolomonFrame_not_isHigherMDS_three_of_involution` | three pairwise disjoint pairs of evaluation points in involution => the dimension-3 Reed-Solomon frame is not order-3 higher MDS, over every field (the "if" half of 2612.07795 Lemma 2.5 in the in-tree `IsHigherMDS` language; subsumes the in-tree `..._of_commonPairSum`) |
-| `..._of_commonPairProd`, `..._of_doubling` | corollaries for P (also subgroups of odd order, which have no antipodal pairs) and T |
-| `lift_sub`, `dickson_fold`, `involutionDet_lift`, `involutionDet_lift_of_involution`, `involutionDet_lift_antipodal` | the Dickson pencil `L_theta = {y + theta/y}`: `x_a - x_b = (a-b)(1 - theta/(ab))`, folding `x -> x^2 - 2 theta`, closed form of the determinant on the lift, persistence of D for every `theta` |
-| `fold_three_codewords` | for any nonconstant `g`, any `V != 0` and three distinct values there are a word and three distinct polynomials `0, pB, pC` of degree `deg V + deg g` agreeing with it on (everything off one fibre), (two fibres and the zeros of `V`), (two fibres and the zeros of `V`) |
-| `weaklyPartitionConnected3_iff`, `tight_mds3_iff_balanced` | dictionary arithmetic (`omega`-level, see Section 2) |
+| `..._of_commonPairProd`, `..._of_doubling` | corollaries for P (also subgroups of odd order) and T |
+| `lift_sub`, `dickson_fold`, `involutionDet_lift`, `involutionDet_lift_of_involution`, `involutionDet_lift_antipodal` | the Dickson pencil `L_theta = {y + theta/y}` (Section 3) |
+| `fold_three_codewords` | Section 4 |
+| `weaklyPartitionConnected3_iff`, `tight_mds3_iff_balanced` | dictionary arithmetic (Section 2) |
 
-`#print axioms` (raw `lake env lean` output, commit `2261a1b446`): every theorem above reports
-`[propext, Classical.choice, Quot.sound]` or a subset (`involutionDet_commonProd`, `_mirror`,
-`_doubling`, `_example_mod97`: `[propext, Quot.sound]`). No `sorryAx`, no warnings.
+**(c) `_S16L18DimFourDoubling.lean`** (round 2; imports `Mathlib.Tactic` only):
+`secantPlaneDet_familyOne`, `secantPlaneDet_familyTwo`, `secantPlaneDet_smul`: two explicit
+one-parameter families on which the dimension-four `(3,3,2)` binomial vanishes identically, in
+every field (Section 1.5). These are polynomial identities; the reduction of the higher-MDS
+condition to the binomial is not formalised.
 
-### 1.2 Exact probes (characteristic zero, reproducible)
+`#print axioms`, from the log of
+`./scripts/lake-locked.sh build ...Frontier._S16L18InvolutionLemmaThree ...Frontier._S16L18DimFourDoubling`
+("Build completed successfully (6387 jobs)", no warnings from these files): every theorem listed in
+(a) reports `[propext, Classical.choice, Quot.sound]`; (c) reports that or `[propext, Quot.sound]`;
+(b) as in round 1 (`[propext, Classical.choice, Quot.sound]` or a subset). No `sorryAx`, no
+`Lean.ofReduceBool`.
 
-**Theorem A (classification; exact probe, not kernel-checked).** Let `n = 2^nu >= 8`. Three
+### 1.2 Prior art: what is known and what is not
+
+B. Poonen and M. Rubinstein, *The number of intersection points made by the diagonals of a regular
+polygon*, SIAM J. Discrete Math. 11 (1998) 135-156, arXiv:math/9508209 (read in full for this
+round). They treat three diagonals of a regular `n`-gon meeting at a point **inside** the circle.
+With the six endpoints cutting the circle into arcs `2 pi U, 2 pi X, 2 pi V, 2 pi Y, 2 pi W, 2 pi Z`
+the condition is `sin(pi U) sin(pi V) sin(pi W) = sin(pi X) sin(pi Y) sin(pi Z)`, `U + ... + Z = 1`,
+and their Theorem 4 lists all rational solutions: (1) the *trivial* ones, `U + V + W = 1/2` and
+`(X, Y, Z)` a permutation of `(U, V, W)`; (2) four one-parameter families; (3) 65 sporadic
+solutions. Families (2) and (3) need `6 | n`. Their introduction states the consequence: for
+`n > 4` the largest number of diagonals through a point other than the centre is 2 for `n` odd,
+3 for `n` even and not divisible by 6, 5 for `6 | n` and `30` not dividing `n`, 7 for `30 | n`
+(exceptions `n = 6, 12`). They credit Bol (1936) with a complete solution, and Heineken and
+Harborth with all three-diagonal intersections for `n` not divisible by 6.
+
+How the lane's statements relate:
+
+| statement | status |
+|---|---|
+| Theorem A for concurrency points **inside** the circle (`n = 2^nu`: only D, M, T) | **known**: Poonen-Rubinstein Theorem 4(1) specialised to `n = 2^nu`. D is the arc pattern `(U,W,V,U,W,V)` (opposite arcs equal), M is `(U,U,V,W,W,V)` (a transposition), T is `(U,U,V,V,W,W)` (the identity permutation) |
+| family T | **known**: it is the trivial solution `(U,U,V,V,W,W)`. With points at angles `0, alpha, 2 alpha, 2 alpha + beta, 2 alpha + 2 beta, 2 alpha + 2 beta + gamma`, `alpha + beta + gamma = pi`, the three long diagonals are `{c, cSU}, {cS, cU^2}, {cS^2, -cU}` with `S = e^{i alpha}`, `U = e^{i(alpha + beta)}`. Their Figure 3 ("a surprising trivial solution for the 16-gon", a concurrency point on no line of symmetry) is a member of T |
+| Theorem B (at most 3 chords) for points **inside** the circle | **known**: Poonen-Rubinstein for `n` even, `6` not dividing `n` |
+| Theorem A for points **outside** the circle and for parallel triples (family P); i.e. the complete zero set of the determinant on `mu_{2^nu}^6` | not found in the literature searched (the paper, its references as listed there, OEIS A146212, two web searches). The method is the classical one, so this is at most a routine extension |
+| Theorem B for points outside the circle; the algebraic form over any field of characteristic 0 | same remark. The survey note already called IL_3 "the exterior-point analogue of Poonen-Rubinstein's interior concurrency bound" and left it conjectured |
+| torsion-coset formulation, the MDS(3) / involution reading (via 2612.07795), the kernel-checked proof, the modular sweeps and exact bad-prime sets | this lane |
+
+Independent check against published numbers. OEIS A146212 counts the intersection points of all
+lines through two vertices of a regular `n`-gon (inside and outside). If IL_3 holds, that count is
+`n + 1 + N_pairs - 2 O(n)` with `N_pairs = 3 C(n,4) - (n/2)[C(n/2,2) + C(n/2-1,2)] - C(n/2,2)` and
+`O(n)` the number of concurrent triples of types M and T. The classification gives
+`O(n) = 16, 544, 6720, 64640` for `n = 8, 16, 32, 64` (equal to `n (7 n^2 - 72 n + 176)/24` at
+these four values; a fit, not proved for larger `n`), hence `145, 3969, 90753, 1745665`, which are
+the OEIS values (`s16_l18_oeis_a146212.py`; direct count for `n <= 32`). OEIS lists the even-`n`
+formula as empirical.
+
+### 1.3 Exact probes (characteristic zero, reproducible)
+
+**Theorem A (classification; kernel-checked for `n >= 16` as `triple_in_coset`, exact probe for
+`n = 8`; interior case known, Section 1.2).** Let `n = 2^nu >= 8`. Three
 pairwise disjoint chords of the regular `n`-gon are concurrent or parallel (equivalently: three
 disjoint pairs of `mu_n` are in involution; equivalently a degree-2 three-split pencil; equivalently
 an order-3 higher-MDS violation of `RS_3(mu_n)` in characteristic zero) if and only if, up to
@@ -51,11 +139,12 @@ relabelling the pairs and their endpoints and complex conjugation, they belong t
 * **M** `b3 = -a3`, `a1 b2 = a3^2 = b1 a2` (a diameter and two chords exchanged by the reflection in it),
 * **T** `{c, cSU}, {cS, cU^2}, {cS^2, -cU}` (`c, S, U in mu_n`).
 
-T is not described in the repository (the `mu_32` census counts such pencils without classifying
-them) or in 2612.07795. Its members are in general fixed by no reflection and
-no rotation; e.g. on the 16-gon the chords `{0,1}, {2,13}, {3,7}` (exponents) meet at a point of
-modulus 1.342 that lies on no symmetry axis. The identity behind it uses `x^2 - y^2 = (x-y)(x+y)`
-once on each side: both products equal `c^3 S (1-U^2)(S^2-U^2)`.
+T is the Poonen-Rubinstein trivial solution with arcs `(U,U,V,V,W,W)` (Section 1.2); it was not
+described in the repository (the `mu_32` census counts such pencils without classifying them) or
+in 2612.07795. Its members are in general fixed by no reflection and no rotation; e.g. on the
+16-gon the chords `{0,1}, {2,13}, {3,7}` (exponents) meet at a point of modulus 1.342, outside the
+circle, on no symmetry axis. The identity behind it uses `x^2 - y^2 = (x-y)(x+y)` once on each
+side: both products equal `c^3 S (1-U^2)(S^2-U^2)`.
 
 *Method.* For `n = 2^nu` the powers `1, zeta, ..., zeta^{n/2-1}` are a Z-basis of `Z[zeta]` and
 `zeta^{n/2} = -1`, so a signed sum of roots of unity vanishes iff its terms cancel in pairs. The
@@ -77,12 +166,14 @@ uniform cosets (uniform for `n >= 16`), 271 without a forced coincidence of two 
 | 32 | 2,548,665 | 4,410 | 13,592,880 | 23,520 | P 3024, T 672, M 504, M+T 84, D 84, D+M 21, M+P 21 |
 | 64 | 105,432,705 | 34,890 | 1,124,615,520 | 372,160 | P 28320, T 3360, M 2520, M+T 180, D 420, D+M 45, M+P 45 |
 
-**Theorem B (IL_3 for all 2-powers; exact probe, not kernel-checked).** For every `n = 2^nu`, a
+**Theorem B (IL_3 for all 2-powers; kernel-checked as `card_chords_le_three_charZero`; interior
+case known, Section 1.2).** For every `n = 2^nu`, a
 point other than the centre that is not on the circle lies on at most three chords of the regular
 `n`-gon. Equivalently every Moebius involution that is neither `x -> c/x` nor `x -> -x` has at most
 three 2-cycles inside `mu_n`.
 
-*Proof by the same engine.* Four chords through a point have eight distinct endpoints, and the
+*Proof by the same engine (round-1 probe; the Lean proof follows the same plan with a different
+case organisation).* Four chords through a point have eight distinct endpoints, and the
 triples `(c1,c2,c3)` and `(c1,c2,c4)` are both in involution, so the 8-point configuration lies in
 the intersection of two of the 16 maximal cosets (valid for `n >= 16`, where Theorem A is uniform).
 All 256 intersections were computed; they have 286 components in total (uniform for `n >= 8`):
@@ -90,31 +181,168 @@ All 256 intersections were computed; they have 286 components in total (uniform 
 diameters, and none is of any other kind. `n = 8` is done by brute force, and `n = 16, 32, 64`
 are confirmed by brute force as well.
 
-*Consequence.* `surveys/2026-11-29-list-inverse-theorem.md` proves IL_5 for all `n`, records IL_3 as
-computed for `n <= 256` and conjectured beyond, and states the `c = 3` column of Corollary R1
-(rate 1/4 from `n >= 512`, rate 1/8 from `n >= 4096`, rate 1/16 from `n >= 32768`) as conditional
-on IL_3. With Theorem B that column is unconditional in characteristic zero, and by the survey's
-norm transfer over `F_p` for `p = 1 mod n`, `p > 12^{n/2}`. This is a statement about lists at
-agreement `k + 1` only. I did not edit the survey.
+*Consequence.* See Section 1.1(a) for exactly what this gives for lists (agreement `k + 1` only,
+characteristic 0, Theorem R1 itself not formalised). The survey note
+`surveys/2026-11-29-list-inverse-theorem.md` now carries a dated update paragraph at
+Computation 3.5 with the Lean reference and the Poonen-Rubinstein citation; nothing else in it was
+changed.
 
-### 1.3 Probes over finite fields (p-sweeps)
+### 1.4 Finite fields: exact bad primes, the transfer threshold, and `n = 2^30`
 
-* `mu_n` in `F_p`, `p = 1 mod n` (`_out_s16_l18_mds3_psweep.txt`, `_dense_n16.txt`, `_dense_n32.txt`):
-  the characteristic-zero families are always present; extra ("accidental") triples appear for
-  small `p`. `n = 16`: all 18,597 primes below `2*10^6` checked, accidents only at
-  `p = 17, 97, 113, 193`. `n = 32`: all 2,110 primes below `4*10^5` checked, accidents at 69 of
-  them, the largest `156353`; IL_3 fails mod `p` at 20 of them, the largest `32257`. The proven
-  transfer threshold is `12^{n/2}`; the true one is not known. At production size (`n = 2^30`,
-  159-bit `p`) the heuristic count of accidental triples is `n^6/(48 p)`, about `4 * 10^4`: a
-  negligible proportion of the `2^174` triples, but not zero, so the characteristic-zero
-  classification is not known to describe the prize field, and no argument available here would
-  prove it does. The same heuristic for four concurrent chords gives `n^8/(384 p^2) << 1`, so IL_3
-  is expected (not proved) to hold there.
-* Norm-one group, `p = -1 mod n` (`_out_s16_l18_mds3_normone.txt`): the `n`-gon is then the set of
-  `F_p`-points of `x^2 + y^2 = 1`. Same four families, same counts (498, 4410) at every tested
-  `p >= 10^4`; among the 30 smallest primes accidents occur for `n = 16` only at `p <= 223`, and
-  for `n = 32` still at `p = 3391`.
-* Dickson pencil (`_out_s16_l18_conic_lift.txt`): see Section 3.
+**Exact sets (`s16_l18_bad_primes.py`, `s16_l18_bad_primes_n64.py`).** A prime `p` has an
+accidental concurrent triple on `mu_n` (in any field of characteristic `p` containing `mu_n`) iff
+`p` divides the norm `N(D)` of a nonzero value `D in Z[zeta_n]` of the twelve-term determinant.
+The norms of all triples were computed exactly (integer tower `Q(zeta_n) > ... > Q`), factored,
+and IL_p was then computed directly at every bad prime `p = 1 mod n`.
+
+| n | distinct nonzero norms | max `abs N(D)` | primes `p = 1 mod n` with an accidental triple | largest | primes `p = 1 mod n` where IL_3 fails | largest |
+|---:|---:|---:|---:|---:|---:|---:|
+| 16 | 58 | `2458624` | 4: `17, 97, 113, 193` | 193 | 2: `17, 97` | 97 |
+| 32 | 521 | `2458624^2` | 69 | 156,353 | 20 | 32,257 |
+| 64 | 11,940 | `2458624^4` | 2,117 | 76,615,939,073 | 213 | 708,158,977 |
+
+So, for these `n` (exact computation plus the reduction argument; primes `p = 1 mod n`
+throughout): for `n = 16` the characteristic-0 classification holds over `F_p` except at
+`17, 97, 113, 193` and IL_3 holds except at `17, 97`; for `n = 32` the classification holds for
+every `p > 156353` and IL_3 for every `p > 32257`; for `n = 64`, for every `p > 76615939073` and
+every `p > 708158977` respectively.
+These replace the round-1 sweeps (which had found the same lists for `n = 16, 32` without a proof
+of completeness) and the bound `12^(n/2)` (`4.3 * 10^8`, `1.8 * 10^17`, `3.4 * 10^34`). Odd primes
+`p != 1 mod n` dividing a norm are listed in the outputs as well (largest: 223, 94079 for
+`n = 16, 32`).
+
+**The general bound.** `abs N(D) <= (sum_j c_j^2)^(n/4)` where `D = sum_{j < n/2} c_j zeta^j`
+(arithmetic-geometric mean over the `n/2` embeddings and Parseval). The largest `sum c_j^2` over
+triples with distinct endpoints and `D != 0` is 46 for `n = 16, 32, 64`, so every bad prime is at
+most `46^(n/4) = 2.604^n` there; the largest norm that occurs is `2458624^(n/16) = 2.509^n`, so
+the norm bound is essentially attained. The largest bad primes above are `2^7.6, 2^17.3, 2^36.2`
+(classification) and `2^6.6, 2^15.0, 2^29.4` (IL_3): the exponent roughly doubles with `n`. On
+this evidence the true transfer threshold is itself exponential in `n` (about `2^(0.5 n)`); it is
+not an artefact of the norm bound. No threshold statement can reach `n = 2^30`.
+
+**Density of bad primes (`n = 64`, `hist` mode).** Every prime `p = 1 mod 64` below `2^16` is bad;
+the proportion of bad primes then falls: `0.50` in `[2^18, 2^19)`, `1.5 * 10^-2` in
+`[2^22, 2^23)`, `6.8 * 10^-4` in `[2^25, 2^26)`, about `1.3 * 10^-6` in `[2^30, 2^31)`, and four
+bad primes in total above `2^31`. The naive estimate "each dihedral orbit of triples is accidental
+with probability `1/p`", i.e. a proportion `min(1, n^5/(96 p))`, overestimates this by a factor
+that grows from about 20 at `2^21` to several thousand at `2^30`: the `10^7` Galois classes of
+triples have only 11,940 distinct norms.
+
+**What this gives at `n = 2^30` for the prize primes (`p` about `2^158`).** Analysis only.
+
+* The naive estimate for the expected number of accidental dihedral orbits of triples at one
+  prime is `n^5/(96 p)`, about `2^-14.6 = 4 * 10^-5`. (Round 1 quoted `n^6/(48p)`, the number of
+  triples, which counts each orbit `2n` times.) For IL_3 the corresponding estimates are
+  `7 n^4/(96 p)`, about `2^-42` (a characteristic-0 M or T triple acquiring a fourth chord), plus
+  a negligible term for two simultaneous accidents. The data for `n <= 64` say the naive estimate
+  errs on the high side. So: **IL_3 can perfectly well hold modulo the prize primes, and
+  heuristically it does with overwhelming likelihood; so does the full classification, with
+  likelihood about `1 - 4 * 10^-5` per prime. Neither is proved, and no method used here could
+  prove either for a specific prime**: the only handle is `p` not dividing `N(D)`, and these norms
+  are of size up to `2.5^n`.
+* The kernel-checked `card_chords_le_three_of_classifies` isolates what would be needed: IL_3 over
+  `F_p` follows from the classification over `F_p`, in any characteristic.
+
+**Almost all primes (the mechanism of lane 20, applied to this problem).** Analysis only; not
+formalised; an almost-all statement says nothing about a particular prime. For a nonzero `D`, the
+number `j_p(D)` of primes of `Z[zeta_n]` above `p` dividing `D` satisfies
+`sum_{p in [X, 2X]} j_p(D) log p <= log abs N(D) <= (n/4) log 46`. Summing over the `n^6/48`
+triples, using that the count of accidental triples is the same for each of the `n/2` primes above
+`p`, and that a prime with one accidental triple has at least `n/2` of them (rotations; a set of
+six points is fixed by at most the half turn), the number of primes `p = 1 mod n` in `[X, 2X]`
+with an accidental triple is at most `n^5 log(46) / (48 log X)`. Against about `2X/(n log X)`
+primes in that range (asymptotics for primes in progressions to moduli that are powers of a fixed
+prime are known for moduli up to a fixed power of `X`, Gallagher 1972; I did not re-derive the
+admissible exponent, and `n = X^0.19` here), the proportion of bad primes is at most about
+`n^6 / (25 X)`.
+
+* At `X = 2^158` this is below 1 only for `n <= 2^27`; at `n = 2^30` it is `2^17`, i.e. vacuous.
+  The first moment loses a factor of order `n` against the naive estimate (it must allow one `D`
+  to be divisible by `(n/4) log 46 / log X` primes of norm about `X`), exactly as in lane 20's
+  brief.
+* At `n = 2^30` it is non-vacuous for `X >= 2^176` or so: for all but a proportion about
+  `2^(176-x)` of the `x`-bit primes `p = 1 mod 2^30`, the classification, IL_3, and hence the
+  hypothesis of the survey's `c = 3` column hold over `F_p`.
+* The part of IL_3 coming from characteristic-0 triples can be pushed further: the configurations
+  "M or T triple plus a fourth chord" number about `7 n^5/48`, and the same argument bounds the
+  proportion of primes at which one of them becomes concurrent by about `0.28 n^5 / X`, which is
+  `2^-10` at `n = 2^30`, `X = 2^158`. But IL_3 can also fail through a four-chord point none of
+  whose triples is a characteristic-0 one, and bounding those needs the triple bound above. Using
+  both vanishing determinants does not help: `P^2 | D_3 D_4` doubles the multiplicity and the
+  log-norm alike.
+* So an almost-all-primes version of IL_3 at `n = 2^30` and 158-bit primes is **not** provable by
+  the first moment; it is short by a factor about `2^17`. A second-moment or large-sieve input, the
+  subject of lane 20, is what would be needed; nothing in this lane supplies it.
+
+**Round-1 sweeps (kept).** `_out_s16_l18_mds3_psweep.txt`, `_dense_n16.txt`, `_dense_n32.txt`
+(all primes `p = 1 mod n` below `2 * 10^6` resp. `4 * 10^5`; consistent with the exact sets
+above); norm-one group, `p = -1 mod n` (`_out_s16_l18_mds3_normone.txt`): same four families, same
+counts at every tested `p >= 10^4`, accidents for `n = 16` only at `p <= 223` (223 is the largest
+bad prime `!= 1 mod 16` above) and for `n = 32` still at `p = 3391`. Dickson pencil: Section 3.
+
+### 1.5 Dimension four: pattern `(3,3,2)`
+
+For `RS_4` the order-3 condition on index sets of sizes `(3,3,2)` (the only sizes with
+`sum = 2k`, each at most `k - 1`) says that the planes through `J_1`, `J_2` on the twisted cubic
+and the secant through `J_3 = {a, b}` have no common point. With `f_i = prod_{x in J_i} (X - x)`
+it fails iff
+
+    f_1(a) f_2(b) = f_1(b) f_2(a),   i.e.   prod_{x in J_1} g(x) = prod_{y in J_2} g(y),  g(x) = (a - x)/(b - x).
+
+(If `J_1` and `J_2` share one point this is the dimension-three involution condition; within the
+pattern's non-degeneracy conditions there are no solutions with `J_3` meeting `J_1 u J_2` or with
+`J_1`, `J_2` sharing two points. So only eight distinct points are searched.) The condition is a
+binomial with 6 + 6 differences, so the additive matching engine (128 monomials) is out of reach,
+but a multiplicative one is available: for `n = 2^nu` the numbers `abs(1 - zeta^j)`, `j` odd,
+`0 < j < n/2`, are multiplicatively independent (cyclotomic units of prime-power conductor), and
+`1 - zeta^d` is the product of `1 - zeta^j` over the `2^s` solutions of `2^s j = d`, `s = v_2(d)`.
+So the modulus equation holds iff two multisets of odd classes coincide. The dimension-three
+determinant is a binomial too (3 + 3 differences), and family T is exactly "one duplication
+`1 - x^2 = (1 - x)(1 + x)` on each side".
+
+Exact probe (`s16_l18_dim4_332.py`: product collisions modulo two 31-bit primes, then exact
+verification in `Z[zeta]`; `a = zeta^0`, all `b`, eight distinct points):
+
+| n | solutions | termwise | duplication type | with a dihedral symmetry | per odd `b` | at `b = n/2` |
+|---:|---:|---:|---:|---:|---:|---:|
+| 8 | 0 | | | | | |
+| 16 | 1,100 | 232 | 868 | 4 | 82 | 192 |
+| 32 | 25,188 | 4,152 | 21,036 | 12 | 756 | 4,032 |
+| 64 | 267,956 | 47,320 | 220,636 | 28 | 3,604 | 47,040 |
+| 128 | 2,383,124 | 447,000 | 1,936,124 | 60 | 15,444 | 446,400 |
+
+"Termwise" means the six differences on the two sides agree up to sign and order; "duplication
+type" means they do not, so the relation needs the duplication identity. "Dihedral symmetry" means
+a nontrivial `x -> +-x + c` preserving `{a, b}` and `{J_1, J_2}`. The multiset identity of odd
+classes was confirmed for every solution at `n = 16, 32, 64` (`s16_l18_dim4_profiles.py`).
+
+Answers to the question put to this lane:
+
+* **Asymmetric families persist, and in dimension four they are the rule.** About 80% of the
+  solutions are of duplication type and all but a vanishing number have no dihedral symmetry
+  (in dimension three, at `n = 64`: P 28,320, M 2,520, D 420, T 3,360 with a vertex at 1, so the
+  asymmetric family is about a tenth).
+* The solution set has codimension four: for a fixed generic secant `{a, b}` the count grows like
+  `n^2` (`82, 756, 3604, 15444`; successive ratios 9.2, 4.8, 4.3), i.e. two free parameters among
+  six; at `b = -a` three (ratios 21, 11.7, 9.5).
+* Mechanisms appear that the dimension-three families do not use: besides "one duplication on
+  each side" (profile `((1,0,0),(1,0,0))`, the T mechanism) the most frequent profile at
+  `n = 16, 32, 64` is `((1,1,1),(2,0,0))`, a difference divisible by exactly 4 (four odd classes)
+  and two odd ones against three differences divisible by exactly 2; and the profiles
+  `((s,s,1),(s+1,0,0))` occur for `s = 2, 3` at `n = 32` and `s = 2, 3, 4` at `n = 64`, so the
+  number of profile types grows with `nu` (`_out_s16_l18_dim4_profiles.txt`). Profiles vary inside a family, so this is not yet a
+  classification.
+* Two explicit members, proved as identities valid in every field
+  (`_S16L18DimFourDoubling.lean`): `a = 1, b = t`,
+  `J_1 = {t^2, -t^2, t^-3}`, `J_2 = {t^5, t^6, -t^-2}`; and
+  `J_1 = {t^2, t^-4, t^-1}`, `J_2 = {t^6, -t^-2, t^-2}`. Both are of duplication type and have no
+  dihedral symmetry.
+
+Not done: a uniform-in-`n` classification for `(3,3,2)` (the laminar-coset matching problem is
+well defined but was not implemented); the pattern `(3,3,3,3)` (four planes through a point: four
+split cubics linearly dependent, 216 monomials, list size 3) was not searched. In dimension three,
+list size 3 is IL_3: four chords exist only in the two dihedral families, so there T does **not**
+persist to list size 3.
 
 ## 2. Dictionary: agreement hypergraphs <-> the SYZ arc
 
@@ -232,7 +460,8 @@ difference that here one coset family (T) is not explained by any symmetry of th
 
 | paper | idea | in-repo object | what was tried | outcome |
 |---|---|---|---|---|
-| 2612.07795 Feneux-Neri-Santonastaso, MDS(3) from conic lifts | `[n,3]` code is MDS(3) iff no three disjoint secants concurrent; lift `y + theta/y` with `theta` cubic | `IsHigherMDS`, `reedSolomonFrame` (`HigherOrderMDS*.lean`); three-split pencils; `list-inverse` Lemma 3.3 | formalised Lemma 2.6 and the failure direction; classified all failures on `mu_{2^nu}`; isolated the lift mechanism; exact probes on `mu_n`, norm-one group, Dickson domains | Theorems A, B; Lean file; Section 3. Commits `fed208c607`, `2261a1b446` |
+| 2612.07795 Feneux-Neri-Santonastaso, MDS(3) from conic lifts | `[n,3]` code is MDS(3) iff no three disjoint secants concurrent; lift `y + theta/y` with `theta` cubic | `IsHigherMDS`, `reedSolomonFrame` (`HigherOrderMDS*.lean`); three-split pencils; `list-inverse` Lemma 3.3 | formalised Lemma 2.6 and the failure direction; classified all failures on `mu_{2^nu}`; isolated the lift mechanism; exact probes on `mu_n`, norm-one group, Dickson domains | Theorems A, B (kernel-checked in round 2); Lean files; Section 3 |
+| math/9508209 Poonen-Rubinstein, diagonals of a regular polygon (prior art, read in round 2) | all interior three-diagonal concurrences via vanishing sums of roots of unity; at most 3 diagonals through an interior non-central point for `n` even, `6` not dividing `n` | the survey's IL_3; family T | compared statement by statement | Section 1.2: interior parts of Theorems A, B and family T are theirs; cited in both Lean docstrings and the survey note |
 | 2206.05256 BGM; 2304.01403 GZ (not retrievable, known from AGL's account); 2304.09445 AGL | higher-order MDS <=> optimal list decoding; RIM; weak partition connectivity; GM-MDS | SYZ36-46, SYZ60, `GMMDS/`, `AGL24GMMDSInterface` | dictionary for three codewords | Section 2; `weaklyPartitionConnected3_iff`; the uniform statement on `mu_n` was already refuted in-tree |
 | 2304.09445 AGL, Theorem 1.1 (`q >= n + k 2^{10L/eps}`) | random puncturing reaches capacity with linear alphabet | none | sampling transfer: a bad ball of the full code survives restriction to a random subset, so a random-puncturing theorem with pool `mu_N` would bound lists of the full code | refuted as a route, Section 7 item 3 |
 | 2612.18372 Zullo, random puncturings of MRD codes | Schwartz-Zippel on an exponentially thin structured set (q-system) by additive polarisation | none (rank metric) | triage only: the Hamming analogue on the grid `mu_n^m` is ordinary Schwartz-Zippel, and it feeds the same sampling transfer | no new handle; same obstruction as above |
@@ -244,7 +473,9 @@ difference that here one coset family (T) is not explained by any symmetry of th
 1. **"Singular implies symmetric" (equivariant imbalance).** Conjecture: every order-3 failure on
    `mu_n` is stabilised by a nontrivial dihedral element, so failures could be enumerated by
    isotypic components. True for P, D, M and for the coset family. Refuted by family T: its generic
-   member has trivial stabiliser (`n = 16`: 96 of the 498 marked triples are in T only).
+   member has trivial stabiliser (`n = 16`: 96 of the 498 marked triples are in T only). This was
+   already visible in Poonen-Rubinstein's Figure 3. In dimension four the asymmetric solutions are
+   the large majority (Section 1.5).
 2. **Uniform MDS(3) on `mu_n` (the strip).** Already refuted in-tree; Section 4 shows the failure
    is forced by foldability, so no smooth domain escapes it.
 3. **Sampling transfer from random-puncturing theorems.** If random `n`-subsets of a pool `S` give
@@ -259,44 +490,70 @@ difference that here one coset family (T) is not explained by any symmetry of th
    reduction mod `p` and adds nothing to the matching criterion.
 5. **Replacing the domain by a Dickson domain.** Removes P, M, T (Section 3) but is outside the
    prize statement and keeps D and the fold family.
+6. **A transfer threshold that reaches production size.** The largest prime at which the
+   classification (resp. IL_3) fails grows like `2^(0.5 n)` on the exact data for `n = 16, 32, 64`
+   and the norms are of size `2.5^n`; a statement "for all `p` above an explicit bound" cannot say
+   anything at `n = 2^30` for a 256-bit prime (Section 1.4).
+7. **Almost-all-primes IL_3 at `n = 2^30`, 158-bit primes, by the first moment.** Short by a
+   factor about `2^17`; only the sub-case "characteristic-0 triple plus an accidental fourth
+   chord" is controlled (proportion about `2^-10`) (Section 1.4).
+8. **The additive matching engine in dimension four.** The `(3,3,2)` determinant has 128
+   monomials; perfect matchings are out of reach. The multiplicative form (Section 1.5) is the
+   usable one.
 
 ## 8. Open leads, ranked
 
-1. **Kernel-check Theorems A and B.** The matching lemma is elementary (`Z`-basis of `Z[zeta_{2^nu}]`;
-   in-tree `LamLeungTwoPow` has the needed valuation law). The obstacle is size (10395 matchings),
-   so a certificate-checking formalisation is needed, or a structural proof that organises the
-   matchings by the 48-element relabelling group. Value: makes the `c = 3` thresholds of
-   Corollary R1 kernel-checked for all `n`.
-2. **The engine in dimension 4 and for list size 3.** The method (signed sum of roots of unity =
-   union over perfect matchings of uniform cosets) applies to any determinant with few monomials.
-   The next cases are the `(3,3,2)` and `(2,2,2,2)` patterns. The number of matchings grows
-   quickly; orbit reduction is required. The question worth answering is whether new asymmetric
-   families like T keep appearing, or whether T is a low-dimensional accident.
-3. **Explicit transfer threshold for IL_3.** Accidental four-chord points occur for `n = 32` up to
-   `p = 32257` at least; the proven bound is `12^{16}`. A resultant computation over the finitely
-   many coset pairs of Theorem B would give the exact finite set of bad primes for small `n`.
-4. **General `n`.** For `n` not a power of 2 the pairing lemma fails (Poonen-Rubinstein relations
-   of length 3, 5, ...). The same engine with the Lam-Leung / Conway-Jones minimal relations of
-   weight at most 12 would classify failures on `mu_n` for all `n`.
+1. **Formalise Theorem R1 and Corollary R1 of the list-inverse survey on top of the kernel-checked
+   IL_3.** That is what would turn the `c = 3` thresholds (rate 1/2 from `n >= 64`, ..., rate 1/16
+   from `n >= 32768`, agreement `k + 1`, characteristic 0) into Lean facts. The inputs are the
+   survey's Lemmas 3.1, 3.2, 3.6, 3.7 (field-independent algebra) and exact class counts
+   (Ramanujan sums); IL_3 is now available as `card_chords_le_three_charZero`. The result would
+   still be a statement at agreement `k + 1` only.
+2. **Uniform classification in dimension four.** Implement the laminar-coset matching engine for
+   the `(3,3,2)` binomial (Section 1.5) and decide whether the solution set is a finite union of
+   cosets uniform in `n`, as in dimension three, or whether new families keep appearing with `nu`
+   (the profile data leave this open). Then the pattern `(3,3,3,3)` (list size 3).
+3. **Almost all primes, second moment.** Section 1.4 shows the first moment is short by `2^17` at
+   production size for this problem. If lane 20 obtains a second-moment or large-sieve bound for
+   linear forms in roots of unity, the twelve-term determinants here are a small, explicit test
+   family with exact data at `n = 16, 32, 64` to calibrate against.
+4. **General `n`.** For `n` not a power of 2 the pairing lemma fails; Poonen-Rubinstein did the
+   interior case for all `n` with the Conway-Jones / Lam-Leung minimal relations. The exterior
+   case and the coset formulation for general `n` would follow the same route.
 5. **Does a fold-free family exist at constant rate?** Section 4 shows the known constant-rate
    order-3 failure is fold-induced. Whether `mu_n` has a constant-rate order-3 failure that does
-   not come from a fold map (the analogue of P, M, T at rate 1/2) is not known; the repository's
-   three-split-pencil theorems restrict it but do not settle it.
+   not come from a fold map is not known; the dimension-four data (codimension four, mostly
+   asymmetric) suggest looking at how the codimension grows with `k`.
+6. **Why so few norms?** The `10^7` Galois classes of triples at `n = 64` have 11,940 distinct
+   norms, and the largest norm is exactly the square of the one at `n = 32`. An explanation
+   (the determinant is a binomial in differences, i.e. a cyclotomic unit times `1 - u` for a
+   ratio `u` of six differences) might give a far better bound on the number of bad primes than
+   the first moment.
 
 ## 9. Files
 
-* Lean: `ArkLib/Research/ProximityGap/Frontier/_S16L18PolygonInvolution.lean`
-* Probes (all under `scripts/probes/`, outputs `_out_<name>.txt`):
+* Lean (all leaves; none is imported by an aggregate file):
+  `ArkLib/Research/ProximityGap/Frontier/_S16L18InvolutionLemmaThree.lean` (round 2, IL_3),
+  `.../_S16L18PolygonInvolution.lean` (round 1; docstring updated in round 2),
+  `.../_S16L18DimFourDoubling.lean` (round 2).
+  `./scripts/lake-locked.sh build` of the three modules completed successfully.
+* Probes (all under `scripts/probes/`, outputs `_out_<name>.txt`), round 1:
   `s16_l18_torsion_lib.py` (Smith normal form, uniform cosets),
   `s16_l18_polygon_concurrency.py` (classification, IL_3),
   `s16_l18_families_n64.py` (independent check at 64),
   `s16_l18_census_match.py` (reproduces the in-repo `mu_32` census),
   `s16_l18_mds3_psweep.py` (`sweep`, `dense`, `char0` modes),
   `s16_l18_mds3_normone.py`, `s16_l18_conic_lift.py`, `s16_l18_fold_family.py`.
-* Commits on `claude/pp1216-l18-hypergraph-mds-roots-of-unity`: `fed208c607` (Lean file, classification
-  and p-sweep probes), `2261a1b446` (Dickson pencil, fold family, `n = 64` check), `5fbbdc1e6e`
-  (report, norm-one sweep, census reconciliation), and the commit carrying this line.
-* The Lean module also builds as a module:
-  `./scripts/lake-locked.sh build ArkLib.Research.ProximityGap.Frontier._S16L18PolygonInvolution`
-  completed successfully. It is a leaf and is not imported by any aggregate file.
-* Papers were read outside the checkout. No existing file was modified.
+  Round 2:
+  `s16_l18_il3_prover_proto.py` (Python twin of the Lean prover; coset data in
+  `_out_s16_l18_il3_cosets.json`),
+  `s16_l18_bad_primes.py` (`n = 16, 32`; outputs `_out_s16_l18_bad_primes_n16.txt`, `_n32.txt`),
+  `s16_l18_bad_primes_n64.py` (needs PARI/GP for factoring; output `_out_s16_l18_bad_primes_n64.txt`),
+  `s16_l18_oeis_a146212.py`,
+  `s16_l18_dim4_332.py`, `s16_l18_dim4_profiles.py`.
+* Edited existing file (one, at the integrator's request): a dated update paragraph in
+  `docs/research/proximity-gap/surveys/2026-11-29-list-inverse-theorem.md`, Computation 3.5.
+* Commits on `claude/pp1216-l18-hypergraph-mds-roots-of-unity`: round 1 `fed208c607`, `2261a1b446`,
+  `5fbbdc1e6e`, `9af256070d`; round 2 `6d3a1b0b5b` (IL_3 Lean file, exact bad primes at 16 and 32)
+  and the commits after it (dimension four, `n = 64`, this report).
+* Papers were read outside the checkout (`~/papers-l18`).
