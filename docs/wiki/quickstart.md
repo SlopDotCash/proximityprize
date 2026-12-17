@@ -251,8 +251,26 @@ git add path/to/newfile.lean
 ```
 
 `./scripts/update-lib.sh` and `python3 scripts/update-research-lib.py` require new Lean
-files in their source trees to be staged. `./scripts/check-imports.sh` runs both generators
+files in their source trees to be staged. If no tracked, non-excluded research
+modules remain, the research generator exits with an error and preserves `All.lean`.
+`./scripts/check-imports.sh` runs both generators
 and verifies that the committed import surfaces match the tracked source.
+
+### Reproducing the December 16 research probes
+
+Run the lane 13 drivers in order. Set `L13WORK` to an absolute scratch
+directory (default `$HOME/l13work`) and compile
+`scripts/probes/s16_l13_syz_census.c` as `$L13WORK/census` with GCC and
+`-O2 -fopenmp`. Run `scripts/probes/s16_l13_syz_census_extra.sh` before
+`scripts/probes/s16_l13_char0_queue.sh`. These long runs replace their
+recorded outputs in `scripts/probes/`. The queue requires the larger dumps
+and stops if any listed triple disagrees during verification.
+
+For lane 22, `bash scripts/probes/s16_l22_run_sweeps.sh` builds the
+comparison binary with GNU C++ and OpenMP and runs the sweeps from the
+checkout root. Run `scripts/probes/s16_l22_domain_compare_run.sh` with the
+same `L22WORK` (default `$HOME/l22work`) or pass the compiled
+`domain_compare` path as its first argument.
 
 ### Compile-time acceptance tests
 
@@ -260,6 +278,9 @@ Place examples and regression tests under `ArkLib/Tests/`, mirroring the product
 Run `lake test` to build them; `./scripts/validate.sh` runs this target by default and rejects all
 test warnings, including admissions. Stage new tests so source linting and the trust inventory
 include them. Production modules must not import tests.
+
+When `scripts/check-warning-log.py` receives `--source-inventory`, a malformed
+or excessively nested JSON file fails the check with a source inventory diagnostic.
 
 The focused Interaction workflow runs on pull requests, including stacks with a feature
 branch as the base. It compiles the canonical `ArkLib/Interactive/` and

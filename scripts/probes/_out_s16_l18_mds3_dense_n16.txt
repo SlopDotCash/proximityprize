@@ -1,0 +1,8 @@
+n=16: 18597 primes p = 1 mod n below 2000000 ; char-0 count 498 (triples with a chord through 1: 45045)
+   primes with extra singular triples: 4 ; largest: 193
+   primes with IL_p > 3: 2 ; largest: 97
+   list (p, excess, IL_p) of the last 40 primes with excess:
+             17     2736   7
+             97      144   4
+            113       96   3
+            193       12   3

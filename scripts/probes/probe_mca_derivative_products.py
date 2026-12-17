@@ -258,7 +258,7 @@ def debt(H, V, W, L, F):
 
 
 # Local losses on the product are evaluated with the exact t+x cut.
-def intermediate():
+def intermediate(A=A, rows=rows):
     for name, body, m, H, w, l, f, corners in rows:
         v = (m * 729175000 - 1) // D
         assert D * v < m * A
@@ -285,7 +285,7 @@ def intermediate():
         assert worst > 0
 
 
-def singles():
+def singles(A=A):
     for w, d, e, hh, m, H, v, r, l in signed:
         P = H, v, r, l
         N, J = br.moments(*P)
@@ -309,7 +309,7 @@ def singles():
         print("single", w, d, u, o, len(values), min(values))
 
 
-def terminal():
+def terminal(A=A):
     count = 0
     for profile in g.profiles:
         values = []
@@ -333,7 +333,7 @@ def terminal_fee(profile, A):
     )
 
 
-def pool(H, A):
+def pool(H, A, rows=rows):
     d, w = 146, 64
     tau = Q(k * n, A)
     C2 = 3 * tau**2 + 2 * tau + 1
@@ -430,16 +430,22 @@ def recurrence(b):
     assert 7 * b[0] < 2**29
 
 
-def prices(A, verbose=True):
+def prices(A, verbose=True, *, primary_height=None, rows=rows, last=62):
     H = height(0, A)[0]
+    if primary_height is not None:
+        assert primary_height >= H
+        H = primary_height
+    assert 59 <= last <= 62
     P = (H, V, W)
-    units, S, r = pool(H, A)
+    units, S, r = pool(H, A, rows)
     fees = [terminal_fee(row, A) for row in g.profiles]
     if verbose:
         print("charges", *fees, "units", *units, "frozen", *S)
     out = []
     surv = []
     for e in indices:
+        if e > last:
+            continue
         h, margin = height(e, A)
         if e:
             L = (H, V, max(58, e), 184, 34, 57) if e >= 54 else (H, V, e)
@@ -465,7 +471,7 @@ def prices(A, verbose=True):
                 surv.append((base + fee - (w * (units[2] - S[2])) // 1, e, w, d))
     if verbose:
         print("counts", len(out), len(surv))
-    assert len(out) == 32 and len(surv) == 220
+    assert len(out) == last - 30 and len(surv) == 220
     assert units[2] - S[2] >= 14 * 10**35
     return A, H, max(out), B - max(out)[0], max(surv)
 

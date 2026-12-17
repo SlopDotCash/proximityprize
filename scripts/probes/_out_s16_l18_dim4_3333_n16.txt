@@ -1,0 +1,8 @@
+n = 16: primes [2147483489, 2147483249, 2147483137]
+quadruples of pairwise disjoint 3-subsets with linearly dependent cubics: 15744
+  containing three dependent cubics (a three-split pencil of cubics): 2240; distinct dependent triples: 64
+  the rest, by support of (alpha, beta, gamma, delta) in alpha e1 + beta e2 + gamma e3 = delta (a = alpha, ..., d = delta):
+    abcd :    7680 quadruples,    64 with a dihedral symmetry; 4832 hyperplanes; number of 3-subsets of mu_n on a hyperplane: {4: 2368, 5: 896, 6: 128, 7: 256, 8: 320, 10: 128, 12: 192, 13: 192, 21: 64, 22: 288}; example [(0, 1, 2), (3, 4, 11), (5, 9, 10), (6, 7, 13)]
+    cd   :    5744 quadruples,    80 with a dihedral symmetry; 16 hyperplanes; number of 3-subsets of mu_n on a hyperplane: {35: 16}; example [(0, 1, 2), (3, 4, 12), (5, 6, 8), (9, 11, 15)]
+    ab   :      80 quadruples,    16 with a dihedral symmetry; 16 hyperplanes; number of 3-subsets of mu_n on a hyperplane: {13: 16}; example [(0, 1, 8), (2, 5, 10), (3, 7, 11), (6, 13, 14)]
+  totals without a dependent triple: 13504, with a dihedral symmetry 160, without 13344

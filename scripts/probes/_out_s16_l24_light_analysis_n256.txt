@@ -1,0 +1,11 @@
+=== n = 256: 77 (p, z) instances, weights <= 7
+  log10 E    instances  with accident  model   orbits observed  orbits expected
+  [ -6, -5)         21              0    0.00                0             0.00
+  [ -5, -4)         11              0    0.00                0             0.00
+  [ -4, -3)         12              0    0.00                0             0.00
+  [ -3, -2)          8              0    0.03                0             0.03
+  [ -2, -1)         10              0    0.38                0             0.39
+  [ -1,  0)          8              3    2.22                4             2.86
+  [  0,  1)          6              6    5.54               39            28.90
+  [  1,  2)          1              1    1.00               11            10.81
+  outliers (accident with E < 0.01):

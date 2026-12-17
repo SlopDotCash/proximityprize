@@ -1,0 +1,3 @@
+stage A default True nodes 4801 leaves 439 maxdepth 15 maxcoef 432  []
+stage A interleave True nodes 6781 leaves 439 maxdepth 15 maxcoef 17000  []
+stage B all ok True total nodes 1350 max nodes 15

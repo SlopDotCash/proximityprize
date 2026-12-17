@@ -1,0 +1,8 @@
+n=8 k=4 e=3 p=17  brute L=7  line-method L=7  PASS
+n=8 k=4 e=3 p=41  brute L=7  line-method L=7  PASS
+n=8 k=2 e=4 p=17  brute L=2  line-method L=2  PASS
+n=8 k=2 e=5 p=17  brute L=7  line-method L=7  PASS
+n=16 k=12 e=3 p=17  brute L=35  line-method L=35  PASS
+n=16 k=12 e=3 p=97  brute L=35  line-method L=35  PASS
+n=16 k=12 e=2 p=17  brute L=1  line-method L=1  PASS
+n=16 k=10 e=4 p=17  brute L=11  line-method L=11  PASS

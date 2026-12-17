@@ -1,0 +1,14 @@
+census n=16 d=3 p=17 g=3 triples=3203200 gen_delta1=4 | delta1 hist: 3:16192 4:3187008
+census n=16 d=3 p=97 g=8 triples=3203200 gen_delta1=4 | delta1 hist: 3:160 4:3203040
+census n=16 d=3 p=193 g=64 triples=3203200 gen_delta1=4 | delta1 hist: 3:128 4:3203072
+census n=16 d=3 p=1000033 g=971018 triples=3203200 gen_delta1=4 | delta1 hist: 3:64 4:3203136
+census n=16 d=3 p=2146483681 g=1712369315 triples=3203200 gen_delta1=4 | delta1 hist: 3:64 4:3203136
+census n=21 d=7 p=43 g=9 triples=66512160 gen_delta1=10 | delta1 hist: 7:1 8:105 9:37555 10:66474499
+census n=21 d=7 p=127 g=94 triples=66512160 gen_delta1=10 | delta1 hist: 7:1 8:0 9:5922 10:66506237
+census n=21 d=7 p=1009 g=404 triples=66512160 gen_delta1=10 | delta1 hist: 7:1 8:0 9:378 10:66511781
+census n=21 d=7 p=1000231 g=436056 triples=66512160 gen_delta1=10 | delta1 hist: 7:1 8:0 9:189 10:66511970
+census n=21 d=7 p=2146000123 g=690672188 triples=66512160 gen_delta1=10 | delta1 hist: 7:1 8:0 9:189 10:66511970
+census n=16 d=4 p=2146483681 g=1712369315 triples=10510500 gen_delta1=6 | delta1 hist: 4:72 5:4256 6:10506172
+census n=18 d=6 p=2146483657 g=2036593561 triples=2858856 gen_delta1=9 | delta1 hist: 6:4 7:0 8:11232 9:2847620
+census n=24 d=8 p=2146483657 g=254353097 triples=1577585295 gen_delta1=12 | delta1 hist: 8:8 9:0 10:1680 11:8768 12:1577574839
+EXTRA DONE

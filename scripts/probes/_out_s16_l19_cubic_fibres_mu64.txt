@@ -1,0 +1,2 @@
+p=2147483137: pairs (T1 through site 0, T2 disjoint) 70288470; with a third full fibre 6552; with a fourth 0; maximum number of full fibres 3; example ((0, 1, 32), (2, 34, 57))
+p=2147482817: pairs (T1 through site 0, T2 disjoint) 70288470; with a third full fibre 6552; with a fourth 0; maximum number of full fibres 3; example ((0, 1, 32), (2, 34, 57))
