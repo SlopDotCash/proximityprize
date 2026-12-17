@@ -1,15 +1,16 @@
-STATUS: IN PROGRESS: batches 1-8 audited (`34443ea761..7a3ab9fea4`, 155 commits); no WRONG verdict; batch 9, the bracket table update and the full `All.lean` build under way.
+STATUS: EXHAUSTED for `34443ea761..785ffd0448` (183 commits, nine batches): no WRONG verdict; OVERSTATED commit titles (written results titled "Raise/Prove/Settle/Exclude") and one review paragraph; every written production floor UNVERIFIED-WRITTEN; all Lean floor moves CONFIRMED; full `All.lean` build at `785ffd0448` succeeds (32555 jobs) with no `sorryAx` in the 216 modules changed since `e104039bb8`; pre-fix `SepticHalfWitness` still unclassified.
 
 # Lane 19 — independent audit of `origin/main` after `34443ea761`
 
-Auditor: lane 19 (main-audit), swarm 2026-12-16. Nothing in this file is a result of mine about the
+Auditor: lane 19 (main-audit), swarm 2026-12-16; batches 1–6 by the first lane-19 agent, batches 7–9,
+the bracket update, the full build and the last `SepticHalfWitness` run by a second one. Nothing in this file is a result of mine about the
 prize; it records what the commits of the parallel session claim, what evidence they contain, and
 what I reran. No WRONG verdict. Problems found are of the OVERSTATED kind (wording, titles),
 a large UNVERIFIED-WRITTEN class, and one repository-health finding (finding 1).
 
 Batches: 1 = `34443ea761..7821ba6394` (section 2), 2 = `..9c9c83a1f4` (section 4),
 3 = `..e777804e73` (section 5), 4 = `..58cf6f0567` (section 6), 5 = `..e104039bb8` (section 7),
-6 = `..b1ce6ba426` (section 8), 7 = `..da913f40e0` (section 8A), 8 = `..7a3ab9fea4` (section 8B). Per-batch build and replay
+6 = `..b1ce6ba426` (section 8), 7 = `..da913f40e0` (section 8A), 8 = `..7a3ab9fea4` (section 8B), 9 = `..785ffd0448` (section 8C). Per-batch build and replay
 figures are at the head of each section; section 0 describes batch 1 and the common method.
 
 ## 0. Method
@@ -69,7 +70,7 @@ wording says more than the evidence class supports) · WRONG.
    | `Frontier/UniformThreeHeadExclusions` | `551a0b9b24` | `maximum recursion depth has been reached` |
    | `Frontier/P1HalfFourFiberStratum` | `dbdd6af648` | deterministic timeouts at `isDefEq` and `whnf` |
    | `Spartan/TightSecondCompleteness` (outside the prize cone) | `ea9c4a4f83` | `failed to compile definition, consider marking it as 'noncomputable'` |
-   | `Frontier/SepticHalfWitness` | `9589c2afd8` | **unclassified**: three attempts, no error printed; killed by the system (exit 137), then stopped by my watchdog at 12.3 GB and at 18.2 GB resident after 122 s, still growing. The 32 GB shared box cannot take it. |
+   | `Frontier/SepticHalfWitness` | `9589c2afd8` | **unclassified**: four attempts, no error printed; killed by the system (exit 137), then stopped by watchdogs at 12.3 GB, at 18.2 GB after 122 s and (second auditor) at 24.5 GB after 259 s, still growing. The 32 GB shared box cannot take it. |
 
    `Extensions/…/ZeroKnowledge/FixedWorld` (`e17c86b790`, `rw` → `erw`) was not tested.
    Consequences: (a) while a module fails, it and every importer (`SharedCircuitPrimes` for
@@ -88,8 +89,8 @@ wording says more than the evidence class supports) · WRONG.
    `SepticHalfFailure`, `JetSurfaceSafety`, `LocatorJetExponential` build at `e104039bb8`
    (`Build completed successfully (19188 jobs)`). The failures are of the kind an upstream
    toolchain/Mathlib change produces (renamed induction case, changed `simp`/elaboration cost,
-   noncomputability), not mathematical errors. The full `All.lean` build was not run by me
-   (section 10).
+   noncomputability), not mathematical errors. The full `All.lean` build at `785ffd0448` succeeds
+   (`32555 jobs`, section 10), so at that head every module of the cone compiles.
 2. **Every "written" production floor moved in the range is still written only**
    (UNVERIFIED-WRITTEN). Batch 1: MCA 1/8 `751,506,825 → 751,541,937`, MCA 1/16
    `859,957,825 → 859,981,825`, list 1/4 `599,660,971 → 599,661,025` (`6a288a4317`), list 1/2
@@ -99,7 +100,14 @@ wording says more than the evidence class supports) · WRONG.
    (`a1254b8988`), list 1/8 `763,069,667 → 763,069,706` (`4e9c59b6c2`). Batch 5: MCA 1/4
    `588,098,623 → 588,103,005` (`57913f4935`), MCA 1/8 `→ 751,767,825` (`d864b6a894`), first-prime
    eighth-rate list ceiling `918,552,552 → 918,552,551` (`96cff569f4`). Batch 6: MCA 1/4
-   `→ 588,103,062` (`998bd32777`). The Lean files attached to
+   `→ 588,103,062` (`998bd32777`). Batch 7: MCA 1/4 `→ 588,118,973` (`83046f0322`), MCA 1/16
+   `→ 860,041,825` (`02fbde2fe5`). Batch 8: MCA 1/4 `→ 588,131,623 → 588,133,423` (`8cc09452ac`,
+   `b4765d6122`), MCA 1/16 `→ 860,045,825 → 860,111,825` (`11552f44eb`, `5219aa2eb6`), list 1/2
+   `→ 351,443,842` (`d8feac042c`). Batch 9: MCA 1/4 `→ 588,136,823` (`a9e8502666`), MCA 1/8
+   `→ 751,799,825` (`534cf9611d`), MCA 1/16 `→ 860,141,825 → 860,151,825` (`c816410154`,
+   `0f14205e70`), list 1/2 `→ 351,445,312` (`98afa56c2f`), named-prime eighth-rate list ceilings
+   `918,552,551 → 918,552,540` (`P1`) and `918,552,569 → 918,552,565` (`P2`) (`4a58e35d27`). Every
+   replay of these certificates reproduces its printed figure (sections 8A–8C). The Lean files attached to
    these commits (`PrizeEighth`, `PrizeSixteenth`, `PrizeCurves`, `HalfListWeightedFlag`,
    `QuarterBlockAnchor`, `QuarterPairedTargets`, `PrizeCascade`, `PrizeSharp`, `PrizeClips`,
    `RetainedCascade`, `McaRetainedDenominator`, `PrizeSignedEighth`, `PrizeFourthQuarter`,
@@ -107,7 +115,8 @@ wording says more than the evidence class supports) · WRONG.
    lemmas only; none states an `epsMCA` or `Lambda` bound. The notes and `full-prize-review.md`
    say so; the commit **titles** ("Raise …", "add 25000 safe errors …") do not. Under the honesty
    contract these are not advances until a Lean theorem or a probe of the claim itself exists.
-   The gap between the Lean and the written MCA floors is 10.1M–12.4M errors per rate (section 3).
+   The gap between the Lean and the written floors at `785ffd0448` is 9.9M–12.4M errors per rate
+   for MCA and 4.2M–6.7M for lists (section 3).
 3. **Commit titles that say "Prove/Set/Determine/Settle/Exclude" for results whose decisive step is written**
    (OVERSTATED, titles only; the notes carry the correct label): `157e728f04` ("Prove a stretched
    exponential saving…": no Lean, a written asymptotic theorem for `n ≥ 2^148`), `378c40f35f`
@@ -125,13 +134,26 @@ wording says more than the evidence class supports) · WRONG.
    `bedc09f695`, `9075fbcb12`, `2a5bf8399d`, `2f4b2ba92a`, `cbb2bb75bd`, `1a8c4dcb46`, `811e2b5d2c`.
    Batch 5 titles `57913f4935` and `d864b6a894` and batch 6 title `998bd32777` say "certify … errors"
    for written floors. Accurate "Prove" titles in batch 6: `a73322be97`, `7c64cb1936`, `0545c072a0`,
-   `1fafa29beb`.
+   `1fafa29beb`. Batches 7–9, written results under "Raise/Increase/Add/certify/Advance" titles:
+   `83046f0322`, `02fbde2fe5`, `8cc09452ac`, `b4765d6122`, `11552f44eb`, `5219aa2eb6` (first half),
+   `d8feac042c`, `a9e8502666`, `534cf9611d`, `c816410154`, `0f14205e70`, `98afa56c2f`; written
+   results under "Settle/Resolve/Bound/Force/Exclude/classify": `faa99d7b92`, `c786e282e7`,
+   `d6cff09df0`, `1679948422`, `32c2caa002`, `7a3ab9fea4`, `5d9711a7dc`, `45a82985e5`,
+   `a383b0f397`, `689f4637e0`, `02a730ad4b`. In every case the note, PROGRESS and the review say
+   "written". Accurate Lean titles in batches 7–9: `be7a03d821`, `563f6e9e3f`, `c78dd7bcfb`,
+   `9f707c1feb`, `7bd85535ef`, `52e4d74cf1`, `9250fb8770`, `c69df68691` ("certify", Lean),
+   `7810c24dd7`, `d16a8fc132`, `544db54f1f` ("certify", Lean), `78edc134e7`.
 4. **`full-prize-review.md`, "Exact small-budget results", budgets 672–1,127 and 1,413–4,959 at length 32**
    (OVERSTATED wording, `c14b245696`, extended by `0c963bd194`): the sentence states first MCA failure 28 resp. 29 / first list failure
    31 as fact and adds "Lean verifies the counting step from the local geometric bounds". The note
    itself says the geometric estimates, the construction and the operational application are
    written. The review sentence should carry the word "written", as the neighbouring length-32
-   rate-1/8 paragraph does.
+   rate-1/8 paragraph does. **Status at `785ffd0448`:** largely repaired. Batch 8 (`7bd85535ef`) and
+   batch 9 (`78edc134e7`) prove the complete operational statements in Lean for budgets 704–1,127
+   on smooth cosets and 1,419–4,959 on injective grids (rows H6, I7, CONFIRMED), and the review now
+   names exactly those Lean intervals. The same paragraph still states the wider intervals
+   631–1,127 and 1,374–4,959 without the word "written"; the parts 631–703 and 1,374–1,418 rest on
+   written geometry (rows H7, I7).
 5. **`PrizeSmallNext.resolution_four`, `resolution_five_seven`, `PrizeSmallLines.resolution_eighty`,
    `resolution_one_sixty` are `noncomputable def`s**, not theorems: the value of the threshold
    (23, 24, 28, 29 last-safe) is the first component of the constructed `GrandListResolution`, not
@@ -140,7 +162,12 @@ wording says more than the evidence class supports) · WRONG.
    `three_hit_lower`, `two_hit_exact`), so the review's "Lean proves first failure at 24/25/29/30"
    is CONFIRMED; a one-line `theorem … : (resolution_four …).1 = 23 := rfl` would make the
    headline a statement rather than a term.
-6. No probe or small-field count in the range is used to infer a production statement from small
+6. **Two committed replays failed at their own commit** (`563f6e9e3f`, row H1):
+   `probe_cubic_parent_mca.py` and `probe_taylor_parent_mca.py` exit 1 on a source-text
+   cross-check because the Lean profile literals are wrapped over two lines. The arithmetic passes
+   once the lines are joined, the Lean theorems do not depend on the scripts, and main repaired
+   both scripts in `f370893e0a` (row I2). Tooling only.
+7. No probe or small-field count in the range is used to infer a production statement from small
    `p`. Where finite fields appear (`pp26-small`, `sixteen-cubic-triangle`, `sixteen-cubic-double-extra`) the transfer is by an
    explicit norm bound, and the reference-prime runs are used as supersets, which is the correct
    direction. The `p`-sweep discipline is respected.
@@ -173,82 +200,88 @@ Evidence classes: **L** Lean theorem · **P** probe with reproduced output · **
 | 19 | `69f82dd525`, `7821ba6394` Signed coefficient caps, reciprocal minors; primitive short kernels, two omissions, Galois rank, sparse jet contact | Auxiliary lemmas (`PrizeCurves`, `PrizeSecants`, `PrizePigeonhole`, `PrizeGaloisRank`, `PrizeLiftJets`). | **L**. | Built; axioms clean; probes pass. | **CONFIRMED** (Lean lemmas). No threshold change. |
 | 20 | `0c47d5151c` Literature digests | Neither 2609.05870 nor 2612.20746 moves an endpoint. | Notes only; external proofs marked `[P-ext]` unchecked. | — | No claim to audit; wording is careful. |
 
-## 3. Bracket table at length `2^30`, tolerance `2^-128`, as of `b1ce6ba426`
+## 3. Bracket table at length `2^30`, tolerance `2^-128`, as of `785ffd0448`
 
-Inclusive bounds on the **first failing integer error count**. "Lean-proved" = axiom-clean theorem
-about `RankReview.mcaAnswer` / `listAnswer` on every smooth domain, every prime
-`P_BLS ≤ p < 2^256`, every positive width; rebuilt by me for the modules in the audit range, taken
-from pre-existing modules otherwise (marked †, not rebuilt as targets but compiled as imports).
-The safety (floor) halves hold more generally: every injective grid, every prime `p ≥ P_BLS`.
+Inclusive bounds on the **first failing integer error count**. "Lean floor" / "Lean ceiling" =
+axiom-clean theorem about `RankReview.mcaAnswer` / `listAnswer` on every smooth domain, every prime
+`P_BLS ≤ p < 2^256`, every positive width; rebuilt and axiom-audited by me for the modules in the
+audit range, taken from pre-existing modules otherwise (marked †, compiled as imports and by the
+full `All.lean` build, not re-read). The floor halves hold more generally: every injective grid,
+every prime `p ≥ P_BLS`. "Written-only" = the best bound the parallel session claims with a
+written argument plus an arithmetic replay; every one of them is UNVERIFIED-WRITTEN.
 
 ### MCA
 
-| Rate | Lean-proved floor | Lean theorem | Written-only floor | Lean-proved ceiling | Written-only ceiling |
+| Rate | Lean floor | Lean theorem | Written-only floor | Lean ceiling | Written-only ceiling |
 |---|---:|---|---:|---:|---:|
-| 1/2 | 334,447,657 | `PositiveJetCoverMca.production` | 344,548,886 | 520,093,680 † | 520,093,677 (520,093,638 for `p < 2^255`) |
-| 1/4 | 576,430,942 | `PositiveJetCoverMca.production` | 588,103,062 | 792,723,457 † | 792,723,456 for `p < 2^255` and for `q <` 1.18782·2^255 |
-| 1/8 | 739,320,307 | `PositiveJetCoverMca.production` | 751,767,825 | 926,941,185 † | — |
-| 1/16 | 847,967,371 | `PositiveJetCoverMca.production` | 860,030,152 | 1,000,341,505 † | — |
+| 1/2 | 334,677,596 | `ShiftedCubicMca.production` | 344,548,886 | 520,093,680 † | 520,093,677 (520,093,638 for `p < 2^255`) |
+| 1/4 | 576,699,986 | `ShiftedCubicMca.production` | 588,136,823 | 792,723,457 † | 792,723,456 for `p < 2^255` and for `q <` 1.18782·2^255 |
+| 1/8 | 739,433,444 | `ShiftedCubicMca.production` | 751,799,825 | 926,941,185 † | — |
+| 1/16 | 848,180,423 | `ShiftedCubicMca.production` | 860,151,825 | 1,000,341,505 † | — |
 
-Lean floor history inside the range: 1/2 `332,964,311` (`4304c341bc`) → `334,067,929`
-(`3475a218a9`) → `334,353,221` (`bedc09f695`) → `334,447,657` (`cbb2bb75bd`); 1/4 `574,559,976` →
-`575,795,697` (`5e3b7185b7`) → `576,305,478` → `576,430,942`; 1/8 `737,647,589` → `738,374,266` →
-`739,279,042` → `739,320,307`; 1/16 `846,334,973` → `846,719,715` → `847,907,947` → `847,967,371`.
-Written floor history: 1/4 `588,098,623` → `588,103,005` (`57913f4935`) → `588,103,062` (`998bd32777`); 1/8 `751,506,825` →
-`751,541,937` → `751,741,825` → `751,766,825` → `751,767,825` (`d864b6a894`); 1/16 `859,957,825` →
-`859,981,825` → `860,030,152`; 1/2 unchanged.
+Lean floor history since `34443ea761`: 1/2 `332,964,311` (`4304c341bc`) → `334,067,929`
+(`3475a218a9`) → `334,353,221` (`bedc09f695`) → `334,447,657` (`cbb2bb75bd`) → `334,673,872`
+(`563f6e9e3f`) → `334,677,596` (`7810c24dd7`); 1/4 `574,559,976` → `575,795,697` (`5e3b7185b7`) →
+`576,305,478` → `576,430,942` → `576,695,678` → `576,696,135` (`c69df68691`) → `576,699,986`; 1/8
+`737,647,589` → `738,374,266` → `739,279,042` → `739,320,307` → `739,421,221` → `739,430,045` →
+`739,433,444`; 1/16 `846,334,973` → `846,719,715` → `847,907,947` → `847,967,371` → `848,161,506`
+→ `848,177,290` → `848,180,423`.
+Written floor history: 1/4 `588,098,623` → `588,103,005` → `588,103,062` → `588,118,973` →
+`588,131,623` → `588,133,423` → `588,136,823`; 1/8 `751,506,825` → `751,541,937` → `751,741,825` →
+`751,766,825` → `751,767,825` → `751,799,825`; 1/16 `859,957,825` → `859,981,825` → `860,030,152` →
+`860,041,825` → `860,045,825` → `860,111,825` → `860,141,825` → `860,151,825`; 1/2 unchanged.
 
 ### List decoding
 
-| Rate | Lean-proved floor | Lean theorem | Written-only floor | Lean-proved ceiling † | Written-only ceiling |
+| Rate | Lean floor | Lean theorem | Written-only floor | Lean ceiling † | Written-only ceiling |
 |---|---:|---|---:|---:|---:|
-| 1/2 | 346,557,504 | `ResultantBlsHalf.bracket` | 351,392,825 | 524,287,996 | 524,287,967 |
-| 1/4 | 593,377,011 | `SaturatedBlsQuarter.bracket` | 599,662,225 | 794,820,609 | — |
-| 1/8 | 755,056,943 | `ResultantBlsEighth.bracket` | 763,069,706 | 931,135,489 | — |
-| 1/16 | 861,034,112 | `ResultantBlsSixteenth.bracket` | 869,444,372 | 1,002,438,657 | — |
+| 1/2 | 347,262,784 | `PinnedBlsHalf.bracket` | 351,445,312 | 524,287,996 | 524,287,967 |
+| 1/4 | 594,075,857 | `PinnedBlsQuarter.bracket` | 599,662,225 | 794,820,609 | — |
+| 1/8 | 756,446,319 | `PinnedBlsEighth.bracket` | 763,069,706 | 931,135,489 | — |
+| 1/16 | 862,745,374 | `PinnedBlsSixteenth.bracket` | 869,444,372 | 1,002,438,657 | — |
 
-Lean floor history inside the range: 1/2 `344,871,287` † → `345,008,792` (`2a5bf8399d`) →
-`346,557,504` (`a73322be97`); 1/4 `591,291,769` (`7037880413`) → `593,120,906` (`a73322be97`) →
-`593,377,011` (`7c64cb1936`); 1/8 `753,993,260` → `753,993,936` (`1a8c4dcb46`) → `755,056,943`;
-1/16 `860,761,411` → `860,761,853` → `861,034,112`. The new floors hold on the whole band
-`P_BLS ≤ p < 2^256` and exceed the earlier field-dependent floors for `p ≥ 2^255`
-(`345,352,567`, `591,367,086`, `754,062,350`, `860,825,294`), so that column is dropped.
+Lean floor history: 1/2 `344,871,287` † → `345,008,792` (`2a5bf8399d`) → `346,557,504`
+(`a73322be97`) → `346,562,532` (`be7a03d821`) → `347,262,784` (`9f707c1feb`); 1/4 `591,291,769`
+(`7037880413`) → `593,120,906` → `593,377,011` (`7c64cb1936`) → `593,416,493` (`be7a03d821`) →
+`594,075,857`; 1/8 `753,993,260` → `753,993,936` → `755,056,943` → `755,903,577` (`c78dd7bcfb`) →
+`756,446,319`; 1/16 `860,761,411` → `860,761,853` → `861,034,112` → `862,312,162` →
+`862,745,374`. The half-rate Lean floor is `max(347,262,784, adaptiveFloor p)`; the others are flat
+on the band. Written half-rate floor `351,392,825` → `351,443,842` (`d8feac042c`) → `351,445,312`
+(`98afa56c2f`), for joint lists.
 
 ### Named benchmark primes (only the cells touched in the range)
 
-| Cell | Lean-proved floor | Lean-proved ceiling | Written only |
+| Cell | Lean floor | Lean ceiling | Written only |
 |---|---:|---:|---:|
-| `P2 = 2^30(2·2^128+13)+1`, MCA 1/4 | 530,085,877 (`SecondPrimeQuarterAnswer.quarter_answer`, every smooth `P2` domain) | 553,648,129 | floor 536,020,001 |
-| `P1`, list 1/8 | not touched | not touched | ceiling 918,552,552 → 918,552,551 (`96cff569f4`) |
+| `P2 = 2^30(2·2^128+13)+1`, MCA 1/4 | 531,621,874 (`ReceivedLineCofactorQuarterAnswer.quarter_answer`, every smooth `P2` domain) | 553,648,129 | floor 536,020,001 |
+| `P1`, list 1/8 | not touched | not touched | ceiling 918,552,552 → 918,552,551 → 918,552,540 |
+| `P2`, list 1/8 | not touched | not touched | ceiling 918,552,569 → 918,552,565 |
 
 ### Evidence split
 
-- **Lean-proved:** the floors and ceilings in the columns so labelled. Scalar and interleaved
+- **Lean-proved:** the floors and ceilings in the columns so labelled, plus: scalar and interleaved
   maximum list sizes agree through `435,659,284`, `690,868,655`, `839,422,201`, `927,300,165`
   errors on every injective grid over any finite field of characteristic at least the dimension
-  and order above `⌊P_BLS/2^128⌋` (`FieldSizeProjection.lambda_eq`; this covers both named
-  primes, where the same count bounds the MCA error at the Lean radii only by about `2^-31` and
-  `2^-32`, `FieldSizeProjection.benchmark_orders`, not by `2^-128`). At half rate the equality
-  extends to `440,709,899` errors for fields of order above about `1.76·10^53`
-  (`ThirdOrderLineProjection.lambda_eq`; covers `p ≥ P_BLS`, not the two named primes), and
-  `epsMCA ≤ 2^-77` at `344,548,885` errors (`bits77`) — a 77-bit statement at the radius where
-  the written 128-bit floor sits, labelled as such in the file and in PROGRESS.
-- **Probe-backed at `2^30`: nothing.** No endpoint at production length is established by a probe.
-  The probes attached to the written floors recompute the arithmetic of a certificate whose
-  meaning depends on the written geometry; the probes attached to the Lean floors are redundant
-  diagnostics. Probe-backed results in the range exist only at lengths 16 and 32 (rows 6, 7,
-  D6, F7): lower-side label counts `M₈ ≥ 27`, `M₈ ≥ 29` on sixteen sites, the five-cubic list on
-  32 sites and the three-full-fibre bound for cubic maps on 64 sites in characteristic zero, each
-  reproduced by an independent implementation of mine.
-- **Written only:** the "Written-only" columns; all structural constraints on a hypothetical
+  and order above `⌊P_BLS/2^128⌋` (`FieldSizeProjection.lambda_eq`), at half rate through
+  `440,709,899` for fields of order above about `1.76·10^53` (`ThirdOrderLineProjection.lambda_eq`),
+  and `epsMCA ≤ 2^-77` at `344,548,885` errors (`bits77`, a 77-bit statement). These radii were not
+  re-derived from the newer MCA floors.
+- **Probe-backed at `2^30`: nothing.** Every production-length replay recomputes a certificate
+  whose meaning depends on written geometry (written floors) or duplicates a Lean theorem.
+  Probe-backed results in the range exist only at lengths 16, 32, 64 (rows 6, 7, D6, F6, H10):
+  `M₈ ≥ 27`, `M₈ ≥ 29` on sixteen sites, the five-cubic list on 32 sites, the three-full-fibre
+  bound on 64 sites, the D05 counterexample.
+- **Written only:** the "Written-only" columns; every structural constraint on a hypothetical
   half-rate counterexample beyond the Lean bound `r+s ≥ 131` of `SharedLabelBound.bls_dimension`
-  (combined dimension ≥ 134 at 549,453,955 agreements, locator degree
-  ≥ `s+9`, shared ratio field, eleven components, power-image degree); the upper sides of the
-  length-16 and length-32 toy cutoffs.
+  (dimension 134, surplus two and three excluded at 134, ≥ 152 complete fibres, ≥ 159 active
+  quotient sites, locator degree ≥ `s+11`, …); the upper sides of the length-16 cutoffs; the 32-site
+  intervals outside 704–1,127 (smooth) and 1,419–4,959 (injective).
 
-No cell is closed. Every Lean bracket is wider than `1.4·10^8` error counts (narrowest: list 1/16,
-`141,404,545`; MCA 1/16, `152,374,134`). The written floors, if formalized, would narrow the MCA
-brackets by 10.1M–12.4M and the list brackets by 4.8M–8.4M; they would not close any cell either.
+No cell is closed. Lean bracket widths (ceiling − floor) at `785ffd0448`: MCA `185,416,084`,
+`216,023,471`, `187,507,741`, `152,161,082`; list `177,025,212`, `200,744,752`, `174,689,170`,
+`139,693,283` (rates 1/2, 1/4, 1/8, 1/16). The written floors, if formalized, would narrow the MCA
+brackets by 9.9M–12.4M and the list brackets by 4.2M–6.7M; they would not close any cell.
+No ceiling at a general prime moved anywhere in batches 1–9.
 
 Field-dependent Lean ceilings quoted by the review and predating the range (not re-audited here):
 half-rate MCA `520,093,656` for `p < 2^255` and `520,093,649` at `P_BLS`; half-rate list
@@ -403,6 +436,30 @@ four rates (H2), CONFIRMED; written MCA floors at 1/4 and 1/16 (H3, H4) and the 
 list floor (H5), UNVERIFIED-WRITTEN; toy length-32 intervals (H6 CONFIRMED, H7
 UNVERIFIED-WRITTEN) and sixteen-site cubic budgets (H8, UNVERIFIED-WRITTEN). No ceiling moved.
 
+## 8C. Batch 9 (`7a3ab9fea4..785ffd0448`, 28 commits)
+
+This batch arrived during the audit; it was checked at the depth of batch 5: the Lean
+headline statements of the bracket-moving commits were read, all modules were built (by the full
+`All.lean` build of section 10) and axiom-audited, and the bracket-relevant replays were rerun in
+their documented modes from a snapshot of `785ffd0448`. Written notes were read at their heads only.
+`Lean.collectAxioms` over every constant of the 68 changed modules: 68/68 clean (2,465 constants, 2,180 theorems); token scan clean. 33 replays run, 29 exit 0; `pole_overlap_refinement.py` stopped by my 30-minute cap, `probe_third_taylor_parent.py` and `probe_taylor_strip_filtration.py` need `python-flint` (not installed); none of the three carries a bracket figure in a row below.
+
+| # | Commit | Claim (exact) | Evidence in commit | Reran | Verdict |
+|---|---|---|---|---|---|
+| I1 | `c69df68691`, `7810c24dd7` Reshape Taylor supports; retain scalar height through differentiation and raise all four Lean MCA bounds | `n=2^30`, smooth `D`, `P_BLS ≤ p < 2^256`: `mcaAnswer = some e` with `e ≥ 334,677,596`, `576,699,986`, `739,433,444`, `848,180,423` (gains over H1 `3,724 / 4,308 / 12,223 / 18,917`); ceilings `CubicParentMca.ceiling`. Safety one below on every injective grid, `p ≥ P_BLS`, every width. | **L**: `ShiftedCubicMca.{safety,production,gain}` (`safe = ![334677595, 576699985, 739433443, 848180422]`), `ShapedCubicMca`, `CubicSupportBudget`, `ShiftedHeightChain`, `ShiftedJetHeight`, `ActualHeightAgreement`; `CubicParentCertificate` gains `certificate_with_height` and keeps `certificate` as a projection. | Statements read; gains recomputed (support reshaping `0 / 458 / 8,825 / 15,785`, then `3,724 / 3,850 / 3,398 / 3,132`). `probe_shaped_cubic_mca`, `probe_shifted_cubic_mca` pass. | **CONFIRMED** (Lean). |
+| I2 | `f370893e0a` Replay wrapped Taylor and cubic profile constants | Repairs the replay defect of H1. | Script change. | `probe_cubic_parent_mca.py`, `probe_taylor_parent_mca.py` now pass unmodified at `785ffd0448`. | **CONFIRMED** (fix). |
+| I3 | `d16a8fc132`, `544db54f1f` Prove quarter-rate MCA safety through 531217287 errors on the second prime; select cofactor witnesses and certify 531621873 | Any finite field with `|F| ≥ 2^31·2^128`, `ringChar F > 1,409,511,872,500`, any injective grid of size `2^30`, `k=2^28`, every width: `epsMCA(531,621,873/2^30) ≤ 2^-128` (first step `531,217,287`). On every smooth `P2` domain: `mcaAnswer = some e`, `531,621,874 ≤ e ≤ 553,648,129` (was `530,085,877`, +1,535,997). | **L**: `ReceivedLineCofactorQuarterSafety.quarter_safety`, `ReceivedLineCofactorQuarterAnswer.{quarter_safe,quarter_answer}`, `IntegerQuadraticQuarter*`, `ReceivedLine*` (14 modules); JSON certificates replayed by probes. | Statements read; field guards discharged for `P2` by `decide`. Probes pass (`PASS: exact numerical replay; the universal MCA result is proved separately in Lean`). | **CONFIRMED** (Lean). The title's "certify" is accurate here (Lean). The written P2 floor `536,020,001` stays separate. |
+| I4 | `a9e8502666`, `534cf9611d`, `c816410154`, `0f14205e70` Written MCA floors | 1/4 ≥ `588,136,823` (+3,400; `A=485,605,002`); 1/8 ≥ `751,799,825` (+32,000); 1/16 ≥ `860,141,825` (+30,000), then `860,151,825` (+10,000); every injective grid, `p ≥ P_BLS`, every width. | W + arithmetic P; L `QuarterEighthContact`, `JointContactBudget`, `LinearCombinedSections` (inequalities only). | `probe_quarter_eighth_contact` and `--only audit` pass: `PASS 485605002 588136822 588136823`. `probe_retained_cascade.py -O --profile joint` passes: `safe errors 751799824 first failure at least 751799825` (11,120 signed or coefficient cases). `probe_sixteenth_scaled_windows`: `safe errors 860141824`; `probe_sixteenth_combined_endgame`: `safe errors 860151824`; `probe_linear_combined_sections` passes. | **UNVERIFIED-WRITTEN**; titles "raise … by 3400", "for 751799824 safe errors", "Add 30000 safe", "for 860151824 safe errors" **OVERSTATED** (no "written"); review and PROGRESS label them written. |
+| I5 | `98afa56c2f` Price marked contacts to gain 1470 half-rate list errors | Written: list 1/2 first failure ≥ `351,445,312` (+1,470), every injective grid, `p ≥ P_BLS`, every width. | W + exact P; L `MarkedContactHalf`. | `marked_contact_half --jobs 4` (537 s): `PASS complete marked LIST certificate {'agreements': 722296513, 'first_failure_at_least': 351445312, 'gain': 1470, 'inventory': 268, …}`. | **UNVERIFIED-WRITTEN**; title **OVERSTATED**. |
+| I6 | `4a58e35d27` Lower both eighth-rate list ceilings | Named primes, rate 1/8, every smooth coset, every width: list first failure ≤ `918,552,540` (`P1`, was `918,552,551`) and ≤ `918,552,565` (`P2`, was `918,552,569`). | W + exact external census P; L `QuarterFibreReserve`, `PoleOverlapRefinement`, `PoleProductCorrection` ("Lean checks the lift under its finite family hypotheses and the allocation and overlap arithmetic"). | `quarter_fibre_reserve.py` passes (895 s, pole histogram hash printed); `pole_product_correction`, `antipodal_chart_rigidity` pass; `pole_overlap_refinement.py` was stopped by my 30-minute cap (exit 124, still enumerating level 6): not reproduced. | **UNVERIFIED-WRITTEN** (census-backed construction; the support counts are not kernel-checked). |
+| I7 | `78edc134e7`, `45a82985e5`, `a383b0f397`, `87ac2e18fc` Budget 704 in Lean; 25 and 14 more smooth 32-site budgets; near-extremal plane types | Lean: smooth 32-site coset, `704 ≤ B ≤ 1127`: MCA good iff `δ < 28/32` (budget 704 excludes characteristic 3 by `three_ne_zero_of_budget_704`). Written: four-hit plane cap 1,374, budgets 1,374–4,959 first MCA failure 29, list 31. | L `AffineNonternaryMcaBound.{five_plane_count,mca_five_count,scalar_iff}` and four small-grid modules; W + P for the rest. | Statements read. Probes pass: `probe_affine_line_pencils` (`Integer cap under the eight-point exclusion: 1374.`), `probe_hesse_budget_sieve` (`PASS … budgets 1128..1412`), `probe_affine_small_grids`, `probe_affine_four_hit_rigidity`, `probe_four_hit_hesse_exclusion`, `probe_tight_planes`. | Budget 704–1,127 interval: **CONFIRMED** (Lean). Budgets 1,374–1,418: **UNVERIFIED-WRITTEN**; titles "Settle" **OVERSTATED**. Toy length. |
+| I8 | `689f4637e0`, `02a730ad4b`, `11e85dc431`, `3e7ceb15f2`, `d2c89d227f`, `785ffd0448` Half-rate quotient sites (159 active sites, all 159-site profiles excluded); top-height quadratic removed; shortening and shift growth | Necessary conditions on a hypothetical over-budget half-rate list at the BLS predecessor. | W; L `ShiftGrowthBudget`, `DualShiftGrowth`, `BoundaryFibreQuotient`, `ShiftShortening`, `ShiftedPowerLift*`, `WeightedRegularStep`; P. | `probe_shift_growth_budget`, `probe_dual_shift_growth`, `probe_boundary_fibre_quotient` pass. | **UNVERIFIED-WRITTEN** for the exclusions; Lean lemmas build and are axiom clean. Titles "force", "exclude" **OVERSTATED**. No threshold change. |
+| I9 | `374408d77d`, `f9b626c043`, `577068898a`, `7a36ca1455`, `57e804487a`, `05c451b794`, `392b971b5f` Taylor pivots in a strip; third-order Taylor rank; affine-weight Taylor cuts; cubic quartet code; off-grid pole presentations; kernel-checked slice totals; pencil census | Lemmas, a census and a proof refactor (`05c451b794` reuses proved slice totals in `WideSixteenthRank0..3`; statements unchanged). | L (`TaylorStrip*`, `ThirdTaylorParent*`, `WeightedPinned*`, `FiniteFibreIncidence`, `PrizePuncture`, `PrizeStability`); P. | Lean builds, axioms clean; `probe_pp26_puncture --all-second-roots`, `probe_pp26_stability` pass; `probe_third_taylor_parent` and `probe_taylor_strip_filtration` need `python-flint` (not installed, not rerun). | Lean lemmas **CONFIRMED**; no threshold. |
+
+Bracket moves in batch 9: Lean MCA floors at all four rates (I1) and the second-prime quarter-rate
+Lean floor (I3), CONFIRMED; written MCA floors at 1/4, 1/8, 1/16 (I4) and the written half-rate list
+floor (I5), UNVERIFIED-WRITTEN; named-prime eighth-rate list ceilings (I6), UNVERIFIED-WRITTEN.
+
 ## 9. The `DISPROOF_LOG` entry of `5fd91256d7` and the half-rate exclusions
 
 Question: does any exclusion in `dc2a2ea4dc … 5fd91256d7` use the bound that the entry
@@ -428,25 +485,45 @@ Question: does any exclusion in `dc2a2ea4dc … 5fd91256d7` use the bound that t
   notes and searching all of `docs/research/proximity-gap/` for the three bounds. I did not
   re-derive the exclusions, which stay UNVERIFIED-WRITTEN. My earlier row B6 misnamed the refuted
   bound as `(j−4a)_+`; that was my error and is corrected.
+- Re-checked at `785ffd0448` (second auditor). The entry's own words: the bound `(j−4a)_+` of
+  `pp26-bundles.md` is the one proved ("in its high-degree case"); the example has dimension four
+  at `(a,j)=(2,13)`, "above the proposed bound of three", and `(13−5·2)_+ = 3`, so the restricted
+  bound is the proposed `(j−5a)_+`, as stated above. Searching all of
+  `docs/research/proximity-gap/` and `ArkLib/Research/ProximityGap/` at `785ffd0448` for `j-5a`,
+  `j − 5a` and `5a)_+` finds only the question sentence in `pp26-anchorcurve.md`; `pp26-bundles.md`
+  is still cited only by `pp26-anchorcurve.md` and `DISPROOF_LOG.md`. The later half-rate
+  exclusions (dimension 134, surplus two and three, 152 complete fibres, 159 active sites; rows H9,
+  I8) cite neither note. Lemma by lemma: `(61,72)` uses the sandwich bound `(j−a−3)_+`
+  (`pp26-sandwich.md` eq. (12)) through `pp26-curvature.md`; `(72,61)` uses component rank budgets
+  and local dependence ranks (`pp26-nextsplit.md`, `pp26-pencilaudit.md`); `(j−4a)_+`
+  (`pp26-bundles.md` eq. (2)) is used only inside `pp26-bundles.md` for its own population bound;
+  `(j−5a)_+` is used nowhere. **Answer: no; no WRONG verdict arises.**
 
 ## 10. Requested follow-ups
 
-- **Pre-fix `SepticHalfWitness` (status of the P2 half-rate ceiling 369,098,752).** Left
-  unclassified. Three runs of the file at the parent of `9589c2afd8`: killed by the system
-  (exit 137); stopped by my watchdog at 12.3 GB resident when the box fell below 3 GB available
-  (started with 19 GB available); stopped at 18.2 GB resident after 122 s (started with 27 GB
-  available), memory still rising at about 150 MB/s and no diagnostic printed. A 32 GB box
-  shared with other builds cannot take it. What is known: the post-fix file and its importer
-  `SepticHalfFailure` build and are axiom clean; whether the pre-fix file would eventually have
-  failed or succeeded is not known.
-- **Pre-fix `FlatSurfacePopulation`.** Classified: fails (finding 1 table).
-- **Full `ArkLib.Research.ProximityGap.All` build.** Not run. A bare-target full build of
-  another lane (`lake build` under `/home/user/wt/l00-validate`) was running throughout
-  (1 h 52 min old at my last check), and the instruction was to skip in that case. For scale:
-  `All.lean` has 5,163 imports; my cache holds 673 of the 4,894 `Frontier` modules, every one
-  of them built without error. `collectAxioms` over the 34 modules changed since `e104039bb8`
-  found no `sorryAx` and no non-standard axiom.
+- **Pre-fix `SepticHalfWitness` (status of the P2 half-rate ceiling 369,098,752).** Still
+  **unclassified**. Four runs of the file at the parent of `9589c2afd8`: killed by the system
+  (exit 137); stopped by the first auditor's watchdog at 12.3 GB (box below 3 GB available) and at
+  18.2 GB after 122 s; my run (started with 27 GB available, watchdog at 24 GB resident or 4 GB
+  available) was stopped at **24.5 GB resident after 259 s**, memory rising at about 75 MB/s on average
+  throughout (6.8 GB at 31 s, 15.1 GB at 122 s, 22.6 GB at 243 s) with no diagnostic printed. The
+  32 GB shared box cannot take it further. The repair (`9589c2afd8`) factors the received word
+  through a generic `word` and proves the difference identity once (`pair_difference`), which
+  suggests the pre-fix elaboration unfolded the concrete grid; that is an inference, not a result.
+  Known: the post-fix file and its importer `SepticHalfFailure` build and are axiom clean (also in
+  the full build below); whether the pre-fix file would eventually have compiled is not known.
+- **Pre-fix `FlatSurfacePopulation`.** Classified by the first auditor: fails (`failed to
+  synthesize`, deterministic timeouts at `elaborator` and `whnf`; completed run, peak 6.6 GB). Not
+  rerun.
+- **Full `ArkLib.Research.ProximityGap.All` build at `785ffd0448`.** Run, with `./scripts/lake-locked.sh build ArkLib.Research.ProximityGap.All` in the clean audit worktree, 09:40–10:52 UTC on 17 December (71 min, another lane's targeted build sharing the box): **`Build completed successfully (32555 jobs)`**, exit 0, no failing module, no `declaration uses 'sorry'` line (5,344 imports in `All.lean`; 5,075 `Frontier` sources at that head). `Lean.collectAxioms` over **every constant of all 216 modules added or modified between the original cut-off `e104039bb8` and `785ffd0448`** (214 in the prize cone plus `Extensions/…/ZeroKnowledge/FixedWorld` and `ProofSystem/Spartan/TightComposedComplete`): 216/216 report subsets of `{propext, Classical.choice, Quot.sound}` (8,770 constants, 8,071 theorems); **no `sorryAx`**, no `Lean.ofReduceBool`, no new `axiom`. Token scan of the same files: three hits, all comments. `FixedWorld` and `TightComposedComplete` lie outside `All.lean` and were built separately (`Build completed successfully (7441 jobs)`). Caveat: earlier batch builds on this box lost modules to the out-of-memory killer (section 8B); a 137 exit is an environment failure, not a Lean error, and the full build had none.
+
 
 ## 11. Not audited
 
-Nothing on `origin/main` up to `b1ce6ba426`. Later commits, if any, are listed in the handback.
+Nothing on `origin/main` up to `785ffd0448` is unlisted; batch 9 and the batch 5 rows were read at
+reduced depth (headline Lean statements, note heads). Seven later commits were not audited
+(`e9f633089f`, `3d3cf31ef3`, `a17c4d63fb`, `1e5dcf50f8`, `114baccddc`, `6b71501a31`, `bea133d49d`
+at the time of writing); by their titles they touch the second-prime quarter-rate cell (Lean
+`531,840,292`, written +10,000), the sixteen-site cap (68), budget 1,373 at length 32 and a census.
+The exploratory census programs (C sources, `transfer_overdetermined/`, `p1_mca_half/`,
+`fewhead_circle_walk/`) were not rerun in any batch.
