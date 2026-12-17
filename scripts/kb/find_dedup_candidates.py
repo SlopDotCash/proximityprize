@@ -437,6 +437,23 @@ def parse_args() -> argparse.Namespace:
     return p.parse_args()
 
 
+def _no_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    """Build a JSON object, rejecting duplicate keys instead of keeping the last.
+
+    Plain `json.loads` keeps the last duplicate silently, so a catalog
+    carrying two `files` objects (e.g. from a bad merge) would build the
+    dedup report from whichever happened to come last, dropping every
+    declaration in the other. The extractor never emits duplicates;
+    `scripts/kb/check_generated.py` rejects them the same way.
+    """
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r}")
+        result[key] = value
+    return result
+
+
 def display_path(path: Path) -> Path:
     """Path relative to the repository when possible, else as given."""
     try:
@@ -465,7 +482,8 @@ def main() -> int:
         # destroys the input; the next run then fails on invalid JSON.
         raise SystemExit(f"Refusing to write dedup report over its input: {inp}")
     try:
-        data = json.loads(inp.read_text(encoding="utf-8"))
+        data = json.loads(inp.read_text(encoding="utf-8"),
+                          object_pairs_hook=_no_duplicate_keys)
         report = build_report(data, min_group=args.min_group, doc_threshold=args.doc_threshold)
     except (OSError, ValueError, RecursionError) as error:
         raise SystemExit(f"Invalid declaration catalog {inp}: {error}") from error
