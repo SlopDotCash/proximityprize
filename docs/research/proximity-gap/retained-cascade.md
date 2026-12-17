@@ -323,7 +323,7 @@ case. The second command checks the polynomial identities and small
 controls independently.
 
 ```sh
-python3 -B scripts/probes/probe_retained_cascade.py
+python3 -B scripts/probes/probe_retained_cascade.py --profile retained
 python3 -B scripts/probes/probe_retained_cascade.py --only controls
 ```
 

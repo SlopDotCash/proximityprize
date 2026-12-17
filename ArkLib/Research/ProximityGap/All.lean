@@ -1423,6 +1423,7 @@ import ArkLib.Research.ProximityGap.Frontier.ProductionHalfSubsetRelations
 import ArkLib.Research.ProximityGap.Frontier.ProductionMcaIntervals
 import ArkLib.Research.ProximityGap.Frontier.ProductionSplitPrimeSixth
 import ArkLib.Research.ProximityGap.Frontier.ProfileMaximizerCarryingInstance
+import ArkLib.Research.ProximityGap.Frontier.ProjectedEighth
 import ArkLib.Research.ProximityGap.Frontier.ProjectedMcaSupports
 import ArkLib.Research.ProximityGap.Frontier.ProjectedShortRelations
 import ArkLib.Research.ProximityGap.Frontier.ProjectiveBranchHessian

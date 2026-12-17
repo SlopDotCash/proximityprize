@@ -21,7 +21,7 @@ IDENTITY = tuple(tuple(int(i == j) for j in range(DIM)) for i in range(DIM))
 n = 2**30
 k = n // 8
 D = k - 1
-A = 321975000
+A = 321974000
 P = 52435875175126190479447740508185965837690552500527637822603658699938581184513
 BUDGET = P // 2**128
 UNITS = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
@@ -1273,11 +1273,71 @@ def symbolic_ehrhart_controls():
     )
 
 
+PROFILE = "projected"
+MARKINGS = {"retained": 321975000, "clipped": 321974982, "projected": 321974000}
 B = BUDGET
 ENTRIES = ((3500, 160, 64), (1170, 57, 16), (560, 32, 10))
 AUX = ((5150, 290, 119), (42750, 2878, 1200), (330000, 5277, 2112))
 AUXILIARIES = AUX
 TALL_START = 139 * D // 10
+
+
+def sum_vec(*args):
+    return tuple(sum(t) for t in zip(*args, strict=True))
+
+
+@cache
+def first_round_projected(body, aux):
+    """Project the two derivative products. Each entry prices one factor grade."""
+    jet = (1, 1, 3)
+    shift = (0, 0, 1)
+    rho = sum_vec(jet, shift)
+    G = sum_vec(body, shift)
+    E = subtract(G, jet)
+    L = subtract(E, jet)
+    base = subtract(G, rho)
+    for h, d, w in (
+        aux,
+        G,
+        E,
+        base,
+        L,
+        subtract(E, rho),
+        subtract(L, rho),
+        subtract(sum_vec(E, E, E), rho),
+        subtract(sum_vec(E, E), L),
+    ):
+        require(h >= d >= w >= 0, "projection chamber")
+    require(7 * body[0] < k and k * E[0] >= n - A + 1, "projection persistence")
+
+    def one(v):
+        # J(t)=[v,aux,t,t,t]. Apply cubic polarization to the last slots.
+        def J(t):
+            return mixed5(t, v, aux)
+
+        def C(x, y, z):
+            return F(
+                J(sum_vec(x, y, z))
+                - J(sum_vec(x, y))
+                - J(sum_vec(x, z))
+                - J(sum_vec(y, z))
+                + J(x)
+                + J(y)
+                + J(z),
+                6,
+            )
+
+        require(C(E, E, E) == J(E), "diagonal polarization")
+        q = (
+            J(E)
+            + C(base, E, E)
+            + C(base, subtract(E, rho), sum_vec(E, E, G)) / 4
+            + C(base, subtract(E, rho), subtract(L, rho)) / 6
+        )
+        require(q > 0, "positive projected price")
+        return q * (k + 4) ** 3 / 4320
+
+    return tuple(one(v) for v in UNITS)
 
 
 @cache
@@ -1295,6 +1355,14 @@ def prefix(s):
         )
         v = tuple(F(4 * k**3 * mixed5((h, d, w), e, u), 4320) for e in UNITS)
         require(min(v) > 0, "negative partial summation price")
+        if PROFILE == "projected" and entry == ENTRIES[0]:
+            contracted = (g[0] + s[0] % 20, g[1], g[2])
+            cheaper = first_round_projected(contracted, u)
+            require(
+                all(0 < c < old for c, old in zip(cheaper, v, strict=True)),
+                "early monotonicity",
+            )
+            v = cheaper
         nxt = tuple(max(x, y) for x, y in zip(v, envelope))
         bound += dot(subtract(nxt, envelope), g)
         envelope = nxt
@@ -1444,14 +1512,34 @@ def signed_profiles():
     }
     rows.pop("E2a")
     caps = {}
+    if PROFILE != "retained":
+        selected["E5"] = 3
+    if PROFILE == "projected":
+        for name in ("E2b", "E2c"):
+            row = rows[name]
+            rows[name] = (*row[:7], 1448000000, *row[8:])
+        row = rows["E2d"]
+        rows["E2d"] = (*row[:6], 1448000000, *row[7:])
     optimized = {
         "E1": (400000, 359592, 97049, 986948, 90000000000, 178210, 17239),
         "E2d": (1000000, 911025, 242472, 2431403, 130000000000, 443966, 40107),
-        "E3": (1000000, 912499, 240855, 2382681, 104000000000, 443734, 40131),
+        "E3": (1000000, 912499, 240855, 2382681, 105000000000, 443734, 40131),
         "E3x": (1000000, 930449, 244465, 2307657, 90000000000, 451232, 37564),
         "E6": (400000, 341669, 88270, 963350, 40000000000, 170110, 16440),
-        "E5": (400000, 437908, 111653, 953295, 40000000000, 0, 17469),
+        "E5": (400000, 437908, 111653, 953295, 40000000000, 218954, 17469),
     }
+    if PROFILE != "projected":
+        optimized["E3"] = (
+            1000000,
+            912499,
+            240855,
+            2382681,
+            104000000000,
+            443734,
+            40131,
+        )
+    if PROFILE == "retained":
+        optimized["E5"] = (400000, 437908, 111653, 953295, 40000000000, 0, 17469)
     for name in ("E1", "E2d", "E3", "E3x"):
         row = rows[name]
         rows[name] = (*row[:7], TALL_START, *row[8:])
@@ -1732,21 +1820,88 @@ def check_coverage(caps, rows, fees):
     return (counts, peak)
 
 
+def projected_controls():
+    """Directly polarize the quintic volume, independently of the cubic shortcut."""
+
+    def full(*dirs):
+        require(len(dirs) == 5, "quintic arity")
+        value = 0
+        for use in product((0, 1), repeat=5):
+            a, b, c = sum_vec(
+                (0, 0, 0), *(v for v, bit in zip(dirs, use, strict=True) if bit)
+            )
+            value += (
+                (-1) ** (5 - sum(use))
+                * c**3
+                * (360 * (2 * a * b - b * b) - 330 * a * c + 85 * c**2)
+            )
+        return F(value, 216 * 120)
+
+    for s in ((0, 0, 0), (249, 10, 6), (219, 11, 6), (522, 21, 5), (560, 32, 7)):
+        a, b, c = subtract(ENTRIES[0], s)
+        a += s[0] % 20
+        E = (a - 1, b - 1, c - 2)
+        G0 = (a - 1, b - 1, c - 3)
+        prices = first_round_projected((a, b, c), AUX[0])
+        for v, price in zip(UNITS, prices, strict=True):
+
+            def term(x, y, z):
+                return full(v, AUX[0], x, y, z)
+
+            ans = (
+                term(E, E, E)
+                + term(G0, E, E)
+                + term(G0, (a - 2, b - 2, c - 6), (3 * a - 2, 3 * b - 2, 3 * c - 3)) / 4
+                + term(G0, (a - 2, b - 2, c - 6), (a - 3, b - 3, c - 9)) / 6
+            )
+            require(ans * (k + 4) ** 3 == price, "quintic and cubic prices disagree")
+    print("quintic polarization checks", 15, flush=True)
+
+
+def failed_narrow_control():
+    """A full-size search candidate fails at contact 15, beyond the discovery range."""
+    aa = 321950000
+    m, W, L, V, U, i, b = 1000000, 1022509, 223411, 2363533, 488400, 5676, 5
+    h, d, g = 560, 10, 15
+    H = 9706 * h
+    delta = 1447277727
+    require(H - h >= max(V, m + b * i + W) and g <= d + 6, "negative-control chamber")
+    N, J = population(W, L, V, H, U)
+    PP, K = population(W - 6, L - 1, V - d, H - h, U - 3)
+    dim = N - PP
+    q = m + i * (b - g)
+    loss = rank(q, W, L, H, U) - rank(q - g, W - 6, L - 1, H - h, U - 3)
+    cutoff = (m + b * i) * aa - i * (delta + aa - D)
+    value = dim * cutoff + PP * delta - D * (J - K) - n * loss
+    require(
+        value < 0 and value // (m * dim) == -116433, "missed-contact negative control"
+    )
+    print(
+        "negative control: candidate rejected at contact 15; normalized floor",
+        value // (m * dim),
+        flush=True,
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--only", choices=["uniform", "signed", "controls"])
     mode.add_argument("--row", choices=[name for name, *_ in signed_profiles()])
-    parser.add_argument("--agreements", type=int, default=321975000)
+    parser.add_argument("--agreements", type=int)
+    parser.add_argument("--profile", choices=tuple(MARKINGS), default="projected")
     args = parser.parse_args()
-    global A
-    A = args.agreements
-    require(1 <= A <= n, "agreement range")
+    global A, PROFILE
+    PROFILE = args.profile
+    A = MARKINGS[PROFILE] if args.agreements is None else args.agreements
+    require(k < A <= n, "agreement range")
     require(BUDGET == 154095187621958656428822154526901524485, "BLS budget")
     if args.only == "controls":
         independent_controls()
         combined_controls()
         symbolic_ehrhart_controls()
+        projected_controls()
+        failed_narrow_control()
         return
     if args.only == "uniform":
         check_uniform()
@@ -1770,13 +1925,23 @@ def main():
         fees.append(f)
     counts, peak = check_coverage(caps, rows, fees)
     require(sum(counts) == 183828, "shape census")
-    if A == 321975000:
+    if A == MARKINGS[PROFILE]:
         require((uc, count) == (16, 10864), "comparison census")
-        require(
-            counts == [98452, 85376]
-            and peak[0] == 154080443274017216218772353249116625279,
-            "reference profile",
-        )
+        if PROFILE == "projected":
+            require(
+                counts == [98921, 84907] and peak[1] == "direct 522 21 5 1 2",
+                "projected profile",
+            )
+        else:
+            old_max = {
+                "retained": 154080443274017216218772353249116625279,
+                "clipped": 154080443274017274658056567288491671547,
+            }
+            require(
+                counts == [98452, 85376]
+                and peak == (old_max[PROFILE], "direct 469 4 6 1 3"),
+                "retained profiles",
+            )
     print(
         "PASS agreements",
         A,

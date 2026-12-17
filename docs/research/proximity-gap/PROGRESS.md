@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Projected Early cuts add 1,000 safe errors at rate one eighth.**
+[Two derivative products in the first removal round](projected-eighth.md)
+give first MCA failure at least **751,767,825** on every injective grid
+of length $2^{30}$ over primes at least the BLS scalar prime. The gain
+holds at every positive width. The 183,828-shape replay includes the
+exceptional and survivor charges. Lean checks the chamber and selected
+arithmetic steps. The geometric proof remains written.
+
 **2026-12-17 · Stronger list floors at the two lower rates.**
 At length $2^{30}$ the [constant jet-factor caps](flag-lower-rates.md)
 give first failure at least **753,993,936** and **860,761,853** errors
