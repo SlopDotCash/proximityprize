@@ -21,7 +21,7 @@ Notation. `F = F_q`, distinct points `alpha_1..alpha_n`, `C = RS[n,k]`, `r = n-k
 
 * **Lean rank formula (era 3).** `SimultaneousSupportRank.simultaneous_rank`, `budget_failure_iff`, used by `RankReview.mcaFails` and `mcaAnswer_correct`: more than `B` bad scalars at `e` errors iff there are `B+1` scalars `g` and supports `S_g` of size `>= n-e` such that, with `X = {(u0,u1) : u0 + g u1 has a codeword on S_g for all g}`, every `g` has `dim(X ∩ joint(S_g)) < dim X`. The unknowns are the two **rows**; the supports are fixed. `SimultaneousSupportParity` writes `X` as the kernel of stacked Lagrange-residual matrices.
 * **Syndrome line.** `mca-projected-supports.md`, `octagon-mca-threshold.md`: with `a = s(u0)`, `b = s(u1)`, `z` is bad on the complement of `E` iff `a + zb in W_E` and `b notin W_E`.
-* **Hankel pencil.** `deltastar-466-syndrome-kronecker-pencil-2026-07-09.md`, equations (2), (4), (5): `s in W_E` iff `H_h(s) lambda_E = 0`; hence `z` is bad at `e` errors iff some `E`, `|E| = e`, has `(H_e(a) + z H_e(b)) lambda_E = 0` and `H_e(b) lambda_E != 0`. Written, not Lean, before this lane. Checked here against a direct implementation of the definition of `mcaEvent` (all agreement sets, Lagrange interpolation) [C, section 2 of the dictionary probe, 1,184 (pair, scalar) tests, zero mismatches], and proved in Welch–Berlekamp form against the Lean definition (section 4).
+* **Hankel pencil.** `deltastar-466-syndrome-kronecker-pencil-2026-07-09.md`, equations (2), (4), (5): `s in W_E` iff `H_h(s) lambda_E = 0`; hence `z` is bad at `e` errors iff some `E`, `|E| = e`, has `(H_e(a) + z H_e(b)) lambda_E = 0` and `H_e(b) lambda_E != 0`. Written, not Lean, before this lane. Checked here against a direct implementation of the definition of `mcaEvent` (all agreement sets, Lagrange interpolation) [C, section 2 of the dictionary probe, 3,552 (pair, scalar) tests, zero mismatches], and proved in Welch–Berlekamp form against the Lean definition (section 4).
 
 The first form is linear in the rows with the locators fixed. The third is linear in the locator with the rows fixed. They are the two readings of one bilinear pairing, `<s, X^j Lambda_E>`: `W_E` is the annihilator of the multiples of `Lambda_E` of degree `< r`.
 
@@ -70,6 +70,7 @@ Same matrices, three differences, each of which alone prevents a transfer.
 1. **Stacked kernel against pencil kernel.** Failure is `dim ker [A; B] >= 2`, a property of the constant part of the kernel. Badness of `z` is a property of `ker(A + zB)` outside `ker [A; B]`. Neither implies the other [C, section 5 of the dictionary probe, `mu_8`, `k = 2`, `e = 3`, `t = 4`, primes 17, 41, 73]:
    * rank-one burst error: stacked nullity 3 (maximal ambiguity), one bad scalar;
    * error with cancellation scalars 2, 3, 5, 7: stacked nullity 1 (the decoder succeeds), four bad scalars `= e+1`;
+   * error whose cancellation scalars are the Möbius values `(x+1)/(x+3)`, with column multipliers 1, 2, 5, 11: stacked nullity 2 (the decoder is ambiguous), three or four bad scalars, no more than the previous case;
    * two heads with disjoint cores: stacked nullity 2, eight bad scalars `= 2(e+1)`.
 2. **Any solution against a split solution.** A decoder solution is any polynomial of degree `<= t`. An MCA witness must be a product of `e` distinct linear factors over the domain. The second condition is arithmetic, not rank. It is the only place where the evaluation domain enters (section 3).
 3. **Average over values against worst case over scalars.** Failure bounds fix the support and count error values. The MCA budget fixes one pair and counts scalars. The in-tree rank formula quantifies over rows for fixed supports, the decoder over locators for fixed rows, and a count of failing error matrices cannot exclude an over-budget pair unless it falls below the size of that pair's orbit under the symmetries of the problem (affine changes of the scalar, scaling, rotation: at most about `n q^3` syndrome pairs), which no failure count does.
@@ -203,7 +204,15 @@ Alternatives inside the theme that were considered and dropped, with the reason:
 2. **(low)** The exact two-row count generalizes to `m` rows (`G` becomes polynomial curves of degree `< 2t-r` in `P^{m-1}`); of interest to coding theory, not to the prize.
 3. **(very low)** Formalize `nullity = 1 + dim G` in Lean. No downstream consumer.
 
-## 9. Reproduction
+## 9. Artifacts
+
+| Artifact | Path | Commit |
+|---|---|---|
+| Lean dictionary and failure locus | `ArkLib/Research/ProximityGap/Frontier/_S16L23CollaborativeDictionary.lean` | see `git log` of this branch (file added in `9297ab6b61`, linter clean-up in the following commit) |
+| Dictionary probe and output | `scripts/probes/s16_l23_cd_dictionary.py`, `scripts/probes/_out_s16_l23_cd_dictionary.txt` | same |
+| Cell enumerator, runner and output | `scripts/probes/s16_l23_cd_cells.c`, `scripts/probes/s16_l23_cd_cells.sh`, `scripts/probes/_out_s16_l23_cd_cells.txt` | same |
+
+## 10. Reproduction
 
     python3 scripts/probes/s16_l23_cd_dictionary.py full      # about 25 minutes, one core
     scripts/probes/s16_l23_cd_cells.sh all                    # about 4 core-hours

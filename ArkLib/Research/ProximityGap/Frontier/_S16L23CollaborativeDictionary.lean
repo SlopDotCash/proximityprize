@@ -47,14 +47,17 @@ variable {F I : Type} [Field F] [Fintype I] [DecidableEq I]
 /-- The error locator of a set of sites. -/
 noncomputable def locator (D : I ↪ F) (E : Finset I) : F[X] := ∏ i ∈ E, (X - C (D i))
 
+omit [Fintype I] [DecidableEq I] in
 theorem locator_monic (D : I ↪ F) (E : Finset I) : (locator D E).Monic :=
   monic_prod_of_monic _ _ fun i _ => monic_X_sub_C (D i)
 
+omit [Fintype I] [DecidableEq I] in
 theorem locator_natDegree (D : I ↪ F) (E : Finset I) : (locator D E).natDegree = E.card := by
   unfold locator
   rw [natDegree_prod_of_monic _ _ fun i _ => monic_X_sub_C (D i)]
   simp
 
+omit [Fintype I] [DecidableEq I] in
 theorem locator_eval (D : I ↪ F) (E : Finset I) (i : I) :
     (locator D E).eval (D i) = 0 ↔ i ∈ E := by
   unfold locator
@@ -66,6 +69,7 @@ theorem locator_eval (D : I ↪ F) (E : Finset I) (i : I) :
   · intro hi
     exact ⟨i, hi, by simp⟩
 
+omit [Fintype I] [DecidableEq I] in
 theorem locator_dvd (D : I ↪ F) (E : Finset I) (N : F[X])
     (h : ∀ i ∈ E, N.eval (D i) = 0) : locator D E ∣ N := by
   unfold locator
@@ -74,6 +78,7 @@ theorem locator_dvd (D : I ↪ F) (E : Finset I) (N : F[X])
   · intro i hi
     exact dvd_iff_isRoot.mpr (h i hi)
 
+omit [Fintype I] [DecidableEq I] in
 theorem degree_locator_mul_lt (D : I ↪ F) (E : Finset I) (p : F[X]) (m : ℕ) :
     (locator D E * p).degree < ((E.card + m : ℕ) : WithBot ℕ) ↔ p.degree < (m : WithBot ℕ) := by
   by_cases hp : p = 0
@@ -87,6 +92,7 @@ theorem degree_locator_mul_lt (D : I ↪ F) (E : Finset I) (p : F[X]) (m : ℕ) 
 def KeySol (D : I ↪ F) (d : ℕ) (u : I → F) (Λ : F[X]) : Prop :=
   ∃ N : F[X], N.degree < (d : WithBot ℕ) ∧ ∀ i, Λ.eval (D i) * u i = N.eval (D i)
 
+omit [Fintype I] [DecidableEq I] in
 theorem KeySol.add {D : I ↪ F} {d : ℕ} {u u' : I → F} {Λ : F[X]}
     (h : KeySol D d u Λ) (h' : KeySol D d u' Λ) : KeySol D d (u + u') Λ := by
   obtain ⟨N, hN, hu⟩ := h
@@ -94,6 +100,7 @@ theorem KeySol.add {D : I ↪ F} {d : ℕ} {u u' : I → F} {Λ : F[X]}
   refine ⟨N + N', (degree_add_le _ _).trans_lt (max_lt hN hN'), fun i => ?_⟩
   simp only [Pi.add_apply, eval_add, mul_add, hu i, hu' i]
 
+omit [Fintype I] [DecidableEq I] in
 theorem KeySol.smul {D : I ↪ F} {d : ℕ} {u : I → F} {Λ : F[X]} (c : F)
     (h : KeySol D d u Λ) : KeySol D d (c • u) Λ := by
   obtain ⟨N, hN, hu⟩ := h
@@ -101,6 +108,7 @@ theorem KeySol.smul {D : I ↪ F} {d : ℕ} {u : I → F} {Λ : F[X]} (c : F)
   simp only [Pi.smul_apply, smul_eq_mul, eval_smul, ← hu i]
   ring
 
+omit [Fintype I] [DecidableEq I] in
 /-- The stacked two-row system and the system "fold plus direction row" have the same
 solutions, for every scalar. -/
 theorem joint_iff_fold_and_direction (D : I ↪ F) (d : ℕ) (u0 u1 : I → F) (Λ : F[X]) (z : F) :
@@ -172,6 +180,7 @@ private theorem degree_mul_lt_add (A B : F[X]) (d e : ℕ) (hA : A.degree < (d :
   have h2 := natDegree_le_of_degree_le hB
   omega
 
+omit [DecidableEq I] in
 /-- **Guaranteed radius.** If numerator bound plus locator bound does not exceed the length,
 two solutions of one key equation define the same rational function. -/
 theorem keySol_cross (D : I ↪ F) (d e : ℕ) (u : I → F) (Λ Λ' N N' : F[X])

@@ -1,0 +1,64 @@
+[1] syndrome-span <=> locator recurrence
+  n=8 k=4 p=17 dom=mu: 1007 (word,support) tests, 687 positive, mismatches 0
+  n=8 k=4 p=17 dom=ap: 1408 (word,support) tests, 969 positive, mismatches 0
+  n=8 k=2 p=17 dom=mu: 1480 (word,support) tests, 658 positive, mismatches 0
+  n=8 k=2 p=17 dom=ap: 1391 (word,support) tests, 679 positive, mismatches 0
+  n=8 k=3 p=41 dom=mu: 1619 (word,support) tests, 936 positive, mismatches 0
+  n=8 k=3 p=41 dom=ap: 1621 (word,support) tests, 867 positive, mismatches 0
+  n=16 k=8 p=17 dom=mu: 20689 (word,support) tests, 4827 positive, mismatches 0
+  n=16 k=8 p=17 dom=ap: 29956 (word,support) tests, 5256 positive, mismatches 0
+  n=8 k=4 p=73 dom=mu: 1202 (word,support) tests, 844 positive, mismatches 0
+  n=8 k=4 p=73 dom=ap: 1164 (word,support) tests, 524 positive, mismatches 0
+[2] mcaEvent from the definition <=> split locator in the pencil kernel, not in ker H(b)
+  n=8 k=4 p=17 dom=mu: 204 (pair,z) tests, 91 bad, mismatches 0
+  n=8 k=4 p=17 dom=ap: 204 (pair,z) tests, 90 bad, mismatches 0
+  n=8 k=2 p=17 dom=mu: 204 (pair,z) tests, 75 bad, mismatches 0
+  n=8 k=2 p=17 dom=ap: 204 (pair,z) tests, 80 bad, mismatches 0
+  n=8 k=5 p=41 dom=mu: 492 (pair,z) tests, 76 bad, mismatches 0
+  n=8 k=5 p=41 dom=ap: 492 (pair,z) tests, 81 bad, mismatches 0
+  n=8 k=3 p=73 dom=mu: 876 (pair,z) tests, 93 bad, mismatches 0
+  n=8 k=3 p=73 dom=ap: 876 (pair,z) tests, 52 bad, mismatches 0
+[3] nullity of the stacked key-equation matrix = 1 + dim G
+  n=8 k=2 r=6 t=4 kappa=2 p=17 dom=mu: mismatches 0, nullity histogram [(1, 95), (2, 192), (3, 113)]
+  n=8 k=2 r=6 t=4 kappa=2 p=17 dom=ap: mismatches 0, nullity histogram [(1, 98), (2, 193), (3, 109)]
+  n=8 k=2 r=6 t=5 kappa=4 p=17 dom=mu: mismatches 0, nullity histogram [(4, 300), (5, 100)]
+  n=8 k=2 r=6 t=5 kappa=4 p=17 dom=ap: mismatches 0, nullity histogram [(4, 300), (5, 100)]
+  n=16 k=4 r=12 t=7 kappa=2 p=17 dom=mu: mismatches 0, nullity histogram [(1, 100), (2, 195), (3, 105)]
+  n=16 k=4 r=12 t=7 kappa=2 p=17 dom=ap: mismatches 0, nullity histogram [(1, 100), (2, 189), (3, 111)]
+  n=16 k=4 r=12 t=8 kappa=4 p=17 dom=mu: mismatches 0, nullity histogram [(1, 99), (2, 188), (3, 10), (4, 3), (5, 100)]
+  n=16 k=4 r=12 t=8 kappa=4 p=17 dom=ap: mismatches 0, nullity histogram [(1, 94), (2, 193), (3, 12), (4, 1), (5, 100)]
+  n=16 k=4 r=12 t=8 kappa=4 p=97 dom=mu: mismatches 0, nullity histogram [(1, 99), (2, 199), (3, 2), (5, 100)]
+  n=16 k=4 r=12 t=8 kappa=4 p=97 dom=ap: mismatches 0, nullity histogram [(1, 99), (2, 199), (3, 2), (5, 100)]
+  n=16 k=4 r=12 t=9 kappa=6 p=97 dom=mu: mismatches 0, nullity histogram [(4, 300), (7, 100)]
+  n=16 k=4 r=12 t=9 kappa=6 p=97 dom=ap: mismatches 0, nullity histogram [(4, 300), (7, 100)]
+  n=16 k=8 r=8 t=5 kappa=2 p=17 dom=mu: mismatches 0, nullity histogram [(1, 99), (2, 192), (3, 109)]
+  n=16 k=8 r=8 t=5 kappa=2 p=17 dom=ap: mismatches 0, nullity histogram [(1, 100), (2, 192), (3, 108)]
+  n=32 k=8 r=24 t=14 kappa=4 p=97 dom=mu: mismatches 0, nullity histogram [(1, 100), (2, 193), (3, 7), (5, 100)]
+  n=32 k=8 r=24 t=14 kappa=4 p=97 dom=ap: mismatches 0, nullity histogram [(1, 100), (2, 198), (3, 2), (5, 100)]
+  n=32 k=8 r=24 t=16 kappa=8 p=97 dom=mu: mismatches 0, nullity histogram [(1, 99), (2, 201), (9, 100)]
+  n=32 k=8 r=24 t=16 kappa=8 p=97 dom=ap: mismatches 0, nullity histogram [(1, 98), (2, 201), (3, 1), (9, 100)]
+[4] exact number of ambiguous direction patterns vs closed formula (points-independent for r/2 < t <= 2r/3)
+  n=8 k=3 r=5 t=3 kappa=1 q=17: formula 18 of 5832 patterns (prob 3.086e-03; SSB bound 3.713e-03); mu_n supports 7: counts [18]; random points [1, 3, 4, 7, 10, 11, 13, 16] supports 6: counts [18]
+  n=8 k=3 r=5 t=3 kappa=1 q=41: formula 42 of 74088 patterns (prob 5.669e-04; SSB bound 6.108e-04); mu_n supports 7: counts [42]; random points [1, 2, 3, 6, 7, 22, 28, 33] supports 6: counts [42]
+  n=8 k=3 r=5 t=3 kappa=1 q=73: formula 74 of 405224 patterns (prob 1.826e-04; SSB bound 1.904e-04); mu_n supports 7: counts [74]; random points [14, 26, 27, 38, 39, 42, 58, 59] supports 6: counts [74]
+  n=8 k=2 r=6 t=4 kappa=2 q=17: formula 6138 of 104976 patterns (prob 5.847e-02; SSB bound 6.332e-02); mu_n supports 10: counts [6138]; random points [1, 2, 4, 5, 12, 13, 15, 16] supports 6: counts [6138]
+  n=9 k=3 r=6 t=4 kappa=2 q=19: formula 8380 of 160000 patterns (prob 5.237e-02; SSB bound 5.614e-02); mu_n supports 14: counts [8380]; random points [5, 6, 8, 10, 13, 14, 15, 16, 17] supports 6: counts [8380]
+  n=10 k=2 r=8 t=5 kappa=2 q=11: formula 1992 of 248832 patterns (prob 8.005e-03; SSB bound 9.441e-03); mu_n supports 26: counts [1992]
+  n=8 k=2 r=6 t=4 kappa=2 q=41: formula 75810 of 3111696 patterns (prob 2.436e-02; SSB bound 2.506e-02); mu_n supports 2: counts [75810]; random points [1, 2, 6, 8, 11, 17, 22, 36] supports 1: counts [75810]
+  n=12 k=3 r=9 t=6 kappa=3 q=13: formula 578228 of 7529536 patterns (prob 7.679e-02; SSB bound 8.612e-02); mu_n supports 2: counts [578228]
+  beyond 2r/3: n=8 k=2 t=5: minimum stacked nullity over 200 random errors = 4 (>= t+1-2(r-t) = 4)
+[5] witnesses on mu_8 in F_17, k=2, r=6, e=3, t=4 (bad scalars counted in the affine chart given)
+  (i) rank-one error on E={0,1,2,3}: stacked nullity 3  bad scalars at e=3: [12]
+  (ii) error with cancellation scalars 2,3,5,7 on E={0,1,2,3}: stacked nullity 1  dim G 0  bad scalars at e=3: [2, 3, 5, 7]
+  (iii) column directions (-(x+1) : x+3) with multipliers 1,2,5,11, i.e. cancellation scalars (x+1)/(x+3), on E={0,1,2,3}: stacked nullity 2  dim G 1  bad scalars at e=3: [3, 9, 15, 16]
+  (iv) two heads with disjoint cores {0..3},{4..7}: stacked nullity 2  bad scalars at e=3: 7 [1, 6, 7, 9, 10, 12, 13]  definition check: True
+[5] witnesses on mu_8 in F_41, k=2, r=6, e=3, t=4 (bad scalars counted in the affine chart given)
+  (i) rank-one error on E={0,1,2,3}: stacked nullity 3  bad scalars at e=3: [36]
+  (ii) error with cancellation scalars 2,3,5,7 on E={0,1,2,3}: stacked nullity 1  dim G 0  bad scalars at e=3: [2, 3, 5, 7]
+  (iii) column directions (-(x+1) : x+3) with multipliers 1,2,5,11, i.e. cancellation scalars (x+1)/(x+3), on E={0,1,2,3}: stacked nullity 2  dim G 1  bad scalars at e=3: [21, 25, 35]
+  (iv) two heads with disjoint cores {0..3},{4..7}: stacked nullity 2  bad scalars at e=3: 8 [2, 13, 18, 26, 30, 32, 33, 38]  definition check: True
+[5] witnesses on mu_8 in F_73, k=2, r=6, e=3, t=4 (bad scalars counted in the affine chart given)
+  (i) rank-one error on E={0,1,2,3}: stacked nullity 3  bad scalars at e=3: [68]
+  (ii) error with cancellation scalars 2,3,5,7 on E={0,1,2,3}: stacked nullity 1  dim G 0  bad scalars at e=3: [2, 3, 5, 7]
+  (iii) column directions (-(x+1) : x+3) with multipliers 1,2,5,11, i.e. cancellation scalars (x+1)/(x+3), on E={0,1,2,3}: stacked nullity 2  dim G 1  bad scalars at e=3: [28, 35, 37, 57]
+  (iv) two heads with disjoint cores {0..3},{4..7}: stacked nullity 2  bad scalars at e=3: 8 [15, 19, 22, 38, 50, 51, 54, 62]  definition check: True
