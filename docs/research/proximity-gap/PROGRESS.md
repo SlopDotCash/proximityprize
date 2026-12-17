@@ -1,5 +1,12 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Lean verifies list safety through 594,658,990 errors at rate 1/4.**
+The [weighted Taylor calculation](weighted-list-profiles.md) adds
+**583,134** safe errors to the previous pinned count. The first
+failure is at least **594,658,991** on every smooth grid in the BLS-to-256-bit
+range at every positive width. The proof includes the singular solutions.
+The stronger written bounds and the failure witnesses are unchanged.
+
 **2026-12-17 · Lean verifies list safety through 347,761,963 errors at rate 1/2.**
 The [weighted Taylor calculation](weighted-list-profiles.md) adds
 **499,180** safe errors to the previous pinned count. The first

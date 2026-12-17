@@ -10,6 +10,7 @@ count with a list larger than $\\lfloor p/2^{128}\\rfloor$.
 | Rate | Previous floor | New floor | Gain | Last error proved safe here |
 |---|---:|---:|---:|---:|
 | [1/2](../../../ArkLib/Research/ProximityGap/Frontier/WeightedBlsHalf.lean) | 347,262,784 | **347,761,964** | +499,180 | 347,761,963 |
+| [1/4](../../../ArkLib/Research/ProximityGap/Frontier/WeightedBlsQuarter.lean) | 594,075,857 | **594,658,991** | +583,134 | 594,658,990 |
 
 These are **lower bounds** on first failure. The safety statements hold
 for every injective grid over a prime field with $p\\ge P_{\\rm BLS}$ and
@@ -29,6 +30,7 @@ $c=\\lfloor W/3\\rfloor$. Write $r$ for the local rank bound.
 | Rate | $A$ | $m$ | $V$ | $W$ | $u$ | $b$ | $r$ |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | 1/2 | 725,979,861 | 592 | 796 | 348 | 2 | 9 | 125,042,302,824 |
+| 1/4 | 479,082,834 | 537 | 958 | 433 | 25 | 107 | 168,372,793,871 |
 
 The [weighted argument](weighted-pinned-taylor.md) gives jet $i$ the
 weight $u+bi$. Put $J=uV+bW$, $M=\\prod_{i=0}^{3}(u+bi)$,
@@ -51,6 +53,7 @@ A different choice of parameters or proof can go further.
 | Rate | Margin | Deficit at next error | Ceiling of total charge |
 |---|---:|---:|---:|
 | 1/2 | 233,568,726,562 | 221,620,234,462 | 153,916,265,199,270,856,767,560,966,756,581,666,904 |
+| 1/4 | 770,355,071,530 | 173,009,976,491 | 153,848,539,561,498,898,475,725,603,123,241,461,091 |
 
 The largest allowed count at the smallest field in the range is
 154,095,187,621,958,656,428,822,154,526,901,524,485.
@@ -63,7 +66,7 @@ moments, evaluates the rank and checks the rational price a second time
 after clearing denominators.
 
 ```sh
-for rate in Half; do
+for rate in Half Quarter; do
   ./scripts/lake-locked.sh build "ArkLib.Research.ProximityGap.Frontier.WeightedBls${rate}" || exit 1
 done
 python3 scripts/probes/replay_weighted_list_floors.py

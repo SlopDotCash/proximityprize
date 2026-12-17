@@ -2374,6 +2374,7 @@ import ArkLib.Research.ProximityGap.Frontier.WF407_T371_01_CensusMomentDepth
 import ArkLib.Research.ProximityGap.Frontier.WF407_T389_03_PhaseInert
 import ArkLib.Research.ProximityGap.Frontier.WF407_T400_05_defect
 import ArkLib.Research.ProximityGap.Frontier.WeightedBlsHalf
+import ArkLib.Research.ProximityGap.Frontier.WeightedBlsQuarter
 import ArkLib.Research.ProximityGap.Frontier.WeightedCappedList
 import ArkLib.Research.ProximityGap.Frontier.WeightedFiberPricing
 import ArkLib.Research.ProximityGap.Frontier.WeightedHessianResultant
@@ -2394,6 +2395,18 @@ import ArkLib.Research.ProximityGap.Frontier.WeightedProfileHalfRank4
 import ArkLib.Research.ProximityGap.Frontier.WeightedProfileHalfRank5
 import ArkLib.Research.ProximityGap.Frontier.WeightedProfileHalfRank6
 import ArkLib.Research.ProximityGap.Frontier.WeightedProfileHalfSource
+import ArkLib.Research.ProximityGap.Frontier.WeightedProfileQuarter
+import ArkLib.Research.ProximityGap.Frontier.WeightedProfileQuarterRank0
+import ArkLib.Research.ProximityGap.Frontier.WeightedProfileQuarterRank1
+import ArkLib.Research.ProximityGap.Frontier.WeightedProfileQuarterRank2
+import ArkLib.Research.ProximityGap.Frontier.WeightedProfileQuarterRank3
+import ArkLib.Research.ProximityGap.Frontier.WeightedProfileQuarterRank4
+import ArkLib.Research.ProximityGap.Frontier.WeightedProfileQuarterRank5
+import ArkLib.Research.ProximityGap.Frontier.WeightedProfileQuarterRank6
+import ArkLib.Research.ProximityGap.Frontier.WeightedProfileQuarterRank7
+import ArkLib.Research.ProximityGap.Frontier.WeightedProfileQuarterRank8
+import ArkLib.Research.ProximityGap.Frontier.WeightedProfileQuarterRank9
+import ArkLib.Research.ProximityGap.Frontier.WeightedProfileQuarterSource
 import ArkLib.Research.ProximityGap.Frontier.WeightedRegularStep
 import ArkLib.Research.ProximityGap.Frontier.WeightedResultantInitial
 import ArkLib.Research.ProximityGap.Frontier.WeightedRichLinePacking
