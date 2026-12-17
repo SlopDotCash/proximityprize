@@ -454,7 +454,9 @@ def markdown_report(
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
+    # allow_abbrev=False: --base-r/--js must not be silently accepted as
+    # --base-ref/--json (same guard as module_times.py/sorry_census.py).
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--base-ref", help="Git ref to compare against")
     parser.add_argument("--json", type=Path, help="Write the full deterministic inventory")
     return parser.parse_args()
