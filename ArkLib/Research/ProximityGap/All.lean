@@ -898,6 +898,7 @@ import ArkLib.Research.ProximityGap.Frontier.LayeredTriangularThree
 import ArkLib.Research.ProximityGap.Frontier.LineBallSingleCodewordEnvelope
 import ArkLib.Research.ProximityGap.Frontier.LineListMCAWeldRound1
 import ArkLib.Research.ProximityGap.Frontier.LinearBudgetQuadraticInterpolation
+import ArkLib.Research.ProximityGap.Frontier.LinearCombinedSections
 import ArkLib.Research.ProximityGap.Frontier.LinearEquationContactBounds
 import ArkLib.Research.ProximityGap.Frontier.LinearFieldBudgetLimit
 import ArkLib.Research.ProximityGap.Frontier.LinearFieldBudgetRadius

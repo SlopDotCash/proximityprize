@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Four linear classes add 10,000 safe errors at rate one sixteenth.**
+[Last-degree routing](sixteenth-combined-endgame.md) gives **860,151,824**
+safe MCA errors at length $2^{30}$ over primes at least the BLS scalar
+prime for every injective grid and positive width at tolerance $2^{-128}$.
+The new [proper sections](linear-combined-sections.md) apply only to
+the densest actual classes. The replay retains the complementary classes
+and checks all 801,151 shapes. Ten Lean lemmas cover the exponent bounds,
+finite windows and case selection. The geometric proof remains written
+and the exact first failure remains open.
+
 **2026-12-17 · Lean raises all four MCA floors by tracking scalar degree.**
 After $z$ top-jet derivatives the coefficient degree is at most $H-z$.
 [Charging that height](shifted-cubic-mca.md) adds **3,724**, **3,850**,

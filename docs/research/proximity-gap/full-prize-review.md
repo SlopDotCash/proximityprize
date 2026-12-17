@@ -83,7 +83,13 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 | 1/2 | 344,548,886 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,136,823 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,767,825 | 926,941,185 | 926,941,185 |
-| 1/16 | 860,141,825 | 1,000,341,505 | 1,000,341,505 |
+| 1/16 | 860,151,825 | 1,000,341,505 | 1,000,341,505 |
+
+At rate $1/16$, [retaining the last degree](sixteenth-combined-endgame.md)
+and [splitting four linear classes](linear-combined-sections.md)
+add another 10,000 safe errors on arbitrary injective grids.
+The proof uses four new proper sections, each with a complementary
+direct count, and verifies all 801,151 shapes.
 
 At rate $1/16$, [larger finite interpolation spaces and separate
 height and degree tests](sixteenth-scaled-windows.md) add another
