@@ -9,6 +9,17 @@ products. Lean checks the weighted rank implication. The proof
 of the character estimates and the list bound is written. This
 improves the large-field interval at all four rates.
 
+**2026-12-17 · Half-rate list safety reaches 351,505,564 errors.**
+[A full-degree coefficient](list-top-coefficient.md) limits the
+expensive contacts to its roots. Together with a grade exclusion and
+new degree cuts, this adds **13,740** safe errors over the retained
+boundary and gives first failure at least **351,505,565**. This holds
+at every positive width on injective grids of length $2^{30}$ over
+primes at least the BLS scalar prime. The arithmetic audit checks all
+268 triples. Lean verifies the binomial noncancellation argument and
+14 price tables. The geometric argument is written. The exact first
+failure and MCA are separate questions.
+
 **2026-12-17 · A fixed mixture of two half-rate degree estimates.**
 [The mixed comparison](mca-mixed-credit.md) reaches 345,881,824
 safe errors, improving the two-mark calculation by 30,000 while

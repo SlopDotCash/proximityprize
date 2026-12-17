@@ -124,7 +124,7 @@ def weighted(low):
         print("PASS retained grades", d, len(groups), length, u.cost(d), flush=True)
 
 
-def reserved(low, cutoff):
+def reserved(low, cutoff, *, exact_degree=False):
     """The sharp Newton cap, with a newly balanced boundary support."""
     er, ep = low.af.er, low.ep
     m, W, v, c, H = RESERVED
@@ -139,7 +139,12 @@ def reserved(low, cutoff):
     require((Z, T, U) == moments(*sp, 100003), "reserved source moments")
     R = rank(m, *sp, 101)
     require(R == rank(m, *sp, 100003), "reserved source rank")
-    for mu in (50, 51, 52):
+    # At r=w=8 only Y1^8 has this positive length. In the 1^13 pattern
+    # one spare degree cannot be a discarded group of multiplicity >= 2.
+    # Thus Y1^8 has ordinate degree exactly 13, ruling out grade 52.
+    if exact_degree:
+        require(22 - 8 - ds[0] == 1 and 2 * (8 + ds[0]) + 8 == 50, "degree 13")
+    for mu in ((50, 51) if exact_degree else (50, 51, 52)):
         if mu == 52:
             cb, cW, cV, cc, cH, crho = LOW23
         else:
@@ -197,7 +202,7 @@ def reserved(low, cutoff):
         print("PASS reserved", mu, r["floor"], flush=True)
 
 
-def low_part(A):
+def low_part(A, *, exact_degree=False):
     from scripts.probes.fourth_order_lists import fibre_low_weight as low
 
     e = low.af.e
@@ -300,7 +305,9 @@ def low_part(A):
         patch.dict(e.AFFINE, {22: CUTOFF_SUPPORT}),
         patch.object(e, "affine", affine),
         patch.object(e, "cost", cost),
-        patch.object(low, "graded_reserved", lambda cutoff: reserved(low, cutoff)),
+        patch.object(
+            low, "graded_reserved", lambda cutoff: reserved(low, cutoff, exact_degree=exact_degree)
+        ),
         patch.object(low, "SOURCEM", MOMENT_SOURCE),
         patch.object(low.cd, "schedule", schedule),
         patch.object(low.af.u, "weighted", lambda: weighted(low)),
@@ -401,22 +408,23 @@ def degree25(A):
 
 
 INITIAL_CUTS = {8: 41, 9: 38, 10: 36, 11: 33, 12: 29, 13: 25}
+TOP_CUTS = {**INITIAL_CUTS, 9: 39, 12: 30}
 BOUNDARY_GRADES = {25: 95, 26: 92, 27: 88, 28: 88}
 
 
-def initial_primary(A):
+def initial_primary(A, cuts=INITIAL_CUTS):
     from scripts.probes.fourth_order_lists import initial_degree_bridge as b
 
     c = b.c
     out = []
     with patch.object(b, "A", A), b.parameters():
-        for w, d in INITIAL_CUTS.items():
+        for w, d in cuts.items():
             scope = {(ww, dd) for _, ww, dd in c.TERMINAL if ww >= w and dd >= d}
             out.append(c.primary(w, d, 3 * d, c.CUTS[w][1], scope))
     return dict(hits=A, primary=out)
 
 
-def initial_affine(A):
+def initial_affine(A, cuts=INITIAL_CUTS):
     from scripts.probes.fourth_order_lists import graded_moments as c
 
     old = {
@@ -425,17 +433,20 @@ def initial_affine(A):
         if not any(x[1] >= w and x[2] >= d for w, d in c.ORIGINAL_CUTS.items())
     }
     live = {
-        x for x in c.TERMINAL if not any(x[1] >= w and x[2] >= d for w, d in INITIAL_CUTS.items())
+        x for x in c.TERMINAL if not any(x[1] >= w and x[2] >= d for w, d in cuts.items())
     }
-    keys = sorted(x for x in live - old if x[1] <= 11)
+    keys = sorted(x for x in live - old if x[1] <= 11 or x[1:] == (12, 29))
     out = []
     for q, w, d in keys:
-        W, V, cc = 120492, 188109, 24727
+        if w == 12:
+            W, V, cc, order = 577460, 980545, 118635, 734000
+        else:
+            W, V, cc, order = 120492, 188109, 24727, 140000
         Z, _, _ = moments(W, V, cc, (), 101)
         Y, _, _ = moments(W - w, V - d, cc - q, (), 101)
         rho = 98 * Y // (100 * (Z - Y))
         centre = round(F((d - 1) * D + A - w + 4, A))
-        b = 140000 + rho * centre
+        b = order + rho * centre
         row = checked(A, d, w, q, (W, V, cc, ()), (b, rho), ())
         bill = ceil(F(8, 3) * (D + 81) ** 3 * F(j.a.fc.phi288(d, w + 1, d, w, V, W), 288))
         require(bill < REGULAR, "initial affine charge")
@@ -570,7 +581,7 @@ def signed_coefficient(A, d, w, q, r, part, mu, sp, co, exact=False):
     )
 
 
-def boundary_moments(A):
+def boundary_moments(A, *, top=None):
     from scripts.probes.fourth_order_lists import initial_degree_bridge as b
 
     c = b.c
@@ -610,7 +621,11 @@ def boundary_moments(A):
                             seq = t.schedule(B - 3, Q, L, source)
                             if seq and (best is None or len(seq) < len(best[0])):
                                 best = (seq, B, Q, n)
-                        if best is None and (d, r, part) == (25, 9, (1,) * 15):
+                        if (
+                            best is None
+                            and (d == 25 or (d == 26 and top is not None))
+                            and (r, part) == (9, (1,) * 15)
+                        ):
                             for q in (1, 2):
                                 for actual in range(mu, g):
                                     rec = signed_coefficient(
@@ -642,7 +657,9 @@ def boundary_moments(A):
                         sections = max(sections, len(seq))
             require(exception == (d == 25), "signed exception inventory")
             signed = None
-            if d == 25:
+            if d == 25 and top is not None:
+                signed = [top(A, 12, q, mu) for q in (1, 2) for mu in (93, 94)]
+            elif d == 25:
                 signed = [
                     signed_coefficient(
                         A,
@@ -660,6 +677,8 @@ def boundary_moments(A):
                     for mu in (93, 94)
                 ]
             bill = c.charge(d, 12, sections * c.SPEC[2], sections * c.SPEC[1]) + 2 * d
+            if signed and top is not None:
+                bill = max(bill, *(rec["charge"] for rec in signed))
             require(
                 bill < REGULAR and sections * max(c.SPEC[1:3]) < D + 1 - 2600,
                 "boundary moments charge",
@@ -862,7 +881,8 @@ def dispatch(task):
     return name, functions[name](A)
 
 
-def assemble(A, reports):
+def assemble(A, reports, *, revised=False):
+    cuts = TOP_CUTS if revised else INITIAL_CUTS
     from scripts.probes.fourth_order_lists import graded_moments as c
     from scripts.probes.fourth_order_lists import combined_722349 as inherited
 
@@ -886,7 +906,7 @@ def assemble(A, reports):
     prim = reports["primary"]
     require(prim["hits"] == A, "primary marking")
     require(
-        [(r["w"], r["d"]) for r in prim["primary"]] == list(INITIAL_CUTS.items()),
+        [(r["w"], r["d"]) for r in prim["primary"]] == list(cuts.items()),
         "primary cut inventory",
     )
     for r in prim["primary"]:
@@ -993,8 +1013,8 @@ def assemble(A, reports):
             add((q, 12, int(d)), bill, "twelve")
     require(assigned.keys() == universe, "all terminal shapes")
     expected = dict(
-        primary=146,
-        affine=22,
+        primary=143 if revised else 146,
+        affine=25 if revised else 22,
         upper=24,
         boundary12=8,
         low=48,
@@ -1006,7 +1026,8 @@ def assemble(A, reports):
     )
     require(sizes == expected, "disjoint partition sizes")
     require(
-        A == HITS and N - A == 351491824 and 6 * A >= N and 10 * (A - D - 1) >= N,
+        (A, N - A) == ((722236260, 351505564) if revised else (HITS, 351491824))
+        and 6 * A >= N and 10 * (A - D - 1) >= N,
         "endpoint and geometry",
     )
     summary = dict(
