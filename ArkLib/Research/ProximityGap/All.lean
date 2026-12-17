@@ -1049,6 +1049,8 @@ import ArkLib.Research.ProximityGap.Frontier.McaMovingPrimary
 import ArkLib.Research.ProximityGap.Frontier.McaPacketProjection
 import ArkLib.Research.ProximityGap.Frontier.McaPairedRemoval
 import ArkLib.Research.ProximityGap.Frontier.McaPairedRemovalPrice
+import ArkLib.Research.ProximityGap.Frontier.McaPartialBudget
+import ArkLib.Research.ProximityGap.Frontier.McaPartialRestoration
 import ArkLib.Research.ProximityGap.Frontier.McaPoleFailure
 import ArkLib.Research.ProximityGap.Frontier.McaPoleMass
 import ArkLib.Research.ProximityGap.Frontier.McaPolePatterns

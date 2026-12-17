@@ -59,7 +59,9 @@ def f(P, q=0):
     return dp.br.moments(*args)[-q]
 
 
-def records(w, lo, hi, nt, m, H, V, W, L, F):
+def records(
+    w, lo, hi, nt, m, H, V, W, L, F, *, marks=A, theta_drop=0, intercept_drop=0
+):
     """Yield shape and site data, followed by the margin and its slope in A."""
     P = H, V, W, L, F
     N, J = f(P), f(P, -1)
@@ -72,14 +74,14 @@ def records(w, lo, hi, nt, m, H, V, W, L, F):
                     K, T = f(C), f(C, -1)
                     M = N - K
                     if h == height:
-                        u = K // M
+                        u = K // M - theta_drop
                     assert 0 < M and 0 < u * M <= K
                     common = w, d, ell, cut, h, N, J, K, T, u
                     if not nt:
                         z = max(4, d)
-                        b = m + (u * (735 * z + 450) + 500) // 1000
+                        b = m + (u * (735 * z + 450) + 500) // 1000 - intercept_drop
                         gain = (
-                            M * (b * A - u * (A - D))
+                            M * (b * marks - u * (marks - D))
                             + (K - u * M) * D * z
                             - D * (J - T)
                         )
@@ -104,7 +106,7 @@ def records(w, lo, hi, nt, m, H, V, W, L, F):
                             s = f(C, v + 1) - S
                             assert 0 < v <= q and 0 < s < K
                             gain = (
-                                M * b * A
+                                M * b * marks
                                 + (K - u * M) * D * lam
                                 - D * (J - T)
                                 - n * (R - S - (q - v - t) * s)
@@ -180,9 +182,9 @@ def get(i):
     return a, v, w, f, (w + l) // 2, w
 
 
-def unit(b, u, mu, graph):
+def unit(b, u, mu, graph, *, marks=A, surface_factor=c2):
     a, d, w = b[:3]
-    assert a > d > w + 2 and 7 * a < k and k * (a - 1) >= n - A + 1
+    assert a > d > w + 2 and 7 * a < k and k * (a - 1) >= n - marks + 1
     base = a, d, w + 2
     U = u[:3]
     dp.chamber(U)
@@ -192,7 +194,7 @@ def unit(b, u, mu, graph):
         return tuple(mix(t, x, y, base, base) for t in (e1, e2, e3))
 
     m = row(U, base)
-    extra = scale(c2, plus(scale(2, m), row(U, U)))
+    extra = scale(surface_factor, plus(scale(2, m), row(U, U)))
     if graph:
         if len(b) == 6:
             dp.recurrence(b)
@@ -202,8 +204,10 @@ def unit(b, u, mu, graph):
     return plus(ans, extra + (0,) * (len(b) - 3))
 
 
-def lower():
-    a, d, w = H, 146, 64
+def lower(a=H, d=146, w=64, *, marks=A):
+    tau = Q(n * k, marks)
+    c2 = 3 * tau * tau + 2 * tau + 1
+    C = 4 * k**3 + 2 * c2
     p0 = (d * (2 * tau + 1), (a - d) * (2 * tau + 1), 0)
     p1 = scale(
         c2, (2 * d * w - w * w, 2 * w * (a - d), d * (2 * a - d) - 2 * a * w + w * w)
@@ -219,19 +223,19 @@ def lower():
     return maximum(p0, p1, p2)
 
 
-def frozen():
-    return ceil(dot(small, dp.vec(small, small, A)))
+def frozen(marks=A):
+    return ceil(dot(small, dp.vec(small, small, marks)))
 
 
-def fee(w, lo, d, nt, m, a, v, r, l, f):
+def fee(w, lo, d, nt, m, a, v, r, l, f, *, marks=A):
     if w < 6:
         y = (1996, 2 * d - 2, 5) if w == 5 else (998, d - 1, w - 2)
         p = (a + 998 * l, v + (d - 1) * l, r + (w - 3) * l)
-        assert y[0] > y[1] > y[2] and (y[0] - 1) * k >= n - A + 1
+        assert y[0] > y[1] > y[2] and (y[0] - 1) * k >= n - marks + 1
         value = dp.g.section(y, p)
     else:
         b = 999, d, w
-        value = ceil(dot(b, dp.vec(b, (a, v, r), A)))
+        value = ceil(dot(b, dp.vec(b, (a, v, r), marks)))
     return value + nt * 2 * (2 * k - 1) * 27 * 999
 
 

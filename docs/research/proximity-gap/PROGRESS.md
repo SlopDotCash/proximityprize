@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Half-rate MCA safety through 344,856,824 errors.**
+The [partial restoration proof](mca-partial-restoration.md) saves
+75,000 more errors on every injective grid at length $2^{30}$, every
+positive width and prime at least the BLS scalar prime.
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/McaPartialRestoration.lean)
+proves the local product inequality at marked messages. The
+[verifier](../../../scripts/probes/probe_mca_partial_restoration.py)
+checks 20 auxiliary dimension tests, 41,820 local comparisons and
+2,279 allocations. The new global bound is written.
+
 **2026-12-17 · Lean proves 531,864,000 safe quarter-rate MCA errors on the second prime.**
 [Conditioning on up to nine heads](received-line-nine-head-quarter.md)
 adds **23,708** safe errors at every positive width. The worst charge is

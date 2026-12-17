@@ -1,5 +1,17 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-17 · Three restored derivative powers can be too few
+
+In [partial restoration](mca-partial-restoration.md) with 20 delayed
+divisions and initial order 121, order six of the primary factor and
+one of the remaining factor meet the exact initial requirement.
+Restoring three powers permits a product of orders of just 96,
+short of the required 101. Four suffice at every positive order.
+The [Lean control](../../../ArkLib/Research/ProximityGap/Frontier/McaPartialRestoration.lean)
+checks both claims about this inequality. Separately the fixed
+index-five, degree-16 signed comparison loses positivity when A
+falls by 111. Neither test exhibits an unsafe word.
+
 ## 2026-12-17 · The primary count runs out before the signed comparisons
 
 In the [full variation calculation](mca-full-variations.md) hold
