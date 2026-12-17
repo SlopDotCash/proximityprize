@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Full Lean proof of two first-failure intervals at length 32.**
+For dimension two, [full planes and ordered incidences](affine-full-plane-kernel.md)
+give first MCA failure **28** for budgets 705–1,127 on every smooth coset
+and **29** for budgets 1,419–4,959 on every injective grid. First list
+failure is **31** on both intervals. Lean proves the statements at every
+positive width, including failure at equality, and certifies example
+primes with the lower budgets. This formalizes existing numerical bounds.
+The sharper written bounds outside these intervals still need the
+corresponding geometric proofs in Lean.
+
 **2026-12-17 · Pinned agreements now count all polynomial solutions.**
 [The regular count and recursive application](local-pinned-jet-cuts.md#regular-solutions-over-any-field)
 are verified in Lean over arbitrary fields under explicit binomial and
