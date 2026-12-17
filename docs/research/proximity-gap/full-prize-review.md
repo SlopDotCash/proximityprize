@@ -224,10 +224,10 @@ at that agreement count remains open.
 
 ### Specific domain bounds
 
-The [operational list bounds for `RankReview.listAnswer`](../../../ArkLib/Research/ProximityGap/Frontier/StaircaseListBracket.lean)
-with the [half-rate proof](flag-bls-half104.md), [eighth- and sixteenth-rate caps](flag-lower-rates.md)
-and the [four-rate MCA proof](positive-jet-covers.md),
-with the sharper failure witnesses below, bound both answers on **each** smooth domain of length $2^{30}$,
+The [resultant list proof](resultant-list-floors.md) and the
+[four-rate MCA proof](positive-jet-covers.md), together with the
+failure witnesses below, bound both operational answers on **each**
+smooth domain of length $2^{30}$,
 at every positive width and tolerance $2^{-128}$ for primes
 $P_{\rm BLS}\le p<2^{256}$. The entries are inclusive bounds on the
 first failing error count. For a lower bound $a$ and upper bound $b$, the
@@ -235,15 +235,15 @@ unresolved tests are $a$ through $b-1$.
 
 | Rate | MCA lower bound | MCA upper bound | List lower bound | List upper bound |
 |---|---:|---:|---:|---:|
-| 1/2 | 334,447,657 | 520,093,680 | 345,008,792 | 524,287,996 |
-| 1/4 | 576,430,942 | 792,723,457 | 591,291,769 | 794,820,609 |
-| 1/8 | 739,320,307 | 926,941,185 | 753,993,936 | 931,135,489 |
-| 1/16 | 847,967,371 | 1,000,341,505 | 860,761,853 | 1,002,438,657 |
+| 1/2 | 334,447,657 | 520,093,680 | 346,557,504 | 524,287,996 |
+| 1/4 | 576,430,942 | 792,723,457 | 593,120,906 | 794,820,609 |
+| 1/8 | 739,320,307 | 926,941,185 | 755,056,943 | 931,135,489 |
+| 1/16 | 847,967,371 | 1,000,341,505 | 861,034,112 | 1,002,438,657 |
 
-For $p\ge2^{255}$ the list lower bounds are **345,008,792**, **591,367,086**,
-**754,062,350** and **860,825,294**. The [half-rate profiles](staircase-half-adaptive.md)
-reach **345,352,567** for $p\ge31\cdot 2^{251}$.
-[Coupled degree exchanges](lower-rate-exchange.md) give the other three rows.
+The list lower bounds exceed the earlier [adaptive half-rate](staircase-half-adaptive.md)
+and [coupled lower-rate](lower-rate-exchange.md) estimates even in the
+upper part of the field band. The new argument eliminates the highest
+derivative on singular solutions and counts them at order two.
 For $p<2^{255}$ the half-rate list ceiling becomes **524,287,975** and
 the MCA ceiling becomes **520,093,656**. At the BLS scalar prime the
 half-rate ceilings drop further to **520,093,649** for MCA and

@@ -801,6 +801,8 @@ import ArkLib.Research.ProximityGap.Frontier.JetAnnihilator
 import ArkLib.Research.ProximityGap.Frontier.JetDensity
 import ArkLib.Research.ProximityGap.Frontier.JetDimensionObstruction
 import ArkLib.Research.ProximityGap.Frontier.JetMultiplierGraph
+import ArkLib.Research.ProximityGap.Frontier.JetResultantDegree
+import ArkLib.Research.ProximityGap.Frontier.JetSeparantElimination
 import ArkLib.Research.ProximityGap.Frontier.JetSurfaceSafety
 import ArkLib.Research.ProximityGap.Frontier.JetThin
 import ArkLib.Research.ProximityGap.Frontier.JohnsonBudgetLadder
@@ -1628,6 +1630,12 @@ import ArkLib.Research.ProximityGap.Frontier.RepetitionSecondPrimeThreshold
 import ArkLib.Research.ProximityGap.Frontier.ReservedCollisionBudget
 import ArkLib.Research.ProximityGap.Frontier.ReservedFiberList
 import ArkLib.Research.ProximityGap.Frontier.ResolveFieldIndependent
+import ArkLib.Research.ProximityGap.Frontier.ResultantBlsEighth
+import ArkLib.Research.ProximityGap.Frontier.ResultantBlsHalf
+import ArkLib.Research.ProximityGap.Frontier.ResultantBlsQuarter
+import ArkLib.Research.ProximityGap.Frontier.ResultantBlsSixteenth
+import ArkLib.Research.ProximityGap.Frontier.ResultantListCounting
+import ArkLib.Research.ProximityGap.Frontier.ResultantStaircaseList
 import ArkLib.Research.ProximityGap.Frontier.RetainedCascade
 import ArkLib.Research.ProximityGap.Frontier.ReverseHessianAffineSection
 import ArkLib.Research.ProximityGap.Frontier.RiccatiCrossRatioListCap
@@ -2146,6 +2154,7 @@ import ArkLib.Research.ProximityGap.Frontier.WF407_T389_03_PhaseInert
 import ArkLib.Research.ProximityGap.Frontier.WF407_T400_05_defect
 import ArkLib.Research.ProximityGap.Frontier.WeightedHessianResultant
 import ArkLib.Research.ProximityGap.Frontier.WeightedHodgeWindows
+import ArkLib.Research.ProximityGap.Frontier.WeightedJetResultant
 import ArkLib.Research.ProximityGap.Frontier.WeightedList64
 import ArkLib.Research.ProximityGap.Frontier.WeightedResultantInitial
 import ArkLib.Research.ProximityGap.Frontier.WeightedRichLinePacking

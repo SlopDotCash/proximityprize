@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Lean proves stronger operational list floors at all four rates.**
+[Eliminating the highest derivative on singular solutions](resultant-list-floors.md)
+raises the first failing count to at least **346,557,504**, **593,120,906**,
+**755,056,943** and **861,034,112** respectively, on every smooth grid
+of length $2^{30}$ over primes from BLS to $2^{256}$ exclusive at every
+positive width. The safety proofs also cover arbitrary injective grids.
+The formal gains are 1,548,712, 1,829,137, 1,063,007 and 272,259 errors.
+Each upper endpoint and the exact threshold question remain unchanged.
+
 **2026-12-17 · Quarter-rate MCA gains 4,382 safe errors.**
 [Two contact orders on one factor](pp26-fourth.md) force the fourth
 power of the first derivative to disappear or identify a common
