@@ -383,7 +383,10 @@ use exact external computations. A [coupled Gram bound](sixteen-cubic-coupled-gr
 caps the eight-error count at **71** on every injective sixteen-site
 domain over any field. This leaves **29 ≤ M₈ ≤ 71** on smooth domains
 in characteristic zero or above 113. At budgets **71–279** the first
-failure is nine or ten. For **266–279** it is exactly ten when
+failure is nine or ten. On smooth grids in characteristic zero or with
+$p^b>2^{160}$, [matching prices](sixteen-cubic-matching-prices.md)
+give **29 ≤ M₈ ≤ 68**. The same nine-or-ten conclusion then includes
+**68–70**. For **266–279** it is exactly ten when
 $p^b>2^{160}$ with $b=|⟨p,-1⟩ \bmod 16|$, by the
 [nine-error bound](sixteen-cubic-all-directions.md). The upper bounds
 are written proofs with exact arithmetic checks and Lean lemmas for
