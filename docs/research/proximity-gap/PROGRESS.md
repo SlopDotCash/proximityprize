@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-17 · What the Paley lane can deliver for the prize.**
+[No proved chain runs from a Paley estimate to a prize bound](paley-prize-bridge.md).
+Every Paley link to Reed–Solomon codes goes from a list bound to Paley,
+uses another code, or works at $k+1$ or $k+2$ agreements. At primes
+$2^{254}\le q<2^{256}$ every list floor has $r/n\ge0.1366$, inside the
+norm-descent band, so its rational-centre lists are the
+characteristic-zero ones. There the list is a fibre count with additive
+phases only, and Parseval makes any coefficient bound vacuous by over
+$10^8$ bits. These are written arguments with a probe. No interval moves.
+
 **2026-12-17 · The five-agreement cap drops from 662 to 642.**
 [Charging intersections of three- and four-site lines](mixed-line-pair-prices.md)
 settles twenty more dimension-two budgets, **642–661**. On every smooth
