@@ -69,6 +69,26 @@ The unproved band is `1 < T < log2(4m)/2`.
 - Mason-Stothers / abc on the two-divisor form `Z_A - Z_B` (equal top-`r` coefficients): vacuous,
   yields only `r <= n - 2` (consistent with DISPROOF_LOG C19).
 
+- [C] **Robustness of the floor (2026-12-17):** `z*`-distribution over 840 primes `p==1(mod 32)`,
+  `m=16`, size ranges `2^12..2^24` (`probe_norm_band_zstar_dist.py`, `norm_band_zstar_dist.txt`).
+  `z* - round(z_fm) in {0 (721), +1 (119)}`, never `-1`, **zero** cases `>= +2`. No prime (incl.
+  near-Fermat) shifts the list floor: structured rigidity never fails more than one granular step
+  from the counting line, and is always at least as rigid as it. Surplus probe: count/first-moment
+  ratio in `[0.75, 1.32]`, mean `0.993`; single-prime surpluses too small to move `z*`.
+
+## Relation to lane 15 (wild-padic) — same object, complementary
+
+- Lane 15 landed `digit-rigidity-generalized-fermat.md` the same day: a [P] carry proof that at
+  generalized Fermat primes `p = g^m+1` the threshold is an absolute constant (`ell_inf >= z+1` for
+  `g=2`), plus a dual-certificate Prop 5 showing known methods reach only the norm band at a general
+  prime. My note cross-references it; the shared conclusion (truth = first moment; no method below
+  the band except at Fermat primes) is in both.
+- **Observation for lane 15 (their [H] on the descent):** the generalized-Fermat form is preserved
+  under the 2-adic descent — level `N` modulus `p = g^m+1` descends to level `N/2` with modulus
+  `(g^2)^{m/2}+1`, again generalized Fermat. So the carry/antipodal input is available at every
+  level of the tower, which is what their descent needs. Worth checking the in-tree descent accepts
+  the antipodal statement as input (not a norm-size condition) to close their [H].
+
 ## For other lanes
 
 - The referee verdict's "an unramified pencil forces conditions at only two primes, so norm size

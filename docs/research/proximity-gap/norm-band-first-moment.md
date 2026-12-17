@@ -113,6 +113,29 @@ A small, bounded positive offset (`T* - log2(2W+1)` about `0.05-0.07`) is visibl
 one needs the expected count to fall a little below 1, and the `a = -a'` symmetry halves the
 candidate count. The offset does not grow with `m`.
 
+### Robustness of the floor across primes (is there a dangerous surplus?)
+
+Generalized Fermat primes are **deficit** outliers (fewer short vectors, more rigid). The
+security-relevant tail is the opposite: a prime at which `a_r` has a **surplus** of short vectors,
+so that structured rigidity fails earlier than the counting line and the list floor drops. A
+sweep of the exact threshold `z*` (least `z` with no nonzero `{-2,..,2}` vector, by exact
+meet-in-the-middle counting) over **840 primes** `p == 1 (mod 32)` at `m = 16`, in seven size
+ranges `2^12 .. 2^24` (120 primes each), gives (`scripts/probes/probe_norm_band_zstar_dist.py`,
+data `norm_band_zstar_dist.txt`):
+
+```
+z* - round(z_fm):   -1: 0    0: 721    +1: 119    >=+2: 0      (840 primes)
+```
+
+**Zero anomalies.** `z*` is always `round(z_fm)` or `round(z_fm)+1`, never below and never two or
+more above. So no prime in the sweep — including near-Fermat forms — has the list floor shifted:
+monomial-centre rigidity never fails more than one granular step from the counting bound, and is
+always at least as rigid as the bound predicts (the one-sided `+0/+1`, never `-1`, is the small
+positive offset again). The surplus probe `probe_norm_band_surplus.py` confirms the count ratio to
+first moment stays in `[0.75, 1.32]` with mean `0.993` over primes of a fixed size; the extreme
+single-prime surpluses (ratio up to ~1.3 in the count at a fixed `z`) are far too small to move the
+integer threshold `z*`. The floor is robust.
+
 ### Interpretation
 
 The structured ideal lattice `L_r` of `z` **consecutive** conjugate primes has no short
@@ -189,4 +212,6 @@ Mason-Stothers / abc on the two-divisor form (vacuous — gives `r <= n - 2`; co
 record's C19).
 
 Probes and data: `scripts/probes/probe_norm_band_svp.py`,
-`scripts/probes/probe_norm_band_bruteforce.py`, `scripts/probes/norm_band_sweep.tsv`.
+`scripts/probes/probe_norm_band_bruteforce.py`, `scripts/probes/norm_band_sweep.tsv`,
+`scripts/probes/probe_norm_band_surplus.py`, `scripts/probes/probe_norm_band_zstar_dist.py`,
+`scripts/probes/norm_band_zstar_dist.txt`.
