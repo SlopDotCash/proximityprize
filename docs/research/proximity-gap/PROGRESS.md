@@ -8,6 +8,14 @@ with first MCA failure at 29 errors and first list failure at 31.
 The written proof uses exact replays of 75 surviving disjoint profiles
 and 51,238 single-site tuples, including 17 that require further charges.
 
+**2026-12-17 · Seven cubics on eight sites.** The [rigidity proof](sixteen-cubic-seven-rigidity.md)
+classifies 48 word classes, proves a sharp maximum of three coexisting exceptional
+selections, and lowers the bound from 63 to 58 for families without a six-site
+joint head in any selected full support. The classification uses 9,715,200
+exact rank checks and a characteristic transfer. Lean covers the second
+template, the one-mode obstruction and the final arithmetic. The full
+sixteen-site range remains **29 ≤ M₈ ≤ 67** under the stated field guard.
+
 **2026-12-17 · Sixteenth-rate MCA safety reaches 860,170,824 errors.**
 [Regular product contact](sixteenth-product-bridge-03g.md) and
 [actual-degree sections](degree-ladder-sections-03g.md) give a first

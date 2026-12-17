@@ -2222,10 +2222,12 @@ import ArkLib.Research.ProximityGap.Frontier.SixteenCubicAnchoredPrices
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicBudgetWindow
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicCoupledGram
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicDirectionPrices
+import ArkLib.Research.ProximityGap.Frontier.SixteenCubicExceptionalCoexistence
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicJointMatchings
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicMatchingPrices
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicOverlap
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicSaturatedOverlap
+import ArkLib.Research.ProximityGap.Frontier.SixteenCubicSevenRigidity
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicTriangle
 import ArkLib.Research.ProximityGap.Frontier.SixteenFiberMass
 import ArkLib.Research.ProximityGap.Frontier.SixteenFiveListCap

@@ -1,5 +1,11 @@
 # Joint matching charges lower the sixteen-site cubic cap to 67
 
+The [complete seven-cubic classification](sixteen-cubic-seven-rigidity.md)
+identifies 48 word classes on 34 eight-site supports under the same
+guard. At most three exceptional selections can coexist. If each
+selected full support contains no joint head of size six or larger,
+the cap drops to **58**. The unrestricted case below still allows 67.
+
 For every smooth sixteen-site coset, every positive interleaving width and
 every received pair, the number of projective MCA-bad labels at eight errors
 for degree-below-four decoders is at most **67**, provided the characteristic
