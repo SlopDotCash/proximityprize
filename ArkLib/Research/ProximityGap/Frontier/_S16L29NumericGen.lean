@@ -32,7 +32,7 @@ namespace ArkLib.ProximityGap.Frontier.S16L29R1
 /-! ## 1. Two real-variable cases -/
 
 theorem numeric_case1 (E J t p Fc M S L C : ℝ) (hE : 63 ≤ E) (hJ : 1 ≤ J) (h2J : 2 * J ≤ E)
-    (ht : t = E - 1 - J) (hp : 0 < p) (hFc0 : 0 ≤ Fc) (hM0 : 0 ≤ M) (hS0 : 0 ≤ S)
+    (ht : t = E - 1 - J) (hp : 0 < p) (_hFc0 : 0 ≤ Fc) (_hM0 : 0 ≤ M) (hS0 : 0 ≤ S)
     (hF : Fc ≤ 501 / 1000 * p) (hS : (E + 3) * S ≤ 4 * p)
     (hC : (E + 4) * (6 * C) ≤ 12 * (E + 1) * E * p)
     (hdc : Fc * (2 * J * t) + M * (E * t) ≤ 6 * C) (hL : L ≤ Fc + M + S) :
@@ -63,7 +63,7 @@ theorem poly_case2 (E : ℝ) (hE : 63 ≤ E) :
     mul_nonneg (mul_nonneg (sub_nonneg.mpr hE) (sub_nonneg.mpr hE)) (sub_nonneg.mpr hE)]
 
 theorem numeric_case2 (E a b p Fc M S L C : ℝ) (hE : 63 ≤ E) (ha : 0 ≤ a)
-    (hb2 : E * (E - 1) / 2 ≤ b) (hp : 0 < p) (hFc0 : 0 ≤ Fc) (hM0 : 0 ≤ M) (hS0 : 0 ≤ S)
+    (hb2 : E * (E - 1) / 2 ≤ b) (hp : 0 < p) (hFc0 : 0 ≤ Fc) (_hM0 : 0 ≤ M) (_hS0 : 0 ≤ S)
     (hF : Fc ≤ 501 / 1000 * p) (hS : (E + 3) * S ≤ 4 * p)
     (hC : (E + 4) * (6 * C) ≤ 12 * (E + 1) * E * p)
     (hdc : Fc * a + M * b ≤ 6 * C) (hL : L ≤ Fc + M + S) :
@@ -195,11 +195,13 @@ theorem numeric_gen (e j Fc M S L P : ℕ) (he : 63 ≤ e) (hj1 : 1 ≤ j) (hje 
     push_cast at a1
     have hE1 : (0 : ℝ) < (e : ℝ) + 1 := by linarith
     have hE2 : (0 : ℝ) < (e : ℝ) + 2 := by linarith
-    have b1 : ((e : ℝ) + 2) * (((e : ℝ) + 1) * (((e : ℝ) + 3) * S)) ≤ ((e : ℝ) + 2) * (((e : ℝ) + 1) * (4 * P)) := by
+    have b1 : ((e : ℝ) + 2) * (((e : ℝ) + 1) * (((e : ℝ) + 3) * S))
+        ≤ ((e : ℝ) + 2) * (((e : ℝ) + 1) * (4 * P)) := by
       nlinarith
     exact le_of_mul_le_mul_left (le_of_mul_le_mul_left b1 hE2) hE1
   -- non-full members
-  have hC' : ((e : ℝ) + 4) * (6 * (((2 * e + 2).choose (e - 2) : ℕ) : ℝ)) ≤ 12 * ((e : ℝ) + 1) * (e : ℝ) * P := by
+  have hC' : ((e : ℝ) + 4) * (6 * (((2 * e + 2).choose (e - 2) : ℕ) : ℝ))
+      ≤ 12 * ((e : ℝ) + 1) * (e : ℝ) * P := by
     have a2 := congrArg (Nat.cast (R := ℝ)) i2
     push_cast at a2
     have a3 := congrArg (Nat.cast (R := ℝ)) i3
