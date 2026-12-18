@@ -268,6 +268,18 @@ def main() -> int:
     if not entries:
         print("axiom audit: empty manifest", file=sys.stderr)
         return 1
+    # A duplicated manifest line (including the same entry under a
+    # redundantly quoted spelling) is one flagship declaration:
+    # keeping both emitted its `#print axioms` twice, printed its OK
+    # line twice, and inflated the final declaration count.
+    seen_entries = set()
+    unique_entries = []
+    for module, decl in entries:
+        key = (_canonical_name(module), _canonical_name(decl))
+        if key not in seen_entries:
+            seen_entries.add(key)
+            unique_entries.append((module, decl))
+    entries = unique_entries
     try:
         pins, manifest_errors = forbidden_tokens.load_manifest(RESIDUALS)
     except (OSError, ValueError) as error:
