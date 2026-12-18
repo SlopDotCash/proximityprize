@@ -260,7 +260,10 @@ def nonnegative_int(value: str) -> int:
     return limit
 
 def main():
-    parser = argparse.ArgumentParser(description='Explore ArkLib dependencies')
+    # allow_abbrev=False: --t/--inf must not be silently accepted as
+    # --top/--info, or a truncated flag runs a mode the caller did not spell.
+    parser = argparse.ArgumentParser(description='Explore ArkLib dependencies',
+                                     allow_abbrev=False)
     parser.add_argument('json_file', help='JSON dependency file')
     # The dispatch below runs exactly one mode; without mutual exclusion a
     # second mode flag was silently dropped and the run exited 0, even when
