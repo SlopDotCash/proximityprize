@@ -7,6 +7,7 @@ list charges by two implementations. Search is a heuristic for certificates,
 not an optimality claim. Run from the repository root with assertions enabled.
 """
 
+import argparse
 from argparse import ArgumentParser
 from fractions import Fraction
 from functools import lru_cache
@@ -165,9 +166,30 @@ def search(row, steps):
     return best, heights
 
 
+class _SingleValueAction(argparse.Action):
+    """Store one value, refusing a repeated option.
+
+    Plain ``store`` is last-wins, so a repeated option silently
+    re-aims the run at the second value and drops the first. Each
+    such option names one value, so a second spelling is ambiguous,
+    not an override. Seen options are tracked on the parser, not the
+    namespace, so ``vars(args)`` stays exactly the declared options.
+    """
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(parser, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            parser._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
 def main():
-    parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--search", type=int, default=0,
+    parser = ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--search", action=_SingleValueAction, type=int, default=0,
                         help="optional exact local search rounds per row; no optimality claim")
     args = parser.parse_args()
     if not __debug__:
