@@ -59,6 +59,57 @@ def _aliases_registry(node):
         return any(_aliases_registry(value) for value in node.values)
     if isinstance(node, ast.Starred):
         return _aliases_registry(node.value)
+    if isinstance(node, ast.BinOp):
+        # A shallow copy still shares the row objects: `alias = RECORDS + []`
+        # (or `RECORDS * 1`) then `alias[0][5] = ...` mutates a list row the
+        # literal reader already read, exactly like a direct alias.
+        return _aliases_registry(node.left) or _aliases_registry(node.right)
+    if isinstance(node, (ast.ListComp, ast.SetComp, ast.GeneratorExp,
+                         ast.DictComp)):
+        # `[row for row in RECORDS]` is the same shallow copy spelled as a
+        # comprehension; the element is a registry row bound by a generator
+        # over the registry (or over a container holding it).
+        bound = set()
+        for generator in node.generators:
+            if _aliases_registry(generator.iter) or (
+                    isinstance(generator.iter, ast.Name)
+                    and generator.iter.id in bound):
+                bound.update(
+                    part.id for part in ast.walk(generator.target)
+                    if isinstance(part, ast.Name))
+        if not bound:
+            return False
+        elements = ((node.key, node.value) if isinstance(node, ast.DictComp)
+                    else (node.elt,))
+        return any(_element_aliases_bound(element, bound)
+                   for element in elements)
+    return False
+
+
+def _element_aliases_bound(node, bound):
+    if isinstance(node, ast.Name):
+        return node.id in bound
+    if isinstance(node, ast.Subscript) and isinstance(node.slice, ast.Slice):
+        base = node
+        while isinstance(base, ast.Subscript):
+            base = base.value
+        return isinstance(base, ast.Name) and base.id in bound
+    if isinstance(node, (ast.Tuple, ast.List, ast.Set)):
+        return any(_element_aliases_bound(elt, bound) for elt in node.elts)
+    if isinstance(node, ast.Dict):
+        return any(_element_aliases_bound(part, bound)
+                   for part in (*node.keys, *node.values) if part is not None)
+    if isinstance(node, ast.IfExp):
+        return (_element_aliases_bound(node.body, bound)
+                or _element_aliases_bound(node.orelse, bound))
+    if isinstance(node, ast.BoolOp):
+        return any(_element_aliases_bound(value, bound)
+                   for value in node.values)
+    if isinstance(node, ast.Starred):
+        return _element_aliases_bound(node.value, bound)
+    if isinstance(node, ast.BinOp):
+        return (_element_aliases_bound(node.left, bound)
+                or _element_aliases_bound(node.right, bound))
     return False
 
 
