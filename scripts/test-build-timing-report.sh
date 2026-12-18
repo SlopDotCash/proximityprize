@@ -234,6 +234,22 @@ BUILD_TIMING_LOG_DIR="$up_to_date_dir" \
   > "$fixture_tmp/up-to-date.md"
 grep -Fq -- 'No module was rebuilt' "$fixture_tmp/up-to-date.md"
 
+# Missing logs are not an up-to-date build: parse_logs skips them, so an
+# artifact that lost its logs rendered the same "No module was rebuilt"
+# claim as the empty-log fixture above.
+missing_logs_dir="$fixture_tmp/missing-logs"
+cp -R "$up_to_date_dir" "$missing_logs_dir"
+rm "$missing_logs_dir/library_build.log" "$missing_logs_dir/test_path.log"
+BUILD_TIMING_LOG_DIR="$missing_logs_dir" \
+  bash scripts/build_timing_report.sh render "$missing_logs_dir/results.jsonl" \
+  > "$fixture_tmp/missing-logs.md"
+grep -Fq -- 'Rebuilt-module data may be incomplete' "$fixture_tmp/missing-logs.md"
+grep -Fq -- '`library_build.log`, `test_path.log` missing' "$fixture_tmp/missing-logs.md"
+if grep -Fq -- 'No module was rebuilt' "$fixture_tmp/missing-logs.md"; then
+  echo "missing logs must not render as an up-to-date build" >&2
+  exit 1
+fi
+
 uv run --no-project --python 3.12 python - "$current_dir/metadata.json" <<'PY'
 import json
 import pathlib
