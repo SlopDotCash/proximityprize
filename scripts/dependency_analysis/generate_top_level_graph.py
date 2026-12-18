@@ -184,7 +184,9 @@ def generate_top_level_graph(json_file: str, output_file: str):
     print(f"Inter-category dependencies: {sum(len(deps) for deps in top_level_graph.values())}")
 
 def main():
-    parser = argparse.ArgumentParser(description='Generate top-level dependency graph for ArkLib')
+    # allow_abbrev=False: --hel must not be silently accepted as --help;
+    # exact spellings only, like the other dependency_analysis scripts.
+    parser = argparse.ArgumentParser(description='Generate top-level dependency graph for ArkLib', allow_abbrev=False)
     parser.add_argument('input_json', help='Input JSON dependency file')
     parser.add_argument('output_dot', help='Output DOT file')
 
