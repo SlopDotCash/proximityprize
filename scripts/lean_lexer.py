@@ -439,7 +439,15 @@ def import_tokens(
     so that its local source lookup reports them.
     """
     continuing = False
-    for number, line in enumerate(masked.splitlines(), 1):
+    # Split on "\n" only: splitlines() also breaks on \f, \v, \x85,
+    # \u2028 and \u2029, all of which a «…» quoted name component may
+    # contain. That truncated the imported module at the separator,
+    # invented a fragment import from the rest of the component (a
+    # fragment spelling a command word even ended the import list, so
+    # following imports were missed), and shifted every later line
+    # number. A trailing "\r" is CRLF transport, never part of a name.
+    for number, line in enumerate(masked.split("\n"), 1):
+        line = line.removesuffix("\r")
         header = _IMPORT_LINE.match(line)
         if header:
             continuing = True
