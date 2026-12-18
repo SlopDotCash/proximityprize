@@ -282,7 +282,9 @@ def extract_citations(lean_roots: Path | list[Path], keys: list[str]) -> dict[st
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments."""
 
-    parser = argparse.ArgumentParser(description=__doc__)
+    # allow_abbrev=False: --lean/--ref/--out must not be silently accepted
+    # as --lean-root/--references-json/--output (argparse default).
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument(
         "--lean-root",
         type=Path,
