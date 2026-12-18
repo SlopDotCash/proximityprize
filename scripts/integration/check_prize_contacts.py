@@ -390,7 +390,7 @@ def check_binary52(repo):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("repo", type=Path, help="local companion clone with pull refs")
     parser.add_argument("--pr", type=int, choices=sorted(HEADS), help="replay a single pinned PR")
     args = parser.parse_args()
