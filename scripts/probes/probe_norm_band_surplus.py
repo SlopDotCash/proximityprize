@@ -54,14 +54,35 @@ def count_vectors(m,p,g,z,W):
         if c: total+=c
     return total-1  # remove a=0
 
+class _SingleValueAction(argparse.Action):
+    """Store one value, refusing a repeated option.
+
+    Plain ``store`` is last-wins, so a repeated option silently
+    re-aims the run at the second value and drops the first. Each
+    such option names one value, so a second spelling is ambiguous,
+    not an override. Seen options are tracked on the parser, not the
+    namespace, so ``vars(args)`` stays exactly the declared options.
+    """
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(parser, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            parser._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
 def main():
-    ap=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--nu",type=int,required=True)
-    ap.add_argument("--W",type=int,default=2)
-    ap.add_argument("--z",type=int,required=True)
-    ap.add_argument("--nprimes",type=int,default=200)
-    ap.add_argument("--around",type=int,default=16,help="center prime size ~2^around")
-    ap.add_argument("--seed",type=int,default=7)
+    ap=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter,allow_abbrev=False)
+    ap.add_argument("--nu",action=_SingleValueAction,type=int,required=True)
+    ap.add_argument("--W",action=_SingleValueAction,type=int,default=2)
+    ap.add_argument("--z",action=_SingleValueAction,type=int,required=True)
+    ap.add_argument("--nprimes",action=_SingleValueAction,type=int,default=200)
+    ap.add_argument("--around",action=_SingleValueAction,type=int,default=16,help="center prime size ~2^around")
+    ap.add_argument("--seed",action=_SingleValueAction,type=int,default=7)
     a=ap.parse_args()
     n=1<<a.nu; m=n//2
     fm=(2*a.W+1)**m
