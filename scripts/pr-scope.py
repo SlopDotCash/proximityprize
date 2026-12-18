@@ -209,7 +209,11 @@ def stale_references(base: str) -> list[tuple[str, str, str]]:
             # A relative link names the parent directory: `a/README.md`.
             patterns.append(("parent and basename", ["-F", "-e", f"{parent}/{name}"]))
         elif name not in COMMON_BASENAMES:
-            namesakes = [other for other in tracked if Path(other).name == name]
+            # Exclude the deleted path itself: an unstaged deletion is
+            # still in the index, so it listed itself as its own
+            # namesake ("also the name of <itself>").
+            namesakes = [other for other in tracked
+                         if other != path and Path(other).name == name]
             kind = f"basename, also the name of {namesakes[0]}" if namesakes else "basename"
             patterns.append((kind, ["-F", "-e", name]))
         module = module_pattern(path)
