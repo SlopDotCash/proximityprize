@@ -24,6 +24,15 @@ fi
 rm -rf -- "$DEST"
 mkdir -p "$DEST"
 cp -a website/library/. "$DEST/"
+# The docs copy below writes into "$DEST/docs". A symlinked docs entry in
+# the authored library is copied as a link (cp -a), mkdir -p then succeeds
+# through it, and the generated documentation is written to the link's
+# target outside the repository -- the same escape the symlinked "$DEST"
+# check above refuses, one level down. Refuse it before anything is built.
+if [ -L "$DEST/docs" ]; then
+    echo "Error: $DEST/docs must not be a symlink." >&2
+    exit 1
+fi
 
 # Build the Lean Project Documentation
 echo "Fetching Cache..."
