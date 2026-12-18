@@ -136,7 +136,15 @@ def revert_nav(directory):
     print(f"Reverting nav in {directory}...")
 
     errors = []
-    for root, dirs, files in os.walk(directory):
+
+    def _walk_error(error):
+        # os.walk ignores scandir errors by default, so an unreadable
+        # subdirectory was silently skipped and every page under it
+        # kept the nav while the run reported success. Refuse it, as a
+        # symlinked directory already is below.
+        errors.append(f"Refusing unreadable directory: {error}")
+
+    for root, dirs, files in os.walk(directory, onerror=_walk_error):
         for name in dirs:
             if os.path.islink(os.path.join(root, name)):
                 # os.walk does not descend into a symlinked subdirectory,
