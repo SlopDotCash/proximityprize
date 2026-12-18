@@ -411,6 +411,27 @@ def build_report(
     return "\n".join(lines)
 
 
+class _SingleValueAction(argparse.Action):
+    """Store one value, refusing a repeated scalar option.
+
+    Plain ``store`` is last-wins, so ``--out report.md --out other.md``
+    silently wrote the report to the second path and dropped the first,
+    and a repeated ``--in``/``--min-group``/``--doc-threshold`` likewise
+    re-aimed the report at a different catalog or threshold. Each option
+    names one value, so a second spelling is ambiguous, not an override.
+    """
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(namespace, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            namespace._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
 def _min_group_arg(value: str) -> int:
     min_group = int(value)
     if min_group < 1:
@@ -423,15 +444,15 @@ def parse_args() -> argparse.Namespace:
     """Parse CLI arguments."""
     p = argparse.ArgumentParser(
         description=__doc__.split("\n\n")[0], allow_abbrev=False)
-    p.add_argument("--in", dest="inp", type=Path, default=DEFAULT_DECLARATIONS_JSON,
+    p.add_argument("--in", dest="inp", action=_SingleValueAction, type=Path, default=DEFAULT_DECLARATIONS_JSON,
                    help="Catalog JSON from extract_declarations.py "
                         "(default: docs/kb/_generated/declarations.json)")
-    p.add_argument("--out", type=Path, default=DEFAULT_DEDUP_REPORT,
+    p.add_argument("--out", action=_SingleValueAction, type=Path, default=DEFAULT_DEDUP_REPORT,
                    help="Markdown report path "
                         "(default: docs/kb/_generated/dedup-report.md)")
-    p.add_argument("--min-group", type=_min_group_arg, default=DEFAULT_MIN_GROUP,
+    p.add_argument("--min-group", action=_SingleValueAction, type=_min_group_arg, default=DEFAULT_MIN_GROUP,
                    help=f"Minimum group size to report (default {DEFAULT_MIN_GROUP})")
-    p.add_argument("--doc-threshold", type=_doc_threshold_arg, default=DEFAULT_DOC_THRESHOLD,
+    p.add_argument("--doc-threshold", action=_SingleValueAction, type=_doc_threshold_arg, default=DEFAULT_DOC_THRESHOLD,
                    help="Jaccard similarity threshold in (0, 1] "
                         f"(default {DEFAULT_DOC_THRESHOLD})")
     return p.parse_args()
