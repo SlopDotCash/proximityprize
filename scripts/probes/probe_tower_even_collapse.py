@@ -178,14 +178,62 @@ def part_c(n, e):
     return tot, pure
 
 
+class _SingleValueAction(argparse.Action):
+    """Store one value, refusing a repeated scalar option.
+
+    Plain ``store`` is last-wins, so a repeated scalar option silently
+    re-aims the run at the second value and drops the first. Each such
+    option names one value, so a second spelling is ambiguous, not an
+    override. Seen options are tracked on the parser, not the namespace,
+    so ``vars(args)`` stays exactly the declared options.
+    """
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(parser, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            parser._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
+class _SingleFlagAction(argparse.Action):
+    """Store ``True``, refusing a repeated flag.
+
+    Plain ``store_true`` silently accepts a duplicated flag, so a
+    duplicated flag in a scripted invocation is indistinguishable from
+    a single deliberate one. The flag names one switch, so a second
+    spelling is ambiguous, not an override.
+    """
+
+    def __init__(self, option_strings, dest, default=False, required=False,
+                 help=None):
+        super().__init__(
+            option_strings=option_strings, dest=dest, nargs=0,
+            const=True, default=default, required=required, help=help,
+        )
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(parser, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            parser._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, True)
+
+
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--primes", default="17,97,193,257,449,769,1153")
-    ap.add_argument("--n", type=int, default=16)
-    ap.add_argument("--k", type=int, default=1, help="base dimension; cover dimension is 2k")
-    ap.add_argument("--pairs", type=int, default=40)
-    ap.add_argument("--seed", type=int, default=20261216)
-    ap.add_argument("--skip-c", action="store_true")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter, allow_abbrev=False)
+    ap.add_argument("--primes", action=_SingleValueAction, default="17,97,193,257,449,769,1153")
+    ap.add_argument("--n", action=_SingleValueAction, type=int, default=16)
+    ap.add_argument("--k", action=_SingleValueAction, type=int, default=1, help="base dimension; cover dimension is 2k")
+    ap.add_argument("--pairs", action=_SingleValueAction, type=int, default=40)
+    ap.add_argument("--seed", action=_SingleValueAction, type=int, default=20261216)
+    ap.add_argument("--skip-c", action=_SingleFlagAction)
     args = ap.parse_args()
     rng = random.Random(args.seed)
     for p in [int(s) for s in args.primes.split(",")]:
