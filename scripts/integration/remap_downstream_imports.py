@@ -122,7 +122,12 @@ def main() -> int:
         path = ROOT / relative
         if not path.is_file():
             raise SystemExit(f"Missing tracked downstream source: {relative}")
-        original = path.read_text()
+        # Bytes, not read_text(): universal-newline decoding turned every
+        # CRLF in a migrated file into LF, so the write below rewrote the
+        # whole file's line endings when only an import name changed (the
+        # trap inject_nav/revert_nav already document). The lexer sees the
+        # same import tokens with the carriage returns left in place.
+        original = path.read_bytes().decode("utf-8")
         # This is only a fast rejection filter: a mapped module must appear
         # somewhere, possibly with quoted components or on a continuation line
         # of the import list. A candidate is still lexed below, so import-like
@@ -153,7 +158,7 @@ def main() -> int:
             return 1
     else:
         for _, path, rewritten in changed:
-            path.write_text(rewritten)
+            path.write_bytes(rewritten.encode("utf-8"))
         print(f"Migrated imports in {len(changed)} downstream source files.")
     return 0
 
