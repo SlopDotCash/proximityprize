@@ -282,7 +282,7 @@ def write_metadata(path: pathlib.Path) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("output", type=pathlib.Path, help="metadata JSON output path")
     args = parser.parse_args()
     try:
