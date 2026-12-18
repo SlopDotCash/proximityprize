@@ -453,10 +453,32 @@ def markdown_report(
     return "\n".join(lines) + "\n"
 
 
+
+class _SingleValueAction(argparse.Action):
+    """Store one value, refusing a repeated scalar option.
+
+    Plain ``store`` is last-wins, so a repeated scalar option silently
+    re-aims the run at the second value and drops the first. Each such
+    option names one value, so a second spelling is ambiguous, not an
+    override.
+    """
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(namespace, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            namespace._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--base-ref", help="Git ref to compare against")
-    parser.add_argument("--json", type=Path, help="Write the full deterministic inventory")
+    parser.add_argument("--base-ref", action=_SingleValueAction,
+                        help="Git ref to compare against")
+    parser.add_argument("--json", action=_SingleValueAction, type=Path,
+                        help="Write the full deterministic inventory")
     return parser.parse_args()
 
 
