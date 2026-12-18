@@ -165,3 +165,12 @@ test("verify-export accepts branch blob links to an existing source", (t) => {
     assert.equal(result.status, 0, blobRef + result.stdout + result.stderr);
   }
 });
+
+test("verify-export reads entity-escaped attribute values as a browser does", (t) => {
+  const result = fixture(t, {
+    blobPath: "docs/plain.md",
+    extraHtml: '<section id="a&amp;b"></section><a href="#a&amp;b">x</a>' +
+      '<section id="café"></section><a href="#caf%C3%A9">y</a>',
+  });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
