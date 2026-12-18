@@ -12,6 +12,29 @@ import sys
 from pathlib import Path
 
 
+class _SingleValueAction(argparse.Action):
+    """Store one value, refusing a repeated scalar option.
+
+    Plain ``store`` is last-wins, so ``--source-inventory reviewed.json
+    --source-inventory other.json`` silently gated on the second inventory
+    and dropped the first; a repeated ``--label`` likewise relabelled the
+    budget. The repeatable options (``--path-prefix``,
+    ``--exclude-substring``) keep ``append``; these scalar options name one
+    inventory and one label, so a second spelling is ambiguous, not an
+    override.
+    """
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(namespace, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            namespace._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Check a build log for warnings under selected path prefixes.",
@@ -26,6 +49,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--source-inventory",
+        action=_SingleValueAction,
         type=Path,
         help="Only match the files in a reviewed upstream inventory (plus ArkLib.lean).",
     )
@@ -37,6 +61,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--label",
+        action=_SingleValueAction,
         default="matching warnings",
         help="Human-readable name for the warning class being checked.",
     )
