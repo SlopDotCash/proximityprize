@@ -271,6 +271,26 @@ def update_table(
             "modules": modules}
 
 
+
+class _SingleValueAction(argparse.Action):
+    """Store one value, refusing a repeated scalar option.
+
+    Plain ``store`` is last-wins, so a repeated scalar option silently
+    re-aims the run at the second value and drops the first. Each such
+    option names one value, so a second spelling is ambiguous, not an
+    override.
+    """
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(namespace, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            namespace._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
 def main() -> None:
     # Exact option spellings only: argparse otherwise accepts any
     # unambiguous prefix, so a truncated --com or --ro silently
@@ -284,8 +304,8 @@ def main() -> None:
         allow_abbrev=False)
     update.add_argument("table", type=pathlib.Path)
     update.add_argument("logs", type=pathlib.Path, nargs="+")
-    update.add_argument("--commit", help="40-character lowercase Git SHA for this build")
-    update.add_argument("--root", type=pathlib.Path, default=pathlib.Path("."))
+    update.add_argument("--commit", action=_SingleValueAction, help="40-character lowercase Git SHA for this build")
+    update.add_argument("--root", action=_SingleValueAction, type=pathlib.Path, default=pathlib.Path("."))
     args = parser.parse_args()
     if args.commit is not None and not COMMIT_PATTERN.fullmatch(args.commit):
         # Writing a non-SHA commit would poison the table: load_table
