@@ -45,8 +45,13 @@ def compare_text(name: str, expected: str, actual_path: Path) -> list[str]:
         # Only a regular file is read: a FIFO squatting on the path
         # would block read_text forever waiting for a writer, instead
         # of reporting stale output like a missing file or directory.
+        # A symlink is stale even when its target holds the expected
+        # text: regenerate.py publishes by renaming a temp file onto
+        # the path, replacing the link with a regular file, so a
+        # symlinked generated file is not the committed output this
+        # check certifies (the refresh path already refuses links).
         actual = actual_path.read_text(encoding="utf-8") \
-            if actual_path.is_file() else None
+            if actual_path.is_file() and not actual_path.is_symlink() else None
     except (OSError, UnicodeDecodeError):
         # Missing, or a directory squatting on the path: stale output
         # to regenerate, not a traceback.
@@ -72,8 +77,11 @@ def compare_payload(name: str, expected: dict[str, object], actual_path: Path) -
 
     try:
         # As in compare_text: never open a non-regular generated path,
-        # whose read could block (FIFO) instead of reporting stale.
-        actual = load_json(actual_path) if actual_path.is_file() else None
+        # whose read could block (FIFO) instead of reporting stale,
+        # and a symlinked generated file is stale even when its
+        # target holds the expected payload.
+        actual = load_json(actual_path) \
+            if actual_path.is_file() and not actual_path.is_symlink() else None
     except (OSError, ValueError, RecursionError):
         # Missing, a directory squatting on the path, or malformed
         # (including duplicate-key and deeply nested) generated JSON is
