@@ -258,7 +258,10 @@ def is_canonical_remote(url: str) -> bool:
             return False
         path = match.group(1)
     path = path.strip("/")
-    if path.lower().endswith(".git"):
+    # Only a `.git` suffix on the repository name itself is optional
+    # spelling: `ArkLib/.git` names a path inside some other repository,
+    # and stripping that segment would spoof the canonical remote.
+    if path.lower().endswith(".git") and not path.lower().endswith("/.git"):
         path = path[: -len(".git")].rstrip("/")
     return path.lower() == CANONICAL_REMOTE.lower()
 
