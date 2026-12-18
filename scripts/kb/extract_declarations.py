@@ -775,16 +775,37 @@ def extract_declarations(roots: list[Path], *, require_nonempty: bool = False) -
     return {"files": files, "stats": stats}
 
 
+
+class _SingleValueAction(argparse.Action):
+    """Store one value, refusing a repeated option.
+
+    Plain ``store`` is last-wins, so a repeated option silently
+    re-aims the run at the second value and drops the first. Each
+    such option names one value, so a second spelling is ambiguous,
+    not an override.
+    """
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(namespace, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            namespace._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments."""
 
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument(
-        "--root", nargs="+", type=Path, default=DEFAULT_LEAN_ROOTS,
+        "--root", action=_SingleValueAction, nargs="+", type=Path, default=DEFAULT_LEAN_ROOTS,
         help="One or more directories to scan (default: the unified ArkLib tree, including research and tests).",
     )
     parser.add_argument(
-        "--out", type=Path, default=DEFAULT_DECLARATIONS_JSON,
+        "--out", action=_SingleValueAction, type=Path, default=DEFAULT_DECLARATIONS_JSON,
         help="Output JSON path (default: docs/kb/_generated/declarations.json).",
     )
     return parser.parse_args()
@@ -835,3 +856,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
