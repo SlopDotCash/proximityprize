@@ -111,13 +111,18 @@ def unquotable_research_lean(root: Path) -> list[str]:
     umbrella that does not parse -- instead of refusing the file by name,
     as a non-UTF-8 name already is. A line break in a component is the
     same trap: ``«Foo\nBar»`` ends the import line inside the quoted
-    name, so the umbrella does not parse either.
+    name, so the umbrella does not parse either. A file named exactly
+    ``.lean`` has an empty module component: ``Path.with_suffix`` treats
+    it as a hidden file with no suffix, so `module_name` quoted the whole
+    ``.lean`` and the umbrella imported a module whose last
+    component is ``.lean``, naming a different file than the tracked one.
     """
     paths = git_bytes(root, 'ls-files', '-z', '--', RESEARCH_LEAN).split(b'\0')
     tracked = sorted({path.decode(errors='replace') for path in paths if path}
                      - EXCLUDED)
     return [path for path in tracked
-            if '»' in path or '\n' in path or '\r' in path]
+            if '»' in path or '\n' in path or '\r' in path
+            or Path(path).name == '.lean']
 
 
 def update(root: Path = ROOT) -> int:
@@ -132,8 +137,9 @@ def update(root: Path = ROOT) -> int:
     unquotable = unquotable_research_lean(root)
     if unquotable:
         print('ERROR: Lean files under ArkLib/Research/ProximityGap/ have '
-              'names containing » or a line break, which no quoted module '
-              'component can spell, so All.lean cannot import them. '
+              'names containing » or a line break, or an empty module '
+              'component (.lean), which no quoted module component can '
+              'spell, so All.lean cannot import them. '
               'Rename them first:',
               file=sys.stderr)
         for path in unquotable:
