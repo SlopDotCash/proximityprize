@@ -148,6 +148,19 @@ def module_components(name):
     return parts
 
 
+def artifact_for(output, name):
+    """The olean path for `name` under `output`, creating its directory.
+
+    Dependencies compile depth-first, but nothing compiles the
+    intermediate modules of a nested name first: `MathCollab.A.B` can
+    be reached before any module creates `lib/MathCollab/A`, so
+    creating only the leaf directory raised `FileNotFoundError`.
+    """
+    artifact = output / Path(*module_components(name)).with_suffix(".olean")
+    artifact.parent.mkdir(parents=True, exist_ok=True)
+    return artifact
+
+
 def run(*args, **kwargs):
     return subprocess.run(args, check=True, cwd=ROOT, text=True, **kwargs)
 
@@ -177,8 +190,7 @@ def main():
             src = source / relative.with_suffix(".lean")
             for dep in mathcollab_imports(src.read_text()):
                 compile_module(dep)
-            artifact = output / relative.with_suffix(".olean")
-            artifact.parent.mkdir(exist_ok=True)
+            artifact = artifact_for(output, name)
             run(lean, "-R", source, "-o", artifact, src, env=env, stdout=subprocess.DEVNULL)
             compiled.add(name)
 
