@@ -297,7 +297,7 @@ def check(require_ancestor: bool = False) -> tuple[list[str], dict[str, int]]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--require-ancestor", action="store_true")
     args = parser.parse_args()
     errors, counts = check(args.require_ancestor)
