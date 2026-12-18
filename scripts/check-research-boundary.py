@@ -66,7 +66,13 @@ def research_aliases(root: Path, sources: list[Path] | None = None) -> list[str]
     research_dir = root / 'ArkLib' / 'Research'
     if research_dir.is_dir():
         for path in sorted(research_dir.rglob('*.lean')):
-            if path.is_file() and not path.is_symlink():
+            # A research file that is itself a symlink still names the
+            # research content: stat() follows it, so a production hard
+            # link to its target shares the recorded inode. Skipping
+            # symlinked research files left that alias invisible -- the
+            # production path resolved outside Research and its inode
+            # matched nothing in the map.
+            if path.is_file():
                 stat = path.stat()
                 research_inodes.setdefault(
                     (stat.st_dev, stat.st_ino),
