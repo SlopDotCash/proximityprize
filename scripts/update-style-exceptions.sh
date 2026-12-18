@@ -11,8 +11,18 @@ if [ "$#" -ne 0 ]; then
   exit 2
 fi
 
-repo_root="$(git rev-parse --show-toplevel)"
-cd "$repo_root"
+# Resolve this script's own directory, following symlinks: invoked from
+# another checkout, `git rev-parse --show-toplevel` names the caller's
+# tree, so the caller's style baseline would be truncated and regenerated
+# instead of this checkout's.
+script_path="${BASH_SOURCE[0]}"
+while [[ -L "$script_path" ]]; do
+  script_dir="$(cd "$(dirname "$script_path")" && pwd -P)"
+  script_path="$(readlink "$script_path")"
+  [[ "$script_path" != /* ]] && script_path="$script_dir/$script_path"
+done
+SCRIPT_DIR="$(cd "$(dirname "$script_path")" && pwd -P)"
+cd "$SCRIPT_DIR/.."
 
 raw="$(mktemp "${TMPDIR:-/tmp}/proximity-style-raw.XXXXXX")"
 lint_failures="$(mktemp "${TMPDIR:-/tmp}/proximity-style-failures.XXXXXX")"
