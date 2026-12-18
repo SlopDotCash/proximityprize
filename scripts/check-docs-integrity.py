@@ -371,6 +371,12 @@ def visible_markdown(text: str) -> str:
     Comments inside fences are literal; fences inside comments are ignored.
     Unclosed comments and fences extend to the end of the document.
     """
+    # A UTF-8 BOM is encoding metadata, not Markdown content: left in
+    # place it hides a first-line heading (``# Title`` anchors as
+    # nothing), a first-line reference definition, and the opening
+    # ``---`` of YAML frontmatter, so links GitHub resolves were
+    # reported broken and frontmatter values were checked as links.
+    text = text.removeprefix("\ufeff")
     lines = text.splitlines(keepends=True)
     # YAML frontmatter (the kb paper pages all carry it) is metadata, not
     # rendered Markdown: its last line before the closing --- otherwise
