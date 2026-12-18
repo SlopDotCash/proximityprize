@@ -273,7 +273,10 @@ def canonicalize_inferred_keys(
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments."""
 
-    parser = argparse.ArgumentParser(description=__doc__)
+    # allow_abbrev=False: --ke/--fi/--cit/--ref/--fo must not be
+    # silently accepted as the full option names, as the sibling kb
+    # tools (sync_from_bib, find_dedup_candidates) already refuse.
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument(
         "--keys",
         action="append",
