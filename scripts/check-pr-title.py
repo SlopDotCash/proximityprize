@@ -69,7 +69,12 @@ def warnings(title: str) -> list[str]:
     if match is None:
         return []
     first = match.group(2).split()[0]
-    core = first.strip("`'\"([{")
+    # Punctuation glued to the word is not part of it: `Added,` /
+    # `(Added)` / `«Added»` / “Proof” are the same first words as
+    # their bare spellings, but stripping only ASCII quotes and
+    # opening brackets left the trailing mark (or the guillemets)
+    # attached, so neither warning below fired for them.
+    core = first.strip("`'\"([{<\u00ab\u201c\u2018*_").rstrip(",.:;!?)]}>\u00bb\u201d\u2019")
     advice = []
     if core.casefold() in {"added", "adds", "fixed", "fixes", "removed", "removes"}:
         advice.append(f"The subject starts with `{first}`. Use an imperative phrase "
