@@ -79,6 +79,14 @@ def reference_targets(text: str, by_name: dict[str, list[str]], *,
         # punctuation is still found. Keep each path intact to avoid
         # counting its basename again as a bare mention.
         variants = {token, token.rstrip('.-,;:!?')}
+        # Markdown emphasis or strikethrough glued to a mention
+        # (`**probe.py**`, `*probe.py*`, `~~probe.py~~`) is wrapping,
+        # like the sentence punctuation above: the token pattern keeps
+        # `*`/`~`, so the wrapped spelling never reached the by-name
+        # lookup and the evidence read as unreferenced. The exact
+        # token stays in the set, so a filename that really carries
+        # those characters is still found by its own spelling.
+        variants |= {v.strip('*~').rstrip('.-,;:!?') for v in list(variants)}
         variants |= {v.replace('\\', '/') for v in list(variants)}
         # A GitHub-style mention may carry a query string
         # (`a/foo.py?plain=1#L7`), and a relative mention may climb
