@@ -120,8 +120,17 @@ class _InsertionPoints(HTMLParser):
         # In HTML the slash on <textarea/> or <template/> is ignored
         # and the element stays open; the parser's default would
         # report a matching end tag and end the inert region early.
+        # The slash on a raw-text element (<script/>, <style/>, <xmp/>,
+        # ...) or <plaintext/> is likewise ignored: everything up to
+        # the matching end tag (or the rest of the page) is text, so a
+        # sample nav quoted there is not a tag. The parser only enters
+        # CDATA mode for a plain start tag, so enter it explicitly
+        # instead of letting the default report an end tag at once.
         if tag in self._INERT_CONTENT:
             self.handle_starttag(tag, attrs)
+        elif tag in self.CDATA_CONTENT_ELEMENTS or tag == "plaintext":
+            self.handle_starttag(tag, attrs)
+            self.set_cdata_mode(tag, escapable=False)
         else:
             super().handle_startendtag(tag, attrs)
 
