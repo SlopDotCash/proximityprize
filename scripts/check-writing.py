@@ -28,7 +28,16 @@ def polyfun_scripts():
     if not scripts.resolve().is_relative_to(ROOT.resolve()):
         sys.exit(f"check-writing.py: packagesDir resolves outside the repository: "
                  f"{packages_dir!r}")
-    if not (scripts / "polyfun_scripts.py").is_file():
+    module_path = scripts / "polyfun_scripts.py"
+    # The directory resolving inside the repo is not enough: the module
+    # file itself can be a symlink out of the pinned checkout, and
+    # importing it would run code the manifest never pinned.
+    if module_path.is_file() and not module_path.resolve().is_relative_to(
+            scripts.resolve()):
+        sys.exit(f"{Path(__file__).name}: polyfun_scripts.py resolves "
+                 f"outside the pinned PolyFun scripts directory: "
+                 f"{module_path.resolve()}")
+    if not module_path.is_file():
         sys.exit(f"check-writing.py: {scripts / 'polyfun_scripts.py'} does not exist. Run "
                  "`lake env true` to fetch the PolyFun revision that lake-manifest.json pins.")
     if str(scripts) not in sys.path:
