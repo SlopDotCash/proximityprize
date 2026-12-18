@@ -60,7 +60,11 @@ def _read_regular_text(path: Path, errors: str | None = None) -> str:
     except BaseException:
         os.close(fd)
         raise
-    with os.fdopen(fd, encoding="utf-8", errors=errors) as handle:
+    # utf-8-sig: a log captured through a tool that prefixes a UTF-8
+    # BOM otherwise decodes with a leading U+FEFF, so the first line
+    # never starts with "warning: " and its warning escapes the budget
+    # while the gate reports none. Only a leading BOM is stripped.
+    with os.fdopen(fd, encoding="utf-8-sig", errors=errors) as handle:
         return handle.read()
 
 
