@@ -644,6 +644,15 @@ def heading_slug(text: str) -> str:
     renders as the text ``<Bar>`` and slugs to ``bar``, not to nothing.
     """
     def rendered(segment: str) -> str:
+        # An autolink renders as its own text (`<https://example.com>`
+        # anchors as `httpsexamplecom`), so keep the address before
+        # the tag strip below deletes every `<...>` span.
+        segment = re.sub(
+            r"<([A-Za-z][A-Za-z0-9+.-]{1,31}:[^<>\s]*"
+            r"|[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9]"
+            r"(?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
+            r"(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*)>",
+            r"\1", segment)
         segment = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", segment)
         segment = re.sub(r"!?\[([^\]]*)\]\[[^\]]*\]", r"\1", segment)
         return re.sub(r"(?<![A-Za-z0-9_])(_{1,3})(.+?)\1(?![A-Za-z0-9_])",
