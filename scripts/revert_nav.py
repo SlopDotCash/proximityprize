@@ -21,6 +21,39 @@ def _attributes(attrs):
     return result
 
 
+def _stylesheet_applies_on_screen(attributes):
+    """Mirror inject_nav: only a screen-applicable link can be the injected one.
+
+    inject_nav inserts a plain ``rel="stylesheet"`` link and refuses to
+    count an alternate, disabled, or non-screen (e.g. ``media="print"``)
+    link to global_nav.css as already injected. Revert must use the same
+    test, or it deletes a page's own alternate/print/disabled stylesheet
+    that the injection never added.
+    """
+    rel = (attributes.get("rel") or "").lower().split()
+    if "stylesheet" not in rel or "alternate" in rel:
+        return False
+    if "disabled" in attributes:
+        return False
+    media = attributes.get("media")
+    if media is None or not media.strip():
+        return True
+    for query in media.lower().split(","):
+        query = query.strip()
+        if query.startswith("("):
+            return True
+        tokens = query.split()
+        if not tokens:
+            continue
+        negated = tokens[0] == "not"
+        if tokens[0] in ("only", "not"):
+            tokens = tokens[1:]
+        if not tokens:
+            continue
+        if (tokens[0] in ("all", "screen")) != negated:
+            return True
+    return False
+
 class _NavSpans(HTMLParser):
     """Locate the real injected nav blocks and global_nav.css links.
 
@@ -84,8 +117,7 @@ class _NavSpans(HTMLParser):
             # suffix match also deletes a page's own stylesheet whose name
             # merely ends with it (foo-global_nav.css).
             if (href.rsplit("/", 1)[-1] == "global_nav.css"
-                    and "stylesheet" in
-                    (attributes.get("rel") or "").lower().split()):
+                    and _stylesheet_applies_on_screen(attributes)):
                 start = self._offset()
                 self.spans.append((start, start + len(self.get_starttag_text())))
         if tag == "div":
