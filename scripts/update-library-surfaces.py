@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -246,6 +247,13 @@ def main(argv: Sequence[str] = ()) -> int:
     # The output paths themselves are inputs too: a directory (or symlink)
     # squatting on one was only discovered mid-write, after the earlier
     # surfaces were already rewritten and the set disagreed with itself.
+    # A read-only generated file (or a read-only ArkLib directory holding
+    # a not-yet-created Extensions/Downstream umbrella) is the same trap:
+    # it is a plain unlinked regular file, so the shape check passed and
+    # the PermissionError surfaced only when its turn to be written came,
+    # after ArkLib.lean and lakefile.toml had already been replaced.
+    # Refuse every unwritable output here, before any surface is written,
+    # the way audit_public_declarations.py preflights its --output.
     for output in (ROOT / "ArkLib.lean", config_path,
                    ROOT / "ArkLib/Extensions.lean",
                    ROOT / "ArkLib/Downstream.lean"):
@@ -254,6 +262,18 @@ def main(argv: Sequence[str] = ()) -> int:
                     not output.is_file() or output.stat().st_nlink > 1))):
             raise SystemExit(
                 "Generated output path is not an unlinked regular file: "
+                + output.relative_to(ROOT).as_posix())
+        if output.exists():
+            writable = os.access(output, os.W_OK)
+        else:
+            ancestor = output.parent
+            while not ancestor.exists() and not ancestor.is_symlink():
+                ancestor = ancestor.parent
+            writable = ancestor.is_dir() and os.access(
+                ancestor, os.W_OK | os.X_OK)
+        if not writable:
+            raise SystemExit(
+                "Generated output path is not writable: "
                 + output.relative_to(ROOT).as_posix())
     try:
         config = config_path.read_text(encoding="utf-8")
