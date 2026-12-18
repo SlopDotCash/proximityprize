@@ -164,6 +164,17 @@ def render_blueprint(project, run=subprocess.run):
                      blueprint / "src/web.bbl", blueprint / "lean_decls",
                      site, site / "blueprint", site / "blueprint.pdf"):
         require_plain_path(project, relative)
+    # Validate the directory shape before dropping the previous render:
+    # a missing source tree or a regular file squatting on print/web/site
+    # was only discovered after the stale site tree and PDF had already
+    # been deleted, so a misconfigured run destroyed the last good
+    # artifact and then failed without rendering anything.
+    if not (project / blueprint / "src").is_dir():
+        raise ValueError(f"Missing generated output: {blueprint / 'src'}")
+    for relative in (blueprint / "print", blueprint / "web", site):
+        path = project / relative
+        if path.exists() and not path.is_dir():
+            raise ValueError(f"Generated output path is not a directory: {relative}")
     drop_stale_tree(project, site / "blueprint")
     (project / site / "blueprint.pdf").unlink(missing_ok=True)
     if (project / blueprint / "web").is_dir():
@@ -172,8 +183,6 @@ def render_blueprint(project, run=subprocess.run):
         # its index.html is required only from the post-render check.
         require_web_tree(project, blueprint / "web", require_index=False)
     source = project / blueprint / "src"
-    if not source.is_dir():
-        raise ValueError(f"Missing blueprint source: {source}")
     (project / blueprint / "print").mkdir(exist_ok=True)
     # A bibliography left by an earlier render is not evidence this render
     # produces one. Drop the stale copies first, so that when latexmk no
@@ -554,6 +563,38 @@ class BlueprintCITests(unittest.TestCase):
             with self.assertRaises(subprocess.CalledProcessError):
                 render_blueprint(project, run=fail)
             self.assertFalse((project / "build/site/blueprint.pdf").exists())
+
+    def test_render_missing_source_preserves_previous_site(self):
+        with tempfile.TemporaryDirectory(prefix="arklib-blueprint-render-") as directory:
+            project = Path(directory) / "project"
+            (project / "build/site/blueprint").mkdir(parents=True)
+            (project / "build/site/blueprint/index.html").write_text("previous")
+            (project / "build/site/blueprint.pdf").write_text("previous pdf")
+            calls = []
+            with self.assertRaisesRegex(ValueError, "Missing generated output"):
+                render_blueprint(project, run=lambda *args, **kwargs: calls.append(args))
+            self.assertEqual(calls, [])
+            self.assertEqual(
+                (project / "build/site/blueprint/index.html").read_text(), "previous")
+            self.assertEqual(
+                (project / "build/site/blueprint.pdf").read_text(), "previous pdf")
+
+    def test_render_file_squatting_on_print_preserves_previous_site(self):
+        with tempfile.TemporaryDirectory(prefix="arklib-blueprint-render-") as directory:
+            project = Path(directory) / "project"
+            (project / "website/blueprint/src").mkdir(parents=True)
+            (project / "website/blueprint/print").write_text("not a directory")
+            (project / "build/site/blueprint").mkdir(parents=True)
+            (project / "build/site/blueprint/index.html").write_text("previous")
+            (project / "build/site/blueprint.pdf").write_text("previous pdf")
+            calls = []
+            with self.assertRaisesRegex(ValueError, "not a directory"):
+                render_blueprint(project, run=lambda *args, **kwargs: calls.append(args))
+            self.assertEqual(calls, [])
+            self.assertEqual(
+                (project / "build/site/blueprint/index.html").read_text(), "previous")
+            self.assertEqual(
+                (project / "build/site/blueprint.pdf").read_text(), "previous pdf")
 
     def test_render_rejects_output_symlinks_before_running_tools(self):
         with tempfile.TemporaryDirectory(prefix="arklib-blueprint-render-") as directory:
