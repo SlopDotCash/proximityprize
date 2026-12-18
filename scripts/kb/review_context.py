@@ -270,6 +270,26 @@ def canonicalize_inferred_keys(
     return canonical
 
 
+
+class _SingleValueAction(argparse.Action):
+    """Store one value, refusing a repeated scalar option.
+
+    Plain ``store`` is last-wins, so a repeated scalar option silently
+    re-aims the run at the second value and drops the first. Each such
+    option names one value, so a second spelling is ambiguous, not an
+    override.
+    """
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(namespace, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            namespace._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments."""
 
@@ -288,18 +308,21 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--citations-json",
+        action=_SingleValueAction,
         type=Path,
         default=DEFAULT_CITATIONS_JSON,
         help="Path to the generated lean-citations.json file",
     )
     parser.add_argument(
         "--references-json",
+        action=_SingleValueAction,
         type=Path,
         default=DEFAULT_REFERENCES_JSON,
         help="Path to the generated references.json file",
     )
     parser.add_argument(
         "--format",
+        action=_SingleValueAction,
         choices=["shell", "review"],
         default="shell",
         help="Output either shell-friendly lines or a review-comment block",
