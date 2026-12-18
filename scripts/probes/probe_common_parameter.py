@@ -1,6 +1,6 @@
 """Exact checks for common-parameter-constraint.md (no numerical sampling)."""
 
-from argparse import ArgumentParser
+from argparse import Action, ArgumentParser
 from math import comb
 
 BLS = 52435875175126190479447740508185965837690552500527637822603658699938581184513
@@ -61,9 +61,34 @@ def check_pencils():
     return checked
 
 
+class _SingleFlagAction(Action):
+    """Store ``True``, refusing a repeated flag.
+
+    Plain ``store_true`` silently accepts the flag twice, so a
+    duplicated flag in a scripted invocation is indistinguishable
+    from a single deliberate one. The flag names one switch, so a
+    second spelling is ambiguous, not an override.
+    """
+
+    def __init__(self, option_strings, dest, default=False, required=False,
+                 help=None):
+        super().__init__(
+            option_strings=option_strings, dest=dest, nargs=0,
+            const=True, default=default, required=required, help=help,
+        )
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, "_seen_single_flags", None) is None:
+            namespace._seen_single_flags = set()
+        if self.dest in namespace._seen_single_flags:
+            parser.error(f"argument {option_string}: may only be given once")
+        namespace._seen_single_flags.add(self.dest)
+        setattr(namespace, self.dest, True)
+
+
 def main():
     parser = ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("--pencils", action="store_true", help="also check 60 exact rational-pencil matrices")
+    parser.add_argument("--pencils", action=_SingleFlagAction, help="also check 60 exact rational-pencil matrices")
     args = parser.parse_args()
     if not __debug__:
         raise SystemExit("Assertions must be enabled")
