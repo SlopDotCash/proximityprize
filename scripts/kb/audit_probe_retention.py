@@ -189,7 +189,9 @@ def inventory() -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    # allow_abbrev=False: --out/--hel must not be silently accepted as
+    # --output/--help; exact spellings only, like the other kb scripts.
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--output', type=Path, help='Write the full JSON inventory to this local path')
     args = parser.parse_args()
     if args.output:
