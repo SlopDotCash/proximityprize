@@ -259,18 +259,56 @@ def nonnegative_int(value: str) -> int:
         raise argparse.ArgumentTypeError("limit must be non-negative")
     return limit
 
+class _SingleValueAction(argparse.Action):
+    """Store one value, refusing a repeated scalar option.
+
+    Plain ``store`` is last-wins, so a repeated scalar option silently
+    re-aims the run at the second value and drops the first. Each such
+    option names one value, so a second spelling is ambiguous, not an
+    override.
+    """
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(namespace, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            namespace._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
+class _SingleFlagAction(argparse.Action):
+    """Store True once, refusing a repeated flag."""
+
+    def __init__(self, option_strings, dest, default=False, required=False, help=None):
+        super().__init__(option_strings=option_strings, dest=dest, nargs=0,
+                         const=True, default=default, required=required, help=help)
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(namespace, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            namespace._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, True)
+
+
 def main():
-    parser = argparse.ArgumentParser(description='Explore ArkLib dependencies')
+    parser = argparse.ArgumentParser(description='Explore ArkLib dependencies', allow_abbrev=False)
     parser.add_argument('json_file', help='JSON dependency file')
     # The dispatch below runs exactly one mode; without mutual exclusion a
     # second mode flag was silently dropped and the run exited 0, even when
     # the dropped mode named a module or category that does not exist.
     modes = parser.add_mutually_exclusive_group()
-    modes.add_argument('--info', help='Show info for specific module')
-    modes.add_argument('--category', help='Show summary for specific category')
-    modes.add_argument('--top', type=nonnegative_int, help='Show top N modules by dependencies')
-    modes.add_argument('--path', nargs=2, help='Show dependency path between two modules')
-    modes.add_argument('--interactive', '-i', action='store_true', help='Run interactive mode')
+    modes.add_argument('--info', action=_SingleValueAction, help='Show info for specific module')
+    modes.add_argument('--category', action=_SingleValueAction, help='Show summary for specific category')
+    modes.add_argument('--top', action=_SingleValueAction, type=nonnegative_int, help='Show top N modules by dependencies')
+    modes.add_argument('--path', action=_SingleValueAction, nargs=2, help='Show dependency path between two modules')
+    modes.add_argument('--interactive', '-i', action=_SingleFlagAction, help='Run interactive mode')
 
     args = parser.parse_args()
 
