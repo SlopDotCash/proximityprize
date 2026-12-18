@@ -107,9 +107,21 @@ def main() -> int:
     mapping = {source: current_extension_module(target)
                for source, target in historical.items()}
     canonical = set(files)
-    paths = subprocess.check_output(
+    raw_paths = subprocess.check_output(
         ["git", "ls-files", "-z", "--", "ArkLib/*.lean"], cwd=ROOT
-    ).decode().split("\0")
+    ).split(b"\0")
+    # A tracked path that is not valid UTF-8 cannot be spelled in the
+    # canonical inventory or matched against it; decoding the whole
+    # listing strictly crashed with a UnicodeDecodeError traceback
+    # instead of refusing the offending path by name.
+    paths = []
+    for raw_path in raw_paths:
+        try:
+            paths.append(raw_path.decode())
+        except UnicodeDecodeError:
+            raise SystemExit(
+                f"Tracked downstream source path is not valid UTF-8: {raw_path!r}"
+            ) from None
     # Match the exact spelling Git supplies. An alias such as "./ArkLib/Foo.lean"
     # otherwise passes the shape check but fails to protect ArkLib/Foo.lean.
     unknown = canonical.difference(paths)
