@@ -279,12 +279,33 @@ def extract_citations(lean_roots: Path | list[Path], keys: list[str]) -> dict[st
     }
 
 
+class _SingleValueAction(argparse.Action):
+    """Store one value, refusing a repeated option.
+
+    Plain ``store`` is last-wins, so a repeated option silently
+    re-aims the run at the second value and drops the first. Each
+    such option names one value, so a second spelling is ambiguous,
+    not an override.
+    """
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(namespace, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            namespace._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments."""
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--lean-root",
+        action=_SingleValueAction,
         type=Path,
         nargs="+",
         default=DEFAULT_LEAN_ROOTS,
@@ -292,18 +313,21 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--references-json",
+        action=_SingleValueAction,
         type=Path,
         default=DEFAULT_REFERENCES_JSON,
         help="Path to the generated references.json file",
     )
     parser.add_argument(
         "--bib",
+        action=_SingleValueAction,
         type=Path,
         default=DEFAULT_BIB_PATH,
         help="Fallback path to references.bib if references.json does not exist",
     )
     parser.add_argument(
         "--output",
+        action=_SingleValueAction,
         type=Path,
         default=DEFAULT_CITATIONS_JSON,
         help="Output path for the generated lean-citations.json",
