@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Arithmetic of the arbitrary six-head bound and the four-cubic exclusion."""
 # SPDX-License-Identifier: MIT OR Apache-2.0
-from argparse import ArgumentParser
+from argparse import Action, ArgumentParser
 from collections import Counter
 from itertools import combinations
 from math import comb, prod
@@ -107,9 +107,34 @@ def solver_check():
         print("Integer exclusion", name)
 
 
+class _SingleFlagAction(Action):
+    """Store ``True``, refusing a repeated flag.
+
+    Plain ``store_true`` silently accepts the flag twice, so a
+    duplicated flag in a scripted invocation is indistinguishable
+    from a single deliberate one. The flag names one switch, so a
+    second spelling is ambiguous, not an override.
+    """
+
+    def __init__(self, option_strings, dest, default=False, required=False,
+                 help=None):
+        super().__init__(
+            option_strings=option_strings, dest=dest, nargs=0,
+            const=True, default=default, required=required, help=help,
+        )
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, "_seen_single_flags", None) is None:
+            namespace._seen_single_flags = set()
+        if self.dest in namespace._seen_single_flags:
+            parser.error(f"argument {option_string}: may only be given once")
+        namespace._seen_single_flags.add(self.dest)
+        setattr(namespace, self.dest, True)
+
+
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("--smt", action="store_true", help="check integer contradictions with Z3")
+    parser.add_argument("--smt", action=_SingleFlagAction, help="check integer contradictions with Z3")
     args = parser.parse_args()
     if not __debug__:
         raise SystemExit("Use Python without -O")
