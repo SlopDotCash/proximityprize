@@ -615,13 +615,33 @@ def summarize(rows: list[dict]) -> dict:
     }
 
 
+
+class _SingleValueAction(argparse.Action):
+    """Store one value, refusing a repeated scalar option.
+
+    Plain ``store`` is last-wins, so a repeated scalar option silently
+    re-aims the run at the second value and drops the first. Each such
+    option names one value, so a second spelling is ambiguous, not an
+    override.
+    """
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(namespace, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            namespace._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
 def main() -> int:
     # allow_abbrev=False: --f/--fail must not be silently accepted as
     # --fail-on-holes (nor --o as --out), or a typo'd flag quietly
     # turns on the CI gate / writes a report unnoticed.
     ap = argparse.ArgumentParser(allow_abbrev=False)
-    ap.add_argument("--root", type=Path, default=Path("."), help="ArkLib checkout root")
-    ap.add_argument("--out", type=Path, help="write census JSON here")
+    ap.add_argument("--root", action=_SingleValueAction, type=Path, default=Path("."), help="ArkLib checkout root")
+    ap.add_argument("--out", action=_SingleValueAction, type=Path, help="write census JSON here")
     ap.add_argument(
         "--fail-on-holes",
         action="store_true",
@@ -629,6 +649,7 @@ def main() -> int:
     )
     ap.add_argument(
         "--baseline",
+        action=_SingleValueAction,
         type=Path,
         default=Path("scripts/sorry_baseline.json"),
         help="JSON list of {file, decl} holes inherited from upstream syncs; "
