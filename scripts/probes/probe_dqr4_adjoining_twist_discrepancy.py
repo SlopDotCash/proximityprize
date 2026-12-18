@@ -251,11 +251,32 @@ def abstract_mean_symmetry_falsifier(m: int) -> None:
     )
 
 
+class _SingleValueAction(argparse.Action):
+    """Store one value, refusing a repeated option.
+
+    Plain ``store`` is last-wins, so a repeated option silently
+    re-aims the run at the second value and drops the first. Each
+    such option names one value, so a second spelling is ambiguous,
+    not an override. Seen options are tracked on the parser, not the
+    namespace, so ``vars(args)`` stays exactly the declared options.
+    """
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(parser, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            parser._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--primes", nargs="+", type=int, default=[257, 12289, 65537])
-    parser.add_argument("--max-n", type=int, default=256)
-    parser.add_argument("--falsifier-m", type=int, default=PRODUCTION_M)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--primes", action=_SingleValueAction, nargs="+", type=int, default=[257, 12289, 65537])
+    parser.add_argument("--max-n", action=_SingleValueAction, type=int, default=256)
+    parser.add_argument("--falsifier-m", action=_SingleValueAction, type=int, default=PRODUCTION_M)
     args = parser.parse_args()
     # The levels are dyadic steps mu_n < mu_2n in F_p.  A composite "prime"
     # or a prime with v2(p - 1) < 2 has no such level and printed only the
