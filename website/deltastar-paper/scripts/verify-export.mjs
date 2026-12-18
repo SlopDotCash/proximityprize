@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 // Validate the actual static artifact, not just the Next compilation.
-import { readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -21,10 +21,18 @@ const contained = (base, urlPath) => {
   // The lexical check alone lets a symlink inside the base point outside it; compare real
   // paths (realpath of the base too, so a symlinked base such as macOS /tmp still works).
   // A missing target or base throws here and counts as not contained.
-  let realBase, realTarget;
-  try { realBase = realpathSync(base); realTarget = realpathSync(target); } catch { return false; }
+  let realBase, realTarget, targetStat;
+  try {
+    realBase = realpathSync(base); realTarget = realpathSync(target);
+    targetStat = statSync(realTarget);
+  } catch { return false; }
   const realRel = relative(realBase, realTarget);
-  return realRel !== "" && realRel !== ".." && !realRel.startsWith(`..${sep}`) && !isAbsolute(realRel);
+  // Existence inside the base is not enough: a directory target (a
+  // truncated asset URL such as /_next/static, or a blob link to docs/)
+  // is inside the base and exists, but neither the browser nor a GitHub
+  // blob page can serve it as the asset/source file being checked.
+  return targetStat.isFile()
+    && realRel !== "" && realRel !== ".." && !realRel.startsWith(`..${sep}`) && !isAbsolute(realRel);
 };
 if (!html.includes("https://proximityprize.pages.dev") || !html.includes("prize conjecture remains open")) fail("Missing canonical URL or open status");
 if (/deltastar\.computer|deltastar-paper\.pages\.dev|lalalune\/ArkLib|degen mode/i.test(html)) fail("Obsolete site copy");
