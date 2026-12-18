@@ -47,6 +47,22 @@ if (typeof research.sourceCommit !== "string" || !research.sourceCommit.trim()) 
 // scanning the next tag so a quoted comment opener or a different closing
 // tag inside a script cannot hide or invent later links.
 const values = new Map([["id", []], ["src", []], ["href", []]]);
+// A browser entity-decodes attribute values before using them, so an
+// anchor written href="#a&amp;b" names the id "a&b", and an asset or
+// source link carrying &amp; loads the &-spelled URL. Reading the raw
+// spelling reported a broken anchor (or a missing file) for an export
+// that works, and could wave through the &-spelled target it never
+// actually checked.
+const decodeEntities = (value) => value.replace(
+  /&(#x[0-9a-fA-F]+|#[0-9]+|amp|lt|gt|quot|apos);/g,
+  (whole, body) => {
+    if (body[0] === "#") {
+      const code = body[1] === "x" ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10);
+      return code <= 0x10ffff ? String.fromCodePoint(code) : whole;
+    }
+    return { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" }[body];
+  },
+);
 const tags = /<!--[\s\S]*?(?:-->|$)|<([a-z][\w:.-]*)(?=[\s/>])((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
 for (let tag; (tag = tags.exec(html));) {
   if (!tag[1]) continue;
@@ -54,7 +70,7 @@ for (let tag; (tag = tags.exec(html));) {
   const seen = new Set();
   for (const attr of tag[2].matchAll(attrs)) {
     const key = attr[1].toLowerCase();
-    if (!seen.has(key)) values.get(key)?.push(attr[2] ?? attr[3] ?? attr[4] ?? "");
+    if (!seen.has(key)) values.get(key)?.push(decodeEntities(attr[2] ?? attr[3] ?? attr[4] ?? ""));
     seen.add(key);
   }
   if (/^(script|style|title|textarea)$/i.test(tag[1])) {
@@ -68,8 +84,12 @@ const attributes = (name) => values.get(name);
 const ids = attributes("id").filter(Boolean);
 if (new Set(ids).size !== ids.length) fail("Duplicate section IDs");
 for (const href of attributes("href")) {
-  if (href.startsWith("#") && href.length > 1 && !ids.includes(href.slice(1))) {
-    fail(`Broken anchor ${href.slice(1)}`);
+  if (href.startsWith("#") && href.length > 1) {
+    // Browsers percent-decode the fragment before matching an id, so
+    // #caf%C3%A9 names id="café". A malformed escape names nothing.
+    let fragment = href.slice(1);
+    try { fragment = decodeURIComponent(fragment); } catch { /* keep raw */ }
+    if (!ids.includes(fragment)) fail(`Broken anchor ${href.slice(1)}`);
   }
 }
 for (const href of attributes("href")) {
