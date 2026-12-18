@@ -394,7 +394,9 @@ def replay(repo: Path, pr: int) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    # allow_abbrev=False: --j/--p must not be silently accepted as
+    # --json/--pr, or a typo'd flag changes the replay unnoticed.
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument(
         "repo",
         type=Path,
