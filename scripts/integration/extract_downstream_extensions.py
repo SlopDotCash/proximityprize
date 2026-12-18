@@ -874,7 +874,9 @@ def require_json_report_outputs(output_root: Path, mapping: Path, audit: Path) -
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    # allow_abbrev=False: --prune/--down/--out must not be silently accepted
+    # as --prune-exact/--downstream-ref/--output-dir (argparse default).
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--downstream-ref", default="883e99d61e51264327b5fee859732d047f7d7038")
     parser.add_argument("--upstream-ref", default="arklib-readonly/main")
