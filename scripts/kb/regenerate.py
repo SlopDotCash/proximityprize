@@ -30,13 +30,32 @@ from scaffold_paper import scaffold_missing
 from sync_from_bib import build_payload
 
 
+
+class _SingleFlagAction(argparse.Action):
+    """Store True once, refusing a repeated flag."""
+
+    def __init__(self, option_strings, dest, default=False, required=False, help=None):
+        super().__init__(option_strings=option_strings, dest=dest, nargs=0,
+                         const=True, default=default, required=required, help=help)
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(namespace, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            namespace._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, True)
+
+
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments."""
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--no-paper-stubs",
-        action="store_true",
+        action=_SingleFlagAction,
         help="Only refresh generated indexes; do not scaffold missing cited paper pages.",
     )
     return parser.parse_args()
@@ -177,3 +196,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
