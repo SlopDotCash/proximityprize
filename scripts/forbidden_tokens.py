@@ -485,8 +485,29 @@ class InheritedSourcePolicy:
         self.root = root.resolve()
         baseline = self.root / "scripts/upstream-source-policy.json"
         inventory = self.root / "scripts/arklib-upstream.json"
-        self.data = json.loads(baseline.read_text()) if baseline.is_file() else {}
-        self.inventory = json.loads(inventory.read_text()) if inventory.is_file() else {}
+        def no_duplicate_keys(pairs):
+            result = {}
+            for key, value in pairs:
+                if key in result:
+                    raise ValueError(f"duplicate key {key!r}")
+                result[key] = value
+            return result
+
+        # Plain json.loads is last-wins: a policy spelling "exceptions"
+        # (or "revision"/"repository"/"files" in the inventory) twice
+        # silently keeps only the second value, so the reviewed first
+        # spelling is not the one enforced. Refuse it, as
+        # update-library-surfaces.py already does for the inventory.
+        try:
+            self.data = (json.loads(baseline.read_text(),
+                                    object_pairs_hook=no_duplicate_keys)
+                         if baseline.is_file() else {})
+            self.inventory = (json.loads(inventory.read_text(),
+                                         object_pairs_hook=no_duplicate_keys)
+                              if inventory.is_file() else {})
+        except ValueError as error:
+            raise SystemExit(
+                f"Cannot read inherited source policy: {error}") from error
         self.blob_hashes: dict[str, str | None] = {}
         self.blob_contents: dict[str, bytes | None] = {}
 
