@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# This wrapper takes no arguments; refuse them instead of silently
+# dropping a mistyped flag (including --help) and building
+# and running the plugin fixtures anyway.
+if [ "$#" -ne 0 ]; then
+  echo "Usage: ./scripts/test-lint-plugin.sh" >&2
+  exit 2
+fi
+
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 
