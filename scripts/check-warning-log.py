@@ -218,7 +218,7 @@ def main() -> int:
     # as ``ArkLib/``: the log path is stripped of ``./`` below, so an
     # unstripped prefix could never match and the gate would pass with
     # real warnings in the log.
-    prefixes = tuple(_without_dot_slash(prefix) for prefix in args.path_prefix)
+    prefixes = tuple(_without_dot_slash(prefix).rstrip("/") for prefix in args.path_prefix)
     if any(not prefix for prefix in prefixes):
         print("ERROR: --path-prefix must not be empty or '.' alone.",
               file=sys.stderr)
@@ -247,7 +247,10 @@ def main() -> int:
             path = _without_dot_slash(rest[:located.start()]) + rest[located.start():]
         else:
             path = _without_dot_slash(rest)
-        if prefixes and not path.startswith(prefixes):
+        if prefixes and not any(
+            path == prefix or path.startswith((prefix + "/", prefix + ":"))
+            for prefix in prefixes
+        ):
             continue
         if source_files is not None and not _warning_path_in_inventory(path, source_files):
             continue
