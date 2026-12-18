@@ -467,10 +467,31 @@ def run_setting(n, k, q, a_list, interior_as, rng, cfg):
     return verdicts
 
 
+class _SingleValueAction(argparse.Action):
+    """Store one value, refusing a repeated option.
+
+    Plain ``store`` is last-wins, so a repeated option silently
+    re-aims the run at the second value and drops the first. Each
+    such option names one value, so a second spelling is ambiguous,
+    not an override. Seen options are tracked on the parser, not the
+    namespace, so ``vars(args)`` stays exactly the declared options.
+    """
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(parser, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            parser._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--stage', choices=['n8', 'n16', 'all'], default='all')
-    ap.add_argument('--q16', type=int, default=None,
+    ap = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    ap.add_argument('--stage', action=_SingleValueAction, choices=['n8', 'n16', 'all'], default='all')
+    ap.add_argument('--q16', action=_SingleValueAction, type=int, default=None,
                     help='prime for the n16 stage (default 65537 = Fermat; use generic '
                          'primes 65617 (v2=4) / 65633 (v2=5) for the structured-prime '
                          'replication check)')
