@@ -2226,22 +2226,45 @@ def render_wiki_markdown(path: Path, summary: dict, residuals: list[dict], near_
     return "\n".join(lines).rstrip() + "\n"
 
 
+class _SingleValueAction(argparse.Action):
+    """Store one value, refusing a repeated option.
+
+    Plain ``store`` is last-wins, so a repeated option silently
+    re-aims the run at the second value and drops the first. Each
+    such option names one value, so a second spelling is ambiguous,
+    not an override.
+    """
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(namespace, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            namespace._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument(
         "--root",
+        action=_SingleValueAction,
         type=Path,
         default=Path(__file__).resolve().parent.parent,
         help="ArkLib checkout root (default: parent of scripts/)",
     )
     ap.add_argument(
         "--out",
+        action=_SingleValueAction,
         type=Path,
         default=None,
         help="JSON output path (default: scripts/residual_census.json)",
     )
     ap.add_argument(
         "--wiki-out",
+        action=_SingleValueAction,
         type=Path,
         default=None,
         help="Optional Markdown ledger output path (for docs/wiki/residual-census.md)",
