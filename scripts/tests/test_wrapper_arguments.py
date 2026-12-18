@@ -1,5 +1,10 @@
 """The no-argument wrapper scripts must not silently ignore arguments.
 
+The fixture wrappers test-lint-plugin.sh, test-proof-dependencies.sh
+and test-build-timing-report.sh likewise ignored "$@" and ran their
+fixtures (building the lint plugin, compiling Lean fixtures, running
+the timing-report fixtures) for --help or a mistyped flag.
+
 `scripts/build-project.sh --help` used to start a full `lake build`, and
 `scripts/update-lib.sh --help` used to regenerate the library surfaces,
 because neither wrapper looked at "$@" at all. A mistyped flag was dropped
@@ -27,7 +32,9 @@ class WrapperArguments(unittest.TestCase):
         scripts.mkdir(parents=True)
         for name in ("build-project.sh", "update-lib.sh", "check-imports.sh",
                      "pg-warm.sh", "build-web.sh",
-                     "update-style-exceptions.sh", "ci-stop-lean.sh"):
+                     "update-style-exceptions.sh", "ci-stop-lean.sh",
+                     "test-lint-plugin.sh", "test-proof-dependencies.sh",
+                     "test-build-timing-report.sh"):
             shutil.copy2(SCRIPTS / name, scripts / name)
         # Stubs record that the wrapped command ran, without building or
         # regenerating anything.
@@ -84,6 +91,19 @@ class WrapperArguments(unittest.TestCase):
             self.assertEqual((site / "index.html").read_text(encoding="utf-8"),
                              "keep\n")
             self.assertEqual(baseline.read_text(encoding="utf-8"), "keep\n")
+
+    def test_fixture_wrappers_refuse_arguments_without_running(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = self.fixture(directory)
+            for name in ("test-lint-plugin.sh", "test-proof-dependencies.sh",
+                         "test-build-timing-report.sh"):
+                for args in (("--help",), ("--bogus",), ("extra",)):
+                    with self.subTest(name=name, args=args):
+                        result = self.run_wrapper(root, name, *args)
+                        self.assertEqual(result.returncode, 2,
+                                         result.stdout + result.stderr)
+                        self.assertIn("Usage:", result.stderr)
+            self.assertFalse((root / "lake-ran").exists())
 
     def test_wrappers_still_run_without_arguments(self):
         with tempfile.TemporaryDirectory() as directory:
