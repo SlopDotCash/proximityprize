@@ -113,6 +113,18 @@ def canonical_url(entry: dict[str, object]) -> str:
     if url:
         if re.match(r"www\.", url, flags=re.IGNORECASE):
             return f"https://{url}"
+        # A bare host (``arxiv.org/abs/...``, ``example.com/paper``) is
+        # the same schemeless spelling as the ``www.`` form above:
+        # returning it verbatim publishes a relative link that resolves
+        # under the kb page instead of at the reference. A relative path
+        # such as ``papers/foo.html`` has no host-shaped first segment
+        # and stays literal.
+        if re.match(
+                r"(?:[a-z0-9-]+\.)+(?:[a-z]{2}|com|org|net|edu|gov|int|io|ai|"
+                r"dev|app|info|biz|name|pro|museum|asia|travel|post)"
+                r"\.?(?::[0-9]+)?(?:[/?#]|$)",
+                url, flags=re.IGNORECASE):
+            return f"https://{url}"
         return url
     raw_doi = entry.get("doi", "")
     doi = _unwrap_latex_url(raw_doi) if isinstance(raw_doi, str) else ""
