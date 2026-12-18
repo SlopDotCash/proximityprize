@@ -709,17 +709,37 @@ def _run(root: Path, base: str, lake: Path, work: Path, jobs: int, trees: tuple[
     return 0 if clean else 1
 
 
+
+class _SingleValueAction(argparse.Action):
+    """Store one value, refusing a repeated scalar option.
+
+    Plain ``store`` is last-wins, so a repeated scalar option silently
+    re-aims the run at the second value and drops the first. Each such
+    option names one value, so a second spelling is ambiguous, not an
+    override.
+    """
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(namespace, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            namespace._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("base", help="commit whose build is trusted, for example the last "
                                      "commit with a completed CI run")
-    parser.add_argument("--lake", help="a .lake directory with compiled modules "
+    parser.add_argument("--lake", action=_SingleValueAction, help="a .lake directory with compiled modules "
                                        "(default: .lake in this checkout)")
     where = parser.add_mutually_exclusive_group()
-    where.add_argument("--work", help="parent directory; each run gets a new subdirectory "
+    where.add_argument("--work", action=_SingleValueAction, help="parent directory; each run gets a new subdirectory "
                                       "for its mirror, logs and summary (default: a new "
                                       "temporary directory)")
-    where.add_argument("--keep", help="directory used in place and kept for the next run, "
+    where.add_argument("--keep", action=_SingleValueAction, help="directory used in place and kept for the next run, "
                                       "which then compiles only what changed or failed")
     def positive(text: str) -> int:
         value = int(text)
@@ -727,9 +747,9 @@ def main() -> int:
             raise argparse.ArgumentTypeError("must be at least 1")
         return value
 
-    parser.add_argument("--jobs", type=positive, default=4,
+    parser.add_argument("--jobs", action=_SingleValueAction, type=positive, default=4,
                         help="concurrent compilations")
-    parser.add_argument("--timeout", type=positive, default=3600,
+    parser.add_argument("--timeout", action=_SingleValueAction, type=positive, default=3600,
                         help="seconds per module")
     parser.add_argument("--tree", action="append", help="audited source prefix; repeatable")
     parser.add_argument("--axioms", action="store_true",
