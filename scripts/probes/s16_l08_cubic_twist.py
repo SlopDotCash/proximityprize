@@ -95,13 +95,34 @@ def run(n, p, R, E0):
     return out
 
 
+class _SingleValueAction(argparse.Action):
+    """Store one value, refusing a repeated option.
+
+    Plain ``store`` is last-wins, so a repeated option silently
+    re-aims the run at the second value and drops the first. Each
+    such option names one value, so a second spelling is ambiguous,
+    not an override. Seen options are tracked on the parser, not the
+    namespace, so ``vars(args)`` stays exactly the declared options.
+    """
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(parser, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            parser._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--n", type=int, default=32)
-    ap.add_argument("--lo", type=int, default=900)
-    ap.add_argument("--hi", type=int, default=2600)
-    ap.add_argument("--count", type=int, default=12)
-    ap.add_argument("--R", type=int, default=5)
+    ap = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    ap.add_argument("--n", action=_SingleValueAction, type=int, default=32)
+    ap.add_argument("--lo", action=_SingleValueAction, type=int, default=900)
+    ap.add_argument("--hi", action=_SingleValueAction, type=int, default=2600)
+    ap.add_argument("--count", action=_SingleValueAction, type=int, default=12)
+    ap.add_argument("--R", action=_SingleValueAction, type=int, default=5)
     a = ap.parse_args()
     E0 = char0_energies(a.n, a.R)
     ps = [q for q in range(a.lo - a.lo % a.n + 1, a.hi, a.n) if q >= a.lo and is_prime(q)]
