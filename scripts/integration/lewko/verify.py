@@ -148,6 +148,19 @@ def module_components(name):
     return parts
 
 
+def module_key(name):
+    """Identity of a module for compile deduplication.
+
+    A dot-free quoted component is that component's plain name, so
+    `«MathCollab».Foo` and `MathCollab.Foo` are one module: keying the
+    compiled set by the raw spelling compiled it twice and counted it
+    twice in the linked-module total. Key by the unquoted components
+    instead; a dotted quoted component stays distinct
+    (`MathCollab.«Foo.Bar»` is not `MathCollab.Foo.Bar`).
+    """
+    return tuple(module_components(name))
+
+
 def run(*args, **kwargs):
     return subprocess.run(args, check=True, cwd=ROOT, text=True, **kwargs)
 
@@ -171,16 +184,17 @@ def main():
         compiled = set()
 
         def compile_module(name):
-            if name in compiled:
+            key = module_key(name)
+            if key in compiled:
                 return
-            relative = Path(*module_components(name))
+            relative = Path(*key)
             src = source / relative.with_suffix(".lean")
             for dep in mathcollab_imports(src.read_text()):
                 compile_module(dep)
             artifact = output / relative.with_suffix(".olean")
             artifact.parent.mkdir(exist_ok=True)
             run(lean, "-R", source, "-o", artifact, src, env=env, stdout=subprocess.DEVNULL)
-            compiled.add(name)
+            compiled.add(key)
 
         compile_module("MathCollab.IncidenceSharper")
         adapter = Path(__file__).with_name("AffineNamedEndpoints.lean").resolve()
