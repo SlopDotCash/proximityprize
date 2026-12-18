@@ -1587,7 +1587,9 @@ def lint_duplicate_canonical_urls() -> list[str]:
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments."""
 
-    parser = argparse.ArgumentParser(description=__doc__)
+    # allow_abbrev=False: --strict/--ref must not be silently accepted as
+    # --strict-cited-pages/--references-json (argparse default).
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument(
         "--references-json",
         type=Path,
