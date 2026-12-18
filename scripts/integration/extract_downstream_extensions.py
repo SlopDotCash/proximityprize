@@ -873,19 +873,58 @@ def require_json_report_outputs(output_root: Path, mapping: Path, audit: Path) -
         resolved_outputs.add(resolved)
 
 
+
+class _SingleValueAction(argparse.Action):
+    """Store one value, refusing a repeated option.
+
+    Plain ``store`` is last-wins, so a repeated option silently
+    re-aims the run at the second value and drops the first. Each
+    such option names one value, so a second spelling is ambiguous,
+    not an override.
+    """
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(namespace, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            namespace._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
+class _SingleFlagAction(argparse.Action):
+    """Store True once, refusing a repeated flag."""
+
+    def __init__(self, option_strings, dest, default=False, required=False, help=None):
+        super().__init__(option_strings=option_strings, dest=dest, nargs=0,
+                         const=True, default=default, required=required, help=help)
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(namespace, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            namespace._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, True)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
-    parser.add_argument("--downstream-ref", default="883e99d61e51264327b5fee859732d047f7d7038")
-    parser.add_argument("--upstream-ref", default="arklib-readonly/main")
-    parser.add_argument("--mapping", type=Path,
+    parser.add_argument("--root", action=_SingleValueAction, type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument("--downstream-ref", action=_SingleValueAction, default="883e99d61e51264327b5fee859732d047f7d7038")
+    parser.add_argument("--upstream-ref", action=_SingleValueAction, default="arklib-readonly/main")
+    parser.add_argument("--mapping", action=_SingleValueAction, type=Path,
                         default=Path("scripts/integration/downstream-extensions.json"))
-    parser.add_argument("--audit", type=Path,
+    parser.add_argument("--audit", action=_SingleValueAction, type=Path,
                         default=Path("scripts/integration/downstream-extension-audit.json"))
-    parser.add_argument("--self-test", action="store_true")
-    parser.add_argument("--output-dir", type=Path,
+    parser.add_argument("--self-test", action=_SingleFlagAction)
+    parser.add_argument("--output-dir", action=_SingleValueAction, type=Path,
                         help="write review candidates outside the source checkout")
-    parser.add_argument("--prune-exact", action="store_true",
+    parser.add_argument("--prune-exact", action=_SingleFlagAction,
                         help="remove only exact semantic/context duplicates from current extension sources")
     args = parser.parse_args()
     self_test()
@@ -1056,3 +1095,4 @@ if __name__ == "__main__":
     except (ValueError, subprocess.CalledProcessError) as error:
         print(f"Extension extraction stopped: {error}", file=sys.stderr)
         raise SystemExit(1)
+
