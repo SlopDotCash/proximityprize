@@ -55,7 +55,7 @@ def _no_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
 def load_entries(references_json: Path, bib_path: Path) -> dict[str, dict[str, object]]:
     """Load bibliography entries keyed by BibTeX key."""
 
-    if references_json.exists():
+    if references_json.exists() or references_json.is_symlink():
         if not references_json.is_file():
             # A FIFO/device squatting on the generated path would block
             # read_text forever; refuse like a malformed export instead
@@ -359,6 +359,12 @@ def main() -> int:
 
     args = parse_args()
     try:
+        if args.references_json.is_symlink() and not args.references_json.exists():
+            # resolve() would erase the dangling link and load_entries
+            # would fall back to the stale .bib without a word.
+            raise ValueError(
+                f"{args.references_json} is not a regular file; "
+                "regenerate it with sync_from_bib.py")
         entries = load_entries(args.references_json.resolve(), args.bib.resolve())
     except (OSError, ValueError, RuntimeError) as error:
         # A malformed export (or unreadable bib fallback) is a named
