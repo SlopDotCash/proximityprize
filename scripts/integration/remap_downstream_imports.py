@@ -74,9 +74,28 @@ def strip_comment_suffix(token: str) -> str:
     return token
 
 
+
+class _SingleFlagAction(argparse.Action):
+    """Set a flag once, refusing a repeated spelling."""
+
+    def __init__(self, option_strings, dest, default=False, required=False, help=None):
+        super().__init__(option_strings=option_strings, dest=dest, nargs=0,
+                         const=True, default=default, required=required, help=help)
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(namespace, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            namespace._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, True)
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Report candidates from the historical map without writing")
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--check", action=_SingleFlagAction, help="Report candidates from the historical map without writing")
     args = parser.parse_args()
     historical = load_json_no_duplicates(ROOT / "scripts/integration/downstream-extensions.json")
     # Validate the shapes before trusting them: a "files" string passed to
