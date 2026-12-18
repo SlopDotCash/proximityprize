@@ -38,6 +38,41 @@ if (!/^https?:\/\/[^\s/?#\\@]+\/?$/i.test(origin)
     || originUrl.username || originUrl.password) {
   throw new Error(`Invalid origin: expected a bare http(s) origin with no path, query, or credentials.`);
 }
+// The four verified files are the static HTML and three onboarding
+// documents: a response far beyond their size is not this artifact, and
+// buffering it whole before hashing would let a broken or hostile origin
+// exhaust memory instead of failing the readback. Hash as the body
+// streams, under a generous cap, like the sibling Bull readers.
+const MAX_RESPONSE_BYTES = 8 * 1024 * 1024;
+async function responseHash(path, response) {
+  // A redirect off the origin being verified proves some other host
+  // serves these bytes, not that this deploy reached production.
+  if (response.url && new URL(response.url).origin !== originUrl.origin) {
+    throw new Error(`${path}: redirected outside ${originUrl.origin}`);
+  }
+  if (!response.body) throw new Error(`${path}: no response body`);
+  const reader = response.body.getReader();
+  const digest = createHash("sha256");
+  let size = 0;
+  let emptyChunks = 0;
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      // Empty chunks add no bytes, so bound their count too: otherwise a
+      // body of endless empty chunks spins without reaching the byte cap.
+      if (size > MAX_RESPONSE_BYTES
+          || (value.byteLength === 0 && ++emptyChunks > MAX_RESPONSE_BYTES)) {
+        throw new Error(`${path}: response exceeds ${MAX_RESPONSE_BYTES} bytes`);
+      }
+      if (value.byteLength > 0) digest.update(value);
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+  }
+  return digest.digest("hex");
+}
 for (let attempt = 0; attempt < 12; attempt++) {
   try {
     for (const [path, hash] of Object.entries(expected.files)) {
@@ -45,8 +80,7 @@ for (let attempt = 0; attempt < 12; attempt++) {
       url.searchParams.set("revision", expected.commit);
       const response = await fetch(url, { signal: AbortSignal.timeout(20000), cache: "no-store" });
       if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
-      const bytes = new Uint8Array(await response.arrayBuffer());
-      if (createHash("sha256").update(bytes).digest("hex") !== hash) throw new Error(`${path}: deployed bytes differ`);
+      if (await responseHash(path, response) !== hash) throw new Error(`${path}: deployed bytes differ`);
     }
     console.log(`Verified production HTML and onboarding files at ${origin} for ${expected.commit}`);
     process.exit(0);
