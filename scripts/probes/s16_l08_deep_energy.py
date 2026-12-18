@@ -327,17 +327,65 @@ def structured_primes(n, lo, hi):
     return sorted(out.items())
 
 
+class _SingleValueAction(argparse.Action):
+    """Store one value, refusing a repeated option.
+
+    Plain ``store`` is last-wins, so a repeated option silently
+    re-aims the run at the second value and drops the first. Each
+    such option names one value, so a second spelling is ambiguous,
+    not an override. Seen options are tracked on the parser, not the
+    namespace, so ``vars(args)`` stays exactly the declared options.
+    """
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(parser, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            parser._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
+class _SingleFlagAction(argparse.Action):
+    """Store ``True``, refusing a repeated flag.
+
+    Plain ``store_true`` silently accepts a duplicated flag, so a
+    duplicated flag in a scripted invocation is indistinguishable from
+    a single deliberate one. The flag names one switch, so a second
+    spelling is ambiguous, not an override.
+    """
+
+    def __init__(self, option_strings, dest, default=False, required=False,
+                 help=None):
+        super().__init__(
+            option_strings=option_strings, dest=dest, nargs=0,
+            const=True, default=default, required=required, help=help,
+        )
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(parser, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            parser._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, True)
+
+
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--n", type=int, default=16)
-    ap.add_argument("--R", type=int, default=0, help="max depth (default: G81 open window)")
-    ap.add_argument("--scales", default="", help="lo:hi exponents e; primes taken just above 2^e")
-    ap.add_argument("--per-scale", type=int, default=8)
-    ap.add_argument("--primes", default="", help="comma list of explicit primes")
-    ap.add_argument("--structured", action="store_true")
-    ap.add_argument("--jobs", type=int, default=4)
-    ap.add_argument("--verbose", action="store_true", help="print the per-depth table")
-    ap.add_argument("--selftest", action="store_true")
+    ap = argparse.ArgumentParser(allow_abbrev=False)
+    ap.add_argument("--n", action=_SingleValueAction, type=int, default=16)
+    ap.add_argument("--R", action=_SingleValueAction, type=int, default=0, help="max depth (default: G81 open window)")
+    ap.add_argument("--scales", action=_SingleValueAction, default="", help="lo:hi exponents e; primes taken just above 2^e")
+    ap.add_argument("--per-scale", action=_SingleValueAction, type=int, default=8)
+    ap.add_argument("--primes", action=_SingleValueAction, default="", help="comma list of explicit primes")
+    ap.add_argument("--structured", action=_SingleFlagAction)
+    ap.add_argument("--jobs", action=_SingleValueAction, type=int, default=4)
+    ap.add_argument("--verbose", action=_SingleFlagAction, help="print the per-depth table")
+    ap.add_argument("--selftest", action=_SingleFlagAction)
     a = ap.parse_args()
 
     if a.selftest:
