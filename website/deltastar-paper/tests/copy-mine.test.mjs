@@ -87,6 +87,19 @@ test('refuses a symlinked source instead of publishing its target', (t) => {
   assert.equal(existsSync(join(pub, 'mission.md')), false);
 });
 
+test('refuses a hard-linked source instead of publishing the other name', (t) => {
+  const { root, pub, run } = layout(t);
+  const outside = join(root, 'outside.txt');
+  writeFileSync(outside, 'outside\n');
+  const mission = join(root, sources[0][0]);
+  rmSync(mission);
+  linkSync(outside, mission);
+  const result = run();
+  assert.notEqual(result.status, 0, result.stdout);
+  assert.equal(existsSync(join(pub, 'mission.md')), false);
+  assert.equal(readFileSync(outside, 'utf8'), 'outside\n');
+});
+
 test('refuses a symlinked source ancestor directory', (t) => {
   const { root, pub, run } = layout(t);
   const outside = join(root, 'outside-workflows');
