@@ -32,8 +32,15 @@ def production_sources(root: Path) -> list[Path]:
     """Canonical and extension sources, excluding research and acceptance clients."""
     sources = []
     visited = set()
+    walk_errors = []
+    # os.walk ignores scandir errors by default: an unreadable
+    # subdirectory would be skipped silently, so production modules
+    # under it (research imports included) were never audited while
+    # the check reported the boundary passed. Record the error and
+    # fail closed below instead.
     for directory, dirnames, filenames in os.walk(
-            root / 'ArkLib', followlinks=True):
+            root / 'ArkLib', followlinks=True,
+            onerror=walk_errors.append):
         resolved = Path(directory).resolve()
         if resolved in visited:
             dirnames[:] = []
@@ -44,6 +51,10 @@ def production_sources(root: Path) -> list[Path]:
                            if name not in ('Research', 'Tests')]
         sources.extend(Path(directory) / name for name in filenames
                        if name.endswith('.lean'))
+    if walk_errors:
+        raise OSError(
+            'cannot walk production sources: '
+            + '; '.join(str(error) for error in walk_errors))
     umbrella = root / 'ArkLib.lean'
     return sorted(sources + ([umbrella] if umbrella.is_file() else []))
 
@@ -117,7 +128,11 @@ def main(argv: list[str] | None = None) -> int:
         print("Usage: python3 scripts/check-research-boundary.py", file=sys.stderr)
         return 2
     root = Path(__file__).resolve().parents[1]
-    sources = production_sources(root)
+    try:
+        sources = production_sources(root)
+    except OSError as error:
+        print(f'Research import boundary failed: {error}.')
+        return 1
     if not sources:
         # No production sources means the library tree is not where this
         # checker expects it (renamed, or run against the wrong tree);
