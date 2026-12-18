@@ -6,10 +6,10 @@
 // Runs automatically before `dev` and `build` (npm pre* hooks). Generated files
 // are committed; /docs/contributing/agent-workflows/* stays the only edited copy.
 //
-// A symlinked source (or symlinked ancestor directory above it) would publish
-// whatever it points at, and a symlinked or hard-linked destination (or a
-// symlinked public/) would overwrite a file outside the generated set, so all
-// of those are refused instead of followed. Every source and destination is
+// A symlinked or hard-linked source (or symlinked ancestor directory above
+// it) would publish whatever it points at, and a symlinked or hard-linked
+// destination (or a symlinked public/) would overwrite a file outside the
+// generated set, so all of those are refused instead of followed. Every source and destination is
 // validated, and every source read, before any file is written, so a refusal
 // or a missing/unreadable source publishes nothing (public/ never holds a mix
 // of old and new copies).
@@ -61,7 +61,11 @@ function requireCanonicalSource(src) {
   }
   const srcPath = resolve(repoRoot, src);
   const srcStat = lstatOrNull(srcPath);
-  if (!srcStat || srcStat.isSymbolicLink() || !srcStat.isFile()) {
+  if (!srcStat || srcStat.isSymbolicLink() || !srcStat.isFile() || srcStat.nlink > 1) {
+    // A hard link has no target to lstat: the canonical path itself is a
+    // second name for a file outside the canonical tree, so publishing it
+    // publishes that file, exactly as a symlinked source would. The
+    // destination side already refuses hard links for the mirror reason.
     throw new Error(`copy-mine: refusing to publish ${src}: not a regular file`);
   }
   return srcPath;
@@ -80,9 +84,16 @@ const plan = files.map(([src, dst]) => {
 // Read every source before publishing any of them: a missing or unreadable
 // onboarding file must not leave public/ holding a mix of old and new copies.
 // O_NOFOLLOW closes the check-to-open race on the source end.
-const contents = plan.map(([, , srcPath]) => {
+const contents = plan.map(([src, , srcPath]) => {
   const srcFd = openSync(srcPath, constants.O_RDONLY | constants.O_NOFOLLOW);
   try {
+    // Re-check the link count on the open file, like the destinations
+    // below: O_NOFOLLOW closes the symlink race, not a hard link swapped
+    // in after the lstat above.
+    const opened = fstatSync(srcFd);
+    if (!opened.isFile() || opened.nlink > 1) {
+      throw new Error(`copy-mine: refusing to publish ${src}: not a regular file`);
+    }
     return readFileSync(srcFd);
   } finally {
     closeSync(srcFd);
