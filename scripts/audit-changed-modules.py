@@ -382,8 +382,20 @@ def axiom_sweep(root: Path, env: dict[str, str], modules: list[str],
     except OSError as error:
         print(f"axiom sweep: cannot start: {error}", flush=True)
         return None
+    def no_duplicate_keys(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"duplicate key {key!r}")
+            result[key] = value
+        return result
+
     try:
-        report = json.loads(out.read_text(encoding="utf-8"))
+        # Plain json.loads is last-wins: a report spelling "declarations"
+        # twice could hide the tainted array behind an empty one (with a
+        # matching declarationCount) and certify the sweep clean.
+        report = json.loads(out.read_text(encoding="utf-8"),
+                            object_pairs_hook=no_duplicate_keys)
     except (OSError, ValueError):
         report = None
     if done.returncode != 0 or not isinstance(report, dict):
