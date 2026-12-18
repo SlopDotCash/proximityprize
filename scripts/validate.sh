@@ -8,6 +8,7 @@ run_docs=0
 run_site=0
 run_axioms=0
 run_legacy_lint=0
+show_help=0
 
 usage() {
   cat <<'EOF'
@@ -59,8 +60,10 @@ for arg in "$@"; do
       run_axioms=1
       ;;
     -h|--help)
-      usage
-      exit 0
+      # Record and keep parsing: exiting here silently dropped every later
+      # argument, so `--help --bogus` reported success for a command line
+      # that is not valid, while `--bogus --help` correctly failed.
+      show_help=1
       ;;
     *)
       echo "ERROR: Unknown flag: $arg" >&2
@@ -69,6 +72,11 @@ for arg in "$@"; do
       ;;
   esac
 done
+
+if (( show_help )); then
+  usage
+  exit 0
+fi
 
 # Resolve the checkout only after parsing: --help and unknown flags must
 # answer even outside a git repository instead of dying in `git rev-parse`.
