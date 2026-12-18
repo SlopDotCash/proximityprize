@@ -296,9 +296,29 @@ def check(require_ancestor: bool = False) -> tuple[list[str], dict[str, int]]:
                     "local_import_edges": sum(len(v) for v in graph.values())}
 
 
+
+
+class _SingleFlagAction(argparse.Action):
+    """Set a flag once, refusing a repeated spelling."""
+
+    def __init__(self, option_strings, dest, default=False, required=False, help=None):
+        super().__init__(option_strings=option_strings, dest=dest, nargs=0,
+                         const=True, default=default, required=required, help=help)
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(namespace, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            namespace._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, True)
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--require-ancestor", action="store_true")
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--require-ancestor", action=_SingleFlagAction)
     args = parser.parse_args()
     errors, counts = check(args.require_ancestor)
     print(json.dumps(counts, sort_keys=True))
