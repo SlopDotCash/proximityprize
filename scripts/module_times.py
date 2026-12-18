@@ -305,9 +305,12 @@ def main() -> None:
 
     try:
         # Do not truncate an input log or another file through a table alias,
-        # and never overwrite a Lean source with the JSON table: a source is
-        # a plain unlinked regular file, so it passes the alias checks.
-        if (args.table.suffix.casefold() == ".lean" or args.table.is_symlink()
+        # and never overwrite a source or config file with the JSON table:
+        # such a file is a plain unlinked regular file, so it passes the
+        # alias checks. The table is JSON (CI writes arklib-module-times.json),
+        # so only a .json table is accepted; a .lean-only refusal still let
+        # the table overwrite e.g. lakefile.toml or a scripts/*.py file.
+        if (args.table.suffix.casefold() != ".json" or args.table.is_symlink()
                 or (args.table.exists() and (
                     not args.table.is_file() or args.table.stat().st_nlink > 1
                     or any(args.table.samefile(log) for log in args.logs)))):
