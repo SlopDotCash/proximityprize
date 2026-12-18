@@ -833,6 +833,20 @@ def lint(path, fix=False):
         shutil.move(path.with_name(path.name + '.bak'), path)
 
 if __name__ == "__main__":
+    # Only --fix is defined. A repeated --fix was silently collapsed and
+    # an unknown option such as --fi was treated as a filename, so a
+    # mistyped flag linted (or, with --fix, rewrote) files under a mode
+    # the caller never asked for instead of failing as a usage error.
+    unknown = [arg for arg in sys.argv[1:]
+               if arg.startswith("--") and arg != "--fix"]
+    if unknown or sys.argv.count("--fix") > 1:
+        print("Usage: lint-style.py [--fix] <file.lean>...", file=sys.stderr)
+        if unknown:
+            print(f"lint-style.py: unrecognized argument: {unknown[0]}",
+                  file=sys.stderr)
+        else:
+            print("lint-style.py: --fix may only be given once", file=sys.stderr)
+        exit(2)
     fix = "--fix" in sys.argv
     argv = [arg for arg in sys.argv[1:] if arg != "--fix"]
     if not argv:
