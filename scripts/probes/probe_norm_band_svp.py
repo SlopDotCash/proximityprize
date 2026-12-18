@@ -192,15 +192,63 @@ def check_bch(args, n, m):
         allnz = all(_det_mod([[H[t][c] for c in cc] for t in range(z)], p)!=0 for cc in sample)
         print(f"  z={z}: {len(sample)} z-column minors all nonzero = {allnz}  => min dist >= {z+1}")
 
+class _SingleValueAction(argparse.Action):
+    """Store one value, refusing a repeated scalar option.
+
+    Plain ``store`` is last-wins, so a repeated scalar option silently
+    re-aims the run at the second value and drops the first. Each such
+    option names one value, so a second spelling is ambiguous, not an
+    override. Seen options are tracked on the parser, not the namespace,
+    so ``vars(args)`` stays exactly the declared options.
+    """
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(parser, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            parser._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
+class _SingleFlagAction(argparse.Action):
+    """Store ``True``, refusing a repeated flag.
+
+    Plain ``store_true`` silently accepts a duplicated flag, so a
+    duplicated flag in a scripted invocation is indistinguishable from
+    a single deliberate one. The flag names one switch, so a second
+    spelling is ambiguous, not an override.
+    """
+
+    def __init__(self, option_strings, dest, default=False, required=False,
+                 help=None):
+        super().__init__(
+            option_strings=option_strings, dest=dest, nargs=0,
+            const=True, default=default, required=required, help=help,
+        )
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(parser, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            parser._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, True)
+
+
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--nu", type=int, required=True, help="n = 2^nu")
-    ap.add_argument("--bits", type=int, required=True, help="prime size ~ 2^bits")
-    ap.add_argument("--which", type=int, default=1, help="use the k-th prime of that size")
-    ap.add_argument("--seed", type=int, default=12345)
-    ap.add_argument("--zmax", type=int, default=0, help="max z to scan (0=auto to AMGM+2)")
-    ap.add_argument("--W", type=int, default=2, help="coefficient bound: vectors in {-W..W}")
-    ap.add_argument("--check-bch", action="store_true",
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter, allow_abbrev=False)
+    ap.add_argument("--nu", action=_SingleValueAction, type=int, required=True, help="n = 2^nu")
+    ap.add_argument("--bits", action=_SingleValueAction, type=int, required=True, help="prime size ~ 2^bits")
+    ap.add_argument("--which", action=_SingleValueAction, type=int, default=1, help="use the k-th prime of that size")
+    ap.add_argument("--seed", action=_SingleValueAction, type=int, default=12345)
+    ap.add_argument("--zmax", action=_SingleValueAction, type=int, default=0, help="max z to scan (0=auto to AMGM+2)")
+    ap.add_argument("--W", action=_SingleValueAction, type=int, default=2, help="coefficient bound: vectors in {-W..W}")
+    ap.add_argument("--check-bch", action=_SingleFlagAction,
                     help="instead of SVP: certify the negacyclic BCH designed distance "
                          "(every z columns of the check matrix are independent => min dist z+1)")
     args = ap.parse_args()
