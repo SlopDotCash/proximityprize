@@ -104,8 +104,17 @@ class _NavSpans(HTMLParser):
         # up to the first </div> and left the rest behind on success.
         # The slash on <textarea/> or <template/> is likewise ignored
         # and the element stays open until its end tag.
+        # The slash on a raw-text element (<script/>, <style/>, <xmp/>,
+        # ...) or <plaintext/> is likewise ignored: everything up to
+        # the matching end tag (or the rest of the page) is text, so a
+        # sample nav quoted there must survive the revert. The parser
+        # only enters CDATA mode for a plain start tag, so enter it
+        # explicitly, as inject_nav does.
         if tag in ("div", "link") or tag in self._INERT_CONTENT:
             self.handle_starttag(tag, attrs)
+        elif tag in self.CDATA_CONTENT_ELEMENTS or tag == "plaintext":
+            self.handle_starttag(tag, attrs)
+            self.set_cdata_mode(tag, escapable=False)
 
     def handle_endtag(self, tag):
         if self._inert_stack:
