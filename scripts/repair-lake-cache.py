@@ -10,8 +10,15 @@ import tempfile
 
 
 def git_output(package: Path, *args: str) -> str | None:
+    # surrogateescape, not strict UTF-8: `rev-parse --show-toplevel` echoes
+    # the checkout path as raw bytes, so a checkout under a non-UTF-8
+    # directory name raised UnicodeDecodeError here -- past main()'s
+    # ValueError handling -- and no package was ever checked or
+    # quarantined. The escaped spelling round-trips through Path, so the
+    # top-level comparison in repair() still matches the package path.
     result = subprocess.run(['git', '-C', str(package), *args],
-                            capture_output=True, text=True, encoding="utf-8")
+                            capture_output=True, text=True, encoding="utf-8",
+                            errors="surrogateescape")
     return result.stdout.strip() if result.returncode == 0 else None
 
 
