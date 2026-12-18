@@ -27,12 +27,17 @@ def build_payload(bib_path: Path) -> dict[str, object]:
         raise ValueError(
             f"{bib_path} contains no bibliography entries; "
             "refusing to write an empty bibliography export")
+    # Classic BibTeX compares citation keys case-insensitively and keeps
+    # only one of two entries whose keys differ only in case, so Doe2026
+    # beside doe2026 is the same duplicate as an exact repeat: exporting
+    # both would catalogue an entry BibTeX silently discards.
     seen: set[str] = set()
     duplicates: list[str] = []
     for entry in entries:
-        if entry.key in seen and entry.key not in duplicates:
+        folded = entry.key.casefold()
+        if folded in seen and entry.key not in duplicates:
             duplicates.append(entry.key)
-        seen.add(entry.key)
+        seen.add(folded)
     if duplicates:
         raise ValueError(f"Duplicate BibTeX key(s): {', '.join(duplicates)}")
     entries_json = {entry.key: entry.to_json() for entry in entries}
