@@ -159,7 +159,9 @@ def compare(repository, refs):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    # allow_abbrev=False: --hel must not be silently accepted as --help;
+    # exact spellings only, like the other integration scripts.
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("repository", type=Path)
     parser.add_argument("refs", nargs="+", help="promoted commit followed by candidate refs")
     args = parser.parse_args()
