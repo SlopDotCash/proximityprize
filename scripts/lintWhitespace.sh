@@ -78,6 +78,15 @@ list_lean_files() {
             break
         fi
     done < "$list_file"
+    # An empty list is not a clean tree: ArkLib existing but holding no
+    # Lean sources (a wrong or half-materialised checkout) would otherwise
+    # pass the check vacuously, and -i would report success having fixed
+    # nothing. lint-style.sh refuses an empty selection the same way.
+    if [ ! -s "$list_file" ]; then
+        echo "No Lean sources found under ArkLib; cannot check whitespace." >&2
+        rm -f "$list_file"
+        return 1
+    fi
     printf '%s\n' "$list_file"
 }
 
