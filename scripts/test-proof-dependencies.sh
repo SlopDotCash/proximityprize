@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 # Compile a local fixture without loading any project or Mathlib modules.
 set -eu
+
+# This wrapper takes no arguments; refuse them instead of silently
+# dropping a mistyped flag (including --help) and compiling the proof-dependency fixtures anyway.
+if [ "$#" -ne 0 ]; then
+  echo "Usage: ./scripts/test-proof-dependencies.sh" >&2
+  exit 2
+fi
+
 repo=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
