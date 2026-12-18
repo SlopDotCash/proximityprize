@@ -185,6 +185,26 @@ def sample_pair(family: str, C: np.ndarray, q: int, n: int, radius: int, rng: ra
     raise ValueError(family)
 
 
+
+class _SingleValueAction(argparse.Action):
+    """Store one value, refusing a repeated scalar option.
+
+    Plain ``store`` is last-wins, so a repeated scalar option silently
+    re-aims the run at the second value and drops the first. Each such
+    option names one value, so a second spelling is ambiguous, not an
+    override.
+    """
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(namespace, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            namespace._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
 def main() -> int:
     # Exact option spellings only: argparse otherwise accepts any
     # unambiguous prefix, so a truncated --pairs or --o silently runs
@@ -192,12 +212,12 @@ def main() -> int:
     # mistyped command line; a prefix can also change meaning or
     # turn ambiguous when a later option is added.
     ap = argparse.ArgumentParser(allow_abbrev=False)
-    ap.add_argument("--q", type=int, default=101)
-    ap.add_argument("--n", type=int, default=12)
-    ap.add_argument("--k", type=int, default=2)
-    ap.add_argument("--pairs-per-family", type=int, default=40)
-    ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--out", default="reports/proximity-prize-mca-sampled.json")
+    ap.add_argument("--q", action=_SingleValueAction, type=int, default=101)
+    ap.add_argument("--n", action=_SingleValueAction, type=int, default=12)
+    ap.add_argument("--k", action=_SingleValueAction, type=int, default=2)
+    ap.add_argument("--pairs-per-family", action=_SingleValueAction, type=int, default=40)
+    ap.add_argument("--seed", action=_SingleValueAction, type=int, default=0)
+    ap.add_argument("--out", action=_SingleValueAction, default="reports/proximity-prize-mca-sampled.json")
     args = ap.parse_args()
 
     q, n, k = args.q, args.n, args.k
