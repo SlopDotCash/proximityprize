@@ -644,8 +644,22 @@ def main() -> int:
     if (args.baseline.exists() or args.baseline.is_symlink()) and not args.baseline.is_file():
         ap.error(f"sorry baseline must be a regular file: {args.baseline}")
     if args.baseline.is_file():
+        def no_duplicate_keys(pairs):
+            result = {}
+            for key, value in pairs:
+                if key in result:
+                    raise ValueError(f"duplicate key {key!r}")
+                result[key] = value
+            return result
+
         try:
-            data = json.loads(args.baseline.read_text())
+            # Duplicate keys are last-wins in plain json.loads, so a
+            # baseline spelled {"holes": [...], "holes": []} silently
+            # dropped the reviewed holes (or the reverse spelling
+            # invented them). Refuse the ambiguous baseline like the
+            # other malformed shapes below.
+            data = json.loads(args.baseline.read_text(),
+                              object_pairs_hook=no_duplicate_keys)
         except (OSError, ValueError, RecursionError) as error:
             ap.error(f"cannot read sorry baseline {args.baseline}: {error}")
         entries = data.get("holes") if isinstance(data, dict) else None
