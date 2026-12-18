@@ -533,11 +533,32 @@ def generate_text_summary(graph: Dict[str, List[str]], output_file: str):
         for module, deps in sorted_modules[:20]:
             f.write(f"{module}: {len(deps)} dependencies\n")
 
+
+class _SingleValueAction(argparse.Action):
+    """Store one value, refusing a repeated scalar option.
+
+    Plain ``store`` is last-wins, so a repeated scalar option silently
+    re-aims the run at the second value and drops the first. Each such
+    option names one value, so a second spelling is ambiguous, not an
+    override.
+    """
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(namespace, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            namespace._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
 def main():
-    parser = argparse.ArgumentParser(description='Generate dependency graph for ArkLib')
-    parser.add_argument('--root', default='.', help='Root directory (default: current)')
-    parser.add_argument('--output-dir', default='dependency_graphs', help='Output directory for graphs')
-    parser.add_argument('--format', choices=['dot', 'json', 'text', 'all'], default='all',
+    parser = argparse.ArgumentParser(description='Generate dependency graph for ArkLib', allow_abbrev=False)
+    parser.add_argument('--root', action=_SingleValueAction, default='.', help='Root directory (default: current)')
+    parser.add_argument('--output-dir', action=_SingleValueAction, default='dependency_graphs', help='Output directory for graphs')
+    parser.add_argument('--format', action=_SingleValueAction, choices=['dot', 'json', 'text', 'all'], default='all',
                        help='Output format (default: all)')
 
     args = parser.parse_args()
