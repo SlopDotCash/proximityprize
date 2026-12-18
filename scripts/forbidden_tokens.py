@@ -1577,6 +1577,26 @@ def find_true_placebos(reading: Reading, live: str | None = None) -> list[tuple[
     return hits
 
 
+class _SingleValueAction(argparse.Action):
+    """Store one value, refusing a repeated scalar option.
+
+    Plain ``store`` is last-wins, so a repeated scalar option silently
+    re-aims the run at the second value and drops the first. Each such
+    option names one value, so a second spelling is ambiguous, not an
+    override.
+    """
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(namespace, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            namespace._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         allow_abbrev=False,
@@ -1584,10 +1604,12 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("paths", nargs="*",
                         help="Lean files or directories "
                              "(default: ArkLib/, excluding ArkLib/Tests/)")
-    parser.add_argument("--allowlist", type=Path, default=ALLOWLIST_PATH,
+    parser.add_argument("--allowlist", action=_SingleValueAction,
+                        type=Path, default=ALLOWLIST_PATH,
                         help="reviewed residual-axiom manifest "
                              "(default: scripts/residual_axioms.txt)")
-    parser.add_argument("--root", type=Path, default=REPO_ROOT,
+    parser.add_argument("--root", action=_SingleValueAction,
+                        type=Path, default=REPO_ROOT,
                         help="directory the manifest's file paths are relative to "
                              "(default: the repository root)")
     parser.add_argument("--print-residual-manifest", action="store_true",
