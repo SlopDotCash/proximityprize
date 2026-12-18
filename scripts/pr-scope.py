@@ -218,6 +218,13 @@ def stale_references(base: str) -> list[tuple[str, str, str]]:
         seen = set()
         for kind, arguments in patterns:
             result = git("grep", "-n", *arguments, "--", ".", *SWEEP_EXCLUDES, check=False)
+            # git grep exits 1 for no matches and >1 for an error; an
+            # error's empty stdout was read as "no stale references",
+            # the one answer this command exists to rule out.
+            if result.returncode not in (0, 1):
+                raise SystemExit(
+                    f"git grep failed while sweeping for {path}: "
+                    f"{result.stderr.strip()}")
             for line in result.stdout.splitlines():
                 if line not in seen:
                     seen.add(line)
