@@ -305,6 +305,26 @@ def summary(base: str) -> None:
             print(path)
 
 
+
+class _SingleValueAction(argparse.Action):
+    """Store one value, refusing a repeated scalar option.
+
+    Plain ``store`` is last-wins, so a repeated scalar option silently
+    re-aims the run at the second value and drops the first. Each such
+    option names one value, so a second spelling is ambiguous, not an
+    override.
+    """
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(namespace, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            namespace._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
 def main(argv: list[str]) -> int:
     for stream in (sys.stdout, sys.stderr):
         reconfigure = getattr(stream, "reconfigure", None)
@@ -314,7 +334,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("command", choices=["summary", "files", "deleted", "stale-refs",
                                             "restore-generated"],
                         nargs="?", default="summary")
-    parser.add_argument("--base", default="origin/main", help="the pull request base")
+    parser.add_argument("--base", action=_SingleValueAction, default="origin/main", help="the pull request base")
     args = parser.parse_args(argv[1:])
     for warning in check_base(args.base):
         print(f"Warning: {warning}", file=sys.stderr)
