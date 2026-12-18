@@ -40,13 +40,34 @@ def order_gen(p, n, seed):
         g=pow(rnd.randrange(2,p-1), e, p)
         if g!=1 and pow(g, n//2, p)!=1: return g
 
+class _SingleValueAction(argparse.Action):
+    """Store one value, refusing a repeated option.
+
+    Plain ``store`` is last-wins, so a repeated option silently
+    re-aims the run at the second value and drops the first. Each
+    such option names one value, so a second spelling is ambiguous,
+    not an override. Seen options are tracked on the parser, not the
+    namespace, so ``vars(args)`` stays exactly the declared options.
+    """
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(parser, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            parser._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
 def main():
-    ap=argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--nu", type=int, required=True, help="n = 2^nu")
-    ap.add_argument("--bits", type=int, default=8)
-    ap.add_argument("--which", type=int, default=1)
-    ap.add_argument("--W", type=int, default=2, help="coefficients in {-W..W}")
-    ap.add_argument("--seed", type=int, default=12345)
+    ap=argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter, allow_abbrev=False)
+    ap.add_argument("--nu", action=_SingleValueAction, type=int, required=True, help="n = 2^nu")
+    ap.add_argument("--bits", action=_SingleValueAction, type=int, default=8)
+    ap.add_argument("--which", action=_SingleValueAction, type=int, default=1)
+    ap.add_argument("--W", action=_SingleValueAction, type=int, default=2, help="coefficients in {-W..W}")
+    ap.add_argument("--seed", action=_SingleValueAction, type=int, default=12345)
     a=ap.parse_args()
     n=1<<a.nu; m=n//2; p=find_prime(n,a.bits,a.which); g=order_gen(p,n,a.seed)
     import math
