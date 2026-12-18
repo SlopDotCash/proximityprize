@@ -207,6 +207,37 @@ class CheckImportsRestore(unittest.TestCase):
                           (root / "ArkLib.lean").read_text(encoding="utf-8"))
             self.assertIn("changed during check-imports", result.stderr)
 
+    def test_invoked_from_another_checkout_checks_its_own_tree(self):
+        # Invoked by path (or through a symlink) while standing in
+        # another git checkout, the script must still check its own
+        # tree: resolving the root from the caller's cwd ran the other
+        # tree's generators and reported that tree's result.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            repo = root / "repo"
+            repo.mkdir()
+            self.make_repo(repo)
+            other = root / "other"
+            subprocess.run(["git", "init", "-q", str(other)], check=True)
+            (other / "scripts").mkdir()
+            env = dict(os.environ, UPDATE_MODE="identical",
+                       TMPDIR=str(root))
+            for script in (repo / "scripts" / "check-imports.sh",):
+                result = subprocess.run(
+                    ["bash", str(script)], cwd=other, env=env,
+                    text=True, capture_output=True, check=False)
+                self.assertEqual(result.returncode, 0,
+                                 result.stdout + result.stderr)
+                self.assert_restored(repo)
+            link = other / "scripts" / "check-imports.sh"
+            link.symlink_to(repo / "scripts" / "check-imports.sh")
+            result = subprocess.run(
+                ["bash", str(link)], cwd=other, env=env,
+                text=True, capture_output=True, check=False)
+            self.assertEqual(result.returncode, 0,
+                             result.stdout + result.stderr)
+            self.assert_restored(repo)
+
 
 if __name__ == "__main__":
     unittest.main()
