@@ -33,7 +33,7 @@ def _no_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
 def load_reference_keys(references_json: Path, bib_path: Path) -> list[str]:
     """Load known BibTeX keys from references.json, falling back to references.bib."""
 
-    if references_json.exists():
+    if references_json.exists() or references_json.is_symlink():
         if not references_json.is_file():
             # A FIFO/device squatting on the generated path would block
             # read_text forever; refuse like a malformed export instead
@@ -324,6 +324,12 @@ def main() -> int:
         raise SystemExit(f"Refusing linked citation output: {args.output}")
     try:
         lean_roots = [root.resolve() for root in args.lean_root]
+        if args.references_json.is_symlink() and not args.references_json.exists():
+            # resolve() would erase the dangling link and
+            # load_reference_keys would fall back to the stale .bib.
+            raise SystemExit(
+                f"{args.references_json} is not a regular file; "
+                "regenerate it with sync_from_bib.py")
         references_json = args.references_json.resolve()
         bib_path = args.bib.resolve()
         output_path = args.output.resolve()
