@@ -633,30 +633,82 @@ def process_sorries(sorries: list[dict], repo_name: str, reference_context: str,
             except Exception as exc:
                 print(f"❌ Error processing {sorry_info['file_path']}: {exc}", file=sys.stderr)
 
+
+class _SingleValueAction(argparse.Action):
+    """Store one value, refusing a repeated scalar option.
+
+    Plain ``store`` is last-wins, so a repeated scalar option silently
+    re-aims the run at the second value and drops the first. Each such
+    option names one value, so a second spelling is ambiguous, not an
+    override. Seen options are tracked on the parser, not the namespace,
+    so ``vars(args)`` stays exactly the declared options.
+    """
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(parser, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            parser._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
+class _SingleFlagAction(argparse.Action):
+    """Store ``True``, refusing a repeated flag.
+
+    Plain ``store_true`` silently accepts a duplicated flag, so a
+    duplicated flag in a scripted invocation is indistinguishable from
+    a single deliberate one. The flag names one switch, so a second
+    spelling is ambiguous, not an override.
+    """
+
+    def __init__(self, option_strings, dest, default=False, required=False,
+                 help=None):
+        super().__init__(
+            option_strings=option_strings, dest=dest, nargs=0,
+            const=True, default=default, required=required, help=help,
+        )
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(parser, "_seen_single_options", None)
+        if seen is None:
+            seen = set()
+            parser._seen_single_options = seen
+        if self.dest in seen:
+            parser.error(f"argument {option_string}: may only be given once")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, True)
+
 # --- Main Logic ---
 
 def main():
     check_dependencies()
     parser = argparse.ArgumentParser(
-        description="Find new 'sorry' statements in a git diff and create GitHub issues."
+        description="Find new 'sorry' statements in a git diff and create GitHub issues.",
+        allow_abbrev=False,
     )
     parser.add_argument(
         "--diff-file",
+        action=_SingleValueAction,
         required=True,
         help="The path to the diff file containing the changes to analyze."
     )
     parser.add_argument(
         "--dry-run",
-        action="store_true",
+        action=_SingleFlagAction,
         help="Simulate the script's execution without calling APIs or creating issues."
     )
     parser.add_argument(
         "--label",
+        action=_SingleValueAction,
         default=ISSUE_LABEL,
         help=f"The GitHub issue label to use (default: '{ISSUE_LABEL}')."
     )
     parser.add_argument(
         "--model",
+        action=_SingleValueAction,
         default='gemini-2.5-pro',
         help="The Gemini model to use for analysis (default: 'gemini-2.5-pro')."
     )
@@ -668,7 +720,7 @@ def main():
     )
     parser.add_argument(
         '--web-search',
-        action='store_true',
+        action=_SingleFlagAction,
         help='Enable web search as a fallback for finding definitions.'
     )
     args = parser.parse_args()
