@@ -168,7 +168,10 @@ def recorded_source_hash(trace: Path, source: str) -> str | None:
     """The hash a Lake trace file records for the module's own source, if any."""
     try:
         inputs = json.loads(trace.read_text(encoding="utf-8")).get("inputs")
-    except (OSError, ValueError, AttributeError):
+    except (OSError, ValueError, AttributeError, RecursionError):
+        # RecursionError: a deeply nested trace raises it from the JSON
+        # decoder, not ValueError; it is the same unreadable trace, so it
+        # establishes no freshness and the module rebuilds.
         return None
     # An exact path match is the module's own source; a mere suffix match
     # (an absolute trace path) is only a fallback, since another checkout's
@@ -384,7 +387,9 @@ def axiom_sweep(root: Path, env: dict[str, str], modules: list[str],
         return None
     try:
         report = json.loads(out.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except (OSError, ValueError, RecursionError):
+        # As in recorded_source_hash: deeply nested JSON raises
+        # RecursionError, which is a malformed report, not a crash.
         report = None
     if done.returncode != 0 or not isinstance(report, dict):
         print("axiom sweep: did not finish\n" + (done.stdout + done.stderr)[-2000:], flush=True)
