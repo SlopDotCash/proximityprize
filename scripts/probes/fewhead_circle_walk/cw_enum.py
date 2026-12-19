@@ -10,8 +10,18 @@ characteristic 0 for the reduction at a prime above p).  Labellings with nullity
 CANDIDATE for further analysis.  The whole affine orbit of each found labelling is blocked.
 """
 import sys, argparse, time
-from pysat.solvers import Solver
-from cw_cnf import encode
+
+def is_prime(p):
+    if p < 2:
+        return False
+    if p % 2 == 0:
+        return p == 2
+    d = 3
+    while d * d <= p:
+        if p % d == 0:
+            return False
+        d += 2
+    return True
 
 def prim_root(p, n):
     # find element of exact order n in F_p^*
@@ -66,7 +76,7 @@ def orbit(lab, n):
     return out
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(description=__doc__, allow_abbrev=False, formatter_class=argparse.RawDescriptionHelpFormatter)
     for k in ("n", "m", "a", "c", "b"):
         ap.add_argument(k, type=int)
     ap.add_argument("--s", type=int, default=None)
@@ -75,7 +85,30 @@ def main():
     ap.add_argument("--max", type=int, default=10**9)
     args = ap.parse_args()
     n, m = args.n, args.m
-    assert (args.p - 1) % n == 0
+    # Out-of-domain values used to certify an empty enumeration: --max <= 0
+    # never entered the loop yet printed "DONE orbits=0 candidates=0", an
+    # --s with 2**s >= n constrained a variable outside the labelling, and
+    # a composite --p (or p not 1 mod n, previously only an assert, so
+    # silent under -O) made the rank test meaningless.  n = 2^nu and the
+    # fibre sizes are bounded by m (budgets m - size in cw_cnf.encode),
+    # with exponent 0 labelled A.
+    sizes = (args.a, args.c, args.b)
+    if n < 2 or n & (n - 1):
+        ap.error("n must be a power of two at least 2 (n = 2^nu)")
+    if m < 1:
+        ap.error("m must be positive (the degree bound)")
+    if args.a < 1 or any(not 0 <= s <= m for s in sizes) or sum(sizes) > n:
+        ap.error("sizes a, c, b must satisfy 1 <= a, 0 <= a, c, b <= m "
+                 "and a + c + b <= n")
+    if args.s is not None and not 0 <= args.s < n.bit_length() - 1:
+        ap.error("--s must satisfy 0 <= s and 2**s < n")
+    if args.max < 1:
+        ap.error("--max must be positive")
+    if args.p <= n or (args.p - 1) % n or not is_prime(args.p):
+        ap.error("--p must be a prime p == 1 (mod n) with p > n")
+    from pysat.solvers import Solver
+    from cw_cnf import encode
+
     z = prim_root(args.p, n)
     cnf, pool, ns, nt = encode(n, m, (args.a, args.c, args.b), not args.nocrit, norm_s=args.s)
     X = lambda t, k: pool.id(("x", t, k))
