@@ -292,19 +292,30 @@ def _code_lines(lines):
         offset += len(line) + (not line.endswith("\n"))
 
 
+# Every `set_option` command on a line names an option, not only the
+# first: `set_option maxHeartbeats 0 in set_option pp.all true in ...`
+# chains two commands on one line, and reading only the first option
+# let the forbidden second one through. The scan runs on the
+# comment/literal-blanked code, so a `set_option` in a string, a
+# comment or a «quoted» name is not a command; the identifier
+# boundaries keep `Foo.set_option` and longer names out.
+_SET_OPTION_RE = re.compile(
+    "(?<![" + lean_lexer.ID_REST + r".])set_option(?!["
+    + lean_lexer.ID_REST + "])")
+
+
 def set_option_check(lines, path):
     errors = []
     newlines = []
     rows = list(lines)
     for (line_nr, line), code in zip(rows, _code_lines(rows)):
-        stripped = code.lstrip()
-        if stripped.startswith("set_option"):
-            option_prefix = _set_option_prefix(line[len(code) - len(stripped):])
-            # forbidden options: pp, profiler, trace
-            if option_prefix in {'pp', 'profiler', 'trace'}:
-                errors += [(ERR_OPT, line_nr, path)]
-                # skip adding this line to newlines so that we suggest removal
-                continue
+        # forbidden options: pp, profiler, trace
+        if any(_set_option_prefix(line[match.start():])
+               in {'pp', 'profiler', 'trace'}
+               for match in _SET_OPTION_RE.finditer(code)):
+            errors += [(ERR_OPT, line_nr, path)]
+            # skip adding this line to newlines so that we suggest removal
+            continue
         newlines.append((line_nr, line))
     return errors, newlines
 
