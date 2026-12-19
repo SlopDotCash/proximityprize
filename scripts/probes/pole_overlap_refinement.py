@@ -55,7 +55,9 @@ def add(out, key, val):
     out[key] = old[0] + val[0], old[1] + val[1]
 
 
-def overlap_census(depth=7, target=1, size=36, radius=6, m=32):
+def overlap_census(depth=7, target=1, size=36, radius=6, m=32, *,
+                   avoid_both=False, avoid_eighth=False):
+    """Avoid one fourth root, both, or all fourth and eighth roots."""
     start = time.time()
     M = 4 * m
     leaf = tuple((a, b, a + b, a + b, 0, b, 1) for a, b in product(range(2), repeat=2))
@@ -84,6 +86,12 @@ def overlap_census(depth=7, target=1, size=36, radius=6, m=32):
                             (a, b)
                             for a, b in product(range(2), repeat=2)
                             if max(u + a, v + b) <= target <= min(u + a, v + b) + depth - level
+                            # Both upper levels are reserved. Every path must
+                            # already attain the target below those levels.
+                            and (not avoid_eighth or (
+                                (level < depth - 1 or a == b == 0)
+                                and min(u + a, v + b) + max(0, depth - level - 2) >= target
+                            ))
                         ]
                         for (t, r, e, bit, n, mark), (k, s, f, flag, nn, mark2) in product(
                             x[u, v], y[u, v]
@@ -131,7 +139,7 @@ def overlap_census(depth=7, target=1, size=36, radius=6, m=32):
             x, y = defaultdict(list), defaultdict(list)
             for u, v, t, r, e, bit, n in tab:
                 a, b = target - u, target - v
-                if a != 0 or b not in (0, 1):
+                if a != 0 or b not in (0, 1) or (avoid_both and b) or (avoid_eighth and (b or r)):
                     continue
                 mark = marks[u, v, t, r, e, bit]
                 x[u, v, t, e].append((r, (bit + b + r) % 2, n, mark, e))
@@ -206,7 +214,7 @@ def packed_controls():
     print("packed convolution controls", tests, flush=True)
 
 
-def direct_controls():
+def direct_controls(*, avoid_both=False, avoid_eighth=False):
     """Enumerate physical exponent supports independently of the recurrence."""
     cases = 0
     for depth in (3, 4):
@@ -244,7 +252,9 @@ def direct_controls():
             data = defaultdict(lambda: defaultdict(Counter))
             for x, y in product(supports(N // 4, target), supports(3 * N // 4, target)):
                 T = frozenset(x + y)
-                if N // 4 in T:
+                if N // 4 in T or (avoid_both and 3 * N // 4 in T):
+                    continue
+                if avoid_eighth and any(j % (N // 8) == 0 for j in T):
                     continue
                 _, sign, ds, cost = labels(T, N // 4)
                 if sum(map(abs, ds)) > 4:
@@ -253,7 +263,9 @@ def direct_controls():
                 data[len(T), phase % m][ds, sign][phase // m, cost] += 1
             for size in range(1, N - 1):
                 with contextlib.redirect_stdout(io.StringIO()):
-                    rows = list(overlap_census(depth, target, size, 4, m))
+                    rows = list(overlap_census(
+                        depth, target, size, 4, m, avoid_both=avoid_both, avoid_eighth=avoid_eighth
+                    ))
                 for e, h, marks, low in rows:
                     expected = Counter()
                     lm = Counter()
