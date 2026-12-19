@@ -243,6 +243,13 @@ def load_table(path: pathlib.Path) -> dict[str, Any] | None:
     table["modules"] = {
         canonical_module(module): entry for module, entry in modules.items()
     }
+    # Each entry is finite on its own (see _valid_entry), but their sum
+    # need not be: two entries near the float maximum total to inf, and
+    # the report then prints an infinite compile time from a table this
+    # loader called a valid baseline. A non-finite total is the same
+    # corrupt cache as a non-finite entry.
+    if not math.isfinite(total_seconds(table)):
+        return None
     # The report indexes this field even when the cache predates it.
     table["commit"] = commit
     return table
@@ -317,6 +324,12 @@ def main() -> None:
     except OSError as error:
         parser.error(f"cannot read module times inputs: {error}")
     updated = update_table(table, built, args.commit, args.root)
+    if not math.isfinite(total_seconds(updated)):
+        # Writing this table would poison the cache: load_table rejects a
+        # non-finite total, so the next run would drop the whole baseline
+        # this update recorded (the trap the parse_logs finiteness check
+        # already guards for a single sample).
+        parser.error("module times total is not finite; refusing to write the table")
     recorded = sum(1 for module in built if module in updated["modules"])
     try:
         args.table.parent.mkdir(parents=True, exist_ok=True)
