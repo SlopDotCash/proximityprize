@@ -52,8 +52,14 @@ def load_dependencies(json_file: str):
     nodes = {}
     for node in data['nodes']:
         canonical = canonical_module_name(node['id'])
-        nodes.setdefault(canonical,
-                         {'id': canonical, 'type': node['type']})
+        existing = nodes.get(canonical)
+        if existing is None:
+            nodes[canonical] = {'id': canonical, 'type': node['type']}
+        elif existing['type'] != node['type']:
+            # Quoted and plain spellings of one module merge above, but
+            # only when they agree: conflicting types meant the info view
+            # silently reported whichever spelling came first.
+            raise ValueError(f"malformed dependency graph: {json_file!r}")
     # Edges that differed only in quoting become one edge, as the
     # nodes do above.
     edges = []
