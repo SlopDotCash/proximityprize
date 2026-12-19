@@ -98,6 +98,14 @@ def find_lean_files(root_dir: str) -> List[str]:
                 visits[real] = visits.get(real, 0) + 1
                 stack.append((entry.path, ancestors | {real}))
             elif entry.name.endswith('.lean'):
+                # A FIFO (or device/socket) named *.lean is not a source:
+                # collecting it made parse_imports block forever opening
+                # it, and a broken symlink crashed with a traceback.
+                # Refuse instead of silently dropping it, which would
+                # shrink the graph the way an unreadable source must not.
+                if not entry.is_file(follow_symlinks=True):
+                    raise ValueError(
+                        f"Lean source is not a regular file: {entry.path}")
                 lean_files.append(entry.path)
     return sorted(lean_files)
 
@@ -574,7 +582,10 @@ def main():
         parser.error(f"cannot prepare graph outputs in {output_dir}: {error}")
 
     print(f"Scanning for Lean files in {root_dir}...")
-    lean_files = find_lean_files(root_dir)
+    try:
+        lean_files = find_lean_files(root_dir)
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
     print(f"Found {len(lean_files)} Lean files")
     if not lean_files:
         # An existing but wrong --root scanned nothing and still wrote
