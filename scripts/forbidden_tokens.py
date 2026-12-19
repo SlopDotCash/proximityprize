@@ -1049,12 +1049,22 @@ def is_residual_like(name: str, residual_names: set[str]) -> bool:
 
 
 def strip_outer_parens(text: str) -> str:
-    """Strip balanced outer parentheses around a syntactic result type."""
+    """Strip balanced outer parentheses around a syntactic result type.
+
+    Guillemet-quoted identifiers are skipped: the `(` in `«(»` is part of a
+    name, not a bracket, so it must not unbalance the count.
+    """
     result = text.strip()
     while result.startswith("(") and result.endswith(")"):
         depth = 0
         balanced_outer = True
-        for idx, ch in enumerate(result):
+        idx = 0
+        while idx < len(result):
+            ch = result[idx]
+            if ch == "«":
+                j = result.find("»", idx + 1)
+                idx = j + 1 if j >= 0 else idx + 1
+                continue
             if ch == "(":
                 depth += 1
             elif ch == ")":
@@ -1065,6 +1075,7 @@ def strip_outer_parens(text: str) -> str:
                 if depth < 0:
                     balanced_outer = False
                     break
+            idx += 1
         if not balanced_outer or depth != 0:
             break
         result = result[1:-1].strip()
@@ -1224,12 +1235,21 @@ def top_level_result_type(header: str) -> str | None:
 
 
 def top_level_colon(header: str) -> int | None:
-    """Offset of the last top-level ':' (not ':=') in a declaration header."""
+    """Offset of the last top-level ':' (not ':=') in a declaration header.
+
+    Guillemet-quoted identifiers are skipped whole: a bracket or colon
+    inside `«…»` (`«(»`, `«x:y»`) is part of a name, so it neither changes
+    the bracket depth nor counts as the statement colon.
+    """
     depth_paren = depth_brace = depth_bracket = 0
     last_colon: int | None = None
     i = 0
     while i < len(header):
         ch = header[i]
+        if ch == "«":
+            j = header.find("»", i + 1)
+            i = j + 1 if j >= 0 else i + 1
+            continue
         if ch == "(":
             depth_paren += 1
         elif ch == ")" and depth_paren > 0:
@@ -1364,12 +1384,21 @@ def binder_names(segment: str) -> set[str]:
 
     Handles `(a b : T)`, `{a : T}`, `⦃a : T⦄`, `{{a : T}}`, `[a : T]`,
     `(a : T := v)` and untyped `(a)`; nested brackets inside a binder's type are
-    skipped. `«True»` is normalised to `True`.
+    skipped. `«True»` is normalised to `True`. Guillemet-quoted identifiers
+    are skipped whole while scanning: the `(` in a binder named `«(»` is not
+    a nested bracket (counting it merged the group with its type, so a type
+    merely mentioning `True` read as binding it), and the `:` in `«x:y»` is
+    not the binder colon (taking it truncated the head, losing a `True`
+    bound later in the same group).
     """
     names: set[str] = set()
     i, n = 0, len(segment)
     while i < n:
         ch = segment[i]
+        if ch == "«":
+            j = segment.find("»", i + 1)
+            i = j + 1 if j >= 0 else i + 1
+            continue
         if ch in _BINDER_OPEN:
             close = _BINDER_OPEN[ch]
             depth = 1
@@ -1381,6 +1410,10 @@ def binder_names(segment: str) -> set[str]:
             k = j
             while k < n and depth:
                 c = segment[k]
+                if c == "«":
+                    j2 = segment.find("»", k + 1)
+                    k = j2 + 1 if j2 >= 0 else k + 1
+                    continue
                 if c in _BINDER_OPEN:
                     depth += 1
                 elif c in _BINDER_CLOSE_ALL and depth:
@@ -1541,7 +1574,10 @@ def find_true_placebos(reading: Reading, live: str | None = None) -> list[tuple[
     is built only from `True` (see `is_vacuous_true`) and `True` is not rebound
     by a binder, `variable` or file-level declaration (see `true_is_shadowed`).
     Stopping at `:=` keeps in-proof `have … : True := …` steps from being
-    mistaken for the declaration's statement.
+    mistaken for the declaration's statement. Guillemet-quoted identifiers
+    are skipped whole during the walk: a binder named `«(»` otherwise raises
+    the depth for the rest of the signature, hiding the statement colon and
+    the `:=` (and a quoted `«:=»` would end the signature early).
     """
     live = reading.code_text() if live is None else live
     scopes = TrueScopes(live, reading.quoted)
@@ -1556,6 +1592,10 @@ def find_true_placebos(reading: Reading, live: str | None = None) -> list[tuple[
         i = m.end()
         while i < scan_end:
             ch = live[i]
+            if ch == "«":
+                j = live.find("»", i + 1, scan_end)
+                i = j + 1 if j >= 0 else i + 1
+                continue
             if ch in _BRACKET_OPEN:
                 depth += 1
             elif ch in _BRACKET_CLOSE:
