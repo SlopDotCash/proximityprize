@@ -28,7 +28,15 @@ def polyfun_scripts():
     if not scripts.resolve().is_relative_to(ROOT.resolve()):
         sys.exit(f"check-writing.py: packagesDir resolves outside the repository: "
                  f"{packages_dir!r}")
-    if not (scripts / "polyfun_scripts.py").is_file():
+    # The directory check above does not cover the module file itself: a
+    # symlinked polyfun_scripts.py inside an in-repo scripts directory can
+    # import code from elsewhere in or outside the checkout, not the PolyFun
+    # revision lake-manifest.json pins.
+    module = scripts / "polyfun_scripts.py"
+    if not module.resolve().is_relative_to(scripts.resolve()):
+        sys.exit(f"check-writing.py: polyfun_scripts.py resolves outside the PolyFun "
+                 f"scripts directory: {module}")
+    if not module.is_file():
         sys.exit(f"check-writing.py: {scripts / 'polyfun_scripts.py'} does not exist. Run "
                  "`lake env true` to fetch the PolyFun revision that lake-manifest.json pins.")
     if str(scripts) not in sys.path:
