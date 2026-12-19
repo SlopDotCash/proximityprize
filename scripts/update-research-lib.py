@@ -35,7 +35,8 @@ def untracked_research_lean(root: Path) -> list[str]:
 
 
 # A path component that is not a plain Lean identifier (a hyphen, a dot, a
-# leading digit) or that spells a keyword must be quoted, or the generated
+# leading digit), that spells a keyword, or that is a bare underscore (the
+# anonymous placeholder, not a name) must be quoted, or the generated
 # umbrella does not parse as an import of that module.
 _LEAN_KEYWORDS = {
     'abbrev', 'all', 'axiom', 'by', 'class', 'def', 'do', 'else', 'end',
@@ -71,6 +72,7 @@ def module_name(path: str) -> str:
     parts = Path(path).with_suffix('').parts
     return '.'.join(
         part if _PLAIN_COMPONENT.match(part) and part not in _LEAN_KEYWORDS
+        and part != '_'
         else f'«{part}»'
         for part in parts)
 
