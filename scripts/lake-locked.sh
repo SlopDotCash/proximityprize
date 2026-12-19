@@ -121,6 +121,7 @@ steal_stale_lock() {
   claim="$lock.steal-$owner_pid-$heartbeat"
   mkdir "$claim" 2>/dev/null || return 1
   STEAL_CLAIMS+=("$claim")
+  echo "$$" > "$claim/owner" 2>/dev/null || true
   if [[ -d "$lock" ]]; then
     age="$(lock_age "$lock")"
     if (( age > STALE )) && ! owner_alive "$lock"; then
@@ -138,8 +139,17 @@ acquire() {
   started="$(now_s)"
   while :; do
     if mkdir "$lock" 2>/dev/null; then
-      now_s > "$lock/heartbeat"
-      echo "$$ $label $(pwd)" > "$lock/owner" 2>/dev/null || true
+      # A failed heartbeat/owner write must not orphan the lock: under
+      # `set -e` the heartbeat redirect alone would exit before the caller
+      # records the lock in HELD_LOCKS, leaving a directory no trap removes,
+      # and a tolerated owner-write failure leaves a lock `owner_alive`
+      # cannot attribute, so it can be stolen from under this process once
+      # the heartbeat ages. Remove the just-created lock and fail instead.
+      if ! now_s > "$lock/heartbeat" || ! echo "$$ $label $(pwd)" > "$lock/owner"; then
+        rm -rf "$lock" 2>/dev/null || true
+        echo "lake-locked: cannot initialise $label lock $lock" >&2
+        exit 2
+      fi
       return 0
     fi
     # Holder may have released between our mkdir and now — retry immediately.
@@ -177,6 +187,20 @@ acquire() {
 HELD_LOCKS=()
 HB_PIDS=()
 
+# Remove a lock directory only while its recorded owner is this process.
+# A lock this process held can have been stolen and retaken by another
+# holder in the meantime (e.g. its owner file was lost, so `owner_alive`
+# could not attribute it); blindly `rm -rf`-ing the path on exit would then
+# delete the new holder's live lock and let a third process in alongside it
+# -- the unserialised race this wrapper exists to prevent. The same applies
+# to a steal claim another waiter has since recreated for the same dead
+# incarnation.
+remove_owned_lock() {
+  local lock="$1" owner_pid
+  owner_pid="$(awk 'NR == 1 { print $1 }' "$lock/owner" 2>/dev/null || true)"
+  [[ "$owner_pid" == "$$" ]] && rm -rf "$lock" 2>/dev/null || true
+}
+
 release_all() {
   local hb
   for hb in "${HB_PIDS[@]:-}"; do
@@ -184,10 +208,10 @@ release_all() {
   done
   local l
   for l in "${HELD_LOCKS[@]:-}"; do
-    [[ -n "$l" ]] && rm -rf "$l" 2>/dev/null || true
+    [[ -n "$l" ]] && remove_owned_lock "$l"
   done
   for l in "${STEAL_CLAIMS[@]:-}"; do
-    [[ -n "$l" ]] && rm -rf "$l" 2>/dev/null || true
+    [[ -n "$l" ]] && remove_owned_lock "$l"
   done
 }
 trap release_all EXIT
@@ -212,6 +236,10 @@ heartbeat_lock() {
   local lock="$1" owner="$$"
   (
     while kill -0 "$owner" 2>/dev/null; do
+      # Stop if the lock was stolen and retaken: refreshing the new
+      # holder's heartbeat from here would keep its lock fresh even if
+      # that holder dies, so it could never go stale and be reclaimed.
+      [[ "$(awk 'NR == 1 { print $1 }' "$lock/owner" 2>/dev/null || true)" == "$owner" ]] || exit 0
       { now_s > "$lock/heartbeat.tmp" && mv -f "$lock/heartbeat.tmp" "$lock/heartbeat"; } \
         2>/dev/null || exit 0
       sleep "$HEARTBEAT_SECS"
@@ -237,8 +265,14 @@ while [[ -z "$SLOT_LOCK" ]]; do
   for ((i = 1; i <= SLOTS; i++)); do
     slot="$SLOT_ROOT/slot-$i"
     if mkdir "$slot" 2>/dev/null; then
-      now_s > "$slot/heartbeat"
-      echo "$$ $(pwd)" > "$slot/owner" 2>/dev/null || true
+      # As in acquire(): a failed heartbeat/owner write must not orphan
+      # the slot (the heartbeat redirect would exit under `set -e` before
+      # SLOT_LOCK is recorded) or leave it unattributable to owner_alive.
+      if ! now_s > "$slot/heartbeat" || ! echo "$$ $(pwd)" > "$slot/owner"; then
+        rm -rf "$slot" 2>/dev/null || true
+        echo "lake-locked: cannot initialise build slot $slot" >&2
+        exit 2
+      fi
       SLOT_LOCK="$slot"
       break
     fi
