@@ -168,6 +168,8 @@ HTML_URL_ATTRIBUTES = {
 HTML_TAG_RE = re.compile(
     r"<(" + "|".join(HTML_URL_ATTRIBUTES) + r")(?=[\s/>])"
     r"((?:[^>\"']|\"[^\"]*\"|'[^']*')*)>", re.IGNORECASE)
+META_TAG_RE = re.compile(
+    r"<meta(?=[\s/>])((?:[^>\"']|\"[^\"]*\"|'[^']*')*)>", re.IGNORECASE)
 HTML_ATTRIBUTE_RE = re.compile(
     r"""([^\s/>=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?""")
 
@@ -225,7 +227,42 @@ def html_link_targets(text: str) -> list[str]:
                 targets.extend(_srcset_targets(value))
             else:
                 targets.append(value)
+    for attributes in META_TAG_RE.findall(text):
+        fields: dict[str, str] = {}
+        for match in HTML_ATTRIBUTE_RE.finditer(attributes):
+            name = match[1].lower()
+            if name in fields:
+                continue
+            value = next((group for group in match.groups()[1:]
+                          if group is not None), None)
+            if value is not None:
+                fields[name] = html.unescape(value)
+        if fields.get("http-equiv", "").strip().lower() != "refresh":
+            continue
+        target = _meta_refresh_target(fields.get("content", ""))
+        if target:
+            targets.append(target)
     return targets
+
+
+def _meta_refresh_target(content: str) -> str | None:
+    """Destination of a ``<meta http-equiv="refresh">`` content value.
+
+    The rendered page navigates to ``url=...`` after the delay, so a
+    broken local destination is a broken link even though no anchor
+    names it. A bare delay refreshes the same page and names nothing.
+    """
+    match = re.match(r"\s*\d*(?:\.\d*)?\s*[;,]\s*(.*)$", content, re.DOTALL)
+    if match is None:
+        return None
+    rest = match[1].strip()
+    url_match = re.match(r"url\s*=\s*", rest, re.IGNORECASE)
+    if url_match is not None:
+        rest = rest[url_match.end():]
+    if len(rest) >= 2 and rest[0] in "\"'":
+        end = rest.find(rest[0], 1)
+        rest = rest[1:end] if end > 0 else rest[1:]
+    return rest.strip() or None
 
 
 FENCE_START_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
