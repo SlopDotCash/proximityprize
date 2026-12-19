@@ -35,6 +35,10 @@ import subprocess
 import sys
 from urllib.parse import urlsplit
 
+# Tests load this file by path, so its directory is not necessarily on sys.path.
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
 import lean_lexer
 
 CANONICAL_REMOTE = "Verified-zkEVM/ArkLib"
@@ -171,16 +175,12 @@ LEAN_KEYWORDS = {
     "builtin_initialize", "unsafe", "partial", "nonrec", "alias",
     "declare_syntax_cat", "simproc", "seal", "unseal", "include", "omit",
     "add_decl_doc", "coinductive", "variables", "universes",
-    "admit", "at", "break", "catch", "continue", "extends", "finally",
-    "for", "forall", "from", "in", "rec", "repeat", "return", "sorry",
-    "throw", "try", "unless", "until", "while", "with",
-    "have", "show", "calc", "suffices",
 }
 # Plain Lean identifier components are not ASCII-only (`βFoo` is a plain
 # component, so `import ArkLib.βFoo` is its spelling); mirror the shared
 # lexer's identifier classes, as the sibling audit scripts do.
 PLAIN_COMPONENT = re.compile(
-    "[" + lean_lexer.ID_FIRST + "][" + lean_lexer.ID_REST + "]*\Z")
+    "[" + lean_lexer.ID_FIRST + "][" + lean_lexer.ID_REST + r"]*\Z")
 
 
 def module_pattern(path: str) -> str | None:
