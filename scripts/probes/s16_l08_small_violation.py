@@ -60,12 +60,25 @@ def violated_depths(n, p):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     ap.add_argument("--pmax", type=int, default=4000)
     ap.add_argument("--nmax", type=int, default=32)
     a = ap.parse_args()
+    # Out-of-domain bounds used to exit 0 having checked nothing:
+    # --nmax < 2 printed no rows at all, a non-power-of-two --nmax silently
+    # stopped at the previous power of two, and a --pmax admitting no prime
+    # p == 1 (mod n) printed "all depths r < None checked" with 0 violations.
+    if a.nmax < 2 or a.nmax & (a.nmax - 1):
+        ap.error("--nmax must be a power of two at least 2 (n = 2^m)")
+    orders = []
     n = 2
     while n <= a.nmax:
+        if not any(is_prime(q) for q in range(n + 1, a.pmax, n)):
+            ap.error(f"no prime p == 1 (mod {n}) below --pmax {a.pmax}; "
+                     "nothing would be checked")
+        orders.append(n)
+        n *= 2
+    for n in orders:
         cnt = bad = 0
         first = None
         seal = None
@@ -83,7 +96,6 @@ def main():
             p += n
         print("# n=%d: %d primes p == 1 (mod n) below %d, all depths r < %s checked, %d primes with a violation%s"
               % (n, cnt, a.pmax, seal, bad, "" if first is None else ", first p=%d" % first[0]))
-        n *= 2
 
 
 if __name__ == "__main__":
