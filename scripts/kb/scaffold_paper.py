@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -252,6 +253,20 @@ def scaffold_key(key: str, entry: dict[str, object], *, force: bool = False) -> 
             )
         if force and path.exists() and path.stat().st_nlink > 1:
             raise FileExistsError(f"Refusing to overwrite a linked file: {path}")
+        if force or not path.exists():
+            # A read-only metadata file (or source directory) otherwise
+            # failed only after a forced run had already overwritten
+            # the paper page with a stub, leaving a half-scaffolded
+            # key whose original page was gone. Check writability of
+            # both targets before writing either.
+            target = path if path.exists() else path.parent
+            while not target.exists():
+                target = target.parent
+            mode = os.W_OK | (os.X_OK if target.is_dir() else 0)
+            if not os.access(target, mode):
+                raise FileExistsError(
+                    f"Refusing to scaffold over unwritable path: {target}"
+                )
     if force or not paper_path.exists():
         page = build_paper_template(key, entry, metadata_path.name)
         write_if_allowed(paper_path, page, force)
