@@ -102,10 +102,27 @@ jobs:
               'ArkLib/Tests/ProofSystem/Sumcheck/*.lean' |
             python3 -c '
           import re, sys
-          keywords = {"abbrev","all","axiom","class","def","end","example","import",
-            "inductive","instance","lemma","meta","module","mutual","namespace",
-            "noncomputable","opaque","open","prelude","private","protected","public",
-            "section","set_option","structure","theorem","universe","variable"}
+          # Same keyword set the import generators quote
+          # (scripts/update-library-surfaces.py _KEYWORD_COMPONENTS): a
+          # component like `where`/`match`/`syntax` is not a plain Lean
+          # identifier, so leaving it unquoted hands lake build a module
+          # name it cannot parse for a file that exists.
+          keywords = {"abbrev","all","axiom","by","class","def","do","else","end",
+            "example","fun","if","import","inductive","instance","lemma",
+            "let","match","meta","module","mutual","namespace","noncomputable",
+            "opaque","open","prelude","private","protected","public",
+            "section","set_option","structure","theorem","then","universe",
+            "variable","where",
+            "attribute","export","deriving","syntax","macro_rules","scoped",
+            "local","notation","notation3","macro","elab","elab_rules",
+            "infixl","infixr","infix","prefix","postfix","initialize",
+            "builtin_initialize","unsafe","partial","nonrec","alias",
+            "declare_syntax_cat","simproc","seal","unseal","include","omit",
+            "add_decl_doc","coinductive","variables","universes",
+            "admit","at","break","catch","continue","extends","finally",
+            "for","forall","from","in","rec","repeat","return","sorry",
+            "throw","try","unless","until","while","with",
+            "have","show","calc","suffices"}
           plain = re.compile(r"[A-Za-z_][A-Za-z0-9_'"'"']*\Z")
           paths = sorted(p for p in sys.stdin.buffer.read().split(b"\0") if p)
           for raw in paths:
