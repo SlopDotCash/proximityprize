@@ -503,9 +503,15 @@ def compile_module(root: Path, source: str, mirror: Path, logs: Path, env: dict[
         text_hash = None
     start = time.time()
     try:
+        # errors="replace": lean echoes source paths in diagnostics, and a
+        # tracked path may hold non-UTF-8 bytes (git_paths keeps those via
+        # surrogateescape); strict decoding raised UnicodeDecodeError out
+        # of the worker instead of reporting the module failed, and the
+        # timeout branch below already decodes its partial output this way.
         done = subprocess.run(
             ["lean", "-DautoImplicit=false", "-o", str(target) + ".olean", source],
-            cwd=root, env=env, capture_output=True, text=True, timeout=timeout)
+            cwd=root, env=env, capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=timeout)
         code, output = done.returncode, done.stdout + done.stderr
     except subprocess.TimeoutExpired as expired:
         # TimeoutExpired keeps partial output as bytes even with text=True.
