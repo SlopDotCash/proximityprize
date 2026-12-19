@@ -364,7 +364,13 @@ current_metadata, current_metadata_error = read_metadata(current_metadata_path)
 
 base_table = load_table(data_dir / "module-times-base.json")
 current_table = load_table(data_dir / "module-times.json")
-built = parse_logs([data_dir / "library_build.log", data_dir / "test_path.log"])
+log_paths = [data_dir / "library_build.log", data_dir / "test_path.log"]
+built = parse_logs(log_paths)
+# parse_logs skips a missing log, so an artifact that lost its logs (or
+# never captured them) reads exactly like a build that rebuilt nothing.
+# Keep the two apart: only logs that are present and hold no `Built`
+# caption support the "already up to date" claim below.
+missing_logs = [path.name for path in log_paths if not path.is_file()]
 
 source_sha = os.environ.get("BUILD_TIMING_SOURCE_SHA")
 source_subject = os.environ.get("BUILD_TIMING_SOURCE_SUBJECT")
@@ -453,8 +459,16 @@ print(
 print()
 print("### Rebuilt Modules")
 print()
+if missing_logs:
+    print(
+        "Rebuilt-module data may be incomplete: "
+        + ", ".join(f"`{name}`" for name in missing_logs)
+        + " missing from the timing artifact."
+    )
+    print()
 if not built:
-    print("No module was rebuilt: every module was already up to date in the restored build.")
+    if not missing_logs:
+        print("No module was rebuilt: every module was already up to date in the restored build.")
     sys.exit(0)
 
 baseline_modules = base_table["modules"] if base_table is not None else {}
