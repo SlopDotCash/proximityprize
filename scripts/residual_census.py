@@ -152,15 +152,21 @@ TYPE_DECL_RE = re.compile(
 # after the name meant such frames never popped.
 # (comments are blanked to spaces before parsing, hence the bare \s*)
 _TRAILING_COMMENT = r"\s*(?:--.*)?$"
+# Lean accepts a guillemet-quoted root joined to the keyword
+# (`namespace«A»`, `section«S»`, `end«S»`): « is a token boundary, the
+# same spelling lean_lexer._IMPORT_LINE allows after `import`. The
+# `\s+` separators below missed those scopes: a joined namespace
+# recorded no prefix, a joined section pushed no frame (so its `end`
+# popped the namespace), and a joined `end«S»` popped nothing.
 NAMESPACE_RE = re.compile(
-    r"^\s*namespace\s+(" + _NAME_COMPONENT + r"(?:\." + _NAME_COMPONENT + r")*)"
+    r"^\s*namespace(?:\s+|(?=«))(" + _NAME_COMPONENT + r"(?:\." + _NAME_COMPONENT + r")*)"
     + _TRAILING_COMMENT)
 SECTION_RE = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)*"
-    r"(?:public\s+|meta\s+|noncomputable\s+)*section(?:\s+(" + _NAME_COMPONENT
+    r"(?:public\s+|meta\s+|noncomputable\s+)*section(?:(?:\s+|(?=«))(" + _NAME_COMPONENT
     + r"(?:\." + _NAME_COMPONENT + r")*))?" + _TRAILING_COMMENT)
 END_RE = re.compile(
-    r"^\s*end(?:\s+(" + _NAME_COMPONENT + r"(?:\." + _NAME_COMPONENT + r")*))?"
+    r"^\s*end(?:(?:\s+|(?=«))(" + _NAME_COMPONENT + r"(?:\." + _NAME_COMPONENT + r")*))?"
     + _TRAILING_COMMENT)
 MUTUAL_RE = re.compile(r"^\s*mutual\s*$")
 VARIABLE_RE = re.compile(r"^(\s*)variable\b(.*)$")
