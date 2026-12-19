@@ -53,9 +53,11 @@ MODULE_NAME = re.compile(_COMPONENT + r"(?:\." + _COMPONENT + r")*")
 # The `sorry` tactic/term itself, not a longer identifier that merely starts
 # with it: `'`/`!`/`?`/subscripts continue a Lean identifier (`sorry'` is an
 # ordinary name), and a preceding `.` makes it a qualified name (`Foo.sorry`
-# references a declaration). A plain `\bsorry\b` matches both, filing a bogus
+# references a declaration), and a preceding backtick makes it a name literal
+# (`` `sorry `` names a declaration, it elaborates no proof). A plain
+# `\bsorry\b` matches all three, filing a bogus
 # proof-obligation issue for a complete proof.
-SORRY_RE = re.compile(r"(?<![\w'.«])sorry(?![\w'!?\u2080-\u209c\u1d62-\u1d6a\u2c7c])")
+SORRY_RE = re.compile(r"(?<![\w'.«`])sorry(?![\w'!?\u2080-\u209c\u1d62-\u1d6a\u2c7c])")
 
 
 def _import_tokens(line: str) -> list[str]:

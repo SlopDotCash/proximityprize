@@ -58,6 +58,21 @@ class IdentBoundary(unittest.TestCase):
         self.assertEqual(
             self.run_diff("def sorry! : Nat := 1\ndef sorry? : Nat := 2\n"), [])
 
+    def test_name_literal_is_not_a_hole(self) -> None:
+        # `` `sorry `` is a name literal: it names a declaration, it does
+        # not elaborate the `sorry` tactic (sorry_census.py excludes the
+        # same spelling).
+        self.assertEqual(
+            self.run_diff("def t : Lean.Name := `sorry\n"), [])
+        self.assertEqual(
+            self.run_diff("def t : Lean.Name := ``sorry\n"), [])
+        self.assertEqual(
+            self.run_diff("def t : Lean.Name := `Foo.sorry\n"), [])
+
+    def test_sorry_inside_syntax_quotation_still_reported(self) -> None:
+        found = self.run_diff("macro \"x\" : tactic => `(by sorry)\n")
+        self.assertEqual([f["line_num"] for f in found], [1])
+
     def test_real_sorry_still_reported(self) -> None:
         found = self.run_diff("theorem t : True := by\n  sorry\n")
         self.assertEqual([(f["line_num"], f["decl_name"]) for f in found], [(2, "t")])
