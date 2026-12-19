@@ -207,8 +207,14 @@ def split_authors(authors_text: str) -> list[str]:
     # BibTeX's `and others` is an et-al marker, not an author named
     # "others" (the committed bibliography uses it for Guruswami et al.,
     # which references.json listed with a fictitious second author).
-    return [author for author in authors
-            if author and author.casefold() != "others"]
+    # Only the trailing marker is et-al: a bare "others" in first or
+    # middle position is an author entry in its own right (a corporate
+    # author, or the name as exported), and dropping it wherever it
+    # appeared silently removed that author from references.json.
+    authors = [author for author in authors if author]
+    if authors and authors[-1].casefold() == "others":
+        authors.pop()
+    return authors
 
 
 def _is_escaped(text: str, index: int) -> bool:
