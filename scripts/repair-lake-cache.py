@@ -10,8 +10,13 @@ import tempfile
 
 
 def git_output(package: Path, *args: str) -> str | None:
+    # surrogateescape: a checkout under a non-UTF-8 path makes git echo
+    # those raw bytes back (rev-parse --show-toplevel); decoding strictly
+    # crashed the repair with a UnicodeDecodeError before it could
+    # classify the package, instead of comparing the path it was given.
     result = subprocess.run(['git', '-C', str(package), *args],
-                            capture_output=True, text=True, encoding="utf-8")
+                            capture_output=True, text=True,
+                            encoding="utf-8", errors="surrogateescape")
     return result.stdout.strip() if result.returncode == 0 else None
 
 
