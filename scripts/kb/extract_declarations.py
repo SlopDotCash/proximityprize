@@ -778,7 +778,7 @@ def extract_declarations(roots: list[Path], *, require_nonempty: bool = False) -
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments."""
 
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], allow_abbrev=False)
     parser.add_argument(
         "--root", nargs="+", type=Path, default=DEFAULT_LEAN_ROOTS,
         help="One or more directories to scan (default: the unified ArkLib tree, including research and tests).",
