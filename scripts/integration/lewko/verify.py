@@ -161,6 +161,39 @@ def artifact_for(output, name):
     return artifact
 
 
+def compile_order(source, root):
+    """MathCollab modules under `source` in dependency-first compile order.
+
+    A cyclic import (``A`` imports ``B`` imports ``A``) is not a Lean
+    module graph at all: recursing on it without a visiting set only
+    stopped at ``RecursionError`` after re-reading the cycle hundreds
+    of times, with no module named. Refuse it up front, naming the
+    cycle, before anything is compiled.
+    """
+    order = []
+    done = set()
+    visiting = []
+
+    def visit(name):
+        if name in done:
+            return
+        if name in visiting:
+            cycle = visiting[visiting.index(name):] + [name]
+            raise ValueError(f"cyclic MathCollab import: {' -> '.join(cycle)}")
+        relative = Path(*module_components(name))
+        visiting.append(name)
+        try:
+            for dep in mathcollab_imports((source / relative.with_suffix(".lean")).read_text()):
+                visit(dep)
+        finally:
+            visiting.pop()
+        done.add(name)
+        order.append(name)
+
+    visit(root)
+    return order
+
+
 def run(*args, **kwargs):
     return subprocess.run(args, check=True, cwd=ROOT, text=True, **kwargs)
 
@@ -181,20 +214,12 @@ def main():
         run("git", "-C", source, "fetch", "--quiet", "--depth=1", args.source, REVISION)
         run("git", "-C", source, "checkout", "--quiet", "--detach", REVISION)
         env = {**os.environ, "LEAN_PATH": os.pathsep.join([str(output), library_path])}
-        compiled = set()
-
-        def compile_module(name):
-            if name in compiled:
-                return
+        compiled = compile_order(source, "MathCollab.IncidenceSharper")
+        for name in compiled:
             relative = Path(*module_components(name))
             src = source / relative.with_suffix(".lean")
-            for dep in mathcollab_imports(src.read_text()):
-                compile_module(dep)
             artifact = artifact_for(output, name)
             run(lean, "-R", source, "-o", artifact, src, env=env, stdout=subprocess.DEVNULL)
-            compiled.add(name)
-
-        compile_module("MathCollab.IncidenceSharper")
         adapter = Path(__file__).with_name("AffineNamedEndpoints.lean").resolve()
         checked = run(lean, "-R", adapter.parent, adapter, env=env, capture_output=True)
         report = checked.stdout + checked.stderr
