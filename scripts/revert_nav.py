@@ -169,14 +169,18 @@ def revert_nav(directory):
                         content = f.read()
 
                     try:
-                        content = _without_nav(content)
+                        reverted = _without_nav(content)
                     except ValueError:
                         raise ValueError(
                             "unclosed arklib-global-nav block "
                             f"in {file_path}") from None
 
-                    with open(file_path, "w", encoding="utf-8", newline="") as f:
-                        f.write(content)
+                    # Only rewrite pages that actually carried the nav:
+                    # rewriting every page bumps mtimes and retriggers
+                    # file watchers/builds for pages nothing changed in.
+                    if reverted != content:
+                        with open(file_path, "w", encoding="utf-8", newline="") as f:
+                            f.write(reverted)
 
                 except Exception as e:
                     # Keep reverting the remaining pages, but do not let
