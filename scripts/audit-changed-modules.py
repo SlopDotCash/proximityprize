@@ -710,7 +710,8 @@ def _run(root: Path, base: str, lake: Path, work: Path, jobs: int, trees: tuple[
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
+                                     allow_abbrev=False)
     parser.add_argument("base", help="commit whose build is trusted, for example the last "
                                      "commit with a completed CI run")
     parser.add_argument("--lake", help="a .lake directory with compiled modules "
