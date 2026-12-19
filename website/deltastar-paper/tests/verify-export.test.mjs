@@ -165,3 +165,14 @@ test("verify-export accepts branch blob links to an existing source", (t) => {
     assert.equal(result.status, 0, blobRef + result.stdout + result.stderr);
   }
 });
+
+test("verify-export accepts a percent-encoded anchor to a non-ASCII id", (t) => {
+  // A browser percent-decodes the fragment before matching ids, so
+  // #caf%C3%A9 reaches id="café"; comparing the raw fragment reported
+  // that working anchor as broken and failed a good export.
+  const result = fixture(t, {
+    blobPath: "docs/plain.md",
+    extraHtml: '<section id="café"></section><a href="#caf%C3%A9">x</a>',
+  });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
