@@ -146,7 +146,17 @@ def audit(root: Path = ROOT, limit: int = 50) -> dict:
             failures.append({"path": path,
                              "error": "tracked source missing from worktree"})
             continue
-        source = file.read_bytes()
+        try:
+            source = file.read_bytes()
+        except OSError as error:
+            # A tracked source that exists but cannot be read (permission
+            # denied, a dangling race with a checkout update) is the same
+            # audit failure as a missing one: crashing here hid every
+            # duplicate and parse failure already collected, and the
+            # unreadable file's declarations went unaudited either way.
+            failures.append({"path": path,
+                             "error": f"tracked source unreadable: {error}"})
+            continue
         source_count += 1
         inventory.update(path.encode(errors="surrogateescape") + b"\0"
                          + hashlib.sha256(source).digest())
