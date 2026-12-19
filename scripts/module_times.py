@@ -34,13 +34,19 @@ COMMIT_PATTERN = re.compile(r"[0-9a-f]{40}")
 # log, overwrite) a sample for a build that never happened. Lake prints
 # the caption at line start, optionally after its status symbol and the
 # `[n/m]` progress marker.
+# The caption also ends the line: without an end anchor, a line that
+# merely starts with a quoted caption and continues as prose
+# (``Built ArkLib.Foo (999s) was the example`` echoed by a docstring or
+# ``#eval``) recorded -- and, later in the log, overwrote -- a sample
+# for a build that never happened, exactly the false sample the start
+# anchor was added to exclude. Lake prints nothing after the duration.
 # ASCII digits and blanks only: ``\d`` and ``\s`` also match other
 # Unicode decimal digits and spaces, and ``float`` parses e.g. the
 # Arabic-Indic ``١٢`` as 12, so a quoted caption spelled with those
 # recorded a sample Lake never printed (it writes plain ASCII).
 TARGET_PATTERN = re.compile(
     r"^[ \t]*(?:[✔⚠✖ℹ][ \t]*)?(?:\[[0-9]+/[0-9]+\][ \t]*)?"
-    r"Built[ \t]+(.+?)[ \t]+\(([0-9]+(?:\.[0-9]+)?)(ms|s)\)"
+    r"Built[ \t]+(.+?)[ \t]+\(([0-9]+(?:\.[0-9]+)?)(ms|s)\)[ \t]*$"
 )
 
 
