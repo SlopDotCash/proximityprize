@@ -317,6 +317,16 @@ def main() -> None:
     except OSError as error:
         parser.error(f"cannot read module times inputs: {error}")
     updated = update_table(table, built, args.commit, args.root)
+    if not updated["modules"] and (table["modules"] or built):
+        # Samples or a baseline existed, yet no module source was found
+        # under --root: the root is an existing directory that is not
+        # the checkout the log was built in (a mistyped --root, or the
+        # default "." from a subdirectory). Writing the empty update
+        # would silently discard the whole cached baseline.
+        parser.error(
+            "module times update would empty the table: no module "
+            f"sources were found under --root {args.root}; refusing to "
+            f"overwrite {args.table}")
     recorded = sum(1 for module in built if module in updated["modules"])
     try:
         args.table.parent.mkdir(parents=True, exist_ok=True)
