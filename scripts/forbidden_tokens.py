@@ -1176,6 +1176,44 @@ def _strip_one_quantifier(stmt: str) -> str:
     return s[body:].strip() if body is not None else s
 
 
+def _top_level_connective_split(s: str, tokens: tuple[str, ...]) -> list[str] | None:
+    """Split `s` at every depth-0 connective in `tokens`, or None if there is none.
+
+    Bracketed regions and guillemet-quoted identifiers are skipped, so a
+    connective inside a binder type or a quoted name never splits.
+    """
+    parts: list[str] = []
+    depth = 0
+    start = 0
+    i = 0
+    while i < len(s):
+        ch = s[i]
+        if ch == "«":
+            j = s.find("»", i + 1)
+            i = j + 1 if j >= 0 else len(s)
+            continue
+        if ch in _BRACKET_OPEN:
+            depth += 1
+        elif ch in _BRACKET_CLOSE:
+            depth = max(0, depth - 1)
+        elif depth == 0:
+            for tok in tokens:
+                if s.startswith(tok, i):
+                    parts.append(s[start:i])
+                    i += len(tok)
+                    start = i
+                    break
+            else:
+                i += 1
+                continue
+            continue
+        i += 1
+    if not parts:
+        return None
+    parts.append(s[start:])
+    return parts
+
+
 def is_vacuous_true(stmt: str) -> bool:
     """True if `stmt` is built only from `True`, parentheses and logical connectives.
 
@@ -1184,6 +1222,18 @@ def is_vacuous_true(stmt: str) -> bool:
     as vacuous as a bare `True`. The binders are stripped (outermost first, with
     parentheses) before the True-only check; a binder variable used in the body
     (`∀ (p : Prop), p → p`) still fails the check, so real statements are kept.
+
+    An implication premise does not save a statement either: `Nat → True`
+    and its Pi spelling `(x : Nat) → True` are proved by `fun _ => trivial`
+    whatever the premise, exactly like the `∀` spelling above, and a
+    disjunction with a vacuous side (`True ∨ P`) is closed by injecting
+    that side. So after the True-only check, a top-level `→` is decided by
+    its body, a top-level `∨` by any side and a top-level `∧` by every
+    side. A premise binder that binds the name `True` (`(True : Prop) → …`)
+    makes the body's bare `True` that variable, so it blocks the arrow
+    rule unless every `True` atom in the body is `_root_`-qualified. A
+    top-level `↔` is left undecided (its sides must also match), so such
+    statements keep failing the check.
     """
 
     s = stmt.strip()
@@ -1197,7 +1247,26 @@ def is_vacuous_true(stmt: str) -> bool:
 
         s = stripped
 
-    return "True" in s and _TRUE_ONLY_RE.fullmatch(s) is not None
+    if "True" in s and _TRUE_ONLY_RE.fullmatch(s) is not None:
+        return True
+    if _top_level_connective_split(s, ("↔", "<->")) is not None:
+        return False
+    arrow = _top_level_connective_split(s, ("→", "->"))
+    if arrow is not None:
+        premise, body = arrow[0], "→".join(arrow[1:])
+        if not is_vacuous_true(body):
+            return False
+        if _binder_binds_true(premise) or "True" in binder_names(premise):
+            atoms = _TRUE_ATOM_RE.findall(body)
+            return bool(atoms) and all(root for root in atoms)
+        return True
+    disjunction = _top_level_connective_split(s, ("∨", "\\/"))
+    if disjunction is not None:
+        return any(is_vacuous_true(part) for part in disjunction)
+    conjunction = _top_level_connective_split(s, ("∧", "/\\"))
+    if conjunction is not None:
+        return all(is_vacuous_true(part) for part in conjunction)
+    return False
 
 
 def is_vacuous_true_placebo(stmt: str, shadowed: bool) -> bool:
