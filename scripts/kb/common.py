@@ -197,18 +197,22 @@ def split_authors(authors_text: str) -> list[str]:
                 continue
         i += 1
     authors.append(authors_text[start:].strip())
-    # Some exporters brace the trailing et-al marker. A standalone
-    # braced name, or one followed by another author, stays literal.
-    if len(authors) > 1:
+    # BibTeX's `and others` is an et-al marker only in trailing
+    # position, after at least one real author (the committed
+    # bibliography uses it for Guruswami et al., which references.json
+    # listed with a fictitious second author). Some exporters brace
+    # the marker. A standalone or non-trailing "others" is a name the
+    # entry actually spells, so it stays literal; dropping it wherever
+    # it appeared silently deleted that author from the export.
+    while len(authors) > 1:
         last = authors[-1]
-        if (last.startswith("{") and last.endswith("}")
-                and last[1:-1].strip().casefold() == "others"):
+        braced = (last.startswith("{") and last.endswith("}")
+                  and last[1:-1].strip().casefold() == "others")
+        if braced or last.casefold() == "others":
             authors.pop()
-    # BibTeX's `and others` is an et-al marker, not an author named
-    # "others" (the committed bibliography uses it for Guruswami et al.,
-    # which references.json listed with a fictitious second author).
-    return [author for author in authors
-            if author and author.casefold() != "others"]
+        else:
+            break
+    return [author for author in authors if author]
 
 
 def _is_escaped(text: str, index: int) -> bool:
