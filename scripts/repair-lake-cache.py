@@ -45,6 +45,16 @@ def repair(root: Path) -> list[str]:
                 isinstance(entry.get(key), str) and entry[key] for key in ('type', 'name')):
             raise ValueError('Invalid lake-manifest.json: packages need a type and name')
         if entry['type'] == 'git':
+            # The manifest pins each git package to a revision (`rev`).
+            # A restored cache from an older manifest can hold a healthy
+            # checkout at the wrong revision; checking only that HEAD is
+            # some commit reported it as repaired-clean and left Lake to
+            # build against (or fail on) a revision the manifest does
+            # not pin. Validate the pin's shape here, with the names,
+            # so a malformed one cannot leave a half-quarantined cache.
+            rev = entry.get('rev')
+            if rev is not None and not (isinstance(rev, str) and rev):
+                raise ValueError(f'Invalid package revision: {rev!r}')
             raw_name = entry['name']
             name = raw_name.removeprefix('«').removesuffix('»')
             if (raw_name.startswith('«') != raw_name.endswith('»')
@@ -52,7 +62,7 @@ def repair(root: Path) -> list[str]:
                     or '\x00' in name or Path(name).name != name
                     or name in ('.', '..')):
                 raise ValueError(f'Invalid package name: {raw_name!r}')
-            git_names.append(name)
+            git_names.append((name, rev))
     packages_dir = manifest.get('packagesDir', '.lake/packages')
     parts = Path(packages_dir).parts if isinstance(packages_dir, str) else ()
     if (not parts or '\x00' in packages_dir
@@ -85,7 +95,7 @@ def repair(root: Path) -> list[str]:
         raise ValueError(f'Invalid packagesDir: {packages_dir!r} resolves outside the root')
     repaired = []
     quarantine = None
-    for name in git_names:
+    for name, rev in git_names:
         package = packages / name
         # exists() is False for a dangling symlink, but the path is still
         # taken: left in place it blocks Lake's fetch of the package.
@@ -96,7 +106,8 @@ def repair(root: Path) -> list[str]:
         top = git_output(package, 'rev-parse', '--show-toplevel') if own_git else None
         head = git_output(package, 'rev-parse', '--verify', 'HEAD^{commit}') if top else None
         if not package.is_symlink() and top \
-                and Path(top).resolve() == package.resolve() and head:
+                and Path(top).resolve() == package.resolve() and head \
+                and (rev is None or head.casefold() == rev.casefold()):
             continue
         if quarantine is None:
             quarantine = Path(tempfile.mkdtemp(prefix='lake-cache-quarantine-'))
