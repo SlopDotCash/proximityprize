@@ -29,13 +29,13 @@ def polyfun_scripts():
         sys.exit(f"check-kernel-bypass.py: packagesDir resolves outside the repository: "
                  f"{packages_dir!r}")
     # The directory check above does not cover the module file itself: a
-    # symlinked polyfun_scripts.py inside an in-repo scripts directory
-    # imports code from outside the checkout, not the PolyFun revision
-    # lake-manifest.json pins.
+    # symlinked polyfun_scripts.py inside an in-repo scripts directory can
+    # import code from elsewhere in or outside the checkout, not the PolyFun
+    # revision lake-manifest.json pins.
     module = scripts / "polyfun_scripts.py"
-    if not module.resolve().is_relative_to(ROOT.resolve()):
-        sys.exit(f"check-kernel-bypass.py: polyfun_scripts.py resolves outside the repository: "
-                 f"{module}")
+    if not module.resolve().is_relative_to(scripts.resolve()):
+        sys.exit(f"check-kernel-bypass.py: polyfun_scripts.py resolves outside the PolyFun "
+                 f"scripts directory: {module}")
     if not module.is_file():
         sys.exit(f"check-kernel-bypass.py: {scripts / 'polyfun_scripts.py'} does not exist. Run "
                  "`lake env true` to fetch the PolyFun revision that lake-manifest.json pins.")
