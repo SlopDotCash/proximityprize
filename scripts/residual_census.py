@@ -2227,7 +2227,11 @@ def render_wiki_markdown(path: Path, summary: dict, residuals: list[dict], near_
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    # allow_abbrev=False: --o/--w must not quietly mean --out/
+    # --wiki-out, the paths this census overwrites (the same trap
+    # the sibling CLIs already refuse).
+    ap = argparse.ArgumentParser(
+        description=__doc__.splitlines()[0], allow_abbrev=False)
     ap.add_argument(
         "--root",
         type=Path,
