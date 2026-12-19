@@ -211,7 +211,21 @@ def extract_bracket_keys(text: str, keys: set[str]) -> set[str]:
 def extract_citations(lean_roots: Path | list[Path], keys: list[str]) -> dict[str, object]:
     """Scan Lean files and build file-to-key and key-to-file maps."""
 
-    roots = [lean_roots] if isinstance(lean_roots, Path) else lean_roots
+    roots = [lean_roots] if isinstance(lean_roots, Path) else list(lean_roots)
+    # The same root listed twice (``--lean-root ArkLib ArkLib``, or two
+    # spellings of one directory) is one root: files were already counted
+    # once via the resolved-file set, but the payload still named the
+    # root twice in ``lean_roots``, so the map differed from the
+    # single-root map for no difference in what was scanned.
+    seen_roots: set[Path] = set()
+    unique_roots: list[Path] = []
+    for root in roots:
+        resolved_root = root.resolve()
+        if resolved_root in seen_roots:
+            continue
+        seen_roots.add(resolved_root)
+        unique_roots.append(root)
+    roots = unique_roots
     key_set = set(keys)
     file_map: dict[str, list[str]] = {}
     key_map: dict[str, list[str]] = {key: [] for key in keys}
