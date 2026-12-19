@@ -165,3 +165,19 @@ test("verify-export accepts branch blob links to an existing source", (t) => {
     assert.equal(result.status, 0, blobRef + result.stdout + result.stderr);
   }
 });
+
+test("verify-export ignores markup quoted in raw-text elements", (t) => {
+  // xmp/iframe/noembed/noframes bodies are raw text and <plaintext>
+  // swallows the rest of the document: quoted anchors/ids inside them
+  // are not tags a browser renders, so they must not fail the export.
+  for (const extraHtml of [
+    '<xmp><a href="#nowhere">quoted</a></xmp>',
+    '<iframe><a href="#nowhere">quoted</a></iframe>',
+    '<noembed><section id="dup"></section></noembed><section id="dup"></section>',
+    '<noframes><a href="#nowhere">quoted</a></noframes>',
+    '<plaintext><a href="#nowhere">quoted</a>',
+  ]) {
+    const result = fixture(t, { blobPath: "docs/plain.md", extraHtml });
+    assert.equal(result.status, 0, extraHtml + result.stdout + result.stderr);
+  }
+});
