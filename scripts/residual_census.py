@@ -223,6 +223,30 @@ LITERAL_RE = re.compile(r"^(?:\d+(?:\.\d+)?|0x[0-9a-fA-F]+|∅|⊥|⊤|true|fals
 
 INHABITED_RESULT_TYPES = frozenset({"Nat", "ℕ", "Int", "ℤ", "Bool", "Unit", "PUnit", "True"})
 KNOWN_EMPTY_TYPE_RE = re.compile(r"(?:_root_\.)?(?:False|Empty|PEmpty|Fin\s+(?:0|\(\s*0\s*\)))")
+
+
+def known_empty_type(typ: str) -> bool:
+    """True when `typ` spells a type with no inhabitants.
+
+    The plain spellings (`False`, `Empty`, `PEmpty`, `Fin 0`) are not the
+    only ones Lean accepts: a quoted component (`«False»`), a universe
+    suffix (`Empty.{u}`), redundant parentheses (`Fin ((0))`), a type
+    ascription (`Fin (0 : Nat)`), a zero-padded literal (`Fin 00`) and
+    `Nat.zero` all denote the same empty type. Matching only the plain
+    spellings let a provider quantified over such a binder read as
+    unconditional, discharging a residual it proves only vacuously.
+    """
+    s = unquote_name(strip_outer_parens(typ.strip()))
+    if re.fullmatch(r"(?:_root_\.)?(?:False|Empty|PEmpty)(?:\.\{[^}]*\})?", s):
+        return True
+    m = re.fullmatch(r"(?:_root_\.)?Fin\s+(.+)", s, re.S)
+    if not m:
+        return False
+    arg = strip_outer_parens(m.group(1).strip())
+    colon = depth0_index(arg, ":")
+    if colon is not None:
+        arg = strip_outer_parens(arg[:colon].strip())
+    return bool(re.fullmatch(r"0+", arg)) or arg in {"Nat.zero", "_root_.Nat.zero"}
 STATUSES = ("open", "instance_only", "discharged", "refuted")
 
 
@@ -1638,7 +1662,7 @@ def assess(
             continue
         typ = strip_outer_parens(e["type"])
         in_result = mentioned(e["name"])
-        if KNOWN_EMPTY_TYPE_RE.fullmatch(typ) and (refutation or not in_result):
+        if known_empty_type(typ) and (refutation or not in_result):
             extra.add(e["name"] or ANONYMOUS)
             continue
         if in_result:
