@@ -87,10 +87,14 @@ import lean_lexer
 
 # `example`/`instance` may be anonymous (`example : True := sorry`), and a
 # declaration name may wrap to the line after its keyword; requiring a
-# same-line name attributed those holes to the previous declaration.
+# same-line name attributed those holes to the previous declaration. A
+# quoted name may also join its keyword (`theorem«foo»`): « is a token
+# boundary, the same spelling `lean_lexer._IMPORT_LINE` allows after
+# `import`, so the keyword/name join accepts a « lookahead as well as
+# whitespace (`theoremFoo` stays rejected).
 DECL_RE = re.compile(
     r"^[ \t]*(?:@\[(?:[^\[\]]|\[(?:[^\[\]]|\[[^\]]*\])*\])*\]\s*)*(?:public\s+|private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+|meta\s+|local\s+)*"
-    r"(?:(theorem|lemma|def|abbrev|opaque|structure|class\s+inductive|class|inductive|coinductive|axiom)\s+(" + lean_lexer.NAME + r")"
+    r"(?:(theorem|lemma|def|abbrev|opaque|structure|class\s+inductive|class|inductive|coinductive|axiom)(?:\s+|(?=«))(" + lean_lexer.NAME + r")"
     r"|(example|instance)" + lean_lexer.ID_END + ")",
     re.MULTILINE,
 )
