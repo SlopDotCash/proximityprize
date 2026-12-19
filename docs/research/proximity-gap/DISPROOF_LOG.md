@@ -435,6 +435,17 @@ uses actual degree in the quotient, and bounds excess at grade
 96 to handle two coefficient patterns. The [four-block test](four-observables.md)
 has a separate obstruction when the leading symbols are dependent.
 
+## 2026-12-14 · Many surviving character pairs can represent the same exception
+
+The [signed orbit inequality](paley-orbit-energy.md#how-many-twists-must-survive)
+forces many common twists when one character pair survives.
+For two cosets of the same subgroup, every character trivial
+on that subgroup preserves the test magnitude. At subgroup
+size $p^{1/2+o(1)}$ this already gives the required count.
+Also, for unequal lengths the [interval example](paley-orbit-energy.md#one-input-character-for-unequal-sizes)
+shows why large local row correlations alone need not give
+a large global Fourier coefficient with uniform normalization.
+
 ## 2026-12-14 · Two failures when counting derivatives and labels
 
 In the [mixed graph calculation](mca-mixed-graph.md) giving R weight
@@ -448,6 +459,19 @@ Counting each removed ordinate root once also fails. The zero
 polynomial alone can explain $n-A+1$ different bad labels on
 different supports. Section 4 counts labels by a differential
 resultant or by the extra hits outside the common sites.
+
+## 2026-12-14 · A small common image cannot always be supplied
+
+A random set of $\lfloor\sqrt p\rfloor$ projective labels has
+only $O(\log p)$ overlap with every nonidentity projective
+image with probability tending to one. The
+[second moment of the covering multiplicity](paley-response-images.md#why-small-images-cannot-be-assumed-for-arbitrary-columns)
+then excludes a polynomial number of distinct images inside
+a set enlarged by a subpower factor. In the other extreme
+all dilations preserving a multiplicative subgroup normalize
+one direction. They cannot give distinct conjugates in the
+[prescribed-direction argument](paley-direction-mixing.md#from-response-intersections-to-a-squared-norm-bound).
+Neither example forces actual Paley bias.
 
 ## 2026-12-13 · Changing the quotient mask cannot always rescue a lift
 

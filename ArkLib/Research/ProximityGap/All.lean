@@ -1475,6 +1475,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyAffineEnergy
 import ArkLib.Research.ProximityGap.Frontier.PaleyAffineHelper
 import ArkLib.Research.ProximityGap.Frontier.PaleyAffinePoles
 import ArkLib.Research.ProximityGap.Frontier.PaleyAffineSecondMoment
+import ArkLib.Research.ProximityGap.Frontier.PaleyAffineWords
 import ArkLib.Research.ProximityGap.Frontier.PaleyAgreementTrace
 import ArkLib.Research.ProximityGap.Frontier.PaleyAllGenusMellinJacobi
 import ArkLib.Research.ProximityGap.Frontier.PaleyAllMapGain
@@ -1571,6 +1572,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyMixedWronskian
 import ArkLib.Research.ProximityGap.Frontier.PaleyOddBoundary
 import ArkLib.Research.ProximityGap.Frontier.PaleyOddDirections
 import ArkLib.Research.ProximityGap.Frontier.PaleyOneRow
+import ArkLib.Research.ProximityGap.Frontier.PaleyOrbitEnergy
 import ArkLib.Research.ProximityGap.Frontier.PaleyOrderedProducts
 import ArkLib.Research.ProximityGap.Frontier.PaleyPackedFields
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairDeterminants
@@ -1628,6 +1630,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyRelationDeletion
 import ArkLib.Research.ProximityGap.Frontier.PaleyRelativeWeights
 import ArkLib.Research.ProximityGap.Frontier.PaleyResidualCertificates
 import ArkLib.Research.ProximityGap.Frontier.PaleyResidueWitness
+import ArkLib.Research.ProximityGap.Frontier.PaleyResponseImages
 import ArkLib.Research.ProximityGap.Frontier.PaleyRichProjectivities
 import ArkLib.Research.ProximityGap.Frontier.PaleyRootCommutator
 import ArkLib.Research.ProximityGap.Frontier.PaleyRowSampling
