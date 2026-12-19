@@ -12,15 +12,24 @@ from lean_lexer import NAME
 # or an axiom report can be split by any whitespace (including a newline) and
 # a report can be indented; requiring single spaces let a wrapped report
 # naming an unapproved axiom pass the audit entirely.
+# Captured build output can separate lines with a bare carriage return (a
+# progress line overwritten in place) and a redirected log can carry a UTF-8
+# BOM at a line start. Anchoring only at a newline missed both shapes:
+# `progress\rwarning: declaration uses 'sorry'` and a BOM-prefixed axiom
+# report matched neither pattern and passed unaudited. Anchor after CR as
+# well as LF and allow one BOM at the line start; a BOM inside a report is
+# untouched and still fails as part of an unapproved name.
 SORRY_WARNING = re.compile(
-    r"(?m)^(?:[^\n]*:\d+:\d+:\s*|[ \t]*)?warning:\s*declaration\s+uses\s+[`'\"]sorry[`'\"]"
+    r"(?:\A|(?<=[\r\n]))\ufeff?(?:[^\r\n]*:\d+:\d+:\s*|[ \t]*)?"
+    r"warning:\s*declaration\s+uses\s+[`'\"]sorry[`'\"]"
 )
 # Lean wraps long reports: the break can fall after the declaration name,
 # inside `depends on axioms:`, or before the `[`.  Requiring the whole
 # `'name' depends on axioms: [` on one line made a wrapped report invisible
 # to the audit, unapproved axioms included.
 AXIOM_REPORT_START = re.compile(
-    r"(?m)^(?:[^\n]*:\d+:\d+:\s*(?:info:\s*)?|info:[ \t]*|[ \t]*)?"
+    r"(?:\A|(?<=[\r\n]))\ufeff?"
+    r"(?:[^\r\n]*:\d+:\d+:\s*(?:info:\s*)?|info:[ \t]*|[ \t]*)?"
     r"'(?:«[^»]*»|[^\n']|'(?!\s+depends\s+on\s+axioms\s*:))+'"
     r"\s+depends\s+on\s+axioms\s*:\s*\["
 )
