@@ -558,7 +558,17 @@ def census(root: Path) -> list[dict]:
         text = f.read_text(encoding="utf-8", errors="replace")
         mask = strip_comments_map(text)
         decls: list[tuple[int, str, str | None]] = []  # (line_no, kind, name)
-        for m in DECL_RE.finditer(text):
+        # Scan headers in text with comments and literal text blanked
+        # (offsets preserved), as residual_census.py parses its blanked
+        # code: a `]` inside an attribute string
+        # (`@[deprecated "use bar] instead"]`) ended the attribute
+        # prefix early, and a comment between the keyword and a wrapped
+        # name (`theorem -- note` then the name) broke the `\s+` join,
+        # so both declarations were missed and their holes attributed
+        # to the previous declaration. Quoted name components are live
+        # code and survive blanking, so names read the same.
+        blanked = lean_lexer.blank(text, mask.translate(_INVERT))
+        for m in DECL_RE.finditer(blanked):
             kind = " ".join((m.group(1) or m.group(3)).split())
             if mask[m.start(1) if m.group(1) else m.start(3)]:
                 continue  # a header inside a comment or literal declares nothing
