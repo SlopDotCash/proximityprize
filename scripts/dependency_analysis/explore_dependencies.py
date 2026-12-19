@@ -13,6 +13,15 @@ else:
     from generate_dependency_graph import canonical_module_name, is_internal_module, split_module_list
 
 
+def _no_duplicate_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r}")
+        result[key] = value
+    return result
+
+
 def load_dependencies(json_file: str):
     """Load dependency data from JSON file.
 
@@ -28,7 +37,10 @@ def load_dependencies(json_file: str):
     """
     with open(json_file, 'r', encoding='utf-8') as f:
         try:
-            data = json.load(f)
+            # Duplicate members are malformed, not last-wins: a second
+            # "nodes"/"edges" (or a repeated node "id") silently
+            # replaced the first graph the file spelled.
+            data = json.load(f, object_pairs_hook=_no_duplicate_keys)
         except RecursionError:
             # Report nesting errors through the same path as malformed graphs.
             raise ValueError(
