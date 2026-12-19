@@ -233,7 +233,15 @@ def main() -> int:
 
     for raw_line in lines:
         line = ansi.sub("", raw_line)
-        if not line.startswith("warning: "):
+        # The severity separator is capture whitespace, not part of the
+        # warning: a log re-emitted with a tab or a second space after
+        # "warning:" (editor/tool whitespace conversion) otherwise fails
+        # the prefix check and its warnings escape the budget while the
+        # gate reports no matching warnings. The line must still start
+        # with the severity itself, so prose mentioning a warning and
+        # indented continuation lines stay unmatched.
+        severity = re.match(r"warning:[ \t]+", line)
+        if not severity:
             continue
         # Lean prints the path as invoked, so a log captured from the repo
         # root can carry `./ArkLib/...`; that spelling must match the same
@@ -241,7 +249,7 @@ def main() -> int:
         # Normalise only the path, up to its :line:col: suffix: a ".." in
         # the message after it ("see a/../b") is prose, and resolving it
         # would cancel the file segment and let the warning escape.
-        rest = line[len("warning: "):]
+        rest = line[severity.end():]
         located = re.search(r":\d+:\d+:", rest)
         if located:
             path = _without_dot_slash(rest[:located.start()]) + rest[located.start():]
