@@ -7,6 +7,7 @@ bytes that strict UTF-8 decoding rejects. Decoding git's output
 strictly crashed the repair with UnicodeDecodeError instead of
 recognising the valid cached package and leaving it in place.
 """
+import errno
 import importlib.util
 import json
 import os
@@ -22,11 +23,17 @@ spec.loader.exec_module(repair)
 
 
 class CacheRepairNonUtf8PathTests(unittest.TestCase):
+    @unittest.skipUnless(os.name == 'posix', 'byte path names need POSIX')
     def test_valid_package_under_non_utf8_root_is_preserved(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / os.fsdecode(b'repo-\xff')
             packages = root / '.lake/packages'
-            packages.mkdir(parents=True)
+            try:
+                packages.mkdir(parents=True)
+            except OSError as error:
+                if error.errno != errno.EILSEQ:
+                    raise
+                self.skipTest('filesystem cannot store non-UTF-8 names')
             (root / 'lake-manifest.json').write_text(json.dumps({
                 'packages': [{'type': 'git', 'name': 'good'}]}),
                 encoding="utf-8")
