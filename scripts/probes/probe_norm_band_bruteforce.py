@@ -48,7 +48,18 @@ def main():
     ap.add_argument("--W", type=int, default=2, help="coefficients in {-W..W}")
     ap.add_argument("--seed", type=int, default=12345)
     a=ap.parse_args()
-    n=1<<a.nu; m=n//2; p=find_prime(n,a.bits,a.which); g=order_gen(p,n,a.seed)
+    # Out-of-domain values do not just crash: --W <= 0 leaves an empty (or
+    # zero-only) coefficient box, so no witness is found and z=1 is reported
+    # rigid with a false threshold; --which < 1 silently returns the first
+    # prime instead of the k-th; --nu 0 makes order_gen loop forever
+    # (every h^((p-1)/1) is 1 mod p). Refuse them as usage errors instead.
+    if a.nu < 1 or a.bits < 1 or a.which < 1 or a.W < 1:
+        ap.error("--nu, --bits, --which and --W must be positive")
+    n=1<<a.nu; m=n//2; p=find_prime(n,a.bits,a.which)
+    # The generator draw randrange(2, p-1) is empty for p = 3 (--nu 1 --bits 1).
+    if p <= 3:
+        ap.error(f"prime p={p} is too small for the generator search; raise --bits or --nu")
+    g=order_gen(p,n,a.seed)
     import math
     print(f"# brute n={n} m={m} p={p} (~2^{a.bits}) g={g} W={a.W}")
     print(f"# first-moment z_fm = m*log2(2W+1)/log2 p = {m*math.log2(2*a.W+1)/math.log2(p):.3f}")
