@@ -18,11 +18,22 @@ def zstar(m,p,g,W,zlo,zhi):
     return None
 
 def main():
-    ap=argparse.ArgumentParser(description=__doc__)
+    # allow_abbrev=False: --np must not be silently accepted as --nprimes, or a
+    # truncated flag quietly changes how many primes the scan reports on.
+    ap=argparse.ArgumentParser(description=__doc__,allow_abbrev=False)
     ap.add_argument("--nu",type=int,required=True); ap.add_argument("--W",type=int,default=2)
     ap.add_argument("--nprimes",type=int,default=300); ap.add_argument("--around",type=int,default=14)
     ap.add_argument("--seed",type=int,default=7)
     a=ap.parse_args()
+    # Out-of-domain arguments must refuse instead of reporting a vacuous or
+    # trivial scan as a result: --nprimes 0 printed an empty histogram with
+    # zero anomalies, --W 0 counts only the zero vector, --nu 0 makes
+    # order_gen search forever for an element of order 1 other than 1, and a
+    # negative --nu/--around crashed on the shift.
+    if a.nu<1: ap.error("--nu must be at least 1")
+    if a.W<1: ap.error("--W must be at least 1")
+    if a.nprimes<1: ap.error("--nprimes must be at least 1")
+    if a.around<0: ap.error("--around must be at least 0")
     n=1<<a.nu; m=n//2; fm_log=math.log2(2*a.W+1)
     base=1<<a.around; kk=(base-1)//n+1; primes=[]
     while len(primes)<a.nprimes:
@@ -34,7 +45,12 @@ def main():
         g=order_gen(p,n,a.seed)
         zfm=m*fm_log/math.log2(p); rz=round(zfm)
         zs=zstar(m,p,g,a.W,max(1,rz-2),rz+3)
-        if zs is None: continue
+        if zs is None:
+            # No zero count through round(z_fm)+3 means z* lies past the
+            # window, which is exactly the shifted-floor anomaly this probe
+            # exists to report; skipping it printed zero anomalies instead.
+            anomalies.append((p,g,f">{rz+3}",round(zfm,2)))
+            continue
         d=zs-rz; hist[d]+=1
         if zs> rz+1 or zs< rz-1:
             anomalies.append((p,g,zs,round(zfm,2)))
