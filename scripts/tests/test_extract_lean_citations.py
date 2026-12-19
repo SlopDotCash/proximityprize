@@ -87,6 +87,19 @@ class ExtractCitationsTests(unittest.TestCase):
                 },
             )
 
+    def test_repeated_root_matches_single_root(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "ArkLib"
+            root.mkdir()
+            (root / "Probe.lean").write_text("/-! See [BCIKS20]. -/", encoding="utf-8")
+            keys = sorted(KEYS)
+            single = extract_lean_citations.extract_citations([root], keys)
+            repeated = extract_lean_citations.extract_citations(
+                [root, root / ".." / "ArkLib"], keys
+            )
+            self.assertEqual(repeated, single)
+            self.assertEqual(repeated["lean_roots"], ["ArkLib"])
+
 
 class ExtractLeanCitationsTest(unittest.TestCase):
     def _scan(self, source: str, keys: list[str]) -> dict[str, object]:
