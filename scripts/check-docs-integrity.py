@@ -156,7 +156,7 @@ HTML_URL_ATTRIBUTES = {
     "img": ("src", "srcset"),
     "input": ("src",),
     "ins": ("cite",),
-    "link": ("href",),
+    "link": ("href", "imagesrcset"),
     "object": ("data",),
     "q": ("cite",),
     "script": ("src",),
@@ -221,7 +221,7 @@ def html_link_targets(text: str) -> list[str]:
             if value is None:
                 continue
             value = html.unescape(value)
-            if name == "srcset":
+            if name in ("srcset", "imagesrcset"):
                 targets.extend(_srcset_targets(value))
             else:
                 targets.append(value)
