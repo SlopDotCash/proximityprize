@@ -423,16 +423,34 @@ def _qualified_decl_name(lines: list[str], decl_line_num: int, decl_name: str,
         raw = raw_lines[index] if raw_lines and index < len(raw_lines) else line
         stripped = line.strip()
         raw_stripped = raw.strip()
-        namespace = re.match(r"(?:(?:public|private|protected)\s+)?namespace\s+", stripped)
-        section = re.match(r"section(?:\s+|$)", stripped)
-        end = re.match(r"end(?:\s+|$)", stripped)
+        # Lean accepts a guillemet-quoted root joined to the keyword
+        # (`namespace«A»`, `end«S»`): « is a token boundary, the same
+        # spelling lean_lexer._IMPORT_LINE allows after `import`.
+        # Requiring whitespace after the keyword missed those scopes:
+        # a joined namespace never qualified its sorries, and a joined
+        # `end«S»` never popped its section, so the section's bare
+        # successors popped the namespace instead.
+        namespace = re.match(
+            r"(?:(?:public|private|protected)\s+)?namespace(?=\s|«)", stripped)
+        section = re.match(r"section(?=\s|$|«)", stripped)
+        end = re.match(r"end(?=\s|$|«)", stripped)
+
+        def scope_name(match: re.Match[str]) -> re.Match[str] | None:
+            # Skip live whitespace (a blanked comment included) from
+            # the keyword, then read the name in the raw line, where
+            # quoted components survive.
+            pos = match.end()
+            while pos < len(stripped) and stripped[pos].isspace():
+                pos += 1
+            return name_at.match(raw_stripped, pos)
+
         if namespace:
-            name = name_at.match(raw_stripped, namespace.end())
+            name = scope_name(namespace)
             if name:
                 scopes.extend(("namespace", part)
                               for part in component.findall(name.group(0)))
         elif section:
-            name = name_at.match(raw_stripped, section.end())
+            name = scope_name(section)
             if name:
                 scopes.extend(("section", part)
                               for part in component.findall(name.group(0)))
@@ -441,7 +459,7 @@ def _qualified_decl_name(lines: list[str], decl_line_num: int, decl_name: str,
         elif re.match(r"mutual(?:\s|$)", stripped):
             scopes.append(("mutual", ""))
         elif end and scopes:
-            name = name_at.match(raw_stripped, end.end())
+            name = scope_name(end)
             if not name:
                 scopes.pop()
             else:
