@@ -57,7 +57,12 @@ for (let tag; (tag = tags.exec(html));) {
     if (!seen.has(key)) values.get(key)?.push(attr[2] ?? attr[3] ?? attr[4] ?? "");
     seen.add(key);
   }
-  if (/^(script|style|title|textarea)$/i.test(tag[1])) {
+  // xmp/iframe/noembed/noframes are raw-text elements too: markup quoted
+  // inside them is text a browser never renders as tags, so a quoted
+  // broken anchor or duplicate id there must not fail the export.
+  // <plaintext> never ends: everything after it is text.
+  if (/^plaintext$/i.test(tag[1])) break;
+  if (/^(script|style|title|textarea|xmp|iframe|noembed|noframes)$/i.test(tag[1])) {
     const close = new RegExp("</" + tag[1] + "\\s*>", "gi");
     close.lastIndex = tags.lastIndex;
     if (!close.exec(html)) break;
