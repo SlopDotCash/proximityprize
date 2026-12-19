@@ -125,6 +125,24 @@ def check_nested_mutations(stmt):
                     node.body if isinstance(node, ast.Lambda) else node.value):
             raise SystemExit("Unsupported nested certificate registry mutation: "
                              "use a top-level literal assignment, +=, append or extend.")
+        # A loop/comprehension variable over the registry aliases each row
+        # just as `row = RECORDS[0]` does, but no assignment binds it:
+        # `for row in RECORDS: row[5] = ...` (or the comprehension form)
+        # mutated the registry while the literal reader published the
+        # stale rows. A default argument binds the same alias. Tuple
+        # unpacking binds only the row's fields, as the registry's own
+        # read-only reporting loops do, and stays allowed.
+        if isinstance(node, (ast.For, ast.AsyncFor, ast.comprehension)) \
+                and isinstance(node.target, ast.Name) \
+                and _aliases_registry(node.iter):
+            raise SystemExit("Unsupported nested certificate registry mutation: "
+                             "use a top-level literal assignment, +=, append or extend.")
+        if isinstance(node, (ast.Lambda, ast.FunctionDef, ast.AsyncFunctionDef)) \
+                and any(_aliases_registry(default) for default in
+                        (*node.args.defaults,
+                         *(d for d in node.args.kw_defaults if d is not None))):
+            raise SystemExit("Unsupported nested certificate registry mutation: "
+                             "use a top-level literal assignment, +=, append or extend.")
 
 
 for stmt in statements:
