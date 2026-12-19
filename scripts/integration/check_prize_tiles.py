@@ -93,7 +93,10 @@ def _live(text: str) -> str:
 
 def definition(text: str, name: str) -> str:
     """Extract a single unindented definition in the pinned sources."""
-    pattern = rf"^(?:def|abbrev) {re.escape(name)}\b[^\n]*?(?:\s*:=|(?=\n +\|))([^\n]*(?:\n +[^\n]*)*)"
+    # Lean identifier continuations include ' ! ? (symCount24000' is a
+    # different definition), so a plain \b would extract a primed/banged
+    # lookalike that happens to precede the real definition.
+    pattern = rf"^(?:def|abbrev) {re.escape(name)}(?![\w'!?])[^\n]*?(?:\s*:=|(?=\n +\|))([^\n]*(?:\n +[^\n]*)*)"
     match = re.search(pattern, _live(text), re.MULTILINE)
     if not match:
         raise ValueError(f"Missing definition {name}")
@@ -205,7 +208,7 @@ def lift_scale(text: str) -> int:
     text = _live(text)
     scales = []
     for name in ("g230BvpOutCost", "pureSingCostGen"):
-        block = re.search(rf"^def {name}\b.*?(?=^\S|\Z)", text, re.MULTILINE | re.DOTALL)
+        block = re.search(rf"^def {name}(?![\w'!?]).*?(?=^\S|\Z)", text, re.MULTILINE | re.DOTALL)
         if not block:
             raise ValueError(f"Missing {name}")
         values = re.findall(r"bjhLiftedCap ⟨[^⟩\n]+⟩ (\d+)\b", block[0])
