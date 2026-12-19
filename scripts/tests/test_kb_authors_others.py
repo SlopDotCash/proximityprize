@@ -24,6 +24,14 @@ class AuthorsOthersTests(unittest.TestCase):
             common.split_authors("Smith, John and Doe, Jane and others"),
             ["Smith, John", "Doe, Jane"])
 
+    def test_only_trailing_others_is_the_marker(self):
+        self.assertEqual(
+            common.split_authors("others and Smith, John"),
+            ["others", "Smith, John"])
+        self.assertEqual(
+            common.split_authors("Smith, John and others and Doe, Jane"),
+            ["Smith, John", "others", "Doe, Jane"])
+
     def test_real_names_mentioning_others_stay(self):
         self.assertEqual(
             common.split_authors("Others, Jane and Smith, John"),
