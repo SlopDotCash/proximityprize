@@ -563,5 +563,37 @@ class MissingPackages(unittest.TestCase):
             self.assertEqual(code, 0)
 
 
+class CompileModuleOutput(unittest.TestCase):
+    def test_non_utf8_lean_output_reports_failure_not_decode_error(self):
+        # Lean echoes source paths in diagnostics and a tracked path may
+        # hold non-UTF-8 bytes; strict text decoding raised
+        # UnicodeDecodeError out of compile_module instead of returning
+        # the module's failure and writing its log.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "ArkLib/Research/A.lean"
+            source.parent.mkdir(parents=True)
+            source.write_text("def a : Nat := 1\n", encoding="utf-8")
+            fake_bin = root / "bin"
+            fake_bin.mkdir()
+            lean = fake_bin / "lean"
+            lean.write_text(
+                "#!/usr/bin/env python3\n"
+                "import sys\n"
+                "sys.stdout.buffer.write(b'\\xff: error: bad\\n')\n"
+                "sys.exit(1)\n", encoding="utf-8")
+            lean.chmod(0o755)
+            import os
+            env = dict(os.environ, PATH=f"{fake_bin}:{os.environ['PATH']}")
+            _source, code, _seconds, errors = audit.compile_module(
+                root, "ArkLib/Research/A.lean", root / "mirror",
+                root / "logs", env, 60)
+            self.assertEqual(code, 1)
+            self.assertEqual(len(errors), 1)
+            self.assertIn(": error", errors[0])
+            log = root / "logs/ArkLib/Research/A.log"
+            self.assertIn(": error", log.read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main()
