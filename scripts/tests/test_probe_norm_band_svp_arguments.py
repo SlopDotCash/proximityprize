@@ -3,7 +3,9 @@
 Out-of-domain values used to produce false certificates instead of usage
 errors: ``--W -1`` made the rigidity test vacuous (``best_linf > W`` always
 true), ``--which 0`` silently returned the first prime instead of the k-th,
-and a negative ``--zmax`` scanned nothing yet exited 0.
+and a negative ``--zmax`` scanned nothing yet exited 0. A ``--zmax`` above the
+code length ``m`` certified a vacuous BCH distance above ``m`` from a scan that
+examined no minors.
 """
 import subprocess
 import sys
@@ -23,7 +25,8 @@ class ProbeNormBandSvpArguments(unittest.TestCase):
     def test_out_of_domain_arguments_refused(self):
         base = ["--nu", "4", "--bits", "8"]
         for extra in [("--W", "-1"), ("--W", "0"), ("--which", "0"),
-                      ("--which", "-2"), ("--zmax", "-5")]:
+                      ("--which", "-2"), ("--zmax", "-5"),
+                      ("--zmax", "12", "--check-bch"), ("--zmax", "12")]:
             with self.subTest(extra=extra):
                 result = self.run_probe(*base, *extra)
                 self.assertEqual(result.returncode, 2)

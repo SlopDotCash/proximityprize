@@ -214,6 +214,10 @@ def main():
     import random, math
     random.seed(args.seed)
     n = 1<<args.nu; m = n//2
+    # A scan past the code length m examines no z-column minors, so the BCH
+    # check would vacuously certify a minimum distance above m.
+    if args.zmax > m:
+        ap.error(f"--zmax must not exceed the code length m = {m}")
     W = args.W
     if args.check_bch:
         check_bch(args, n, m); return
