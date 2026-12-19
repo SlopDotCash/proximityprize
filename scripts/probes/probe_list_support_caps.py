@@ -1,4 +1,9 @@
 """Pure integer checks for fixed supports of difference roots."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 n = 2**30
 K = n//2 - 1
 for a in (722283000, 722292558, 722350000):
