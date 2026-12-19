@@ -191,6 +191,29 @@ def extract_bracket_keys(text: str, keys: set[str]) -> set[str]:
                             for part in parts)
                 ):
                     candidates = parts
+            if candidates == [token] and token.lower() not in folded \
+                    and "&" in token:
+                # An ampersand-joined pair without spaces
+                # ([Smith2020&Jones2021]) names both keys, like the
+                # spaced spelling the segment split above handles and
+                # the slash pair; an exact key containing "&" wins
+                # first, as with a slash.
+                stripped = token.rstrip(':.')
+                if stripped.lower() in folded:
+                    cited.add(stripped if stripped in keys
+                              else folded[stripped.lower()])
+                    continue
+                parts = token.split("&")
+                if parts[-1].lower() not in folded:
+                    parts[-1] = parts[-1].rstrip(':.')
+                if all(part.lower() in folded for part in parts) or (
+                    len(parts) == 2
+                    and sum(part.lower() in folded for part in parts) == 1
+                    and all(re.fullmatch(r'[A-Za-z][A-Za-z0-9_:-]*', part)
+                            and any(char.isdigit() for char in part)
+                            for part in parts)
+                ):
+                    candidates = parts
             if len(words) > 1 and (token.lower() in folded
                                    or token.rstrip(':.').lower() in folded):
                 for extra in words[1].split():
