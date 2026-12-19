@@ -165,3 +165,23 @@ test("verify-export accepts branch blob links to an existing source", (t) => {
     assert.equal(result.status, 0, blobRef + result.stdout + result.stderr);
   }
 });
+
+test("verify-export treats template contents as inert", (t) => {
+  // Template contents are not in the document: an id in there is no anchor
+  // target, and a link or asset in there is never followed or loaded.
+  const broken = fixture(t, {
+    blobPath: "docs/plain.md",
+    extraHtml: '<a href="#inside">x</a><template><section id="inside"></section></template>',
+  });
+  assert.notEqual(broken.status, 0, broken.stdout + broken.stderr);
+  assert.match(broken.stderr, /Broken anchor inside/);
+  const inert = fixture(t, {
+    blobPath: "docs/plain.md",
+    extraHtml:
+      '<section id="real"></section><template id="shell"><section id="real"></section>' +
+      '<a href="#nowhere">x</a><script src="/_next/static/missing.js"></script>' +
+      '<template><section id="nested"></section></template></template>' +
+      '<a href="#real">x</a><a href="#shell">x</a>',
+  });
+  assert.equal(inert.status, 0, inert.stdout + inert.stderr);
+});
