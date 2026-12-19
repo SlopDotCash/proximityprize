@@ -464,6 +464,13 @@ def main() -> int:
         # Writing the markdown report over the catalog it was built from
         # destroys the input; the next run then fails on invalid JSON.
         raise SystemExit(f"Refusing to write dedup report over its input: {inp}")
+    if inp.exists() and not inp.is_file():
+        # A FIFO/device at the catalog path would block read_text
+        # forever (or read as an empty catalog); the sibling kb
+        # loaders refuse a non-regular generated file by name
+        # instead of hanging the report.
+        raise SystemExit(
+            f"Invalid declaration catalog {inp}: not a regular file")
     try:
         data = json.loads(inp.read_text(encoding="utf-8"))
         report = build_report(data, min_group=args.min_group, doc_threshold=args.doc_threshold)
