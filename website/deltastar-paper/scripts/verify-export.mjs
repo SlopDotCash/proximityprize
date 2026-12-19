@@ -68,8 +68,14 @@ const attributes = (name) => values.get(name);
 const ids = attributes("id").filter(Boolean);
 if (new Set(ids).size !== ids.length) fail("Duplicate section IDs");
 for (const href of attributes("href")) {
-  if (href.startsWith("#") && href.length > 1 && !ids.includes(href.slice(1))) {
-    fail(`Broken anchor ${href.slice(1)}`);
+  if (href.startsWith("#") && href.length > 1) {
+    // A browser percent-decodes the fragment before matching it against
+    // ids, so #caf%C3%A9 names id="café"; comparing the raw fragment
+    // reported that working anchor as broken. A malformed escape stays
+    // raw, which is also how the browser leaves it.
+    let fragment = href.slice(1);
+    try { fragment = decodeURIComponent(fragment); } catch { /* keep raw */ }
+    if (!ids.includes(fragment)) fail(`Broken anchor ${href.slice(1)}`);
   }
 }
 for (const href of attributes("href")) {
