@@ -126,6 +126,11 @@ def require_web_tree(project, relative, require_index=True):
         require_plain_path(project, relative / "index.html")
         if not (source / "index.html").is_file():
             raise ValueError(f"Missing generated output: {relative}/index.html")
+        if (source / "index.html").stat().st_size == 0:
+            # A renderer that exits 0 after truncating its index page
+            # left a zero-byte file the existence check above accepted,
+            # publishing a blank blueprint home page.
+            raise ValueError(f"Empty generated output: {relative}/index.html")
     for path in source.rglob("*"):
         # A FIFO or device is not generated output either: copytree would
         # block opening it instead of staging the artifact.
@@ -201,6 +206,10 @@ def render_blueprint(project, run=subprocess.run):
     require_plain_path(project, pdf)
     if not (project / pdf).is_file():
         raise ValueError(f"Missing generated output: {pdf}")
+    if (project / pdf).stat().st_size == 0:
+        # As with the index page: latexmk exiting 0 with a zero-byte
+        # print.pdf is a truncated render, not a blueprint PDF to publish.
+        raise ValueError(f"Empty generated output: {pdf}")
     require_plain_path(project, blueprint / "lean_decls")
     if not (project / blueprint / "lean_decls").is_file():
         raise ValueError("Missing generated output: website/blueprint/lean_decls")
@@ -222,6 +231,11 @@ def stage_artifact(project, output):
         if not (source.is_dir() if relative == web else source.is_file()):
             raise ValueError(f"Missing generated output: {relative}")
     require_web_tree(project, web)
+    if (project / "build/site/blueprint.pdf").stat().st_size == 0:
+        # Staging is the last gate before the artifact is published; a
+        # zero-byte PDF that reached build/site some other way is not
+        # the rendered blueprint either.
+        raise ValueError("Empty generated output: build/site/blueprint.pdf")
     output.mkdir(parents=True, exist_ok=False)
     try:
         for relative in files:
