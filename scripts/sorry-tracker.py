@@ -189,8 +189,13 @@ def find_and_read_imports(file_content: str, repo_root: str, web_search: bool) -
             package_map_folded.setdefault(package_name.casefold(), path)
 
     live, _exhausted = lean_lexer.live_text(file_content)
-    modules = [name for _, name in lean_lexer.import_tokens(live)
-               if MODULE_NAME.fullmatch(name)]
+    # The same module can be imported twice (`import X` and
+    # `public import X` in one file, or a repeated line): reading it
+    # once per mention duplicated its whole content in the issue
+    # context. Keep the first mention, in order.
+    modules = list(dict.fromkeys(
+        name for _, name in lean_lexer.import_tokens(live)
+        if MODULE_NAME.fullmatch(name)))
     for import_path_str in modules:
         # A quoted component is one component even if it holds a `.`
         # (`«a.b».Foo`), and its quotes are not part of the file name:
