@@ -149,12 +149,17 @@ HTML_URL_ATTRIBUTES = {
     "area": ("href",),
     "audio": ("src",),
     "blockquote": ("cite",),
+    "button": ("formaction",),
     "del": ("cite",),
     "embed": ("src",),
+    # A form's action (or a submit button's/input's formaction override)
+    # is a destination readers are sent to, like a link's href; leaving
+    # them out let a form pointing at a missing local page pass the gate.
+    "form": ("action",),
     "iframe": ("src",),
     "image": ("href", "xlink:href"),
     "img": ("src", "srcset"),
-    "input": ("src",),
+    "input": ("src", "formaction"),
     "ins": ("cite",),
     "link": ("href",),
     "object": ("data",),
