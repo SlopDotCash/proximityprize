@@ -29,8 +29,7 @@ class InnerGuillemetTest(unittest.TestCase):
 
     def test_import_of_inner_guillemet_module(self):
         self.assertEqual(
-            audit.parse_imports("import ArkLib.«Foo«Bar»
-"),
+            audit.parse_imports("import ArkLib.«Foo«Bar»\n"),
             ["ArkLib/Foo«Bar.lean"])
 
     def test_outer_pair_and_dotted_component_unchanged(self):
