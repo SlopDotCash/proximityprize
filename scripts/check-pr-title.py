@@ -50,7 +50,9 @@ def problems(title: str, types: list[str]) -> list[str]:
     kind, subject = match.group(1), match.group(4)
     if kind not in types:
         found.append(f"The type `{kind}` is not one of: {', '.join(types)}.")
-    if not subject.strip():
+    if not subject.strip() or not any(c.isalnum() for c in subject):
+        # A punctuation-only subject (`fix: !!!`) names no change at all:
+        # it is the empty subject with decoration, and passed as valid.
         found.append("The subject is empty.")
     elif subject != subject.strip():
         found.append("The subject starts or ends with a space.")
