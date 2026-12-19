@@ -80,7 +80,15 @@ def check_nested_mutations(stmt):
                 for part in ast.walk(arg)):
             raise SystemExit("Unsupported nested certificate registry mutation: "
                              "use a top-level literal assignment, +=, append or extend.")
-        if node in direct:
+        if node in direct and not (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and isinstance(node.func.value, ast.Subscript)):
+            # A direct call on a registry row (`RECORDS[0].append(...)`)
+            # is not the supported top-level append/extend on the list
+            # itself: it mutates a row the literal reader already read,
+            # so it falls through to the refusal below instead of being
+            # skipped as a handled direct call.
             continue
         if isinstance(node, (ast.Name, ast.Subscript)) and isinstance(node.ctx, (ast.Store, ast.Del)):
             base = node
@@ -91,6 +99,8 @@ def check_nested_mutations(stmt):
                                  "use a top-level literal assignment.")
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
             base = node.func.value
+            while isinstance(base, ast.Subscript):
+                base = base.value
             if isinstance(base, ast.Name) and base.id in REGISTRY_NAMES:
                 raise SystemExit("Unsupported nested certificate registry mutation: "
                                  "use a top-level append or extend.")
