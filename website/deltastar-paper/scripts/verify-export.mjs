@@ -69,13 +69,25 @@ const ids = attributes("id").filter(Boolean);
 if (new Set(ids).size !== ids.length) fail("Duplicate section IDs");
 for (const href of attributes("href")) {
   if (href.startsWith("#") && href.length > 1) {
-    // A browser percent-decodes the fragment before matching it against
-    // ids, so #caf%C3%A9 names id="café"; comparing the raw fragment
-    // reported that working anchor as broken. A malformed escape stays
-    // raw, which is also how the browser leaves it.
-    let fragment = href.slice(1);
-    try { fragment = decodeURIComponent(fragment); } catch { /* keep raw */ }
-    if (!ids.includes(fragment)) fail(`Broken anchor ${href.slice(1)}`);
+    // A browser first tries the raw fragment, then percent-decodes it to
+    // bytes and UTF-8-decodes those with U+FFFD replacement, so #caf%C3%A9
+    // names id="café" and #%FF names id="\uFFFD". A malformed escape such
+    // as a lone % stays literal.
+    const raw = href.slice(1);
+    if (ids.includes(raw)) continue;
+    const input = new TextEncoder().encode(raw);
+    const bytes = [];
+    const hex = (byte) => /[0-9a-f]/i.test(String.fromCharCode(byte));
+    for (let i = 0; i < input.length; i++) {
+      if (input[i] === 0x25 && hex(input[i + 1] ?? 0) && hex(input[i + 2] ?? 0)) {
+        bytes.push(parseInt(String.fromCharCode(input[i + 1], input[i + 2]), 16));
+        i += 2;
+      } else {
+        bytes.push(input[i]);
+      }
+    }
+    const fragment = new TextDecoder("utf-8").decode(new Uint8Array(bytes));
+    if (!ids.includes(fragment)) fail(`Broken anchor ${raw}`);
   }
 }
 for (const href of attributes("href")) {

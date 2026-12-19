@@ -176,3 +176,30 @@ test("verify-export accepts a percent-encoded anchor to a non-ASCII id", (t) => 
   });
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
+
+test("verify-export matches the raw fragment before decoding it", (t) => {
+  // A browser tries the raw fragment first, so #100%25 reaches id="100%25".
+  const result = fixture(t, {
+    blobPath: "docs/plain.md",
+    extraHtml: '<section id="100%25"></section><a href="#100%25">x</a>',
+  });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test("verify-export replaces invalid UTF-8 in a fragment as a browser does", (t) => {
+  // #%FF decodes to the byte 0xFF, which UTF-8 decoding turns into U+FFFD.
+  const result = fixture(t, {
+    blobPath: "docs/plain.md",
+    extraHtml: '<section id="�"></section><a href="#%FF">x</a>',
+  });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test("verify-export rejects a decoded fragment that matches no id", (t) => {
+  const result = fixture(t, {
+    blobPath: "docs/plain.md",
+    extraHtml: '<section id="café"></section><a href="#caf%C3">x</a>',
+  });
+  assert.notEqual(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stderr, /Broken anchor caf%C3/);
+});
