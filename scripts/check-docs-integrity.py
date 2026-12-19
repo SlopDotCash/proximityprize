@@ -145,8 +145,11 @@ def _link_destination_end(text: str, start: int) -> int | None:
 
 
 HTML_URL_ATTRIBUTES = {
-    "a": ("href",),
-    "area": ("href",),
+    # A link's `ping` list is POSTed to when the link is followed, so a
+    # local entry naming a missing page is a broken destination too;
+    # checking only `href` let it pass the gate.
+    "a": ("href", "ping"),
+    "area": ("href", "ping"),
     "audio": ("src",),
     "blockquote": ("cite",),
     "del": ("cite",),
@@ -223,6 +226,9 @@ def html_link_targets(text: str) -> list[str]:
             value = html.unescape(value)
             if name == "srcset":
                 targets.extend(_srcset_targets(value))
+            elif name == "ping":
+                # `ping` is a whitespace-separated list of URLs.
+                targets.extend(value.split())
             else:
                 targets.append(value)
     return targets
