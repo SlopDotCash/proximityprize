@@ -40,7 +40,16 @@ class _NavSpans(HTMLParser):
     # without this a sample nav block or stylesheet link inside a
     # template was deleted as if it were the injected one -- the same
     # inert content inject_nav already refuses to take for a real tag.
-    _INERT_CONTENT = frozenset({"textarea", "title", "template"})
+    _INERT_CONTENT = frozenset({"textarea", "title", "template",
+                                "xmp", "plaintext"})
+    # xmp/plaintext are raw-text elements: everything up to </xmp> (or
+    # end of file for plaintext) is text, so a quoted sample nav, body
+    # or stylesheet link inside one is not a tag either. The parser
+    # does not treat them as CDATA, so without this the sample was
+    # taken for the real markup. Inside raw text nothing nests: a
+    # second <xmp> or a <template> there is text too and must not
+    # push, or the real </xmp> would not end the inert region.
+    _RAW_TEXT = frozenset({"xmp", "plaintext"})
 
     def __init__(self, content):
         super().__init__(convert_charrefs=False)
@@ -68,7 +77,8 @@ class _NavSpans(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         if self._inert_stack:
-            if tag in self._INERT_CONTENT:
+            if (tag in self._INERT_CONTENT
+                    and self._inert_stack[-1] not in self._RAW_TEXT):
                 self._inert_stack.append(tag)
             return
         if tag in self._INERT_CONTENT:
