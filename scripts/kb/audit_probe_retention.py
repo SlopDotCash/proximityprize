@@ -165,6 +165,9 @@ def inventory() -> dict:
             '.c', '.h', '.cpp', '.cc', '.cxx', '.hpp', '.hh', '.hxx',
             '.js', '.mjs', '.cjs', '.jsx', '.ts', '.mts', '.cts', '.tsx',
             '.css', '.html', '.csv', '.patch', '.sty',
+            # Tracked TSV surveys and SVG figures are text sources too;
+            # a probe referenced only from one read as unreferenced.
+            '.tsv', '.svg',
             # The tracked PARI/GP probes load one another with
             # read(...); without .gp those references counted for
             # nothing and the loaded probe read as unreferenced.
