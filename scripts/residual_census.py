@@ -165,7 +165,10 @@ END_RE = re.compile(
 MUTUAL_RE = re.compile(r"^\s*mutual\s*$")
 VARIABLE_RE = re.compile(r"^(\s*)variable\b(.*)$")
 INCLUDE_OMIT_RE = re.compile(r"^(\s*)(include|omit)\b(.*)$")
-HEAD_IDENT_RE = re.compile(r"[^\s({\[⦃⟨:,]+")
+# A head identifier is a run of plain components and whole `«…»` quoted
+# components: a stop character inside quotes (`«Foo:Residual»`, `«(»`) is
+# part of the name, so the run must consume the quoted span whole.
+HEAD_IDENT_RE = re.compile(r"(?:«[^»]*»|[^\s({\[⦃⟨:,»])+")
 IDENT_RE = re.compile(r"[^\W\d][\w'!?]*(?:\.[^\W\d][\w'!?]*)*")
 TOKEN_RE = re.compile(r"[^\W\d][\w'!?]*(?:\.[^\W\d][\w'!?]*)*|\d+(?:\.\d+)?|\S")
 UNIVERSE_ARGS_RE = re.compile(r"\.\{[^{}]*\}")
@@ -175,6 +178,18 @@ SORT_LEVEL_RE = re.compile(
 
 OPEN_BRACKETS = "([{⟨⦃"
 CLOSE_BRACKETS = ")]}⟩⦄"
+
+
+def _quoted_end(text: str, i: int) -> int:
+    """Index just past the `«…»` span starting at `text[i]`.
+
+    A guillemet-quoted identifier is one name atom: brackets, colons and
+    connectives inside it (`«(»`, `«x:y»`, `«a∧b»`) are part of the name,
+    so every bracket-depth scan below skips the span whole. An unterminated
+    `«` (not valid Lean) advances by one, matching the lexer's scan-on.
+    """
+    j = text.find("»", i + 1)
+    return j + 1 if j >= 0 else i + 1
 
 PROVIDER_KINDS = {"theorem", "lemma", "def", "instance"}
 # Declarations whose bodies (not only headers) decide which section variables
@@ -274,6 +289,10 @@ def _signature_bounds(window: str) -> tuple[int | None, int, bool]:
     i = 0
     while i < len(window):
         c = window[i]
+        if c == "«":
+            i = _quoted_end(window, i)
+            at_line_start = False
+            continue
         if c == "\n":
             line += 1
             at_line_start = True
@@ -369,31 +388,46 @@ def flatten_top_level(text: str, scoped: bool = False) -> str:
     out = []
     depth = 0
     limit = scope_limit(text) if scoped else len(text)
-    for i, c in enumerate(text):
+    i = 0
+    while i < len(text):
+        c = text[i]
         if i >= limit:
             out.append(" ")
+            i += 1
+        elif c == "«":
+            j = _quoted_end(text, i)
+            out.append(text[i:j] if depth == 0 else " " * (j - i))
+            i = j
         elif c in OPEN_BRACKETS:
             depth += 1
             out.append(" ")
+            i += 1
         elif c in CLOSE_BRACKETS:
             depth = max(0, depth - 1)
             out.append(" ")
+            i += 1
         else:
             out.append(c if depth == 0 else " ")
+            i += 1
     return "".join(out)
 
 
 def matching_close(text: str, start: int) -> int | None:
     """Index of the bracket closing the one opened at `text[start]`."""
     depth = 0
-    for i in range(start, len(text)):
+    i = start
+    while i < len(text):
         c = text[i]
+        if c == "«":
+            i = _quoted_end(text, i)
+            continue
         if c in OPEN_BRACKETS:
             depth += 1
         elif c in CLOSE_BRACKETS:
             depth -= 1
             if depth == 0:
                 return i
+        i += 1
     return None
 
 
@@ -416,13 +450,19 @@ def scope_limit(text: str) -> int:
     `∀`, not a top-level arrow.
     """
     depth = 0
-    for i, c in enumerate(text):
+    i = 0
+    while i < len(text):
+        c = text[i]
+        if c == "«":
+            i = _quoted_end(text, i)
+            continue
         if c in OPEN_BRACKETS:
             depth += 1
         elif c in CLOSE_BRACKETS:
             depth = max(0, depth - 1)
         elif depth == 0 and i > 0 and SCOPE_BINDER_RE.match(text, i):
             return i
+        i += 1
     return len(text)
 
 
@@ -436,6 +476,9 @@ def depth0_index(text: str, token: str, scoped: bool = False) -> int | None:
     i = 0
     while i < limit:
         c = text[i]
+        if c == "«":
+            i = _quoted_end(text, i)
+            continue
         if c in OPEN_BRACKETS:
             depth += 1
         elif c in CLOSE_BRACKETS:
@@ -455,6 +498,9 @@ def split_top_level(text: str, sep: str) -> list[str]:
     i = 0
     while i < limit:
         c = text[i]
+        if c == "«":
+            i = _quoted_end(text, i)
+            continue
         if c in OPEN_BRACKETS:
             depth += 1
         elif c in CLOSE_BRACKETS:
@@ -554,6 +600,9 @@ def binder_groups(binders: str) -> list[tuple[str, str, str]]:
     groups: list[tuple[str, str, str]] = []
     i = 0
     while i < len(binders):
+        if binders[i] == "«":
+            i = _quoted_end(binders, i)
+            continue
         opener = None
         if binders.startswith("⦃", i):
             opener = "⦃"
@@ -569,7 +618,9 @@ def binder_groups(binders: str) -> list[tuple[str, str, str]]:
         depth = 0
         j = i
         while j < len(binders):
-            if binders.startswith("⦃", j):
+            if binders[j] == "«":
+                j = _quoted_end(binders, j)
+            elif binders.startswith("⦃", j):
                 depth += 1
                 j += 1
             elif binders.startswith("⦄", j):
@@ -598,6 +649,19 @@ def binder_groups(binders: str) -> list[tuple[str, str, str]]:
 ANONYMOUS = "_"
 
 
+def _is_name_token(tok: str, forbidden: str) -> bool:
+    """Whether a binder-head token can be a bound name.
+
+    A whole `«…»` quoted token is a name whatever characters it contains
+    (`«x:y»`, `«(»`); the punctuation filter applies to plain tokens only.
+    """
+    if not tok:
+        return False
+    if tok.startswith("«") and tok.endswith("»") and len(tok) > 2:
+        return True
+    return not any(ch in tok for ch in forbidden)
+
+
 def group_entries(opener: str, content: str) -> list[dict]:
     """Binder entries `{opener, name, type}` for one binder group.
 
@@ -611,8 +675,8 @@ def group_entries(opener: str, content: str) -> list[dict]:
             return [{"opener": opener, "name": None, "type": norm_space(content)}]
         return [
             {"opener": opener, "name": tok, "type": ""}
-            for tok in content.split()
-            if not any(ch in tok for ch in ":=<>|\\/()")
+            for tok in re.findall(r"«[^»]*»|[^\s,]+", content)
+            if _is_name_token(tok, ":=<>|\\/()")
         ]
     names_txt, typ = split
     default = split_top_level_once(typ, ":=")
@@ -620,9 +684,9 @@ def group_entries(opener: str, content: str) -> list[dict]:
         typ = default[0]
     typ = norm_space(typ)
     names: list[str] = []
-    for tok in re.findall(r"[^\s,]+", names_txt):
+    for tok in re.findall(r"«[^»]*»|[^\s,]+", names_txt):
         tok = tok.strip("(){}[]⦃⦄")
-        if not tok or any(ch in tok for ch in ":=<>|\\/"):
+        if not _is_name_token(tok, ":=<>|\\/"):
             continue
         names.append(ANONYMOUS if tok == "_" else tok)
     if opener == "[":
@@ -775,6 +839,9 @@ def top_level_connective(result: str) -> str | None:
     i = m.end()
     while i < len(s):
         c = s[i]
+        if c == "«":
+            i = _quoted_end(s, i)
+            continue
         if c in OPEN_BRACKETS:
             depth += 1
         elif c in CLOSE_BRACKETS:
@@ -983,7 +1050,7 @@ def residual_arguments(atom: str) -> list[tuple[str | None, str]]:
         j = i
         stops = OPEN_BRACKETS + CLOSE_BRACKETS
         while j < len(rest) and not rest[j].isspace() and rest[j] not in stops:
-            j += 1
+            j = _quoted_end(rest, j) if rest[j] == "«" else j + 1
         args.append((None, rest[i:j]))
         i = j if j > i else i + 1
     return args
@@ -1166,7 +1233,8 @@ def _strip_attributes(line: str) -> tuple[str, int]:
     `@[aesop (rule_sets := [Foo])]`); a `[^\]]*` regex stops at the inner
     `]`, so a declaration sharing the line with such an attribute was
     invisible.  Literals and comments are already blanked by the caller,
-    so a plain bracket-depth scan is exact.
+    so a bracket-depth scan is exact once `«…»` quoted identifiers (whose
+    `]` is part of a name) are skipped whole.
     """
     i = 0
     while True:
@@ -1178,6 +1246,9 @@ def _strip_attributes(line: str) -> tuple[str, int]:
         depth = 0
         k = j + 1
         while k < len(line):
+            if line[k] == "«":
+                k = _quoted_end(line, k)
+                continue
             if line[k] == "[":
                 depth += 1
             elif line[k] == "]":
