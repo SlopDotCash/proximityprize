@@ -68,3 +68,46 @@ test('prepare-research refuses an uncommitted certificate registry', () => {
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+// A method call on a registry row mutates a record the literal reader
+// already read; only append/extend on the list itself are supported.
+test('prepare-research refuses a method call on a registry row', () => {
+  const root = mkdtempSync(join(tmpdir(), 'prepare-research-test-'));
+  try {
+    const site = join(root, 'website', 'deltastar-paper');
+    const scripts = join(site, 'scripts');
+    const probes = join(root, 'scripts', 'probes');
+    mkdirSync(scripts, { recursive: true });
+    mkdirSync(probes, { recursive: true });
+    copyFileSync(
+      fileURLToPath(new URL('../scripts/prepare-research.py', import.meta.url)),
+      join(scripts, 'prepare-research.py'),
+    );
+    writeFileSync(join(probes, 'hdd_certificates.py'), [
+      'NEXP = 18',
+      'RECORDS = [[2, 1, 1, 0, 0, 1000], [4, 1, 1, 0, 0, 2000],' +
+        ' [8, 1, 1, 0, 0, 3000], [16, 1, 1, 0, 0, 4000]]',
+      'RECORDS[0].append(99)',
+      'RECORDS_LOOSE = []',
+      '',
+    ].join('\n'));
+    const env = { ...process.env, GIT_CONFIG_NOSYSTEM: '1', HOME: root };
+    const git = (...args) => {
+      const result = spawnSync('git', args, { cwd: root, env, encoding: 'utf8' });
+      assert.equal(result.status, 0, result.stderr);
+    };
+    git('init', '-q', '-b', 'main');
+    git('add', '.');
+    git('-c', 'user.name=Test', '-c', 'user.email=test@example.com',
+        'commit', '-qm', 'fixture');
+    const result = spawnSync(
+      'python3', [join(scripts, 'prepare-research.py')],
+      { cwd: root, env, encoding: 'utf8' },
+    );
+    assert.notEqual(result.status, 0, result.stdout + result.stderr);
+    assert.match(result.stdout + result.stderr, /Unsupported/);
+    assert.equal(existsSync(join(site, 'data', 'research.json')), false);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
