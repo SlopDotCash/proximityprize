@@ -11,6 +11,11 @@ import stat
 import sys
 from collections import defaultdict
 
+if __package__:
+    from .generate_dependency_graph import canonical_module_name
+else:
+    from generate_dependency_graph import canonical_module_name
+
 
 def _dot_escape(value: str) -> str:
     """Escape a category name for a quoted DOT string."""
@@ -105,16 +110,21 @@ def generate_top_level_graph(json_file: str, output_file: str):
     # Group modules by top-level category
     categories = defaultdict(set)
     for node in data['nodes']:
-        category = category_of(node['id'])
+        # Quoted spellings of one module (`ArkLib.«Data».Foo`,
+        # `«ArkLib».Data.Foo`) are that module, as the generator and
+        # the explorer canonicalise them: counting the raw ids put
+        # one module in the category total two or three times.
+        module_id = canonical_module_name(node['id'])
+        category = category_of(module_id)
         if category is not None:
-            categories[category].add(node['id'])
+            categories[category].add(module_id)
 
     # Create simplified graph
     top_level_graph = defaultdict(set)
 
     for edge in data['edges']:
-        source = edge['source']
-        target = edge['target']
+        source = canonical_module_name(edge['source'])
+        target = canonical_module_name(edge['target'])
 
         source_cat = category_of(source)
         target_cat = category_of(target)
