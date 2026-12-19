@@ -173,9 +173,10 @@ def inject_nav(directory, root_dir):
                     f"Refusing symlinked directory: {os.path.join(root, name)}")
         for file in files:
             # Static hosts serve PAGE.HTML like any page; a lowercase-only
-            # suffix check skipped it and still reported success.
-            if file.lower().endswith(".html"):
-                if file.lower() == "navbar.html":
+            # suffix check skipped it and still reported success. The
+            # .htm spelling is served the same way, so it is a page too.
+            if file.lower().endswith((".html", ".htm")):
+                if file.lower() in ("navbar.html", "navbar.htm"):
                     continue
                 file_path = os.path.join(root, file)
                 if os.path.islink(file_path):

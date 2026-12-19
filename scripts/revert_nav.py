@@ -149,7 +149,8 @@ def revert_nav(directory):
         for file in files:
             # Match inject_nav: an uppercase .HTML page carries the nav
             # too, and skipping it left the nav behind on a success exit.
-            if file.lower().endswith(".html"):
+            # The .htm spelling is served the same way, so it is a page too.
+            if file.lower().endswith((".html", ".htm")):
                 file_path = os.path.join(root, file)
                 if os.path.islink(file_path):
                     # Do not rewrite through a symlink; a warning with
