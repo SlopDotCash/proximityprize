@@ -95,6 +95,35 @@ def quotedNative := `native_decide
 '''
         self.assertEqual(self.tokens(source), [])
 
+    def test_quoted_identifier_components_still_name_the_axiom(self) -> None:
+        # Quoting turns a keyword into a name (`«sorry»` above), but it does
+        # not change an identifier: `«sorryAx»` is the `sorryAx` axiom and
+        # `«Lean».ofReduceBool` is `Lean.ofReduceBool`, so the inventory
+        # must see them (scripts/sorry_census.py counts `«sorryAx»` as a
+        # hole for the same reason). Qualified user names and name literals
+        # with quoted components stay silent.
+        source = """
+def bare : Nat := «sorryAx»
+def rooted : Nat := _root_.«sorryAx»
+def quotedRoot : Nat := «_root_».sorryAx
+def bothQuoted : Nat := «_root_».«sorryAx»
+def spliced : Nat := s!"{«sorryAx»}"
+#check «Lean».ofReduceBool
+#check Lean.«trustCompiler»
+def qualified := Foo.«sorryAx»
+def quotedQualifier := «Foo».sorryAx
+def literal := `«sorryAx»
+def nativeLiteral := `«Lean».ofReduceBool
+"""
+        tokens = self.tokens(source)
+        self.assertEqual(
+            [token for kind, token in tokens if kind == "admission"],
+            ["«sorryAx»", "_root_.«sorryAx»", "«_root_».sorryAx",
+             "«_root_».«sorryAx»", "«sorryAx»"])
+        self.assertEqual(
+            [token for kind, token in tokens if kind == "native_trust"],
+            ["«Lean».ofReduceBool", "Lean.«trustCompiler»"])
+
     def test_interpolated_splices_are_code_not_literal_text(self) -> None:
         # A `sorry` spliced into a string is a live term, not prose: `s!"{sorry}"`
         # and `throwError "{sorry}"` both elaborate the spliced `sorry`.

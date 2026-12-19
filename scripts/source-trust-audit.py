@@ -2,7 +2,8 @@
 """Inventory source constructs that an environment-level axiom sweep cannot always see.
 
 The scanner is deliberately lexical rather than a grep: it removes nested Lean comments,
-line comments, strings, and quoted identifiers before matching exact tokens.  String
+line comments, strings, and quoted identifiers before matching exact tokens, except
+identifier components that quoting does not change (`«sorryAx»` is `sorryAx`).  String
 interpolation splices (`{...}` inside a non-raw string) are kept as code: a `sorry`
 spliced into a string is a live hole, not literal text.  It does not
 decide whether an admission is intentional.  Its job is to make source-only debt visible,
@@ -48,10 +49,16 @@ class Occurrence:
 # backtick avoids counting `Foo.sorry` and name quotations such as `` `sorry``.
 # Boundaries are Lean's identifier characters, not `\b`: `'`/`!`/`?` continue a
 # Lean name (`isIdRest`), so `sorry!`, `example?` and `x!sorry` are ordinary
-# names, not the keyword or tactic they start with.
+# names, not the keyword or tactic they start with.  Quoting a keyword makes it
+# a name (`«sorry»`), but quoting an identifier component does not change the
+# identifier: `«sorryAx»` is the `sorryAx` axiom (as `scripts/sorry_census.py`
+# counts it), so the quoted spellings of the identifier targets match too.
+# The `«` in the lookbehind keeps the bare `sorryAx` alternative from matching
+# inside `Foo.«sorryAx»`, a qualified user name.
 KEYWORD_PATTERNS = {
     "admission": re.compile(
-        r"(?<![`.\w'])(?:_root_\.sorryAx|sorryAx|sorry|admit)(?![\w'!?])"),
+        r"(?<![`.\w'«])(?:(?:«_root_»|_root_)\.(?:«sorryAx»|sorryAx)"
+        r"|«sorryAx»|sorryAx|sorry|admit)(?![\w'!?])"),
     "example": re.compile(r"(?<![`.\w'])example(?![\w'!?])"),
     "explicit_axiom": re.compile(r"(?<![`.\w'])axiom(?![\w'!?])"),
 }
@@ -59,8 +66,14 @@ KEYWORD_PATTERNS = {
 # source, a token may occur inside a syntax quotation rather than execute as a tactic;
 # the enforcing zero-allowlist floor remains the kernel-level axiomsweep verdict.
 NATIVE_PATTERN = re.compile(
-    r"(?<![`\w'])(?:Lean\.ofReduceBool|Lean\.trustCompiler|native_decide)(?![\w'!?])"
+    r"(?<![`\w'«])(?:(?:«Lean»|Lean)\.(?:«ofReduceBool»|ofReduceBool"
+    r"|«trustCompiler»|trustCompiler)|native_decide)(?![\w'!?])"
 )
+# Quoted components that stay visible to the patterns above: each is an
+# identifier (or a component of one) that `«...»` leaves unchanged, unlike a
+# quoted keyword such as `«sorry»`, which is an ordinary name.
+_QUOTED_TARGETS = frozenset(
+    {"sorryAx", "_root_", "Lean", "ofReduceBool", "trustCompiler"})
 
 
 # `charLitFnAux` (scripts/lean_lexer.py): any one character (a newline too)
@@ -261,9 +274,18 @@ def mask_noncode(text: str) -> str:
             stack.append(["string", [False, lean_lexer.guess_interpolated(text, i)]])
             i += 1
         elif char == "«":
-            blank(i)
-            stack.append(["quoted", None])
-            i += 1
+            close = text.find("»", i + 1)
+            if close >= 0 and text[i + 1:close] in _QUOTED_TARGETS:
+                # `«sorryAx»` is `sorryAx` and `«Lean».ofReduceBool` is
+                # `Lean.ofReduceBool`: keep those components (guillemets
+                # included) for the patterns to match. Any other quoted
+                # component, a keyword such as `«sorry»` included, is a
+                # name and stays masked below.
+                i = close + 1
+            else:
+                blank(i)
+                stack.append(["quoted", None])
+                i += 1
         elif char == "'":
             if i != number_end and _after_name(text, i):
                 # A quote directly after an identifier character is a prime
