@@ -25,7 +25,14 @@ def allowed_types(contributing: Path = CONTRIBUTING) -> list[str]:
     text = contributing.read_text(encoding="utf-8")
     start = text.index("**Types:**")
     end = text.index("**Subject:**", start)
-    types = re.findall(r"^\* `([a-z]+)`:", text[start:end], flags=re.MULTILINE)
+    # Every Markdown bullet spelling of the list counts, not just the
+    # current one: a type added with a `-`/`+` bullet, an indented
+    # bullet, a space before the colon, or a hyphen/digit in its name
+    # (`ci-cd`) was silently dropped from the allowed list, so titles
+    # using the documented type were reported invalid and the error
+    # message listed a shorter set of types than CONTRIBUTING.md pins.
+    types = re.findall(r"^ {0,3}[-*+] `([a-z][a-z0-9-]*)`[ \t]*:",
+                       text[start:end], flags=re.MULTILINE)
     if not types:
         raise ValueError(f"no types found in {contributing}")
     return types
@@ -43,7 +50,7 @@ def is_name(word: str) -> bool:
 
 def problems(title: str, types: list[str]) -> list[str]:
     """Return the format problems of `title`. An empty list means that the title is valid."""
-    match = re.fullmatch(r"([a-z]+)(\([^()\s]+\))?(!)?: (.*)", title)
+    match = re.fullmatch(r"([a-z][a-z0-9-]*)(\([^()\s]+\))?(!)?: (.*)", title)
     if match is None:
         return ["The title must have the form `<type>(<optional-scope>): <subject>`."]
     found = []
@@ -65,7 +72,7 @@ def warnings(title: str) -> list[str]:
     A subject can start with a name, for example "Binary Basefold", so a capital letter is only a
     warning.
     """
-    match = re.fullmatch(r"[a-z]+(\([^()]*\))?!?: (\S.*)", title)
+    match = re.fullmatch(r"[a-z][a-z0-9-]*(\([^()]*\))?!?: (\S.*)", title)
     if match is None:
         return []
     first = match.group(2).split()[0]
