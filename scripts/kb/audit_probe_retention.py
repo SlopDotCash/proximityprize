@@ -165,6 +165,11 @@ def inventory() -> dict:
             '.c', '.h', '.cpp', '.cc', '.cxx', '.hpp', '.hh', '.hxx',
             '.js', '.mjs', '.cjs', '.jsx', '.ts', '.mts', '.cts', '.tsx',
             '.css', '.html', '.csv', '.patch', '.sty',
+            # Notebooks, unified diffs and XML are text too: a probe
+            # referenced only from a .ipynb cell, a .diff hunk or an
+            # .xml manifest read as unreferenced, the same false
+            # signal the .patch/.gp additions above exist to avoid.
+            '.ipynb', '.diff', '.xml',
             # The tracked PARI/GP probes load one another with
             # read(...); without .gp those references counted for
             # nothing and the loaded probe read as unreferenced.
