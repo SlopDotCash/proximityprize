@@ -106,9 +106,14 @@ def module_path(name: str) -> str:
     """
     parts, current, quoted = [], [], False
     for char in name:
-        if char == "«":
+        # Only the outer pair of guillemets delimits the component: a
+        # « inside the quotes is part of the name (ArkLib.«Foo«Bar» is
+        # ArkLib/Foo«Bar.lean), so dropping every « mapped that import
+        # onto the distinct ArkLib/FooBar.lean. module_times.source_path
+        # keeps the inner « the same way.
+        if char == "«" and not quoted:
             quoted = True
-        elif char == "»":
+        elif char == "»" and quoted:
             quoted = False
         elif char == "." and not quoted:
             parts.append("".join(current))
