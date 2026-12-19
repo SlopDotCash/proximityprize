@@ -56,6 +56,20 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def nat_definitions(text, pattern, label):
+    """Nat definitions by name, refusing a duplicate instead of last-wins.
+
+    ``dict(re.findall(...))`` silently kept the second of two definitions
+    of one name, so a duplicated ``def T7014`` (which Lean itself would
+    reject) replayed against whichever value came last. The terminal
+    polynomial reader below already refuses duplicates the same way.
+    """
+    pairs = re.findall(pattern, text, re.M)
+    data = dict(pairs)
+    require(len(pairs) == len(data), f"duplicate Nat definition in {label}")
+    return {name: int(value) for name, value in data.items()}
+
+
 def ranks(layers, w, t, u, size):
     """Sum triLayerRank for depths 0..size-1 in one pass over the support.
 
@@ -84,7 +98,7 @@ def tables(w, u):
 
 def check_banks(repo, pr, hits, mid, far):
     config = source(repo, pr, "Anchor25QCertTypes")
-    data = dict(re.findall(r"^def (\w+) : Nat := (\d+)$", config, re.M))
+    data = nat_definitions(config, r"^def (\w+) : Nat := (\d+)$", f"#{pr} bank config")
     require(int(data["T7014"]) == hits and int(data["mLoLo"]) == mid
             and int(data["mHiLo"]) + 1 == int(data["mLoHi"])
             and int(data["mHiHi"]) + 1 == far, f"#{pr} middle interval mismatch")
@@ -115,7 +129,7 @@ def check_windows(repo, pr):
     height = 3*n//2 - 2*hits - 1
     fee = hits - n//2 + prime*height
     anchor = prime*height + 2*height + n + 2
-    data = {k: int(v) for k, v in re.findall(r"^abbrev (\w+) : ℕ := (\d+)$", text, re.M)}
+    data = nat_definitions(text, r"^abbrev (\w+) : ℕ := (\d+)$", f"#{pr} window config")
     cap = data["mcaCap"]
     require(data["countBudget"] == cap + data["listCap"] == prime**6 // 2**128
             and data["rankFee"] == fee and data["fullAnchorFee"] == anchor
