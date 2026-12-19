@@ -10,6 +10,7 @@ import os
 import pathlib
 import re
 import subprocess
+import unicodedata
 from typing import Any
 
 
@@ -21,15 +22,27 @@ class MetadataError(ValueError):
     """Raised when timing metadata is malformed or uses an unsupported schema."""
 
 
+def _has_control_character(value: str) -> bool:
+    return any(unicodedata.category(character) == "Cc" for character in value)
+
+
 def _optional_string(value: str | None) -> str | None:
     # A whitespace-only value (a blank CI variable padded with spaces) is
     # the absent spelling too: keeping " " as a cache key or image name
     # recorded an attribution value no writer produces and the report
     # renders as a blank. Surrounding whitespace is likewise never part
-    # of these values, so strip it rather than recording it.
+    # of these values, so strip it rather than recording it. An embedded
+    # control character (a newline, NUL or escape sequence inside the
+    # value) is not an absent spelling either: no writer produces one in
+    # a cache key, image name or SHA, and the report would carry it into
+    # the bot comment, so refuse it instead of recording it.
     if not value:
         return None
-    return value.strip() or None
+    stripped = value.strip()
+    if stripped and _has_control_character(stripped):
+        raise MetadataError("timing metadata strings must not contain "
+                            "control characters")
+    return stripped or None
 
 
 def _optional_sha(value: str | None, field: str) -> str | None:
@@ -85,9 +98,15 @@ def _string(value: Any, field: str, *, optional: bool = False) -> str | None:
         return None
     # Whitespace-only is empty for these fields: " " as the event, ref or
     # runner OS passed validation and rendered as a blank attribution,
-    # and a padded value (" push") is a spelling no writer produces.
-    if not isinstance(value, str) or not value or value != value.strip():
-        raise MetadataError(f"{field} must be a non-empty string")
+    # and a padded value (" push") is a spelling no writer produces. An
+    # embedded control character ("push\ninjected", an escape sequence
+    # in the runner OS) is likewise a spelling no writer produces, and
+    # the report only blanks CR/LF, so the rest would reach the bot
+    # comment verbatim.
+    if (not isinstance(value, str) or not value or value != value.strip()
+            or _has_control_character(value)):
+        raise MetadataError(f"{field} must be a non-empty string "
+                            "without control characters")
     return value
 
 
