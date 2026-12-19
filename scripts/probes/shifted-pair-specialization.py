@@ -108,10 +108,24 @@ def check_characteristic(p):
 def main(path):
     seen = set()
     counts, blocked = Counter(), Counter()
-    for line in Path(path).read_text().splitlines():
+    for number, line in enumerate(
+            Path(path).read_text(encoding="utf-8").splitlines(), 1):
         if not line.startswith("S "):
             continue
-        p, g, *masks = map(int, line.split()[1:])
+        # A truncated or mistyped supports line crashed with a bare
+        # ValueError traceback, and a prime outside the pinned census
+        # (17/97/337, the only counts accepted below) ran the full
+        # support check before failing -- p=0 crashed inside pow.
+        # Refuse both up front, naming the line.
+        fields = line.split()[1:]
+        try:
+            p, g, *masks = map(int, fields)
+        except ValueError:
+            raise ValueError(
+                f"malformed supports line {number}: {line!r}") from None
+        if len(fields) != 6 or p not in (17, 97, 337):
+            raise ValueError(
+                f"malformed supports line {number}: {line!r}")
         key = p, tuple(sorted(masks))
         check(key not in seen and len(masks) == len(set(masks)) == 4, key)
         check(all(0 < m < 65536 and m % 2 == 0 and m.bit_count() == 5 for m in masks), key)
@@ -133,4 +147,7 @@ def main(path):
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("log", type=Path, help="output from shifted-pair-sieve --supports")
-    main(parser.parse_args().log)
+    try:
+        main(parser.parse_args().log)
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
