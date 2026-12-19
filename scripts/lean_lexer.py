@@ -438,6 +438,10 @@ def import_tokens(
     policy, e.g. the consolidation gate also collects malformed dotted names
     so that its local source lookup reports them.
     """
+    # An editor may save the file with a UTF-8 BOM; it prefixes the first
+    # line only and is not part of the header, so a BOM before `import`
+    # (or `module`) must not hide that import from the boundary check.
+    masked = masked.removeprefix("\ufeff")
     continuing = False
     for number, line in enumerate(masked.splitlines(), 1):
         header = _IMPORT_LINE.match(line)
