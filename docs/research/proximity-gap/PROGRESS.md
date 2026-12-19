@@ -534,6 +534,58 @@ degree-dependent caps and charges both regular and singular list members.
 The proof retains the joint cap during translation. The numerical example
 has an executable check and leaves the best written list bound unchanged.
 
+**2026-12-17 · Eight reserved fibres lower both eighth-rate ceilings.**
+[Binomial products](eighth-root-palettes.md) make a single value work
+for many different split trees. At gains 45 and 14 the lower bounds
+on list size exceed the two budgets by 4,849,746 and 23,288,715.
+The ceilings are **918,552,532** and **918,552,563**. Lean checks the
+product identities and the necessary symmetry of duplicate trees.
+The construction uses written arguments and exact external counts.
+
+**2026-12-17 · Fixed-bit queries and a wider review.**
+The [paper index](surveys/2026-12-17-opencryptology.md) now retains
+28 papers, with 1,360 indexed page matches after a wider search.
+[Querying sibling pairs](deep-fold-queries.md) with one sample per
+stratum lowers the four projected query costs to 4,591, 2,340, 1,601
+and 1,230 bits. A projective walk uses 2,688, 1,355, 954 and 757 bits
+with at most 10% more queries. These are written interactive bounds.
+
+**2026-12-17 · Shorter challenges at the four projected ListFold radii.**
+[Power sums](deep-power-sums.md) and two-coordinate batching retain
+215, 104, 69 and 52 chained queries. With three responses, the
+pre-response draws fall from 480, 469, 458 and 435 to 177, 177, 174
+and 171. Lean checks the simultaneous fibre count. The full interactive
+argument uses written lifting and executable error bounds.
+
+**2026-12-17 · Two smaller lists and two distinct recovery problems.**
+[Component support](contact-support.md) raises the P1 first-failure
+floors to **714,302,916** and **823,352,014** at eighth and sixteenth
+rate. The [fixed site checks](shifted-check-distance.md) have distance
+**268,435,455** modulo the stated directions. The
+[unknown-support algorithm](shifted-pair-erasure.md) still handles
+89,478,483 erasures. The [ListFold test](deep-listfold.md) accounts
+for every fold at 128-bit total error with simultaneous replies.
+
+**2026-12-17 · Covered hits raise two P2 MCA floors.**
+[Charging tangents on the line](mca-covered-hits.md) and using a common
+subset of fractional misses yield first-failure floors of **314,070,001**
+and **536,080,001** at half and quarter rate. The sharpest quarter-rate
+case leaves 360 labels unused. Removing the on-line credit exceeds the
+budget by 4,558,349. Lean checks the new local arguments. The geometric
+proof and integer replay are separate.
+
+**2026-12-17 · Four serving fibres and all eight named list floors.**
+The [literature review](surveys/2026-12-17-opencryptology.md) now covers
+1,500 titles and abstracts. The [fourth-root construction](fourth-root-palettes.md)
+gives 1,074,901,042 messages at 918,552,539 errors for P1 at rate 1/8.
+[Separating contact components](contact-components.md), the
+[half-rate argument](contact-half-limit.md) and
+[reduced discriminants](contact-discriminant.md) improve all eight written
+list floors in the [benchmark table](full-prize-review.md#earlier-joint-lean-bracket-and-named-benchmark-fields).
+Lean checks selected implications, with the production counts external.
+[Sampled folds](deep-weighted-stages.md) give separate guarantees
+when the verifier enforces simultaneous replies.
+
 **2026-12-17 · Quarter-rate MCA safety reaches 588,198,622 errors.**
 [A mixed resultant](quarter-sylvester.md) adds **30,000** safe errors
 for all injective grids and all positive widths at the production
@@ -1214,6 +1266,37 @@ of a factor are removed. The kernel checks 8,246 allocation rows, with
 28 spare scalars in the tightest row. The smooth-domain first failure is in
 **[531,621,874, 553,648,129]** at every positive width. The written safety
 endpoint remains **4,398,127** errors higher.
+
+**2026-12-17 · Eight stronger list floors and a test for failing pairs.**
+The [follow-up to the four-month review](surveys/2026-12-17-opencryptology.md)
+covers 26 papers. At both named primes, [sharper contact costs](short-contact-profiles.md)
+give lists of at most $2^{30}$ through 323,513,943, 555,064,234,
+713,799,711 and 822,354,717 errors in rate order. This is a written
+proof with exact arithmetic and interval checks. For half-rate MCA
+at the first prime's successor, [six columns](shifted-pair-extraction.md)
+recover a necessary puncture and affine direction. The shifted space
+has codimension exactly one at shift $2^{28}-2$. Lean checks the
+normalized rank, the affine conversion and a separate [bound from
+joint lists](pair-excess.md). For a modified fold, [three simultaneous
+replies](deep-linear-checks.md) suffice at all four pinned BLS list
+radii. The ordinary MCA intervals remain unchanged.
+
+[Optimizing the residual products](short-first-order.md) adds
+4,794,901 to 6,453,541 safe errors to the original four calculations.
+The proof also determines where the first-order interpolation test
+stops for every multiplicity and degree cap in that family. Lean
+checks the [leading signs and positive predecessor margins](../../../ArkLib/Research/ProximityGap/Frontier/FirstOrderRankSigns.lean).
+Existing higher-order bounds on ordinary MCA at BLS remain stronger.
+
+**2026-12-17 · Three applications from the four-month literature review.**
+The [OpenCryptology survey](surveys/2026-12-17-opencryptology.md)
+originally retained 25 papers. At 268,435,457 errors and half rate on the first
+prime, an over-budget pair must generate a [shifted space](shifted-pair-rank.md)
+of codimension at most two. [Short residual products](short-residual-products.md)
+give another count of exceptional scalars beyond Johnson. Separately,
+[two batches of samples](deep-list-budget.md) certify one modified fold at
+the pinned BLS list radii. These are written arguments with reproducible
+probes. The production intervals are unchanged.
 
 **2026-12-17 · A joint cap on the two highest jets forces ten dependencies.**
 For a [third-order interpolation block](third-taylor-common-parent.md)

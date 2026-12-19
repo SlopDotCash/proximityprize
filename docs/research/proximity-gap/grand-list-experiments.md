@@ -2,6 +2,22 @@
 
 Research log begun 2026-12-11 on `6845b5d`. This concerns only the [grand list challenge](https://proximityprize.org/). For a finite field of size \(q\), a smooth coset of size \(n\), dimension \(k\) and positive width, write \(L(t)\) for the worst list at **at least** \(t\) joint agreements. Put \(B=\lfloor q/2^{128}\rfloor\). The operational target is to compute the first integer \(e\) with \(L(n-e)>B\). With closed balls, when this integer is positive the real safe set is \([0,e/n)\). The last safe grid point is \((e-1)/n\). [ArkLib's contract](https://github.com/Verified-zkEVM/ArkLib/blob/167a487848640cfcf1870b6f9839be5b28a4c57c/ArkLib/Data/CodingTheory/ProximityGap/GrandChallenges.lean) uses this adjacent pair.
 
+## 17 December follow-up on the named fields
+
+[Four serving fibres](fourth-root-palettes.md) lower the eighth-rate P1
+ceiling to **918,552,539**. The class budget is 110,376 per full fibre.
+The two fourth-root rows use 71,812 and 38,564 classes, so the common
+vanisher still fits. With [eight reserved fibres](eighth-root-palettes.md),
+a common phase works for both fields. After counting the six additional
+populations without duplication, the ceilings fall to **918,552,532**
+and **918,552,563**. On the converse side, [contact branches](contact-branches.md),
+[component populations](contact-components.md), the [half-rate comparison](contact-half-limit.md)
+and [reducing the discriminant](contact-discriminant.md) improve the
+written floors at both list budgets. [Controlling hits on each
+component](contact-support.md) adds another 31 and 4 safe errors at
+budget $n$ for rates $1/8$ and $1/16$. See the [current intervals](full-prize-review.md#earlier-joint-lean-bracket-and-named-benchmark-fields).
+The explicit constructions and the safety arguments have separate proof obligations.
+
 ## Proof proposal
 
 A large list puts a strong restriction on the same received word viewed on many different sets of coordinates. Near capacity one can see this by keeping \(k+3\) coordinates. A word that misses exactly two of them determines a pair. Every other such pair belongs to the same fractional linear involution, so an exceptional number of pairs can occur for two reasons. The involution can be a symmetry of the subgroup, or the sample can happen to retain many of the pairs of a particular nonsymmetry. The second possibility should be rare even when the adversary chooses the map **after** seeing the sample. Two disjoint pairs determine the involution. This leaves fewer than \(n^4\) choices with at least two pairs, which makes high moments of a random sample useful. The fraction of retained pairs should scale as the square of the retained fraction. This cancels the large loss at the lower rates in the [earlier inverse estimate](surveys/2026-11-29-list-inverse-theorem.md#36-characteristic-p).
@@ -26,6 +42,11 @@ verification steps. [Requiring a compatible third hit](compatible-exchanges.md)
 lowers both minimum budgets.
 
 ## New tests from simultaneous interpolation
+
+The [revised first-order profiles](short-contact-profiles.md) give safe
+counts of 323,513,943, 555,064,234, 713,799,711 and 822,354,717 at both
+named primes, in rate order. The probe identifies which inequality
+fails first at one more error for each fixed choice of parameters.
 
 [Hermite trajectory rank](hermite-trajectory-rank.md) controls the degrees
 of independent equations that retain contact at every site. Counting
@@ -66,7 +87,9 @@ give almost the maximum possible quadratic expansion at half rate.
 The [full phase](named-pole-transport.md) preserves an extra bit
 at a pole. [Using two fibres](named-two-fibres.md) lowers the
 half-rate first-failure ceilings on the first and second named
-primes to 494,925,579 and 494,927,053 respectively.
+primes to 494,925,579 and 494,927,053 respectively. These gains are
+[optimal within the two formal label families](two-fibre-limit.md),
+including allocations split between the fibres.
 
 ## What the tests changed
 

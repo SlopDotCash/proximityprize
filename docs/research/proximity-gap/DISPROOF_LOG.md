@@ -75,6 +75,83 @@ changes the minimum to **632,602** with one fifth of the credit from
 the original numerical choice only. It leaves other discriminant
 profiles possible.
 
+## 2026-12-17 · Limits of the six additional populations
+
+With paired depth-five splits and the [specified greedy allocation](eighth-root-palettes.md#counting-the-six-populations),
+the lower-bound calculation at gains 46 and 15 misses by 9,078,521
+and 65,438,633 against the first and second budgets. These are limits
+of that calculation only. Ignoring small classes **before** combining
+equal product keys can also lose the useful gains.
+
+## 2026-12-17 · Expansion after dropping derivative coordinates
+
+An [ordinary RS pencil](deep-fold-queries.md#why-ordinary-symbols-need-a-worst-case-set-bound)
+of $w$ messages can put its entire expansion deficit $(w-1)(k-1)$
+on any prescribed set of $k-1$ sites. Including the first derivative
+gives full expansion for this pencil. The projection step alone therefore
+cannot import a multiplicity-code expansion bound.
+
+## 2026-12-17 · Support refinements and common replies
+
+* [Restricting component support](contact-support.md) gains 31 and 4
+  safe errors at budget $n$. The high-weight test at 714,302,916 and
+  uniform secant at 823,352,014 still fail under the specified caps.
+* The [fixed-pattern syndrome](shifted-check-distance.md) is nonzero
+  in all 13,023 small examples. Only 48 have defect one. Failure to
+  lift modulo $p^2$ does not rule out a solution modulo $p$.
+* The [ListFold examples](deep-listfold.md) separate individual and
+  simultaneous filters. The ratio of ordinary to simultaneously
+  filtered bad labels can grow without bound.
+
+## 2026-12-17 · Limits of the new tests
+
+* The [half-rate comparison](contact-half-limit.md) fails at
+  324,049,862 errors under its cap. The [quarter-rate secant](contact-components.md)
+  fails at 555,064,644. The [lower-rate comparisons](contact-discriminant.md)
+  fail at 714,302,916 with the stated cap and at 823,352,015 for the
+  uniform secant. These failures concern the comparison rules only.
+* The [shifted pair](shifted-pair-erasure.md) passes a nonsubgroup
+  positive example at 32 sites. At production length an error set
+  cannot lie within 26,000 deletions of a union of complete cosets of
+  order at least eight, by the [nearby-set bound](shifted-marked-list.md).
+  With four-site cosets the corresponding bound is 1,200 deletions.
+  Two-site cosets and arbitrary error sets remain open.
+* The [two-output sampler](deep-paired-projection.md) works at the
+  pinned radii because it controls two independent differences. A
+  one-difference estimate alone has a [minimax obstruction](deep-flat-moments.md).
+  The sampled result requires extra checks.
+
+## 2026-12-17 · Limits of the second round of literature tests
+
+* [Six-column recovery](shifted-pair-extraction.md) on a 20-site
+  example over $\mathbb F_{29}$ gives 21 head labels and 22 bad
+  scalars. The production cover does not extend to that example.
+  On the [punctured 16-site grid](shifted-pair-specialization.md),
+  none of 13,023 accepted supports lifts primitively modulo $p^2$.
+  These calculations leave the production existence question open.
+* Even allowing [split allocations](two-fibre-limit.md), an extra
+  site in the two formal label families leaves the best counts short
+  of the two budgets by 57,400 and 327,724 messages. Coincidences
+  between different labels in the field are outside the model.
+* The [first-order local rank test](short-first-order.md) fails from
+  332,969,544, 570,379,882, 731,154,483 and 839,549,999 errors in rate
+  order. Even an exact residual count cannot repair the missing
+  equation in this dimension comparison. The result concerns a
+  certificate and does not produce a single failing pair.
+* [Reusing samples](deep-batch-directions.md) permits an adaptive
+  polynomial difference vanishing on the samples. The conditional
+  triple estimate needs fresh randomness. [Simultaneous linear
+  checks](deep-linear-checks.md) use a different experiment.
+
+## 2026-12-17 · One extra rank invalidates the shifted-pair count
+
+In the [shifted-pair test](shifted-pair-rank.md), the bound
+$\lfloor d/\max(1,d-e)\rfloor$ on bad scalars requires $d\le s+1$
+when the total span is proper. On every injective grid with
+$n\ge k+2s+3$, take $v$ to be the indicator of $s+3$ sites and
+$u=-xv$. The pair has $d=s+2$ extra dimensions. At $e=s+2$ the zero
+decoder gives at least $s+3$ bad scalars. The [finite check](../../../scripts/probes/probe_shifted_pair_rank.py)
+replays this at $s=3$ on nine fields. No prize endpoint changes.
 ## 2026-12-17 · Coprime residual equations can lose their affine base locus
 
 The span of x and y has gcd one and both coordinate minima zero.

@@ -160,8 +160,9 @@ def reserved_marked(depth=7, target=1, size=36, radius=6, m=32):
         yield residue, hist, marksout
 
 
-def pole_census(depth=7, size=36, cutoff=7):
-    DEPTH, SIZE, LIMIT = depth, size, size
+def pole_census(depth=7, size=36, cutoff=7, *, avoid_eighth=False):
+    # The eight-fibre construction only uses pole patterns of cost at most 16.
+    DEPTH, SIZE, LIMIT = depth, size, min(size, 16) if avoid_eighth else size
     BITS, MOD = 1 << (depth + 1), 1 << depth
     MASK, DIGIT = (1 << (BITS * MOD)) - 1, (1 << BITS) - 1
 
@@ -251,6 +252,7 @@ def pole_census(depth=7, size=36, cutoff=7):
                                     for tt, rr, cc, nn in y[u, v]:
                                         if (
                                             t + tt + a + b == SIZE
+                                            and (not avoid_eighth or a == b == r == rr == 0)
                                             and c + cc + abs(r - rr) >= cutoff
                                         ):
                                             masses[d] += n * nn
@@ -278,7 +280,7 @@ def pole_census(depth=7, size=36, cutoff=7):
             return dict(final)
 
 
-def direct_controls():
+def direct_controls(*, avoid_eighth=False):
     """All small supports, independently of either grouped recurrence."""
     cases = 0
     for depth in (3, 4):
@@ -320,7 +322,10 @@ def direct_controls():
                 e = sum(weight(j) for j in T) % N // 2
                 if N // 4 not in T and sum(map(abs, ds)) <= 4:
                     direct[u, len(T), e % m][ds, sign][e // m] += 1
-                if u == 1 and sum(map(abs, ds)) >= 3:
+                eligible = not avoid_eighth or (
+                    all(j % (N // 8) for j in T) and sum(map(abs, d)) <= 16
+                )
+                if u == 1 and eligible and sum(map(abs, ds)) >= 3:
                     poles[len(T), sum(map(abs, d)), e][d][0] += 1
             for size in sorted({s for v, s, e in direct if v == u}):
                 with contextlib.redirect_stdout(io.StringIO()):
@@ -336,7 +341,7 @@ def direct_controls():
                     cases += 1
         for size in range(2, N - 1):
             with contextlib.redirect_stdout(io.StringIO()):
-                actual = pole_census(depth, size, 3)
+                actual = pole_census(depth, size, 3, avoid_eighth=avoid_eighth)
             expected = {}
             for (s, cost, e), classes in poles.items():
                 if s == size:
