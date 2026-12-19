@@ -1101,30 +1101,68 @@ def literal_instance(provider_type: str, residual_type: str) -> bool:
     return changed and i == len(p)
 
 
+def _command_bracket_depth(text: str, depth: int = 0) -> int:
+    """Bracket depth after `text`, starting from `depth` (floored at 0).
+
+    `«…»` quoted identifiers are skipped whole: a bracket inside a quoted
+    name is not a bracket.
+    """
+    i = 0
+    while i < len(text):
+        c = text[i]
+        if c == "«":
+            j = text.find("»", i + 1)
+            i = j + 1 if j >= 0 else i + 1
+            continue
+        if c in OPEN_BRACKETS:
+            depth += 1
+        elif c in CLOSE_BRACKETS:
+            depth = max(0, depth - 1)
+        i += 1
+    return depth
+
+
 def command_text(lines: list[str], idx: int, first_rest: str) -> tuple[str, int]:
     """Text of a multi-line command starting at `lines[idx]` and its last line index.
 
     Continuation lines are indented more deeply than the command's first line;
     blank lines are skipped only when an indented continuation follows them.
+
+    Two continuations may sit at or left of the command's indent. While a
+    bracket opened by the command is still unclosed, the line belongs to
+    the command whatever its indent: Lean parses binder interiors with
+    `withoutPosition`, so `variable (h :` / `False)` is one command even
+    with `False)` in column 0, while each new binder must pass
+    `checkColGt` and so cannot start at the command's column. A lone `in`
+    line is the trailing one-shot combinator, which carries no column
+    check either.
     """
     first = lines[idx]
     indent = len(first) - len(first.lstrip())
     parts = [first_rest]
+    depth = _command_bracket_depth(first_rest)
     j = idx + 1
     last = idx
     while j < len(lines):
         ln = lines[j].rstrip("\n")
         if not ln.strip():
+            if depth > 0:
+                j += 1
+                continue
             k = j + 1
             while k < len(lines) and not lines[k].strip():
                 k += 1
-            if k < len(lines) and len(lines[k]) - len(lines[k].lstrip()) > indent:
+            if k < len(lines) and (
+                len(lines[k]) - len(lines[k].lstrip()) > indent
+                or lines[k].strip() == "in"
+            ):
                 j = k
                 continue
             break
-        if len(ln) - len(ln.lstrip()) <= indent:
+        if depth == 0 and len(ln) - len(ln.lstrip()) <= indent and ln.strip() != "in":
             break
         parts.append(ln)
+        depth = _command_bracket_depth(ln, depth)
         last = j
         j += 1
     return " ".join(parts), last
