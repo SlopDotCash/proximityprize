@@ -196,6 +196,102 @@ def _srcset_targets(value: str) -> list[str]:
     return targets
 
 
+def _css_escape(value: str, index: int) -> tuple[str, int]:
+    """Decode the CSS escape at ``value[index] == '\\\\'``."""
+    index += 1
+    if index >= len(value):
+        return "", index
+    if value[index] in "\r\n\f":
+        # An escaped newline is not a valid CSS escape.
+        return "", index + 1
+    digits = ""
+    while index < len(value) and len(digits) < 6 \
+            and value[index] in "0123456789abcdefABCDEF":
+        digits += value[index]
+        index += 1
+    if digits:
+        if index < len(value) and value[index] in " \t\r\n\f":
+            index += 2 if value[index:index + 2] == "\r\n" else 1
+        code = int(digits, 16)
+        if code == 0 or code > 0x10FFFF or 0xD800 <= code <= 0xDFFF:
+            return "\ufffd", index
+        return chr(code), index
+    return value[index], index + 1
+
+
+def _css_url_targets(value: str) -> list[str]:
+    """``url(...)`` destinations in a CSS declaration value.
+
+    A ``url(...)`` inside a CSS comment or a quoted string (for
+    example ``content: "url(x.png)"``) fetches nothing, so the scan
+    skips comments and strings instead of matching them as targets.
+    """
+    targets: list[str] = []
+    index = 0
+    while index < len(value):
+        if value.startswith("/*", index):
+            end = value.find("*/", index + 2)
+            index = len(value) if end == -1 else end + 2
+            continue
+        char = value[index]
+        if char in "\"'":
+            index += 1
+            while index < len(value) and value[index] != char:
+                index += 2 if value[index] == "\\" else 1
+            index += 1
+            continue
+        if value[index:index + 4].lower() != "url(" or (
+                index and (value[index - 1].isalnum()
+                           or value[index - 1] in "-_")):
+            index += 1
+            continue
+        index += 4
+        while index < len(value) and value[index] in " \t\r\n\f":
+            index += 1
+        target = ""
+        valid = True
+        if index < len(value) and value[index] in "\"'":
+            quote = value[index]
+            index += 1
+            while index < len(value) and value[index] != quote:
+                if value[index] == "\\":
+                    decoded, index = _css_escape(value, index)
+                    target += decoded
+                elif value[index] in "\r\n\f":
+                    valid = False
+                    break
+                else:
+                    target += value[index]
+                    index += 1
+            index += 1  # closing quote (or past the end)
+        else:
+            while index < len(value) and value[index] != ")":
+                if value[index] == "\\":
+                    decoded, index = _css_escape(value, index)
+                    target += decoded
+                elif value[index] in " \t\r\n\f":
+                    # Whitespace may only trail an unquoted url; a
+                    # second token makes the declaration invalid and
+                    # the browser drops it without fetching anything.
+                    rest = value[index:].lstrip(" \t\r\n\f")
+                    if not rest.startswith(")"):
+                        valid = False
+                    index = len(value) - len(rest)
+                    break
+                elif value[index] in "\"'(":
+                    valid = False
+                    break
+                else:
+                    target += value[index]
+                    index += 1
+        while index < len(value) and value[index] in " \t\r\n\f":
+            index += 1
+        if valid and target and index < len(value) and value[index] == ")":
+            targets.append(target)
+        index += 1
+    return targets
+
+
 def html_link_targets(text: str) -> list[str]:
     """Destinations of raw HTML links and embedded assets in ``text``.
 
@@ -225,6 +321,18 @@ def html_link_targets(text: str) -> list[str]:
                 targets.extend(_srcset_targets(value))
             else:
                 targets.append(value)
+    # An inline style fetches its url(...) destinations when the page
+    # renders, on any element; checking only href/src-style attributes
+    # let a broken <div style="background:url(missing.png)"> pass.
+    for _tag, attributes in HTML_TAG_WITH_ATTRS_RE.findall(text):
+        for match in HTML_ATTRIBUTE_RE.finditer(attributes):
+            if match[1].lower() != "style":
+                continue
+            value = next((group for group in match.groups()[1:]
+                          if group is not None), None)
+            if value:
+                targets.extend(_css_url_targets(html.unescape(value)))
+            break  # a repeated attribute keeps its first value
     return targets
 
 
