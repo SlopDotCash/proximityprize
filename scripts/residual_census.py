@@ -126,7 +126,11 @@ DECL_NAME = (r"(" + _NAME_COMPONENT + r"(?:\." + _NAME_COMPONENT + r")*)"
 DECL_RE = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)*"
     r"(?:public\s+|private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+|meta\s+|local\s+)*"
-    r"(theorem|lemma|def|instance|abbrev|opaque)\s+" + DECL_NAME
+    # A quoted name may join its keyword (`theorem«foo»`): « is a token
+    # boundary, the same spelling lean_lexer._IMPORT_LINE allows after
+    # `import`, so the keyword/name join accepts a « lookahead as well
+    # as whitespace (`theoremFoo` stays rejected).
+    r"(theorem|lemma|def|instance|abbrev|opaque)(?:\s+|(?=«))" + DECL_NAME
 )
 # An instance needs no name (`instance : FooResidual := ...`) and may carry
 # a priority (`instance (priority := low) foo : FooResidual`); both forms
@@ -136,7 +140,11 @@ DECL_RE = re.compile(
 INSTANCE_RE = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)*"
     r"(?:public\s+|private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+|meta\s+|local\s+)*"
-    r"instance\s+(?:\(priority\s*:=[^)]*\)\s*)?"
+    # The name, priority, a binder, or the anonymous colon may also
+    # join the keyword (`instance«inst»`, `instance(priority := low)`,
+    # `instance(x : Nat)`, `instance:`); every boundary character
+    # below is a Lean token boundary, so `instanceFoo` stays rejected.
+    r"instance(?:\s+|(?=[«({\[:⦃:]))(?:\(priority\s*:=[^)]*\)\s*)?"
     r"(?:" + DECL_NAME + r")?"
     r"(?=[\s({\[:⦃]|$)"
 )
@@ -145,7 +153,7 @@ INSTANCE_RE = re.compile(
 TYPE_DECL_RE = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)*"
     r"(?:public\s+|private\s+|protected\s+|noncomputable\s+|unsafe\s+|local\s+)*"
-    r"(class\s+inductive|class|structure|inductive|coinductive)\s+" + DECL_NAME
+    r"(class\s+inductive|class|structure|inductive|coinductive)(?:\s+|(?=«))" + DECL_NAME
 )
 # A trailing `--` comment after the name is common in the tree
 # (`end FoldRelayRound -- foldRound + relay`); requiring end-of-line right
