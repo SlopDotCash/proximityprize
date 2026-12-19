@@ -13,7 +13,16 @@ import sys, itertools
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
-    n, a = int(sys.argv[1]), int(sys.argv[2])
+    try:
+        n, a = int(sys.argv[1]), int(sys.argv[2])
+    except ValueError:
+        sys.exit("usage: gen_dihedral_reps.py n a  (integers with n >= 1 and 0 <= a <= n)")
+    if n < 1 or not 0 <= a <= n:
+        # Outside this domain there are no a-subsets of Z/n to take orbit
+        # representatives of: a > n or n < 0 enumerated nothing and exited
+        # 0 with an empty reps file, n = 0 printed a bogus mask 0, and
+        # a < 0 tracebacked in combinations.
+        sys.exit(f"gen_dihedral_reps.py: need n >= 1 and 0 <= a <= n, got n={n} a={a}")
     full = (1 << n) - 1
     # precompute the 2n dihedral permutations as bit-position maps
     perms = []
