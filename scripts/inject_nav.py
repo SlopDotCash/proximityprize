@@ -135,7 +135,12 @@ class _InsertionPoints(HTMLParser):
             self._inert_stack.append(tag)
             return
         attributes = _attributes(attrs)
-        if attributes.get("id") == "arklib-global-nav":
+        if tag == "div" and attributes.get("id") == "arklib-global-nav":
+            # Only the injected block itself counts: it is a <div>, and
+            # revert_nav removes only that div. Any other element carrying
+            # the id (a placeholder <span>, say) is not the nav, and
+            # counting it skipped injection on a page with no nav links
+            # while still reporting success.
             self.has_nav = True
         if tag == "link":
             # Strip URL padding before splitting off a query or decoding
