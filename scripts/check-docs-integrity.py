@@ -201,6 +201,27 @@ def _srcset_targets(value: str) -> list[str]:
     return targets
 
 
+def _is_submit_control(tag: str, attributes: str) -> bool:
+    """Whether a ``button``/``input`` submits, so its ``formaction`` applies.
+
+    A browser ignores ``formaction`` except on a submit button: a
+    ``button`` whose type is ``submit`` (the default) or an ``input`` of
+    type ``submit`` or ``image`` (``input`` defaults to ``text``). The
+    first ``type`` attribute wins and is read case-insensitively.
+    """
+    kind = "submit" if tag == "button" else "text"
+    for match in HTML_ATTRIBUTE_RE.finditer(attributes):
+        if match[1].lower() == "type":
+            value = next((group for group in match.groups()[1:]
+                          if group is not None), None)
+            if value is not None:
+                kind = html.unescape(value).strip().lower()
+            break
+    if tag == "button":
+        return kind not in ("button", "reset")
+    return kind in ("submit", "image")
+
+
 def html_link_targets(text: str) -> list[str]:
     """Destinations of raw HTML links and embedded assets in ``text``.
 
@@ -214,7 +235,10 @@ def html_link_targets(text: str) -> list[str]:
     """
     targets: list[str] = []
     for tag, attributes in HTML_TAG_RE.findall(text):
-        wanted = HTML_URL_ATTRIBUTES[tag.lower()]
+        tag = tag.lower()
+        wanted = HTML_URL_ATTRIBUTES[tag]
+        if "formaction" in wanted and not _is_submit_control(tag, attributes):
+            wanted = tuple(name for name in wanted if name != "formaction")
         seen: set[str] = set()
         for match in HTML_ATTRIBUTE_RE.finditer(attributes):
             name = match[1].lower()

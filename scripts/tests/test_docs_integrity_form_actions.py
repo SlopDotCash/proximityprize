@@ -36,6 +36,24 @@ class FormActionTargetTests(unittest.TestCase):
                 '<input type="image" src="go.png" formaction="c.md">'),
             ["go.png", "c.md"])
 
+    def test_formaction_on_non_submit_controls_is_ignored(self):
+        for markup in (
+                '<input formaction="gone.md">',
+                '<input type="text" formaction="gone.md">',
+                '<input type="checkbox" formaction="gone.md">',
+                '<button type="button" formaction="gone.md">x</button>',
+                '<button TYPE="Reset" formaction="gone.md">x</button>',
+                '<input type="text" type="submit" formaction="gone.md">'):
+            with self.subTest(markup=markup):
+                self.assertEqual(docs.html_link_targets(markup), [])
+
+    def test_formaction_on_submit_controls_counts(self):
+        self.assertEqual(
+            docs.html_link_targets(
+                '<button type="SUBMIT" formaction="a.md">x</button>'
+                '<input type="Image" formaction="b.md">'),
+            ["a.md", "b.md"])
+
     def test_repeated_action_keeps_the_first_value(self):
         self.assertEqual(
             docs.html_link_targets(
