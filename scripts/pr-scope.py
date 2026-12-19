@@ -35,6 +35,12 @@ import subprocess
 import sys
 from urllib.parse import urlsplit
 
+# Tests load this file by path, so its directory is not necessarily on sys.path.
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+import lean_lexer
+
 CANONICAL_REMOTE = "Verified-zkEVM/ArkLib"
 GENERATED = "docs/kb/_generated/"
 SWEEP_EXCLUDES = [":!docs/kb/_generated", ":!ArkLib.lean"]
@@ -170,7 +176,11 @@ LEAN_KEYWORDS = {
     "declare_syntax_cat", "simproc", "seal", "unseal", "include", "omit",
     "add_decl_doc", "coinductive", "variables", "universes",
 }
-PLAIN_COMPONENT = re.compile(r"[A-Za-z_][A-Za-z0-9_']*\Z")
+# Plain Lean identifier components are not ASCII-only (`βFoo` is a plain
+# component, so `import ArkLib.βFoo` is its spelling); mirror the shared
+# lexer's identifier classes, as the sibling audit scripts do.
+PLAIN_COMPONENT = re.compile(
+    "[" + lean_lexer.ID_FIRST + "][" + lean_lexer.ID_REST + r"]*\Z")
 
 
 def module_pattern(path: str) -> str | None:
@@ -193,8 +203,8 @@ def module_pattern(path: str) -> str | None:
             components.append(f"({re.escape(part)}|{quoted})")
         else:
             components.append(quoted)
-    return (r"(^|[^.A-Za-z0-9_'!?«])" + r"\.".join(components)
-            + r"($|[^.A-Za-z0-9_'!?])")
+    return (r"(^|[^." + lean_lexer.ID_REST + "«])" + r"\.".join(components)
+            + r"($|[^." + lean_lexer.ID_REST + "])")
 
 
 def stale_references(base: str) -> list[tuple[str, str, str]]:
