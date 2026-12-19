@@ -434,6 +434,7 @@ These failures concern those particular degree tests. The
 uses actual degree in the quotient, and bounds excess at grade
 96 to handle two coefficient patterns. The [four-block test](four-observables.md)
 has a separate obstruction when the leading symbols are dependent.
+
 ## 2026-12-14 · Many surviving character pairs can represent the same exception
 
 The [signed orbit inequality](paley-orbit-energy.md#how-many-twists-must-survive)
