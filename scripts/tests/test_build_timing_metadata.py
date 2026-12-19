@@ -107,7 +107,7 @@ VALID = {
     "git": {"head_sha": "a" * 40, "checkout_sha": "b" * 40,
             "base_sha": "c" * 40, "ref": "refs/pull/1/merge"},
     "dependencies": {"lake_manifest_sha256": "d" * 64},
-    "cache": {"primary_key": "key", "matched_key": None, "exact_hit": True},
+    "cache": {"primary_key": "key", "matched_key": "key", "exact_hit": True},
     "runner": {"os": "Linux", "arch": "X64", "image_os": "ubuntu-24.04",
                "image_version": "1", "cores": 4},
 }
