@@ -570,11 +570,39 @@ def parse_file(path: Path) -> list[dict]:
             # ArkLib/Data/Fin/Basic.lean). Record each named direction.
             alias_names: list[str] = []
             if kind == "alias" and name is None and tail.startswith("⟨"):
-                close_angle = tail.find("⟩")
-                if close_angle != -1:
+                # A quoted direction may itself contain a comma or the
+                # closing angle's lookalike: in `alias ⟨«a,b», bar⟩` the
+                # first `»` closes `«a,b»`, not the angle group, and the
+                # comma inside the quotes is not a direction separator.
+                # Scanning naively catalogued a fabricated `b` and dropped
+                # both real declarations. Split only outside `«…»`.
+                parts: list[str] = []
+                current: list[str] = []
+                index = 1
+                closed = False
+                while index < len(tail):
+                    char = tail[index]
+                    if char == "«":
+                        close_quote = tail.find("»", index + 1)
+                        if close_quote == -1:
+                            break
+                        current.append(tail[index:close_quote + 1])
+                        index = close_quote + 1
+                        continue
+                    if char == "⟩":
+                        closed = True
+                        break
+                    if char == ",":
+                        parts.append("".join(current))
+                        current = []
+                    else:
+                        current.append(char)
+                    index += 1
+                if closed:
+                    parts.append("".join(current))
                     alias_names = [
                         _unquote_name(part.strip())
-                        for part in tail[1:close_angle].split(",")
+                        for part in parts
                         if part.strip() not in ("", "_")
                         and re.fullmatch(DECL_NAME_RE, part.strip())
                     ]
