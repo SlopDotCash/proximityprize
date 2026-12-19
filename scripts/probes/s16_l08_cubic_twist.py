@@ -35,10 +35,7 @@ import argparse
 import math
 import sys
 
-import numpy as np
-
 sys.path.insert(0, ".")
-from s16_l08_dc_fluctuation import char0_energies, is_prime  # noqa: E402
 
 
 def subgroup(n, p):
@@ -50,6 +47,8 @@ def subgroup(n, p):
 
 
 def run(n, p, R, E0):
+    import numpy as np
+
     G = subgroup(n, p)
     ind = np.zeros((p, p))
     for x in G:
@@ -96,15 +95,33 @@ def run(n, p, R, E0):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     ap.add_argument("--n", type=int, default=32)
     ap.add_argument("--lo", type=int, default=900)
     ap.add_argument("--hi", type=int, default=2600)
     ap.add_argument("--count", type=int, default=12)
     ap.add_argument("--R", type=int, default=5)
     a = ap.parse_args()
-    E0 = char0_energies(a.n, a.R)
+    # Out-of-domain values used to print only the header and exit 0 having
+    # checked no prime (--count <= 0, --lo >= --hi, or a range with no prime
+    # p == 1 (mod n)), or to run on a subgroup that is not mu_n (--n not a
+    # power of two; -1 must lie in mu_n and char0_energies uses d = n/2).
+    # --R < 2 reports no depth rows at all (depths start at r = 2).
+    if a.n < 2 or a.n & (a.n - 1):
+        ap.error("--n must be a power of two at least 2 (n = 2^m)")
+    if a.R < 2:
+        ap.error("--R must be at least 2 (depths start at r = 2)")
+    if a.count < 1:
+        ap.error("--count must be positive")
+    if a.lo < 2 or a.hi <= a.lo:
+        ap.error("--lo/--hi must satisfy 2 <= lo < hi")
+    from s16_l08_dc_fluctuation import char0_energies, is_prime
+
     ps = [q for q in range(a.lo - a.lo % a.n + 1, a.hi, a.n) if q >= a.lo and is_prime(q)]
+    if not ps:
+        ap.error(f"no prime p == 1 (mod {a.n}) in [{a.lo}, {a.hi}); "
+                 "nothing would be checked")
+    E0 = char0_energies(a.n, a.R)
     if len(ps) > a.count:
         ps = [ps[i * len(ps) // a.count] for i in range(a.count)]
     print("# n=%d, primes %s, depths 2..%d" % (a.n, ps, a.R))
