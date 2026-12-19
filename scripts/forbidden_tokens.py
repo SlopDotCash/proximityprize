@@ -643,9 +643,37 @@ _MANIFEST_RE = re.compile(
 
 
 def canonical_name(name: str) -> str:
-    """`name` with redundant guillemets dropped (`«foo».bar` is `foo.bar`)."""
-    return ".".join(c[1:-1] if c.startswith("«") and re.fullmatch(
-        "[" + ID_FIRST + "][" + ID_REST + "]*", c[1:-1]) else c for c in _components(name))
+    """`name` with redundant guillemets dropped (`«foo».bar` is `foo.bar`).
+
+    Every dot-separated component is preserved verbatim unless it is a
+    redundantly quoted plain identifier: this spelling is an identity key
+    for residual pins and inventory rows, so a component the plain-name
+    pattern does not match (a numeric hygienic component, a hyphenated
+    macro component, an empty component) must not be dropped or split --
+    `ArkLib.custom.1` is a different axiom from `ArkLib.custom`, and
+    canonicalizing it onto the pinned name would let it pass as reviewed.
+    """
+    components: list[str] = []
+    start = 0
+    index = 0
+    while index < len(name):
+        if name[index] == "«":
+            close = name.find("»", index + 1)
+            index = len(name) if close == -1 else close + 1
+        elif name[index] == ".":
+            components.append(name[start:index])
+            index += 1
+            start = index
+        else:
+            index += 1
+    components.append(name[start:])
+    return ".".join(
+        c[1:-1]
+        if c.startswith("«") and c.endswith("»") and len(c) > 2
+        and re.fullmatch("[" + ID_FIRST + "][" + ID_REST + "]*", c[1:-1])
+        else c
+        for c in components
+    )
 
 
 def load_manifest(path: Path) -> tuple[dict[str, Pin], list[str]]:
