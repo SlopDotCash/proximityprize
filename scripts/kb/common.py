@@ -150,7 +150,11 @@ class BibEntry:
             "venue": self.fields.get("journal") or self.fields.get("booktitle", ""),
             "url": self.fields.get("url", ""),
             "doi": self.fields.get("doi", ""),
-            "fields": self.fields,
+            # Copy, do not alias: the exported payload is mutated by
+            # callers (regenerate/scaffold flows), and handing out the
+            # entry's own dict let a payload edit rewrite the parsed
+            # entry every later reader of it sees.
+            "fields": dict(self.fields),
         }
         return result
 
