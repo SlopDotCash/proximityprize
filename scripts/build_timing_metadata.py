@@ -221,13 +221,14 @@ def validate_metadata(value: Any) -> dict[str, Any]:
     # matched key is the primary key. The report trusts exact_hit first
     # (and a matched key over a false exact_hit), so metadata where the
     # flag contradicts both keys present rendered as an "exact hit" on a
-    # fallback restore, or a "fallback restore" on an exact one. A key
-    # left null is an absent value, not a contradiction.
+    # fallback restore, or a "fallback restore" on an exact one. A true
+    # flag asserts a match, so it needs a matched key equal to the primary
+    # key; a null matched key is consistent only with a false or null flag.
     primary_key = cache.get("primary_key")
     matched_key = cache.get("matched_key")
-    if primary_key is not None and matched_key is not None and (
-            (cache["exact_hit"] is True and matched_key != primary_key)
-            or (cache["exact_hit"] is False and matched_key == primary_key)):
+    exact_hit = cache.get("exact_hit")
+    if (exact_hit is True and (matched_key is None or matched_key != primary_key)) or (
+            exact_hit is False and matched_key is not None and matched_key == primary_key):
         raise MetadataError(
             "cache.exact_hit contradicts cache.primary_key and cache.matched_key")
 
