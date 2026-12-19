@@ -87,6 +87,17 @@ def reference_targets(text: str, by_name: dict[str, list[str]], *,
         # token stays in the set, so a filename that really carries
         # those characters is still found by its own spelling.
         variants |= {v.strip('*~').rstrip('.-,;:!?') for v in list(variants)}
+        # Underscore emphasis (`_probe.py_`, `__probe.py__`) wraps a
+        # mention the same way, but underscores are also filename
+        # characters, so only a balanced run on both ends is wrapping:
+        # stripping every underscore would turn a mention of
+        # `__init__.py` into a reference to a different `init__.py`.
+        variants |= {
+            match.group(2).strip('*~').rstrip('.-,;:!?')
+            for v in list(variants)
+            if (match := re.fullmatch(
+                r'(_+)(.+)\1', v.rstrip('.-,;:!?')))
+        }
         variants |= {v.replace('\\', '/') for v in list(variants)}
         # A GitHub-style mention may carry a query string
         # (`a/foo.py?plain=1#L7`), and a relative mention may climb
