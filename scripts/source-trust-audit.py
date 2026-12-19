@@ -454,7 +454,11 @@ def markdown_report(
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
+    # allow_abbrev=False: --j/--b must not be silently accepted as
+    # --json/--base-ref, or a truncated flag quietly writes the
+    # inventory file or compares against a base the caller never
+    # spelled. The sibling report writers already refuse this.
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--base-ref", help="Git ref to compare against")
     parser.add_argument("--json", type=Path, help="Write the full deterministic inventory")
     return parser.parse_args()
