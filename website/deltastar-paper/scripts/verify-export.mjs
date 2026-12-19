@@ -45,20 +45,33 @@ if (typeof research.sourceCommit !== "string" || !research.sourceCommit.trim()) 
 }
 // Read attributes only on opening tags. Skip each raw-text body before
 // scanning the next tag so a quoted comment opener or a different closing
-// tag inside a script cannot hide or invent later links.
+// tag inside a script cannot hide or invent later links. Template contents
+// are inert in a browser -- an id in there is no anchor target and a link
+// in there is never followed -- so only the template element's own
+// attributes count, and nested templates stay inert until their matching
+// close (a raw-text body inside one is still skipped whole, so a quoted
+// "</template>" in a script cannot end the inert region early).
 const values = new Map([["id", []], ["src", []], ["href", []]]);
-const tags = /<!--[\s\S]*?(?:-->|$)|<([a-z][\w:.-]*)(?=[\s/>])((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
+const tags = /<!--[\s\S]*?(?:-->|$)|(<\/template\s*>)|<([a-z][\w:.-]*)(?=[\s/>])((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
+let templateDepth = 0;
 for (let tag; (tag = tags.exec(html));) {
-  if (!tag[1]) continue;
-  const attrs = /\s+([^\s"'=<>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+)))?/g;
-  const seen = new Set();
-  for (const attr of tag[2].matchAll(attrs)) {
-    const key = attr[1].toLowerCase();
-    if (!seen.has(key)) values.get(key)?.push(attr[2] ?? attr[3] ?? attr[4] ?? "");
-    seen.add(key);
+  if (tag[1]) {
+    if (templateDepth > 0) templateDepth--;
+    continue;
   }
-  if (/^(script|style|title|textarea)$/i.test(tag[1])) {
-    const close = new RegExp("</" + tag[1] + "\\s*>", "gi");
+  if (!tag[2]) continue;
+  if (templateDepth === 0) {
+    const attrs = /\s+([^\s"'=<>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+)))?/g;
+    const seen = new Set();
+    for (const attr of tag[3].matchAll(attrs)) {
+      const key = attr[1].toLowerCase();
+      if (!seen.has(key)) values.get(key)?.push(attr[2] ?? attr[3] ?? attr[4] ?? "");
+      seen.add(key);
+    }
+  }
+  if (/^template$/i.test(tag[2])) templateDepth++;
+  if (/^(script|style|title|textarea)$/i.test(tag[2])) {
+    const close = new RegExp("</" + tag[2] + "\\s*>", "gi");
     close.lastIndex = tags.lastIndex;
     if (!close.exec(html)) break;
     tags.lastIndex = close.lastIndex;
