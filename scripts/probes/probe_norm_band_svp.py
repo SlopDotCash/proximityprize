@@ -204,6 +204,13 @@ def main():
                     help="instead of SVP: certify the negacyclic BCH designed distance "
                          "(every z columns of the check matrix are independent => min dist z+1)")
     args = ap.parse_args()
+    # Out-of-domain values do not just crash: --W <= 0 makes the rigidity
+    # test vacuous (best_linf > W always, or an empty coefficient box), so
+    # the probe would certify rigidity at z=1; --which < 1 silently returns
+    # the first prime instead of the k-th; a negative --zmax scans nothing
+    # and still exits 0. Refuse them as usage errors instead.
+    if args.nu < 1 or args.bits < 1 or args.which < 1 or args.zmax < 0 or args.W < 1:
+        ap.error("--nu, --bits, --which and --W must be positive and --zmax non-negative")
     import random, math
     random.seed(args.seed)
     n = 1<<args.nu; m = n//2
