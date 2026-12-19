@@ -11,16 +11,30 @@ CANDIDATE for further analysis.  The whole affine orbit of each found labelling 
 """
 import sys, argparse, time
 
+P_LIMIT = 1 << 64
+
 def is_prime(p):
+    # Deterministic Miller-Rabin; these bases are exact for p < 3.3 * 10**24.
     if p < 2:
         return False
-    if p % 2 == 0:
-        return p == 2
-    d = 3
-    while d * d <= p:
-        if p % d == 0:
+    bases = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
+    if p in bases:
+        return True
+    if any(p % q == 0 for q in bases):
+        return False
+    d, r = p - 1, 0
+    while d % 2 == 0:
+        d, r = d // 2, r + 1
+    for q in bases:
+        x = pow(q, d, p)
+        if x in (1, p - 1):
+            continue
+        for _ in range(r - 1):
+            x = x * x % p
+            if x == p - 1:
+                break
+        else:
             return False
-        d += 2
     return True
 
 def prim_root(p, n):
@@ -102,10 +116,13 @@ def main():
                  "and a + c + b <= n")
     if args.s is not None and not 0 <= args.s < n.bit_length() - 1:
         ap.error("--s must satisfy 0 <= s and 2**s < n")
+    # norm_s forces A at 0 and 2**s and allows A only on multiples of 2**s.
+    if args.s is not None and not 2 <= args.a <= n >> args.s:
+        ap.error("--s requires 2 <= a <= n / 2**s")
     if args.max < 1:
         ap.error("--max must be positive")
-    if args.p <= n or (args.p - 1) % n or not is_prime(args.p):
-        ap.error("--p must be a prime p == 1 (mod n) with p > n")
+    if not n < args.p < P_LIMIT or (args.p - 1) % n or not is_prime(args.p):
+        ap.error("--p must be a prime p == 1 (mod n) with n < p < 2**64")
     from pysat.solvers import Solver
     from cw_cnf import encode
 
