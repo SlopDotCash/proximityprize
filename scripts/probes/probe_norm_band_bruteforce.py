@@ -55,7 +55,11 @@ def main():
     # (every h^((p-1)/1) is 1 mod p). Refuse them as usage errors instead.
     if a.nu < 1 or a.bits < 1 or a.which < 1 or a.W < 1:
         ap.error("--nu, --bits, --which and --W must be positive")
-    n=1<<a.nu; m=n//2; p=find_prime(n,a.bits,a.which); g=order_gen(p,n,a.seed)
+    n=1<<a.nu; m=n//2; p=find_prime(n,a.bits,a.which)
+    # The generator draw randrange(2, p-1) is empty for p = 3 (--nu 1 --bits 1).
+    if p <= 3:
+        ap.error(f"prime p={p} is too small for the generator search; raise --bits or --nu")
+    g=order_gen(p,n,a.seed)
     import math
     print(f"# brute n={n} m={m} p={p} (~2^{a.bits}) g={g} W={a.W}")
     print(f"# first-moment z_fm = m*log2(2W+1)/log2 p = {m*math.log2(2*a.W+1)/math.log2(p):.3f}")
