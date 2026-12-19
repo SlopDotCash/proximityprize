@@ -458,6 +458,52 @@ def _qualified_decl_name(lines: list[str], decl_line_num: int, decl_name: str,
     return ".".join([*prefix, decl_name])
 
 
+# Command heads that must never be read as a wrapped declaration name: a
+# header whose name wraps cannot be followed by the next command.
+_DECL_KEYWORDS = frozenset({
+    "theorem", "lemma", "def", "instance", "example", "opaque", "abbrev",
+    "inductive", "structure", "class", "axiom", "end", "namespace",
+    "section", "mutual", "variable", "variables", "open", "import",
+})
+
+
+def _decl_name_after_header(raw_lines, live_lines, header_index: int,
+                            header_end: int, kind: str, sorry_line_num: int) -> str:
+    """The declaration name after a header at `header_index`.
+
+    The name may wrap to a following line (`theorem\\n  foo : ...`), sit
+    after a comment on the header line (`theorem -- note\\n  foo`), or
+    follow an instance priority (`instance (priority := low) foo`).
+    Matching on the live line (comments blanked, offsets preserved)
+    and reading the name from the raw line at the same offset covers
+    all three; the census already attributes wrapped names this way.
+    A following line whose first token is `:`/`(`/`[` (an anonymous
+    instance or example) or a command head yields no name.
+    """
+    def live_at(index: int) -> str:
+        if live_lines and index < len(live_lines):
+            return live_lines[index]
+        return raw_lines[index]
+
+    priority = r"(?:\(priority\s*:=[^)]*\)\s*)?" if kind == "instance" else ""
+    name_re = re.compile(priority + "(" + lean_lexer.NAME + ")")
+    header_live = live_at(header_index)
+    match = re.match(r"\s+" + name_re.pattern, header_live[header_end:])
+    if match:
+        start = header_end + match.start(1)
+        return raw_lines[header_index][start:header_end + match.end(1)]
+    for index in range(header_index + 1, sorry_line_num):
+        live = live_at(index)
+        if not live.strip():
+            continue
+        match = re.match(r"[ \t]*" + name_re.pattern, live)
+        if not match:
+            return ""
+        name = raw_lines[index][match.start(1):match.end(1)]
+        return "" if name in _DECL_KEYWORDS else name
+    return ""
+
+
 def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) -> list[dict]:
     """Parses a git diff, finds newly added 'sorry's, and extracts their context."""
     sorries_to_process = []
@@ -467,8 +513,6 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
         r"(?:(?:public|private|protected|noncomputable|partial|unsafe|scoped|local|meta)\s+)*"
         r"(theorem|lemma|def|instance|example|opaque|abbrev|inductive|structure)\b"
     )
-    name_extract_regex = re.compile(r"\s+(" + lean_lexer.NAME + ")")
-
     hunk_regex = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
     current_file = ""
     # Line number in the post-image file, from the current hunk header.
@@ -570,9 +614,9 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
                 header = decl_regex.match(live_lines[k] if live_lines and k < len(live_lines) else line)
                 if header:
                     current_decl_linenum = k + 1
-                    name = name_extract_regex.match(line, header.end())
-                    if name:
-                        decl_name_only = name.group(1)
+                    decl_name_only = _decl_name_after_header(
+                        full_file_lines, live_lines, k, header.end(),
+                        header.group(1), sorry_line_num)
                     break
 
             start_line = current_decl_linenum if current_decl_linenum > 0 else sorry_line_num
