@@ -75,7 +75,10 @@ def strip_comment_suffix(token: str) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    # allow_abbrev=False: --che must not be silently accepted as --check,
+    # or a truncated flag turns the migration into a read-only report
+    # that exits as if the downstream callers had been migrated.
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--check", action="store_true", help="Report candidates from the historical map without writing")
     args = parser.parse_args()
     historical = load_json_no_duplicates(ROOT / "scripts/integration/downstream-extensions.json")
