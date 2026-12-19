@@ -10,8 +10,15 @@ import tempfile
 
 
 def git_output(package: Path, *args: str) -> str | None:
+    # Git path names are arbitrary bytes: a checkout under a non-UTF-8
+    # directory makes `rev-parse --show-toplevel` emit bytes strict
+    # UTF-8 decoding rejects, crashing the repair (and failing the
+    # whole cache check) instead of recognising the healthy package.
+    # surrogateescape round-trips those bytes through Path, the same
+    # decoding audit_probe_retention uses for tracked names.
     result = subprocess.run(['git', '-C', str(package), *args],
-                            capture_output=True, text=True, encoding="utf-8")
+                            capture_output=True, text=True, encoding="utf-8",
+                            errors="surrogateescape")
     return result.stdout.strip() if result.returncode == 0 else None
 
 
