@@ -360,6 +360,8 @@ def verify(controls_only=False):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    # allow_abbrev=False: --con/--c must not be silently accepted as
+    # --controls and run the control census under a mistyped flag.
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--controls", action="store_true")
     verify(parser.parse_args().controls)
