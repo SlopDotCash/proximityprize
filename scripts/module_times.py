@@ -148,7 +148,10 @@ def parse_logs(paths: list[pathlib.Path]) -> dict[str, dict[str, Any]]:
     for path in paths:
         if not path.exists():
             continue
-        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        # utf-8-sig: a log saved with a UTF-8 BOM otherwise glues the
+        # BOM to its first line, so a Built caption there fails the
+        # anchored pattern and that module's sample is silently lost.
+        for line in path.read_text(encoding="utf-8-sig", errors="replace").splitlines():
             line = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", line)
             match = TARGET_PATTERN.search(line)
             if not match:
