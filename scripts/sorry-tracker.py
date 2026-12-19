@@ -463,9 +463,13 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
     sorries_to_process = []
     
     decl_regex = re.compile(
-        r"^\s*(?:@\[[^\]]*\]\s*)*"
-        r"(?:(?:public|private|protected|noncomputable|partial|unsafe|scoped|local|meta)\s+)*"
-        r"(theorem|lemma|def|instance|example|opaque|abbrev|inductive|structure)\b"
+        # Same declaration heads as sorry_census.py's DECL_RE: a sorry in a
+        # `nonrec def`, a `class` default field, a `coinductive`, or under a
+        # nested-bracket attribute was attributed to the previous declaration
+        # (or to no declaration), so the filed issue named the wrong decl.
+        r"^\s*(?:@\[(?:[^\[\]]|\[(?:[^\[\]]|\[[^\]]*\])*\])*\]\s*)*"
+        r"(?:(?:public|private|protected|noncomputable|partial|unsafe|scoped|local|meta|nonrec)\s+)*"
+        r"(theorem|lemma|def|instance|example|opaque|abbrev|inductive|structure|class\s+inductive|class|coinductive)\b"
     )
     name_extract_regex = re.compile(r"\s+(" + lean_lexer.NAME + ")")
 
