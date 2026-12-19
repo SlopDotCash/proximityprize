@@ -35,9 +35,12 @@ import argparse
 import math
 from multiprocessing import Pool
 
-import numpy as np
-
-from s16_l08_dc_fluctuation import char0_energies
+# numpy and the exact-energy helper are imported in main(), after the
+# arguments are validated: an out-of-domain run must refuse cleanly
+# (and --help must work) on a machine without numpy, instead of dying
+# on the import before argparse ever sees the bad value.
+np = None
+char0_energies = None
 
 CH = 1 << 15
 DEPTHS = (2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 20, 24, 30)
@@ -151,6 +154,11 @@ def stats(eta, n, p, R, check):
 
 
 def _job(args):
+    # A spawn-context worker re-imports this module without main()
+    # having run, so np is still the placeholder there.
+    global np
+    if np is None:
+        import numpy as np
     n, p, R, with_model = args
     obs = stats(periods(n, p), n, p, R, True)
     mod = stats(model_periods(n, p), n, p, R, False) if with_model else None
@@ -199,6 +207,10 @@ def summarize(tag, rows, R, n=None, ps=None, E0=None):
 
 def cell(n, bits, count, R, jobs, with_model):
     ps = primes_after(n, bits, count)
+    if not ps:
+        raise SystemExit(
+            "no prime p == 1 (mod %d) in [2^%d, 2^%d): the cell scans nothing"
+            % (n, bits - 1, bits))
     with Pool(jobs) as pool:
         res = pool.map(_job, [(n, p, R, with_model) for p in ps], chunksize=1)
     theta = math.log(n) / math.log(ps[len(ps) // 2])
@@ -271,10 +283,41 @@ def main():
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--nomodel", action="store_true")
     a = ap.parse_args()
+    # Refuse out-of-domain arguments instead of a vacuous or crashing
+    # scan: no --cell and no --validate exited 0 having checked
+    # nothing; --R < 2 leaves depths 2..R empty, so summarize() died
+    # on max() of an empty range; --jobs < 1 died inside Pool(); a
+    # cell whose n is not a power of two is not mu_n (eta_c is only
+    # real because -1 is in mu_n), so its periods are not the ones
+    # the header claims; bits above 31 leaves the p < 2^31 domain
+    # above; count < 1 finds no prime and cell() indexed an empty
+    # list.  A malformed --cell spec is a usage error, not a traceback.
+    if not a.validate and not a.cell:
+        ap.error("nothing to do: pass --validate and/or at least one --cell")
+    if a.R < 2:
+        ap.error("--R must be at least 2 (depths run 2..R), got %d" % a.R)
+    if a.jobs < 1:
+        ap.error("--jobs must be at least 1, got %d" % a.jobs)
+    cells = []
+    for spec in a.cell:
+        try:
+            n, bits, count = (int(t) for t in spec.split(":"))
+        except ValueError:
+            ap.error("--cell must be n:bits:count, got %r" % spec)
+        if n < 2 or n & (n - 1):
+            ap.error("--cell n must be a power of two at least 2, got %d" % n)
+        if bits < 2 or bits > 31 or (1 << bits) <= n:
+            ap.error("--cell bits must satisfy 2 <= bits <= 31 and "
+                     "2^bits > n, got bits=%d for n=%d" % (bits, n))
+        if count < 1:
+            ap.error("--cell count must be at least 1, got %d" % count)
+        cells.append((n, bits, count))
+    global np, char0_energies
+    import numpy as np
+    from s16_l08_dc_fluctuation import char0_energies
     if a.validate:
         validate()
-    for spec in a.cell:
-        n, bits, count = (int(t) for t in spec.split(":"))
+    for n, bits, count in cells:
         cell(n, bits, count, a.R, a.jobs, not a.nomodel)
 
 
