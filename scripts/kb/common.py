@@ -113,7 +113,14 @@ def canonical_url(entry: dict[str, object]) -> str:
     if url:
         if re.match(r"www\.", url, flags=re.IGNORECASE):
             return f"https://{url}"
-        return url
+        if url.startswith("//"):
+            return f"https:{url}"
+        if re.match(r"https?://", url, flags=re.IGNORECASE):
+            return url
+        # Any other scheme (javascript:, data:, file:, ftp:) or a bare
+        # relative path is not a web reference a review can follow;
+        # emitting it verbatim published it as the entry's external
+        # link. Fall through to the DOI, as when no URL is present.
     raw_doi = entry.get("doi", "")
     doi = _unwrap_latex_url(raw_doi) if isinstance(raw_doi, str) else ""
     while True:
