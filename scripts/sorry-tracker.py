@@ -424,7 +424,14 @@ def _qualified_decl_name(lines: list[str], decl_line_num: int, decl_name: str,
         stripped = line.strip()
         raw_stripped = raw.strip()
         namespace = re.match(r"(?:(?:public|private|protected)\s+)?namespace\s+", stripped)
-        section = re.match(r"section(?:\s+|$)", stripped)
+        # Canonical module files open `@[expose] public section`: a section
+        # line the scope walk does not recognise pushes no frame, so its
+        # bare `end` popped the enclosing namespace and later sorries
+        # lost their qualified prefix. Mirror residual_census.py's
+        # SECTION_RE modifiers.
+        section = re.match(
+            r"(?:@\[[^\]]*\]\s*)*(?:(?:public|meta|noncomputable)\s+)*section(?:\s+|$)",
+            stripped)
         end = re.match(r"end(?:\s+|$)", stripped)
         if namespace:
             name = name_at.match(raw_stripped, namespace.end())
