@@ -151,6 +151,9 @@ HTML_URL_ATTRIBUTES = {
     "blockquote": ("cite",),
     "del": ("cite",),
     "embed": ("src",),
+    # A head profile names the metadata profiles the document uses;
+    # a local entry naming a missing profile passed the gate unchecked.
+    "head": ("profile",),
     "iframe": ("src",),
     "image": ("href", "xlink:href"),
     "img": ("src", "srcset"),
@@ -223,6 +226,9 @@ def html_link_targets(text: str) -> list[str]:
             value = html.unescape(value)
             if name == "srcset":
                 targets.extend(_srcset_targets(value))
+            elif name == "profile":
+                # `profile` is a whitespace-separated list of URIs.
+                targets.extend(value.split())
             else:
                 targets.append(value)
     return targets
