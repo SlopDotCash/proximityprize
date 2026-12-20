@@ -172,6 +172,16 @@ HTML_ATTRIBUTE_RE = re.compile(
     r"""([^\s/>=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?""")
 
 
+# A microdata URL property on <meta itemprop="image" content=...>
+# (or url/contentUrl/thumbnailUrl/embedUrl/downloadUrl) names a
+# destination consumers fetch, exactly like an <img src> or
+# <a href>; name/description itemprop content is plain text.
+META_ITEMPROP_KEYS = frozenset({"image", "url", "contenturl", "thumbnailurl", "embedurl", "downloadurl"})
+META_TAG_RE = re.compile(
+    r"<meta(?=[\s/>])((?:[^>\"\']|\"[^\"]*\"|'[^']*')*)>",
+    re.IGNORECASE)
+
+
 def _srcset_targets(value: str) -> list[str]:
     targets: list[str] = []
     index = 0
@@ -225,6 +235,20 @@ def html_link_targets(text: str) -> list[str]:
                 targets.extend(_srcset_targets(value))
             else:
                 targets.append(value)
+    for attributes in META_TAG_RE.findall(text):
+        attrs: dict[str, str] = {}
+        for match in HTML_ATTRIBUTE_RE.finditer(attributes):
+            name = match[1].lower()
+            if name in attrs:
+                continue
+            value = next((group for group in match.groups()[1:]
+                          if group is not None), None)
+            if value is not None:
+                attrs[name] = html.unescape(value)
+        props = attrs.get("itemprop", "").split()
+        if (any(p.lower() in META_ITEMPROP_KEYS for p in props)
+                and attrs.get("content")):
+            targets.append(attrs["content"])
     return targets
 
 
