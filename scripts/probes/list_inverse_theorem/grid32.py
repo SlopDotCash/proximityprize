@@ -4,7 +4,7 @@
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 from itertools import combinations
 from pgtools import Fld, P62
 F = Fld(P62, 32); p = F.p; z = F.z
