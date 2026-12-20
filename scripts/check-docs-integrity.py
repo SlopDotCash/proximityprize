@@ -164,6 +164,12 @@ HTML_URL_ATTRIBUTES = {
     "track": ("src",),
     "use": ("href", "xlink:href"),
     "video": ("src", "poster"),
+    # <webview> embeds a guest page by src (Electron) and the
+    # legacy <spacer> loads its image by src, like <iframe src>
+    # and <img src>; leaving them out let a broken local
+    # destination pass the gate.
+    "webview": ("src",),
+    "spacer": ("src",),
 }
 HTML_TAG_RE = re.compile(
     r"<(" + "|".join(HTML_URL_ATTRIBUTES) + r")(?=[\s/>])"
