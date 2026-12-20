@@ -148,6 +148,10 @@ HTML_URL_ATTRIBUTES = {
     "a": ("href",),
     "area": ("href",),
     "audio": ("src",),
+    # Legacy embedded-content destinations: a bgsound/layer/ilayer
+    # src (and a layer background image) names a local file exactly
+    # like an embed src; leaving them out let a broken one pass.
+    "bgsound": ("src",),
     "blockquote": ("cite",),
     "del": ("cite",),
     "embed": ("src",),
@@ -155,7 +159,9 @@ HTML_URL_ATTRIBUTES = {
     "image": ("href", "xlink:href"),
     "img": ("src", "srcset"),
     "input": ("src",),
+    "ilayer": ("src", "background"),
     "ins": ("cite",),
+    "layer": ("src", "background"),
     "link": ("href",),
     "object": ("data",),
     "q": ("cite",),
