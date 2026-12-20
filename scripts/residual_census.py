@@ -548,6 +548,33 @@ def mentions_word(text: str, word: str) -> bool:
         start = idx + 1
 
 
+def _mentions_local_var(text: str, word: str) -> bool:
+    """Whole-identifier occurrence of a local (section) variable `word`.
+
+    Unlike `mentions_word`, whose dot rules serve residual names (a
+    qualifying dot before counts, a dot after is a namespace use), a
+    section variable is referenced only unqualified: `x.word` is a
+    projection on `x` or a qualified constant, never the variable, while
+    `word.foo` is a projection on the variable itself and references it.
+    Lean's identifier-rest characters `!`/`?` also bound the name.
+    """
+    start = 0
+    while True:
+        idx = text.find(word, start)
+        if idx == -1:
+            return False
+        before = text[idx - 1] if idx > 0 else " "
+        after = text[idx + len(word)] if idx + len(word) < len(text) else " "
+        if (
+            not is_ident_char(before)
+            and before not in ".!?"
+            and not is_ident_char(after)
+            and after not in "!?"
+        ):
+            return True
+        start = idx + 1
+
+
 def binder_groups(binders: str) -> list[tuple[str, str, str]]:
     """Return top-level binder groups as (open delimiter, content, close delimiter)."""
     close_for = {"(": ")", "{": "}", "[": "]", "⦃": "⦄"}
@@ -1484,7 +1511,7 @@ def included_section_entries(decl: dict) -> list[dict]:
         name = e["name"]
         if excluded(e) or not name or name == ANONYMOUS:
             continue
-        if name in includes or mentions_word(mention_text, name):
+        if name in includes or _mentions_local_var(mention_text, name):
             included.add(i)
     changed = True
     while changed:
@@ -1493,14 +1520,14 @@ def included_section_entries(decl: dict) -> list[dict]:
             for j, w in enumerate(variables):
                 if j in included or excluded(w) or not w["name"] or w["name"] == ANONYMOUS:
                     continue
-                if mentions_word(variables[i]["type"], w["name"]):
+                if _mentions_local_var(variables[i]["type"], w["name"]):
                     included.add(j)
                     changed = True
         included_names = {variables[i]["name"] for i in included if variables[i]["name"]}
         for j, w in enumerate(variables):
             if j in included or w["opener"] != "[" or excluded(w):
                 continue
-            deps = [n for n in var_names if mentions_word(w["type"], n)]
+            deps = [n for n in var_names if _mentions_local_var(w["type"], n)]
             if all(n in included_names for n in deps):
                 included.add(j)
                 changed = True
