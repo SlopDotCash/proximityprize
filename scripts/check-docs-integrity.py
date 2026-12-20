@@ -196,6 +196,79 @@ def _srcset_targets(value: str) -> list[str]:
     return targets
 
 
+
+STYLE_ELEMENT_RE = re.compile(
+    r"<style(?=[\s/>])((?:[^>\"']|\"[^\"]*\"|'[^']*')*)>(.*?)</style\s*>",
+    re.IGNORECASE | re.DOTALL)
+
+
+def _css_targets(css: str) -> list[str]:
+    """``url(...)`` and ``@import`` destinations in a stylesheet.
+
+    A ``url(...)`` inside a CSS comment or a quoted string (for
+    example ``content: "url(x.png)"``) fetches nothing, so the scan
+    skips comments and strings; the string form of ``@import`` is
+    the one string that does name a fetched file.
+    """
+    targets: list[str] = []
+    index = 0
+    while index < len(css):
+        if css.startswith("/*", index):
+            end = css.find("*/", index + 2)
+            index = len(css) if end == -1 else end + 2
+            continue
+        char = css[index]
+        if char in "\"'":
+            index += 1
+            while index < len(css) and css[index] != char:
+                index += 2 if css[index] == "\\" else 1
+            index += 1
+            continue
+        if css[index:index + 7].lower() == "@import" and (
+                index + 7 >= len(css)
+                or not (css[index + 7].isalnum() or css[index + 7] in "-_")):
+            index += 7
+            while index < len(css) and css[index] in " \t\r\n\f":
+                index += 1
+            if index < len(css) and css[index] in "\"'":
+                quote = css[index]
+                end = css.find(quote, index + 1)
+                if end == -1:
+                    break
+                if css[index + 1:end]:
+                    targets.append(css[index + 1:end])
+                index = end + 1
+            continue
+        if css[index:index + 4].lower() == "url(" and not (
+                index and (css[index - 1].isalnum()
+                           or css[index - 1] in "-_")):
+            index += 4
+            while index < len(css) and css[index] in " \t\r\n\f":
+                index += 1
+            if index < len(css) and css[index] in "\"'":
+                quote = css[index]
+                end = css.find(quote, index + 1)
+                if end == -1:
+                    break
+                target = css[index + 1:end]
+                index = end + 1
+                while index < len(css) and css[index] in " \t\r\n\f":
+                    index += 1
+                if target and index < len(css) and css[index] == ")":
+                    targets.append(target)
+            else:
+                end = css.find(")", index)
+                if end == -1:
+                    break
+                target = css[index:end].strip()
+                if target and not any(c in target for c in " \t\r\n\f\"'("):
+                    targets.append(target)
+                index = end
+            continue
+        index += 1
+    return targets
+
+
 def html_link_targets(text: str) -> list[str]:
     """Destinations of raw HTML links and embedded assets in ``text``.
 
@@ -225,6 +298,22 @@ def html_link_targets(text: str) -> list[str]:
                 targets.extend(_srcset_targets(value))
             else:
                 targets.append(value)
+    # A <style> element fetches its @import and url(...) destinations
+    # when the page renders; checking only attribute destinations let
+    # a broken <style>@import "missing.css"</style> pass the gate. A
+    # style whose type is not text/css is not applied, so it is
+    # skipped rather than false-positived.
+    for attributes, css in STYLE_ELEMENT_RE.findall(text):
+        kind = None
+        for match in HTML_ATTRIBUTE_RE.finditer(attributes):
+            if match[1].lower() == "type":
+                kind = next((group for group in match.groups()[1:]
+                             if group is not None), None)
+                break
+        if kind is not None and html.unescape(kind).strip().lower() \
+                != "text/css":
+            continue
+        targets.extend(_css_targets(css))
     return targets
 
 
