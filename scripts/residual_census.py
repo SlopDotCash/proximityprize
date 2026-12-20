@@ -548,6 +548,33 @@ def mentions_word(text: str, word: str) -> bool:
         start = idx + 1
 
 
+def _mentions_local_var(text: str, word: str) -> bool:
+    """Whole-identifier occurrence of a local (section) variable `word`.
+
+    Unlike `mentions_word`, whose dot rules serve residual names (a
+    qualifying dot before counts, a dot after is a namespace use), a
+    section variable is referenced only unqualified: `x.word` is a
+    projection on `x` or a qualified constant, never the variable, while
+    `word.foo` is a projection on the variable itself and references it.
+    Lean's identifier-rest characters `!`/`?` also bound the name.
+    """
+    start = 0
+    while True:
+        idx = text.find(word, start)
+        if idx == -1:
+            return False
+        before = text[idx - 1] if idx > 0 else " "
+        after = text[idx + len(word)] if idx + len(word) < len(text) else " "
+        if (
+            not is_ident_char(before)
+            and before not in ".!?"
+            and not is_ident_char(after)
+            and after not in "!?"
+        ):
+            return True
+        start = idx + 1
+
+
 def binder_groups(binders: str) -> list[tuple[str, str, str]]:
     """Return top-level binder groups as (open delimiter, content, close delimiter)."""
     close_for = {"(": ")", "{": "}", "[": "]", "⦃": "⦄"}
@@ -736,7 +763,7 @@ def extra_explicit_binders(
         name = entry["name"]
         if not looks_like_proof_assumption([name], entry["type"], prop_heads):
             continue
-        if name == ANONYMOUS or not mentions_word(result, name):
+        if name == ANONYMOUS or not _mentions_local_var(result, name):
             extras.append(name)
     return sorted(set(extras))
 
@@ -1614,8 +1641,11 @@ def assess(
     argument_names = {bare_identifier(t) for _n, t in args} - {None, "_"}
 
     def mentioned(name: str | None) -> bool:
+        # A binder is a local variable: `s.name` is a projection on `s`,
+        # never a use of the binder, while `name.foo` uses the binder
+        # through its own projection.
         return bool(name) and name != ANONYMOUS and (
-            name in argument_names or mentions_word(text, name)
+            name in argument_names or _mentions_local_var(text, name)
         )
 
     consumed: set[str] = set()
