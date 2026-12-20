@@ -149,6 +149,12 @@ HTML_URL_ATTRIBUTES = {
     "area": ("href",),
     "audio": ("src",),
     "blockquote": ("cite",),
+    # MathML content elements <csymbol> and <ci> name their
+    # definition by definitionURL (matched lower-cased, as
+    # attribute names are read), like a cite destination;
+    # leaving them out let a broken local destination pass.
+    "csymbol": ("definitionurl",),
+    "ci": ("definitionurl",),
     "del": ("cite",),
     "embed": ("src",),
     "iframe": ("src",),
