@@ -94,6 +94,22 @@ DECL_RE = re.compile(
     r"|(example|instance)" + lean_lexer.ID_END + ")",
     re.MULTILINE,
 )
+# Lean parses commands sequentially, so a second declaration may follow
+# the first on the same line (`theorem a ... theorem b ... := sorry`)
+# or follow a same-line `namespace`/`variable ... in` command. The
+# line-anchored DECL_RE never sees those headers, and line-only
+# attribution cannot order two headers sharing a line, so their holes
+# were credited to the previous declaration (which also breaks baseline
+# matching keyed by (file, decl)). Search every header position instead
+# -- the pattern is derived from DECL_RE so its attribute, modifier and
+# name rules carry over -- and attribute by offset below. ID_START keeps
+# a keyword spelling inside a longer identifier or a `«...»` quoted
+# name from posing as a header; the comment/literal mask check in
+# census() still rejects headers inside comments and literals.
+_DECL_SEARCH_RE = re.compile(
+    lean_lexer.ID_START + DECL_RE.pattern.removeprefix(r"^[ \t]*"),
+    re.MULTILINE,
+)
 # Lean identifiers may continue with `'`/`!`/`?` and friends (ID_REST), so
 # `sorry'` is a different name, not a hole; a trailing `\b` would match inside
 # it. The leading guard is Lean's identifier characters, not `\b`: `'`/`!`/`?`
@@ -557,13 +573,13 @@ def census(root: Path) -> list[dict]:
     for f in sorted(files):
         text = f.read_text(encoding="utf-8", errors="replace")
         mask = strip_comments_map(text)
-        decls: list[tuple[int, str, str | None]] = []  # (line_no, kind, name)
-        for m in DECL_RE.finditer(text):
+        decls: list[tuple[int, str, str | None]] = []  # (offset, kind, name)
+        for m in _DECL_SEARCH_RE.finditer(text):
             kind = " ".join((m.group(1) or m.group(3)).split())
             if mask[m.start(1) if m.group(1) else m.start(3)]:
                 continue  # a header inside a comment or literal declares nothing
             name = m.group(2) or _optional_decl_name(text, mask, m.end(), kind)
-            decls.append((text.count("\n", 0, m.start()), kind, name))
+            decls.append((m.start(1) if m.group(1) else m.start(3), kind, name))
         # A plain `sorry`/`admit` keyword inside a `«...»` quoted identifier
         # is a name, not a hole (the library-search tokens already exclude
         # quoted spans the same way); an unterminated `«` yields no span, so
@@ -587,8 +603,8 @@ def census(root: Path) -> list[dict]:
             line_no = text.count("\n", 0, start)
             in_comment = mask[start]
             decl = None
-            for dline, kind, name in reversed(decls):
-                if dline <= line_no:
+            for doff, kind, name in reversed(decls):
+                if doff <= start:
                     decl = f"{kind} {name}" if name else kind
                     break
             rows.append(
