@@ -151,6 +151,7 @@ HTML_URL_ATTRIBUTES = {
     "blockquote": ("cite",),
     "del": ("cite",),
     "embed": ("src",),
+    "filter": ("href", "xlink:href"),
     "iframe": ("src",),
     "image": ("href", "xlink:href"),
     "img": ("src", "srcset"),
