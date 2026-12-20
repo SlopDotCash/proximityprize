@@ -97,6 +97,46 @@ class ForallMixedBindersTest(unittest.TestCase):
             ["«a b»"],
         )
 
+    def test_underscore_leading_bare_names_stay_whole(self):
+        self.assertEqual(
+            rc.forall_binders("_h : False"),
+            ([{"opener": "(", "name": "_h", "type": "False"}], []),
+        )
+        self.assertEqual(
+            rc.forall_binders("(a : Nat) _h : False"),
+            (
+                [
+                    {"opener": "(", "name": "a", "type": "Nat"},
+                    {"opener": "(", "name": "_h", "type": "False"},
+                ],
+                [],
+            ),
+        )
+        self.assertEqual(
+            rc.forall_binders("_x1 y : Nat"),
+            (
+                [
+                    {"opener": "(", "name": "_x1", "type": "Nat"},
+                    {"opener": "(", "name": "y", "type": "Nat"},
+                ],
+                [],
+            ),
+        )
+        # A lone anonymous binder still reads as one `_` entry.
+        self.assertEqual(
+            rc.forall_binders("_ : False"),
+            ([{"opener": "(", "name": "_", "type": "False"}], []),
+        )
+        # End to end: the underscore hypothesis makes the provider
+        # conditional exactly once, with no phantom second binder.
+        self.assertEqual(
+            census(
+                "def FooResidual (n : Nat) : Prop := n = n\n"
+                "theorem foo : ∀ (a : Nat) _h : False, FooResidual a := by simp\n"
+            ),
+            [("FooResidual", "open", [("foo", "conditional")])],
+        )
+
     def test_named_argument_quoted_name_discharges(self):
         self.assertEqual(
             census(

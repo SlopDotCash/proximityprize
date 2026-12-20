@@ -804,7 +804,11 @@ def top_level_connective(result: str) -> str | None:
 BOUNDED_BINDER_OPS = ("∈", "∉", "⊆", "⊂", "⊇", "⊃", "≠", "≤", "≥", "<", ">")
 
 
-_BARE_BINDER_NAME_RE = re.compile(r"«[^»]*»|_|[^\W\d][\w'!?]*")
+# The underscore alternative consumes the rest of the name: `_h` is
+# one Lean identifier, and a bare `_` alternative read it as two
+# binders (`_` and `h`), inventing a phantom premise.  A lone `_`
+# still matches (zero trailing name characters).
+_BARE_BINDER_NAME_RE = re.compile(r"«[^»]*»|_[\w'!?]*|[^\W\d][\w'!?]*")
 
 
 def forall_binders(text: str) -> tuple[list[dict], list[str]]:
