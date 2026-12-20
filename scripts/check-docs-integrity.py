@@ -149,6 +149,11 @@ HTML_URL_ATTRIBUTES = {
     "area": ("href",),
     "audio": ("src",),
     "blockquote": ("cite",),
+    # SVG pattern/cursor/color-profile references load an external
+    # file by href/xlink:href like use/image; leaving them out let a
+    # broken local destination pass.
+    "color-profile": ("href", "xlink:href"),
+    "cursor": ("href", "xlink:href"),
     "del": ("cite",),
     "embed": ("src",),
     "iframe": ("src",),
@@ -158,6 +163,7 @@ HTML_URL_ATTRIBUTES = {
     "ins": ("cite",),
     "link": ("href",),
     "object": ("data",),
+    "pattern": ("href", "xlink:href"),
     "q": ("cite",),
     "script": ("src",),
     "source": ("src", "srcset"),
