@@ -164,6 +164,31 @@ HTML_URL_ATTRIBUTES = {
     "track": ("src",),
     "use": ("href", "xlink:href"),
     "video": ("src", "poster"),
+    # MathML href is a global linking attribute, not only a
+    # token-element one: a container such as <mrow href=...>
+    # or <mfrac href=...> is a link a reader follows, so its
+    # broken local destination must not pass the gate.
+    "mrow": ("href",),
+    "mfrac": ("href",),
+    "msqrt": ("href",),
+    "mroot": ("href",),
+    "msub": ("href",),
+    "msup": ("href",),
+    "msubsup": ("href",),
+    "munder": ("href",),
+    "mover": ("href",),
+    "munderover": ("href",),
+    "mtable": ("href",),
+    "mtr": ("href",),
+    "mtd": ("href",),
+    "mstyle": ("href",),
+    "merror": ("href",),
+    "mpadded": ("href",),
+    "mphantom": ("href",),
+    "menclose": ("href",),
+    "mfenced": ("href",),
+    "maction": ("href",),
+    "semantics": ("href",),
 }
 HTML_TAG_RE = re.compile(
     r"<(" + "|".join(HTML_URL_ATTRIBUTES) + r")(?=[\s/>])"
