@@ -157,6 +157,10 @@ HTML_URL_ATTRIBUTES = {
     "input": ("src",),
     "ins": ("cite",),
     "link": ("href",),
+    # MathML <math> names an alternative image (altimg) and macro
+    # definitions (macros) by URI like an <img src>; leaving them
+    # out let a broken local destination pass the gate.
+    "math": ("altimg", "macros"),
     "object": ("data",),
     "q": ("cite",),
     "script": ("src",),
