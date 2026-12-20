@@ -171,6 +171,16 @@ HTML_TAG_RE = re.compile(
 HTML_ATTRIBUTE_RE = re.compile(
     r"""([^\s/>=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?""")
 
+# A Dublin Core relation/source meta whose scheme declares a URI
+# (<meta name="DC.relation" scheme="URI" content=...>, likewise
+# DC.source) names a related resource destination indexers open,
+# exactly like an <a href>; a relation/source with no URI scheme
+# is plain text, not a destination.
+META_DC_RELATION_KEYS = frozenset({"dc.relation", "dc.source"})
+META_TAG_RE = re.compile(
+    r"<meta(?=[\s/>])((?:[^>\"']|\"[^\"]*\"|'[^']*')*)>",
+    re.IGNORECASE)
+
 
 def _srcset_targets(value: str) -> list[str]:
     targets: list[str] = []
@@ -225,6 +235,21 @@ def html_link_targets(text: str) -> list[str]:
                 targets.extend(_srcset_targets(value))
             else:
                 targets.append(value)
+    for attributes in META_TAG_RE.findall(text):
+        attrs: dict[str, str] = {}
+        for match in HTML_ATTRIBUTE_RE.finditer(attributes):
+            name = match[1].lower()
+            if name in attrs:
+                continue
+            value = next((group for group in match.groups()[1:]
+                          if group is not None), None)
+            if value is not None:
+                attrs[name] = html.unescape(value)
+        key = (attrs.get("property") or attrs.get("name") or "")
+        if key.strip().lower() in META_DC_RELATION_KEYS \
+                and attrs.get("scheme", "").strip().lower() in ("uri", "url") \
+                and attrs.get("content"):
+            targets.append(attrs["content"])
     return targets
 
 
