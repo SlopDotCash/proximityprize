@@ -158,6 +158,11 @@ HTML_URL_ATTRIBUTES = {
     "ins": ("cite",),
     "link": ("href",),
     "object": ("data",),
+    # <portal> and <fencedframe> embed a browsing context by src
+    # exactly like <iframe src>; leaving them out let a broken
+    # local destination pass the gate.
+    "portal": ("src",),
+    "fencedframe": ("src",),
     "q": ("cite",),
     "script": ("src",),
     "source": ("src", "srcset"),
