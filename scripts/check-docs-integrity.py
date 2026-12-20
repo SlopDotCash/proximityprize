@@ -146,6 +146,11 @@ def _link_destination_end(text: str, start: int) -> int | None:
 
 HTML_URL_ATTRIBUTES = {
     "a": ("href",),
+    # SMIL media elements load their content by src and <anchor>
+    # links by href, like <img src>/<a href>; leaving them out let
+    # a broken local destination pass the gate.
+    "anchor": ("href",),
+    "animation": ("src",),
     "area": ("href",),
     "audio": ("src",),
     "blockquote": ("cite",),
@@ -159,8 +164,11 @@ HTML_URL_ATTRIBUTES = {
     "link": ("href",),
     "object": ("data",),
     "q": ("cite",),
+    "ref": ("src",),
     "script": ("src",),
     "source": ("src", "srcset"),
+    "text": ("src",),
+    "textstream": ("src",),
     "track": ("src",),
     "use": ("href", "xlink:href"),
     "video": ("src", "poster"),
