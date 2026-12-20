@@ -172,6 +172,15 @@ HTML_ATTRIBUTE_RE = re.compile(
     r"""([^\s/>=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?""")
 
 
+# An xml:base attribute sets the base URI every relative
+# destination inside the element resolves against, so a base naming
+# a missing local path breaks those destinations exactly like a
+# broken <a href>; other attributes are not destinations.
+XML_BASE_TAG_RE = re.compile(
+    r"<[A-Za-z][^\s/>]*(?=[\s/>])((?:[^>\"']|\"[^\"]*\"|'[^']*')*)>",
+    re.IGNORECASE)
+
+
 def _srcset_targets(value: str) -> list[str]:
     targets: list[str] = []
     index = 0
@@ -225,6 +234,15 @@ def html_link_targets(text: str) -> list[str]:
                 targets.extend(_srcset_targets(value))
             else:
                 targets.append(value)
+    for attributes in XML_BASE_TAG_RE.findall(text):
+        for match in HTML_ATTRIBUTE_RE.finditer(attributes):
+            if match[1].lower() != "xml:base":
+                continue
+            value = next((group for group in match.groups()[1:]
+                          if group is not None), None)
+            if value:
+                targets.append(html.unescape(value))
+            break
     return targets
 
 
