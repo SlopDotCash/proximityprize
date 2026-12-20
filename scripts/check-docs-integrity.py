@@ -145,7 +145,7 @@ def _link_destination_end(text: str, start: int) -> int | None:
 
 
 HTML_URL_ATTRIBUTES = {
-    "a": ("href",),
+    "a": ("href", "xlink:href"),
     "area": ("href",),
     "audio": ("src",),
     "blockquote": ("cite",),
@@ -159,7 +159,7 @@ HTML_URL_ATTRIBUTES = {
     "link": ("href",),
     "object": ("data",),
     "q": ("cite",),
-    "script": ("src",),
+    "script": ("src", "href", "xlink:href"),
     "source": ("src", "srcset"),
     "track": ("src",),
     "use": ("href", "xlink:href"),
