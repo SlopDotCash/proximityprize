@@ -35,5 +35,20 @@ class G56LateAlignmentExactCellsArguments(unittest.TestCase):
         self.assertNotEqual(result.stdout.strip(), '')
 
 
+    def test_abbreviated_help_arguments_refused(self):
+        for args in [("--h",), ("--he",), ("--hel",)]:
+            with self.subTest(args=args):
+                result = self.run_probe(*args)
+                self.assertNotEqual(result.returncode, 0, result.stdout)
+                self.assertEqual(result.stdout, "", f"args={args}")
+                self.assertNotIn("Traceback", result.stderr, f"args={args}")
+                self.assertIn("usage:", result.stderr, f"args={args}")
+
+    def test_help_still_works(self):
+        result = self.run_probe("--help")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("usage:", result.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()
