@@ -468,6 +468,13 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
         r"(theorem|lemma|def|instance|example|opaque|abbrev|inductive|structure)\b"
     )
     name_extract_regex = re.compile(r"\s+(" + lean_lexer.NAME + ")")
+    # A second command may start mid-line (`theorem a ... theorem b ...`,
+    # `namespace Foo theorem b ...`): the anchored decl_regex above only
+    # ever sees the first header on a line, so a sorry in a later same-line
+    # declaration was attributed to the first. Search for every header on
+    # the line and take the last one at or before the sorry.
+    decl_search_regex = re.compile(
+        decl_regex.pattern.replace(r"^\s*", r"(?:^|\s)\s*", 1))
 
     hunk_regex = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
     current_file = ""
@@ -565,9 +572,18 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
             # is attributed to itself. Match the keyword in live code to
             # skip declarations in comments. Read the name in the raw text:
             # the lexer blanks quoted components such as A.«foo bar».
+            sorry_match = SORRY_RE.search(
+                live_lines[sorry_line_num - 1]
+                if live_lines and sorry_line_num <= len(live_lines)
+                else full_file_lines[sorry_line_num - 1])
+            sorry_offset = sorry_match.start() if sorry_match else None
             for k in range(sorry_line_num - 1, -1, -1):
                 line = full_file_lines[k]
-                header = decl_regex.match(live_lines[k] if live_lines and k < len(live_lines) else line)
+                live = live_lines[k] if live_lines and k < len(live_lines) else line
+                headers = [m for m in decl_search_regex.finditer(live)
+                           if k != sorry_line_num - 1 or sorry_offset is None
+                           or m.start(1) <= sorry_offset]
+                header = headers[-1] if headers else None
                 if header:
                     current_decl_linenum = k + 1
                     name = name_extract_regex.match(line, header.end())
