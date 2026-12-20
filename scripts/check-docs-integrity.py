@@ -158,6 +158,7 @@ HTML_URL_ATTRIBUTES = {
     "ins": ("cite",),
     "link": ("href",),
     "object": ("data",),
+    "param": ("value",),
     "q": ("cite",),
     "script": ("src",),
     "source": ("src", "srcset"),
@@ -211,16 +212,25 @@ def html_link_targets(text: str) -> list[str]:
     for tag, attributes in HTML_TAG_RE.findall(text):
         wanted = HTML_URL_ATTRIBUTES[tag.lower()]
         seen: set[str] = set()
+        parsed: list[tuple[str, str | None]] = []
         for match in HTML_ATTRIBUTE_RE.finditer(attributes):
             name = match[1].lower()
-            if name not in wanted or name in seen:
+            if name in seen:
                 continue
             seen.add(name)
             value = next((group for group in match.groups()[1:]
                           if group is not None), None)
-            if value is None:
+            parsed.append((name, None if value is None
+                           else html.unescape(value)))
+        # A <param> value is a URL only when valuetype="ref"; with
+        # valuetype="data" (the default) or "object" it is literal
+        # data / an element id, so checking it would false-positive.
+        if tag.lower() == "param" and (
+                dict(parsed).get("valuetype") or "").strip().lower() != "ref":
+            continue
+        for name, value in parsed:
+            if name not in wanted or value is None:
                 continue
-            value = html.unescape(value)
             if name == "srcset":
                 targets.extend(_srcset_targets(value))
             else:
