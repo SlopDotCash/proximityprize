@@ -153,11 +153,11 @@ HTML_URL_ATTRIBUTES = {
     "embed": ("src",),
     "iframe": ("src",),
     "image": ("href", "xlink:href"),
-    "img": ("src", "srcset"),
-    "input": ("src",),
+    "img": ("src", "srcset", "usemap"),
+    "input": ("src", "usemap"),
     "ins": ("cite",),
     "link": ("href",),
-    "object": ("data",),
+    "object": ("data", "usemap"),
     "q": ("cite",),
     "script": ("src",),
     "source": ("src", "srcset"),
@@ -623,7 +623,10 @@ def html_anchors(text: str) -> set[str]:
             if name in seen:
                 continue
             seen.add(name)
-            if name != "id" and not (name == "name" and tag.lower() == "a"):
+            # A <map name=...> is the target a usemap hash-name
+            # reference names, alongside id and <a name=...>.
+            if name != "id" and not (name == "name"
+                                     and tag.lower() in ("a", "map")):
                 continue
             value = next((group for group in match.groups()[1:]
                           if group is not None), "")
