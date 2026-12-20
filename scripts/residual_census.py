@@ -804,28 +804,64 @@ def top_level_connective(result: str) -> str | None:
 BOUNDED_BINDER_OPS = ("∈", "∉", "⊆", "⊂", "⊇", "⊃", "≠", "≤", "≥", "<", ">")
 
 
+# The underscore alternative consumes the rest of the name: `_h` is
+# one Lean identifier, and a bare `_` alternative read it as two
+# binders (`_` and `h`), inventing a phantom premise.  A lone `_`
+# still matches (zero trailing name characters).
+_BARE_BINDER_NAME_RE = re.compile(r"«[^»]*»|_[\w'!?]*|[^\W\d][\w'!?]*")
+
+
 def forall_binders(text: str) -> tuple[list[dict], list[str]]:
-    """Binder entries and premises of the binder part of a `∀ ...,`."""
+    """Binder entries and premises of the binder part of a `∀ ...,`.
+
+    Lean's `∀` parser mixes bracketed binders and bare identifiers in
+    one binder part (`∀ (a : Nat) h : False, ...`): the trailing
+    `: type` (the grammar's `optType`) types the bare identifiers.
+    Reading only the bracketed groups dropped `h`, so a provider whose
+    conclusion held only under the dropped binder read as uniform and
+    discharged its residual.  Bare names are read whole, so a quoted
+    name containing a space or colon (`«a b»`, `«x:y»`) stays one
+    binder instead of splitting at the space or at the quoted colon.
+    """
     text = text.strip()
-    groups = binder_groups(text)
-    if groups:
-        entries: list[dict] = []
-        for opener, content, _close in groups:
-            entries.extend(group_entries(opener, content))
+    entries: list[dict] = []
+    # Bare identifiers keep their source position among the bracketed
+    # groups; the trailing `: type`, when present, types all of them.
+    bare_entries: list[dict] = []
+    i = 0
+    while i < len(text):
+        c = text[i]
+        if c.isspace() or c == ",":
+            i += 1
+            continue
+        if c in OPEN_BRACKETS:
+            close = matching_close(text, i)
+            if close is None:
+                break
+            entries.extend(group_entries(c, text[i + 1 : close]))
+            i = close + 1
+            continue
+        if c == ":" and not text.startswith(":=", i):
+            typ = norm_space(text[i + 1 :])
+            for entry in bare_entries:
+                entry["type"] = typ
+            return entries, []
+        if any(text.startswith(op, i) for op in BOUNDED_BINDER_OPS):
+            return entries, [norm_space(text)]
+        m = _BARE_BINDER_NAME_RE.match(text, i)
+        if m:
+            entry = {"opener": "(", "name": m.group(0), "type": ""}
+            entries.append(entry)
+            bare_entries.append(entry)
+            i = m.end()
+            continue
+        i += 1
+    if entries:
         return entries, []
-    split = split_top_level_once(text, ":")
-    if split is not None:
-        names, typ = split
-        return [
-            {"opener": "(", "name": n, "type": norm_space(typ)} for n in names.split()
-        ], []
-    flat = flatten_top_level(text)
-    for op in BOUNDED_BINDER_OPS:
-        idx = flat.find(op)
-        if idx != -1:
-            names = text[:idx].split()
-            return [{"opener": "(", "name": n, "type": ""} for n in names], [norm_space(text)]
-    return [{"opener": "(", "name": n, "type": ""} for n in text.split()], []
+    return [
+        {"opener": "(", "name": n, "type": ""}
+        for n in re.findall(r"«[^»]*»|[^\s,]+", text)
+    ], []
 
 
 def arrow_binder(part: str) -> list[dict] | None:
@@ -973,7 +1009,14 @@ def residual_arguments(atom: str) -> list[tuple[str | None, str]]:
                 args.append((None, rest[i:].strip()))
                 break
             group = rest[i : close + 1]
-            named = re.match(r"\(\s*([^\s:()]+)\s*:=\s*(.+?)\s*\)$", group, re.S)
+            # A quoted argument name is read whole: `[^\s:()]+` alone
+            # stops at the colon of `(«x:y» := v)` (and at the space
+            # of `(«a b» := v)`), so the named argument read as a
+            # positional one and the provider's general argument
+            # counted as a specialisation.
+            named = re.match(
+                r"\(\s*(«[^»]*»|[^\s:()]+)\s*:=\s*(.+?)\s*\)$", group, re.S
+            )
             if named:
                 args.append((named.group(1), norm_space(named.group(2))))
             else:
@@ -989,12 +1032,23 @@ def residual_arguments(atom: str) -> list[tuple[str | None, str]]:
     return args
 
 
+_QUOTED_IDENT_RE = re.compile(
+    r"(?:«[^»]*»|[^\W\d][\w'!?]*)(?:\.(?:«[^»]*»|[^\W\d][\w'!?]*))*"
+)
+
+
 def bare_identifier(text: str) -> str | None:
-    """The identifier when `text` is just one (possibly parenthesised)."""
+    """The identifier when `text` is just one (possibly parenthesised).
+
+    A quoted component is part of the identifier: `«a b»` is one bound
+    name, and `IDENT_RE` alone reads it as no identifier at all, so an
+    argument that is exactly the bound variable counted as a
+    specialisation of the residual instead of its general case.
+    """
     s = strip_outer_parens(text)
     if s == "_":
         return "_"
-    m = IDENT_RE.fullmatch(s)
+    m = _QUOTED_IDENT_RE.fullmatch(s)
     return m.group(0) if m else None
 
 
