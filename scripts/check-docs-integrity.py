@@ -171,6 +171,14 @@ HTML_TAG_RE = re.compile(
 HTML_ATTRIBUTE_RE = re.compile(
     r"""([^\s/>=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?""")
 
+# A <meta http-equiv="Link" content="<style.css>; rel=stylesheet">
+# declares the same Link header an HTTP response would, naming
+# destinations browsers and crawlers fetch exactly like a
+# <link href>; other http-equiv values name no destination here.
+META_TAG_RE = re.compile(
+    r"<meta(?=[\s/>])((?:[^>\"']|\"[^\"]*\"|'[^']*')*)>",
+    re.IGNORECASE)
+
 
 def _srcset_targets(value: str) -> list[str]:
     targets: list[str] = []
@@ -225,6 +233,21 @@ def html_link_targets(text: str) -> list[str]:
                 targets.extend(_srcset_targets(value))
             else:
                 targets.append(value)
+    for attributes in META_TAG_RE.findall(text):
+        attrs: dict[str, str] = {}
+        for match in HTML_ATTRIBUTE_RE.finditer(attributes):
+            name = match[1].lower()
+            if name in attrs:
+                continue
+            value = next((group for group in match.groups()[1:]
+                          if group is not None), None)
+            if value is not None:
+                attrs[name] = html.unescape(value)
+        if attrs.get("http-equiv", "").strip().lower() != "link":
+            continue
+        for destination in re.findall(r"<([^>]*)>", attrs.get("content", "")):
+            if destination.strip():
+                targets.append(destination.strip())
     return targets
 
 
