@@ -196,6 +196,20 @@ def _srcset_targets(value: str) -> list[str]:
     return targets
 
 
+
+# A social-card image named by <meta property="og:image" content=...>
+# (or the twitter:image spelling) is fetched by link unfurlers
+# exactly like an <img src>; other meta content is plain text and
+# must not be checked as a destination.
+META_IMAGE_KEYS = frozenset({
+    "og:image", "og:image:url", "og:image:secure_url",
+    "twitter:image", "twitter:image:src",
+})
+META_TAG_RE = re.compile(
+    r"<meta(?=[\s/>])((?:[^>\"']|\"[^\"]*\"|'[^']*')*)>",
+    re.IGNORECASE)
+
+
 def html_link_targets(text: str) -> list[str]:
     """Destinations of raw HTML links and embedded assets in ``text``.
 
@@ -225,6 +239,19 @@ def html_link_targets(text: str) -> list[str]:
                 targets.extend(_srcset_targets(value))
             else:
                 targets.append(value)
+    for attributes in META_TAG_RE.findall(text):
+        attrs: dict[str, str] = {}
+        for match in HTML_ATTRIBUTE_RE.finditer(attributes):
+            name = match[1].lower()
+            if name in attrs:
+                continue
+            value = next((group for group in match.groups()[1:]
+                          if group is not None), None)
+            if value is not None:
+                attrs[name] = html.unescape(value)
+        key = (attrs.get("property") or attrs.get("name") or "")
+        if key.strip().lower() in META_IMAGE_KEYS and attrs.get("content"):
+            targets.append(attrs["content"])
     return targets
 
 
