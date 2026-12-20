@@ -150,13 +150,18 @@ HTML_URL_ATTRIBUTES = {
     "audio": ("src",),
     "blockquote": ("cite",),
     "del": ("cite",),
+    # SVG discard/hatch/meshGradient reference an external file by
+    # href/xlink:href like <use href>.
+    "discard": ("href", "xlink:href"),
     "embed": ("src",),
+    "hatch": ("href", "xlink:href"),
     "iframe": ("src",),
     "image": ("href", "xlink:href"),
     "img": ("src", "srcset"),
     "input": ("src",),
     "ins": ("cite",),
     "link": ("href",),
+    "meshgradient": ("href", "xlink:href"),
     "object": ("data",),
     "q": ("cite",),
     "script": ("src",),
