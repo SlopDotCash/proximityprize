@@ -171,6 +171,15 @@ HTML_TAG_RE = re.compile(
 HTML_ATTRIBUTE_RE = re.compile(
     r"""([^\s/>=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?""")
 
+# An RDFa about/resource attribute names the subject/object URI of
+# a statement (<div about="guide.md" resource="card.png">), a
+# destination RDFa parsers resolve exactly like an <a href>;
+# property/typeof/content attributes and bracketed CURIE safe
+# syntax ([ex:thing], expanded against a prefix) are not paths.
+RDFA_TAG_RE = re.compile(
+    r"<[A-Za-z][^\s/>]*(?=[\s/>])((?:[^>\"']|\"[^\"]*\"|'[^']*')*)>",
+    re.IGNORECASE)
+
 
 def _srcset_targets(value: str) -> list[str]:
     targets: list[str] = []
@@ -225,6 +234,19 @@ def html_link_targets(text: str) -> list[str]:
                 targets.extend(_srcset_targets(value))
             else:
                 targets.append(value)
+    for attributes in RDFA_TAG_RE.findall(text):
+        seen: set[str] = set()
+        for match in HTML_ATTRIBUTE_RE.finditer(attributes):
+            name = match[1].lower()
+            if name not in ("about", "resource") or name in seen:
+                continue
+            seen.add(name)
+            value = next((group for group in match.groups()[1:]
+                          if group is not None), None)
+            if value:
+                value = html.unescape(value).strip()
+                if value and not value.startswith("["):
+                    targets.append(value)
     return targets
 
 
