@@ -151,6 +151,10 @@ HTML_URL_ATTRIBUTES = {
     "blockquote": ("cite",),
     "del": ("cite",),
     "embed": ("src",),
+    # An SVG <handler> can reference an external script by
+    # href/xlink:href like <script src>; leaving it out let a
+    # broken local destination pass the gate.
+    "handler": ("href", "xlink:href"),
     "iframe": ("src",),
     "image": ("href", "xlink:href"),
     "img": ("src", "srcset"),
