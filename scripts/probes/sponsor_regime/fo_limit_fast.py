@@ -3,7 +3,7 @@
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 from fo_fast import *
 for (den, k) in RATES:
     R = k/n; a = a1(R); b = beta1(R, a)
