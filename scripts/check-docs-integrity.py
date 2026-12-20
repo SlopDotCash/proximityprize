@@ -149,6 +149,7 @@ HTML_URL_ATTRIBUTES = {
     "area": ("href",),
     "audio": ("src",),
     "blockquote": ("cite",),
+    "definition-src": ("href", "xlink:href"),
     "del": ("cite",),
     "embed": ("src",),
     "iframe": ("src",),
