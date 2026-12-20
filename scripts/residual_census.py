@@ -837,7 +837,10 @@ def arrow_binder(part: str) -> list[dict] | None:
     opener, content, close = groups[0]
     if not (s.startswith(opener) and s.endswith(close)):
         return None
-    if split_top_level_once(content, ":") is None:
+    # An unnamed instance binder `[C] → ...` has no colon; group_entries
+    # already reads a nameless `[` group as an instance entry, as the
+    # `forall` path does, so it is a binder rather than a premise.
+    if split_top_level_once(content, ":") is None and opener != "[":
         return None
     return group_entries(opener, content)
 
