@@ -97,6 +97,7 @@ import re
 import stat
 import sys
 import tempfile
+from bisect import bisect_right
 from pathlib import Path
 
 # Tests also load this CLI by path through importlib.
@@ -1144,6 +1145,35 @@ def _one_shot(text: str) -> tuple[str, bool]:
     return text, False
 
 
+def _split_in_command(text: str) -> tuple[str, str] | None:
+    """Split `text` at its first depth-0 `in` command combinator.
+
+    Bracketed binder interiors and quoted names are skipped, so the
+    `in` of `«in»` or of a binder type never splits; the combinator
+    itself sits at depth 0 between the scoped command and the command
+    it scopes to.  Returns ``(before, after)`` or ``None``.
+    """
+    depth = 0
+    i = 0
+    while i < len(text):
+        c = text[i]
+        if c == "«":
+            end = text.find("»", i + 1)
+            i = len(text) if end == -1 else end + 1
+            continue
+        if c in OPEN_BRACKETS:
+            depth += 1
+        elif c in CLOSE_BRACKETS:
+            depth = max(0, depth - 1)
+        elif depth == 0 and text.startswith("in", i):
+            before = text[i - 1] if i > 0 else " "
+            after = text[i + 2] if i + 2 < len(text) else " "
+            if before != "." and not is_ident_char(before) and not is_ident_char(after):
+                return text[:i], text[i + 2 :]
+        i += 1
+    return None
+
+
 def _dedupe_vars(entries: list[dict]) -> list[dict]:
     """Keep the innermost declaration of each named section variable."""
     seen: set[str] = set()
@@ -1226,6 +1256,186 @@ def parse_file(path: Path, root: Path) -> list[dict]:
     ns_stack: list[dict] = []
     pending = {"vars": [], "includes": set(), "omit_names": set(), "omit_types": set()}
     headers: list[dict] = []
+
+    def add_header(kind: str, name: str, start: int, sig_from: int) -> None:
+        nonlocal pending
+        frames = [file_frame] + ns_stack
+        section_vars = [e for f in frames for e in f["vars"]] + pending["vars"]
+        includes = set().union(*(f["includes"] for f in frames)) | pending["includes"]
+        omit_names = set().union(*(f["omit_names"] for f in frames)) | pending["omit_names"]
+        omit_types = set().union(*(f["omit_types"] for f in frames)) | pending["omit_types"]
+        pending = {"vars": [], "includes": set(), "omit_names": set(), "omit_types": set()}
+        prefix = ".".join(unquote_name(f["name"]) for f in ns_stack
+                          if f["kind"] == "namespace" and f["name"])
+        headers.append(
+            {
+                "kind": kind,
+                "name": name,
+                "line": bisect_right(line_starts, start),
+                "start": start,
+                "sig_from": sig_from,
+                "namespace": prefix,
+                "section_vars": _dedupe_vars(section_vars),
+                "includes": sorted(includes),
+                "omit_names": sorted(omit_names),
+                "omit_types": sorted(omit_types),
+            }
+        )
+
+    def apply_prefix(prefix: str | None, body: str, once: bool) -> None:
+        frame = ns_stack[-1] if ns_stack else file_frame
+        if prefix == "variable":
+            entries = own_entries(body)
+            (pending["vars"] if once else frame["vars"]).extend(entries)
+        elif prefix in ("include", "omit"):
+            target = pending if once else frame
+            if prefix == "include":
+                target["includes"].update(
+                    re.findall(r"[^\s\[\]()]+", flatten_top_level(body))
+                )
+            else:
+                for opener, content, _close in binder_groups(body):
+                    if opener == "[":
+                        target["omit_types"].add(norm_space(content))
+                target["omit_names"].update(IDENT_RE.findall(flatten_top_level(body)))
+
+    def handle_scoped(segment: str, seg_start: int, prefix: str | None) -> None:
+        """Apply a scoped command and the command its `in` scopes to.
+
+        Lean's `in` is a trailing command parser (`" in" >> ppLine >>
+        commandParser`), so `variable (n : Nat) in theorem foo ...`
+        puts the declaration on the same line as the `variable`.
+        Reading only a trailing `in` left that declaration invisible:
+        a provider after `in` never discharged its residual, a
+        residual definition after `in` never entered the census, and
+        the one-shot variable leaked into the section frame.  The
+        scoped command may itself be untracked (`open`, `set_option`,
+        ...), in which case only the declaration matters.
+        """
+        text = segment
+        base = seg_start
+        while True:
+            if prefix is not None:
+                split = _split_in_command(text)
+                if split is None:
+                    apply_prefix(prefix, text, once=False)
+                    return
+                left, right = split
+                apply_prefix(prefix, left, once=True)
+                prefix = None
+                base += len(text) - len(right.lstrip())
+                text = right.lstrip()
+                if not text:
+                    return
+                continue
+            m = re.match(r"variable\b", text)
+            if m:
+                prefix = "variable"
+                text = text[m.end() :]
+                base += m.end()
+                continue
+            m = re.match(r"(include|omit)\b", text)
+            if m:
+                prefix = m.group(1)
+                text = text[m.end() :]
+                base += m.end()
+                continue
+            m = re.match(
+                r"namespace\s+(" + _NAME_COMPONENT + r"(?:\." + _NAME_COMPONENT + r")*)",
+                text,
+            )
+            if m:
+                for part in re.findall(_NAME_COMPONENT, m.group(1)):
+                    ns_stack.append(new_frame("namespace", part))
+                rest = text[m.end() :]
+                base += m.end() + len(rest) - len(rest.lstrip())
+                text = rest.lstrip()
+                if not text:
+                    return
+                continue
+            m = re.match(r"(?:@\[[^\]]*\]\s*)?section\b", text)
+            if m:
+                ns_stack.append(new_frame("section", None))
+                rest = text[m.end() :]
+                base += m.end() + len(rest) - len(rest.lstrip())
+                text = rest.lstrip()
+                if not text:
+                    return
+                continue
+            m = re.match(r"mutual\b", text)
+            if m:
+                ns_stack.append(new_frame("mutual", None))
+                rest = text[m.end() :]
+                base += m.end() + len(rest) - len(rest.lstrip())
+                text = rest.lstrip()
+                if not text:
+                    return
+                continue
+            m = re.match(
+                r"end\b(?:\s+(" + _NAME_COMPONENT + r"(?:\." + _NAME_COMPONENT + r")*))?",
+                text,
+            )
+            if m:
+                parts = re.findall(_NAME_COMPONENT, m.group(1)) if m.group(1) else []
+                count = len(parts) if parts and len(parts) <= len(ns_stack) and all(
+                    frame["kind"] == "namespace"
+                    and unquote_name(frame["name"]) == unquote_name(part)
+                    for frame, part in zip(ns_stack[-len(parts) :], parts)
+                ) else 1
+                for _ in range(count):
+                    if ns_stack:
+                        ns_stack.pop()
+                rest = text[m.end() :]
+                base += m.end() + len(rest) - len(rest.lstrip())
+                text = rest.lstrip()
+                if not text:
+                    return
+                continue
+            rest, attr_off = _strip_attributes(text)
+            m = DECL_RE.match(rest)
+            kind = name = None
+            if m:
+                kind, name = m.group(1), unquote_name(m.group(2))
+            elif (m := INSTANCE_RE.match(rest)) is not None:
+                kind = "instance"
+                name = (
+                    unquote_name(m.group(1))
+                    if m.group(1)
+                    else f"_instance_{bisect_right(line_starts, base)}"
+                )
+            else:
+                m = TYPE_DECL_RE.match(rest)
+                if m:
+                    kind = " ".join(m.group(1).split())
+                    name = unquote_name(m.group(2))
+            if kind is not None:
+                add_header(kind, name, base, base + attr_off + m.end())
+                return
+            split = _split_in_command(text)
+            if split is None:
+                return
+            _left, right = split
+            base += len(text) - len(right.lstrip())
+            text = right.lstrip()
+            if not text:
+                return
+
+    def bracket_depth(text: str) -> int:
+        depth = 0
+        i = 0
+        while i < len(text):
+            c = text[i]
+            if c == "«":
+                end = text.find("»", i + 1)
+                i = len(text) if end == -1 else end + 1
+                continue
+            if c in OPEN_BRACKETS:
+                depth += 1
+            elif c in CLOSE_BRACKETS:
+                depth = max(0, depth - 1)
+            i += 1
+        return depth
+
     skip_until = -1
     for idx, raw in enumerate(lines):
         if idx <= skip_until:
@@ -1252,26 +1462,40 @@ def parse_file(path: Path, root: Path) -> list[dict]:
                 if ns_stack:
                     ns_stack.pop()
             continue
-        frame = ns_stack[-1] if ns_stack else file_frame
         m = VARIABLE_RE.match(ln)
         if m:
-            body, skip_until = command_text(lines, idx, m.group(2))
-            body, once = _one_shot(body)
-            entries = own_entries(body)
-            (pending["vars"] if once else frame["vars"]).extend(entries)
+            _body, skip_until = command_text(lines, idx, m.group(2))
+            seg_start = line_starts[idx] + m.start(2)
+            seg_end = (
+                line_starts[skip_until + 1] if skip_until + 1 < len(lines) else len(code)
+            )
+            # A binder interior may finish in column 0 (`variable (h :`
+            # then `False) in theorem ...`): while a bracket is still
+            # open the command has not ended, whatever the indent.
+            while bracket_depth(code[seg_start:seg_end]) > 0 and skip_until + 1 < len(lines):
+                skip_until += 1
+                seg_end = (
+                    line_starts[skip_until + 1]
+                    if skip_until + 1 < len(lines)
+                    else len(code)
+                )
+            handle_scoped(code[seg_start:seg_end], seg_start, "variable")
             continue
         m = INCLUDE_OMIT_RE.match(ln)
         if m:
-            body, skip_until = command_text(lines, idx, m.group(3))
-            body, once = _one_shot(body)
-            target = pending if once else frame
-            if m.group(2) == "include":
-                target["includes"].update(re.findall(r"[^\s\[\]()]+", flatten_top_level(body)))
-            else:
-                for opener, content, _close in binder_groups(body):
-                    if opener == "[":
-                        target["omit_types"].add(norm_space(content))
-                target["omit_names"].update(IDENT_RE.findall(flatten_top_level(body)))
+            _body, skip_until = command_text(lines, idx, m.group(3))
+            seg_start = line_starts[idx] + m.start(3)
+            seg_end = (
+                line_starts[skip_until + 1] if skip_until + 1 < len(lines) else len(code)
+            )
+            while bracket_depth(code[seg_start:seg_end]) > 0 and skip_until + 1 < len(lines):
+                skip_until += 1
+                seg_end = (
+                    line_starts[skip_until + 1]
+                    if skip_until + 1 < len(lines)
+                    else len(code)
+                )
+            handle_scoped(code[seg_start:seg_end], seg_start, m.group(2))
             continue
         rest, attr_offset = _strip_attributes(ln)
         m = DECL_RE.match(rest)
@@ -1290,29 +1514,33 @@ def parse_file(path: Path, root: Path) -> list[dict]:
                 name = unquote_name(m.group(2))
                 end_name = attr_offset + m.end()
         if kind is None:
+            # An untracked scoped command (`open`, `set_option`, ...)
+            # may scope to a declaration on the same line:
+            # `set_option maxHeartbeats 400000 in theorem foo ...`.
+            _body, seg_skip = command_text(lines, idx, ln)
+            seg_start = line_starts[idx]
+            seg_end = (
+                line_starts[seg_skip + 1] if seg_skip + 1 < len(lines) else len(code)
+            )
+            segment = code[seg_start:seg_end]
+            split = _split_in_command(segment)
+            if split is not None:
+                remainder = split[1].lstrip()
+                remainder_rest, _attr = _strip_attributes(remainder)
+                if (
+                    not remainder
+                    or DECL_RE.match(remainder_rest)
+                    or INSTANCE_RE.match(remainder_rest)
+                    or TYPE_DECL_RE.match(remainder_rest)
+                    or re.match(
+                        r"(?:variable|include|omit|namespace|section|end|mutual)\b",
+                        remainder,
+                    )
+                ):
+                    skip_until = seg_skip
+                    handle_scoped(segment, seg_start, None)
             continue
-        frames = [file_frame] + ns_stack
-        section_vars = [e for f in frames for e in f["vars"]] + pending["vars"]
-        includes = set().union(*(f["includes"] for f in frames)) | pending["includes"]
-        omit_names = set().union(*(f["omit_names"] for f in frames)) | pending["omit_names"]
-        omit_types = set().union(*(f["omit_types"] for f in frames)) | pending["omit_types"]
-        pending = {"vars": [], "includes": set(), "omit_names": set(), "omit_types": set()}
-        prefix = ".".join(unquote_name(f["name"]) for f in ns_stack
-                          if f["kind"] == "namespace" and f["name"])
-        headers.append(
-            {
-                "kind": kind,
-                "name": name,
-                "line": idx + 1,
-                "start": line_starts[idx],
-                "sig_from": line_starts[idx] + end_name,
-                "namespace": prefix,
-                "section_vars": _dedupe_vars(section_vars),
-                "includes": sorted(includes),
-                "omit_names": sorted(omit_names),
-                "omit_types": sorted(omit_types),
-            }
-        )
+        add_header(kind, name, line_starts[idx], line_starts[idx] + end_name)
 
     decls: list[dict] = []
     rel = path.relative_to(root).as_posix()
