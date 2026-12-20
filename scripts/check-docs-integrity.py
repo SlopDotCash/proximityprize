@@ -150,13 +150,17 @@ HTML_URL_ATTRIBUTES = {
     "audio": ("src",),
     "blockquote": ("cite",),
     "del": ("cite",),
+    "command": ("icon",),
     "embed": ("src",),
+    "frame": ("longdesc",),
     "iframe": ("src",),
+    "isindex": ("action",),
     "image": ("href", "xlink:href"),
     "img": ("src", "srcset"),
     "input": ("src",),
     "ins": ("cite",),
     "link": ("href",),
+    "menuitem": ("icon",),
     "object": ("data",),
     "q": ("cite",),
     "script": ("src",),
@@ -164,6 +168,7 @@ HTML_URL_ATTRIBUTES = {
     "track": ("src",),
     "use": ("href", "xlink:href"),
     "video": ("src", "poster"),
+    "xml": ("src",),
 }
 HTML_TAG_RE = re.compile(
     r"<(" + "|".join(HTML_URL_ATTRIBUTES) + r")(?=[\s/>])"
