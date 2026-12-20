@@ -152,7 +152,7 @@ HTML_URL_ATTRIBUTES = {
     "del": ("cite",),
     "embed": ("src",),
     "iframe": ("src",),
-    "image": ("href", "xlink:href"),
+    "image": ("href", "xlink:href", "src"),
     "img": ("src", "srcset"),
     "input": ("src",),
     "ins": ("cite",),
