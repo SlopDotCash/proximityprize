@@ -97,6 +97,7 @@ import re
 import stat
 import sys
 import tempfile
+from bisect import bisect_right
 from pathlib import Path
 
 # Tests also load this CLI by path through importlib.
@@ -147,22 +148,31 @@ TYPE_DECL_RE = re.compile(
     r"(?:public\s+|private\s+|protected\s+|noncomputable\s+|unsafe\s+|local\s+)*"
     r"(class\s+inductive|class|structure|inductive|coinductive)\s+" + DECL_NAME
 )
-# A trailing `--` comment after the name is common in the tree
-# (`end FoldRelayRound -- foldRound + relay`); requiring end-of-line right
-# after the name meant such frames never popped.
-# (comments are blanked to spaces before parsing, hence the bare \s*)
-_TRAILING_COMMENT = r"\s*(?:--.*)?$"
-NAMESPACE_RE = re.compile(
-    r"^\s*namespace\s+(" + _NAME_COMPONENT + r"(?:\." + _NAME_COMPONENT + r")*)"
-    + _TRAILING_COMMENT)
+# Scope commands are matched by prefix, not by whole line: Lean
+# commands are sequential, so a further command may follow on the
+# same line (`namespace Foo def ...`), and requiring end-of-line
+# after the name read such a line as no command at all — the frame
+# never opened and the declaration was invisible.  (A trailing `--`
+# comment after the name is common in the tree; comments are blanked
+# to spaces before parsing, so the remainder is simply blank.)
+_NAME_CHAIN = _NAME_COMPONENT + r"(?:\." + _NAME_COMPONENT + r")*"
+NAMESPACE_RE = re.compile(r"^\s*namespace\s+(" + _NAME_CHAIN + r")")
 SECTION_RE = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)*"
-    r"(?:public\s+|meta\s+|noncomputable\s+)*section(?:\s+(" + _NAME_COMPONENT
-    + r"(?:\." + _NAME_COMPONENT + r")*))?" + _TRAILING_COMMENT)
-END_RE = re.compile(
-    r"^\s*end(?:\s+(" + _NAME_COMPONENT + r"(?:\." + _NAME_COMPONENT + r")*))?"
-    + _TRAILING_COMMENT)
-MUTUAL_RE = re.compile(r"^\s*mutual\s*$")
+    r"(?:public\s+|meta\s+|noncomputable\s+)*section(?:\s+(" + _NAME_CHAIN + r"))?(?![\w'!?])")
+END_RE = re.compile(r"^\s*end(?:\s+(" + _NAME_CHAIN + r"))?(?![\w'!?])")
+MUTUAL_RE = re.compile(r"^\s*mutual(?![\w'!?])")
+# Words that start a command; an `end` or `section` directly
+# followed by one of them carries no name (`end theorem foo ...`
+# closes the innermost frame and then declares `foo`), while the
+# name patterns above would happily eat the keyword as the name.
+_COMMAND_KEYWORDS = frozenset(
+    {
+        "theorem", "lemma", "def", "instance", "abbrev", "opaque",
+        "class", "structure", "inductive", "coinductive", "namespace",
+        "section", "end", "mutual", "variable", "include", "omit",
+    }
+)
 VARIABLE_RE = re.compile(r"^(\s*)variable\b(.*)$")
 INCLUDE_OMIT_RE = re.compile(r"^(\s*)(include|omit)\b(.*)$")
 HEAD_IDENT_RE = re.compile(r"[^\s({\[⦃⟨:,]+")
@@ -1190,6 +1200,93 @@ def _strip_attributes(line: str) -> tuple[str, int]:
         i = k + 1
 
 
+def _name_starts_with_keyword(name: str) -> bool:
+    return name.split(".", 1)[0] in _COMMAND_KEYWORDS
+
+
+def _command_at(text: str, i: int) -> tuple[str, int, object] | None:
+    """The command starting at `text[i:]`, as ``(kind, end, payload)``.
+
+    ``end`` is the offset just past the command's head (for a
+    declaration: past its name, so scanning can continue inside its
+    signature and body).  Payloads: declaration ``(kind, name)``;
+    namespace/end/section the name chain or ``None``; include/omit
+    the keyword.  Command keywords are reserved in Lean, so none of
+    these patterns can match inside a term; literals and comments
+    are already blanked by the caller.
+    """
+    rest, attr_off = _strip_attributes(text[i:])
+    m = DECL_RE.match(rest)
+    if m:
+        return "decl", i + attr_off + m.end(), (m.group(1), unquote_name(m.group(2)))
+    m = INSTANCE_RE.match(rest)
+    if m:
+        name = unquote_name(m.group(1)) if m.group(1) else None
+        return "decl", i + attr_off + m.end(), ("instance", name)
+    m = TYPE_DECL_RE.match(rest)
+    if m:
+        return "decl", i + attr_off + m.end(), (" ".join(m.group(1).split()), unquote_name(m.group(2)))
+    sub = text[i:]
+    m = re.match(r"namespace\s+(" + _NAME_CHAIN + r")", sub)
+    if m:
+        if _name_starts_with_keyword(m.group(1)):
+            return None
+        return "namespace", i + m.end(), m.group(1)
+    m = re.match(r"(?:public\s+|meta\s+|noncomputable\s+)*section(?:\s+(" + _NAME_CHAIN + r"))?(?![\w'!?])", rest)
+    if m:
+        name = m.group(1)
+        if name is not None and _name_starts_with_keyword(name):
+            return "section", i + attr_off + m.start(1), None
+        return "section", i + attr_off + m.end(), name
+    m = re.match(r"end(?:\s+(" + _NAME_CHAIN + r"))?(?![\w'!?])", sub)
+    if m:
+        name = m.group(1)
+        if name is not None and _name_starts_with_keyword(name):
+            return "end", i + 3, None
+        return "end", i + m.end(), name
+    m = re.match(r"mutual(?![\w'!?])", sub)
+    if m:
+        return "mutual", i + m.end(), None
+    m = re.match(r"variable(?![\w'!?])", sub)
+    if m:
+        return "variable", i + m.end(), None
+    m = re.match(r"(include|omit)(?![\w'!?])", sub)
+    if m:
+        return m.group(1), i + m.end(), m.group(1)
+    return None
+
+
+def _next_command(text: str, start: int = 0) -> tuple[int, str, int, object] | None:
+    """Earliest command start at bracket depth 0 in `text[start:]`.
+
+    Bracket interiors and quoted names are skipped, so a keyword
+    inside a binder type, a syntax quotation, or a `«...»` name
+    never counts; a candidate must also sit at a token boundary
+    (start, after whitespace, or right after a closing bracket), so
+    `Foo.end` and the tail of a longer identifier never match.
+    """
+    depth = 0
+    i = start
+    while i < len(text):
+        c = text[i]
+        if c == "«":
+            end = text.find("»", i + 1)
+            i = len(text) if end == -1 else end + 1
+            continue
+        if c in OPEN_BRACKETS:
+            depth += 1
+        elif c in CLOSE_BRACKETS:
+            depth = max(0, depth - 1)
+        elif depth == 0 and not c.isspace():
+            before = text[i - 1] if i > 0 else " "
+            if before.isspace() or before in ")]}⟩⦄":
+                hit = _command_at(text, i)
+                if hit is not None:
+                    return (i,) + hit
+        i += 1
+    return None
+
+
 def parse_file(path: Path, root: Path) -> list[dict]:
     """All top-level-ish declarations in one file, with parsed signatures.
 
@@ -1227,24 +1324,205 @@ def parse_file(path: Path, root: Path) -> list[dict]:
     pending = {"vars": [], "includes": set(), "omit_names": set(), "omit_types": set()}
     headers: list[dict] = []
     skip_until = -1
+    # Set when a declaration header is registered: its span (to the
+    # next column-0 line) still has to be scanned for a further
+    # command, which is done at the top of the next iteration so the
+    # header's own pending state is consumed first.
+    deferred_span: int | None = None
+
+    def register_header(kind: str, name: str | None, start: int, sig_from: int) -> None:
+        nonlocal pending
+        line_no = bisect_right(line_starts, start)
+        if name is None:
+            name = f"_instance_{line_no}"
+        frames = [file_frame] + ns_stack
+        section_vars = [e for f in frames for e in f["vars"]] + pending["vars"]
+        includes = set().union(*(f["includes"] for f in frames)) | pending["includes"]
+        omit_names = set().union(*(f["omit_names"] for f in frames)) | pending["omit_names"]
+        omit_types = set().union(*(f["omit_types"] for f in frames)) | pending["omit_types"]
+        pending = {"vars": [], "includes": set(), "omit_names": set(), "omit_types": set()}
+        prefix = ".".join(unquote_name(f["name"]) for f in ns_stack
+                          if f["kind"] == "namespace" and f["name"])
+        headers.append(
+            {
+                "kind": kind,
+                "name": name,
+                "line": line_no,
+                "start": start,
+                "sig_from": sig_from,
+                "namespace": prefix,
+                "section_vars": _dedupe_vars(section_vars),
+                "includes": sorted(includes),
+                "omit_names": sorted(omit_names),
+                "omit_types": sorted(omit_types),
+            }
+        )
+
+    def apply_scope(kind: str, name: str | None) -> None:
+        if kind == "namespace":
+            for part in re.findall(_NAME_COMPONENT, name or ""):
+                ns_stack.append(new_frame("namespace", part))
+        elif kind == "section":
+            ns_stack.append(new_frame("section", None))
+        elif kind == "mutual":
+            ns_stack.append(new_frame("mutual", None))
+        elif kind == "end":
+            parts = re.findall(_NAME_COMPONENT, name) if name else []
+            count = len(parts) if parts and len(parts) <= len(ns_stack) and all(
+                frame["kind"] == "namespace" and unquote_name(frame["name"]) == unquote_name(part)
+                for frame, part in zip(ns_stack[-len(parts):], parts)) else 1
+            for _ in range(count):
+                if ns_stack:
+                    ns_stack.pop()
+
+    def apply_variable_like(kind: str, body: str, once: bool) -> None:
+        frame = ns_stack[-1] if ns_stack else file_frame
+        if kind == "variable":
+            entries = own_entries(body)
+            (pending["vars"] if once else frame["vars"]).extend(entries)
+            return
+        target = pending if once else frame
+        if kind == "include":
+            target["includes"].update(re.findall(r"[^\s\[\]()]+", flatten_top_level(body)))
+        else:
+            for opener, content, _close in binder_groups(body):
+                if opener == "[":
+                    target["omit_types"].add(norm_space(content))
+            target["omit_names"].update(IDENT_RE.findall(flatten_top_level(body)))
+
+    def process_span(text: str, base: int) -> None:
+        """Apply every command starting in `text` (code at offset `base`), in order.
+
+        A declaration registers its header and scanning resumes inside
+        its signature, so a further command after its body is found
+        too; a `variable`/`include`/`omit` consumes up to the next
+        command start, so its binder groups never swallow the next
+        declaration's binders.
+        """
+        pos = 0
+        while True:
+            hit = _next_command(text, pos)
+            if hit is None:
+                return
+            i, kind, end, payload = hit
+            if kind == "decl":
+                dkind, name = payload
+                register_header(dkind, name, base + i, base + end)
+                pos = end
+            elif kind in ("namespace", "section", "end", "mutual"):
+                apply_scope(kind, payload)
+                pos = end
+            else:
+                nxt = _next_command(text, end)
+                stop = nxt[0] if nxt is not None else len(text)
+                body, once = _one_shot(text[end:stop])
+                apply_variable_like(kind, body, once)
+                pos = stop
+
+    def span_end(base: int) -> int:
+        """End of the command span starting at `base`: the next column-0 line.
+
+        While a bracket is still open the command has not ended,
+        whatever the indent (a binder interior may finish in
+        column 0), so the span extends to the following boundary.
+        """
+        end = len(code)
+        m = re.search(r"\n(?=\S)", code[base:])
+        if m:
+            end = base + m.start() + 1
+        while end < len(code):
+            depth = 0
+            i = base
+            while i < end:
+                c = code[i]
+                if c == "«":
+                    close = code.find("»", i + 1)
+                    i = end if close == -1 else min(end, close + 1)
+                    continue
+                if c in OPEN_BRACKETS:
+                    depth += 1
+                elif c in CLOSE_BRACKETS:
+                    depth = max(0, depth - 1)
+                i += 1
+            if depth == 0:
+                break
+            m = re.search(r"\n(?=\S)", code[end:])
+            end = len(code) if m is None else end + m.start() + 1
+        return end
+
+    def process_span_from(base: int) -> int:
+        """Process the span at `base`; return its last line index."""
+        end = span_end(base)
+        process_span(code[base:end], base)
+        return bisect_right(line_starts, max(base, end - 1)) - 1
+
     for idx, raw in enumerate(lines):
         if idx <= skip_until:
             continue
+        if deferred_span is not None:
+            span_from = deferred_span
+            deferred_span = None
+            skip_until = process_span_from(span_from)
+            if idx <= skip_until:
+                continue
         ln = raw.rstrip("\n")
+        # No command starts this line, but one may start inside it:
+        # an untracked command may precede a declaration (`open Foo
+        # theorem ...`), or a declaration may follow the tail of a
+        # previous command's body on a continuation line.
+        stripped = ln.lstrip()
+        if stripped and _command_at(stripped, 0) is None \
+                and VARIABLE_RE.match(ln) is None and INCLUDE_OMIT_RE.match(ln) is None:
+            skip_until = process_span_from(line_starts[idx])
+            continue
+        # A `variable`/`include`/`omit` may be followed by another
+        # command in its span (`variable (h : False) theorem foo
+        # ...`): the joined command text below would swallow the
+        # declaration (and its binders) whole, so apply the prefix
+        # command up to the next command start and defer the rest.
+        vm = VARIABLE_RE.match(ln)
+        im = None if vm is not None else INCLUDE_OMIT_RE.match(ln)
+        if vm is not None or im is not None:
+            kind0 = "variable" if vm is not None else im.group(2)
+            seg0 = line_starts[idx] + (vm.start(2) if vm is not None else im.start(3))
+            hit = _next_command(code[seg0 : span_end(seg0)], 0)
+            if hit is not None:
+                body0, once0 = _one_shot(code[seg0 : seg0 + hit[0]])
+                apply_variable_like(kind0, body0, once0)
+                deferred_span = seg0 + hit[0]
+                continue
         m = NAMESPACE_RE.match(ln)
         if m:
+            rest_base = line_starts[idx] + m.end()
+            if code[rest_base : line_starts[idx] + len(ln)].strip():
+                deferred_span = rest_base
             for part in re.findall(_NAME_COMPONENT, m.group(1)):
                 ns_stack.append(new_frame("namespace", part))
             continue
-        if SECTION_RE.match(ln):
+        m = SECTION_RE.match(ln)
+        if m:
+            rest_base = line_starts[idx] + (
+                m.start(1) if m.group(1) and _name_starts_with_keyword(m.group(1)) else m.end()
+            )
+            if code[rest_base : line_starts[idx] + len(ln)].strip():
+                deferred_span = rest_base
             ns_stack.append(new_frame("section", None))
             continue
-        if MUTUAL_RE.match(ln):
+        m = MUTUAL_RE.match(ln)
+        if m:
+            rest_base = line_starts[idx] + m.end()
+            if code[rest_base : line_starts[idx] + len(ln)].strip():
+                deferred_span = rest_base
             ns_stack.append(new_frame("mutual", None))
             continue
         m = END_RE.match(ln)
         if m:
-            parts = re.findall(_NAME_COMPONENT, m.group(1)) if m.group(1) else []
+            name = m.group(1)
+            keyword_name = bool(name) and _name_starts_with_keyword(name)
+            rest_base = line_starts[idx] + (m.start(1) if keyword_name else m.end())
+            if code[rest_base : line_starts[idx] + len(ln)].strip():
+                deferred_span = rest_base
+            parts = re.findall(_NAME_COMPONENT, name) if name and not keyword_name else []
             count = len(parts) if parts and len(parts) <= len(ns_stack) and all(
                 frame["kind"] == "namespace" and unquote_name(frame["name"]) == unquote_name(part)
                 for frame, part in zip(ns_stack[-len(parts):], parts)) else 1
@@ -1279,16 +1557,19 @@ def parse_file(path: Path, root: Path) -> list[dict]:
         if m:
             kind, name = m.group(1), unquote_name(m.group(2))
             end_name = attr_offset + m.end()
+            deferred_span = line_starts[idx] + end_name
         elif (m := INSTANCE_RE.match(rest)) is not None:
             kind = "instance"
             name = unquote_name(m.group(1)) if m.group(1) else f"_instance_{idx + 1}"
             end_name = attr_offset + m.end()
+            deferred_span = line_starts[idx] + end_name
         else:
             m = TYPE_DECL_RE.match(rest)
             if m:
                 kind = " ".join(m.group(1).split())
                 name = unquote_name(m.group(2))
                 end_name = attr_offset + m.end()
+                deferred_span = line_starts[idx] + end_name
         if kind is None:
             continue
         frames = [file_frame] + ns_stack
@@ -1313,6 +1594,9 @@ def parse_file(path: Path, root: Path) -> list[dict]:
                 "omit_types": sorted(omit_types),
             }
         )
+
+    if deferred_span is not None:
+        process_span_from(deferred_span)
 
     decls: list[dict] = []
     rel = path.relative_to(root).as_posix()
@@ -1744,10 +2028,16 @@ def find_providers(all_decls: list[dict], residuals: list[dict]) -> None:
         r["refutations"] = []
         by_name.setdefault(r["name"], []).append(r)
 
-    decl_at = {(d["file"], d["line"]): d for d in all_decls}
-    def_sites = {(r["file"], r["line"]) for r in residuals}
+    # Keyed by name as well as site: two declarations may share a
+    # line (`def FooResidual : Prop := True theorem foo ...`), and a
+    # (file, line) key alone read the provider as the residual's own
+    # definition and skipped it.
+    decl_at = {(d["file"], d["line"], d["fq_name"]): d for d in all_decls}
+    def_sites = {(r["file"], r["line"], r["fq_name"]) for r in residuals}
     shapes = {
-        (r["file"], r["line"]): _ResidualShape(decl_at.get((r["file"], r["line"])))
+        (r["file"], r["line"], r["fq_name"]): _ResidualShape(
+            decl_at.get((r["file"], r["line"], r["fq_name"]))
+        )
         for r in residuals
     }
     prop_heads, prop_classes = prop_vocabulary(all_decls)
@@ -1756,7 +2046,7 @@ def find_providers(all_decls: list[dict], residuals: list[dict]) -> None:
     for d in all_decls:
         if d["kind"] not in PROVIDER_KINDS:
             continue
-        if (d["file"], d["line"]) in def_sites:
+        if (d["file"], d["line"], d["fq_name"]) in def_sites:
             continue  # the residual definition itself is never its provider
         atoms = conclusion_atoms(d["result"])
         provider_ns = _ns_of(d["fq_name"])
@@ -1817,7 +2107,7 @@ def find_providers(all_decls: list[dict], residuals: list[dict]) -> None:
                 head_for_resolution = head if "." in head else ""
                 rows, ambiguous = _resolve(by_name[rname], head_for_resolution, provider_ns)
                 for row in rows:
-                    shape = shapes[(row["file"], row["line"])]
+                    shape = shapes[(row["file"], row["line"], row["fq_name"])]
                     found = assess(atom, eff, shape, census_names, prop_heads, prop_classes)
                     record = {
                         "name": d["fq_name"],
@@ -1843,7 +2133,7 @@ def find_providers(all_decls: list[dict], residuals: list[dict]) -> None:
                 head_for_resolution = head if "." in head else ""
                 rows, ambiguous = _resolve(by_name[rname], head_for_resolution, provider_ns)
                 for row in rows:
-                    shape = shapes[(row["file"], row["line"])]
+                    shape = shapes[(row["file"], row["line"], row["fq_name"])]
                     inner_bound = {e["name"] for e in atom["inner_binders"] if e["name"]}
                     found = assess(
                         atom,
