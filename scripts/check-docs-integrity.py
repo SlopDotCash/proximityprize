@@ -157,6 +157,7 @@ HTML_URL_ATTRIBUTES = {
     "input": ("src",),
     "ins": ("cite",),
     "link": ("href",),
+    "mglyph": ("src",),
     "object": ("data",),
     "q": ("cite",),
     "script": ("src",),
