@@ -157,7 +157,10 @@ HTML_URL_ATTRIBUTES = {
     "input": ("src",),
     "ins": ("cite",),
     "link": ("href",),
-    "object": ("data",),
+    # An object's `classid` names the implementation to load like
+    # `data` names its resource; leaving it out let a missing local
+    # class pass the gate (scheme forms like clsid: stay external).
+    "object": ("data", "classid"),
     "q": ("cite",),
     "script": ("src",),
     "source": ("src", "srcset"),
