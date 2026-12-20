@@ -720,6 +720,133 @@ def looks_like_proof_assumption(
     return is_proposition_shaped(typ_flat)
 
 
+def _binder_names_cut(content: str) -> int:
+    """End of the names part of a binder group/segment (before `:`/bounded op)."""
+    depth = 0
+    for i, c in enumerate(content):
+        if c in OPEN_BRACKETS:
+            depth += 1
+        elif c in CLOSE_BRACKETS:
+            depth -= 1
+        elif depth == 0 and (c == ":" or c in "∈∉⊆⊂⊇⊃≠≤≥<>"):
+            return i
+    return len(content)
+
+
+def _segment_groups(text: str, lo: int, hi: int) -> list[tuple[int, int, str]]:
+    """Top-level bracket groups in `text[lo:hi]` as (start, end, content)."""
+    groups: list[tuple[int, int, str]] = []
+    i = lo
+    while i < hi:
+        if text[i] in OPEN_BRACKETS:
+            close = matching_close(text, i)
+            if close is None or close >= hi:
+                break
+            groups.append((i, close + 1, text[i + 1 : close]))
+            i = close + 1
+        else:
+            i += 1
+    return groups
+
+
+def _blank_shadowed_scopes(text: str, word: str) -> str:
+    """`text` with the scopes where a binder rebinds `word` blanked out.
+
+    A mention inside such a scope resolves to the inner binder, not to
+    an outer binder of the same name.  The scope starts after the
+    binder group that binds `word` (later binder types are inside it),
+    or after the binder segment's comma/`=>` for bare binders; the
+    binder's own type stays outside, so `∀ h : Q h, ...` still credits
+    an outer `h`.  The scope ends where the bracket depth drops below
+    the binder's depth.  The binder name itself is blanked too: it is
+    not a use of the outer binder.
+    """
+    chars = list(text)
+    depth = 0
+    i = 0
+    while i < len(text):
+        c = text[i]
+        if c in OPEN_BRACKETS:
+            depth += 1
+            i += 1
+            continue
+        if c in CLOSE_BRACKETS:
+            depth = max(0, depth - 1)
+            i += 1
+            continue
+        is_quant = c in "∀∃Σ"
+        is_fun = (c == "λ" or text.startswith("fun", i)) and (
+            i == 0 or not is_ident_char(text[i - 1])
+        ) and not is_ident_char(text[i + 3 : i + 4] or " ")
+        if not (is_quant or is_fun):
+            i += 1
+            continue
+        seg_lo = i + (3 if text.startswith("fun", i) else 1)
+        if c == "Σ" and text[seg_lo : seg_lo + 1] == "'":
+            seg_lo += 1
+        j = seg_lo
+        d = depth
+        binder_depth = 0
+        seg_hi = None
+        while j < len(text):
+            cj = text[j]
+            if cj in OPEN_BRACKETS:
+                d += 1
+            elif cj in CLOSE_BRACKETS:
+                d -= 1
+                if d < depth:
+                    break
+            elif d == depth:
+                if cj in "∀∃Σ":
+                    binder_depth += 1
+                elif is_quant and cj == ",":
+                    if binder_depth == 0:
+                        seg_hi = j
+                        break
+                    binder_depth -= 1
+                elif is_fun and text.startswith("=>", j):
+                    seg_hi = j
+                    break
+            j += 1
+        if seg_hi is None:
+            i += 1
+            continue
+        scope_start = None
+        groups = _segment_groups(text, seg_lo, seg_hi)
+        for g_lo, g_hi, content in groups:
+            cut = _binder_names_cut(content)
+            if any(tok == word for tok in re.findall(r"[^\s,⟨⟩]+", content[:cut])):
+                scope_start = g_hi
+                for k in range(g_lo + 1, g_lo + 1 + cut):
+                    chars[k] = " "
+                break
+        if scope_start is None and not groups:
+            segment = text[seg_lo:seg_hi]
+            cut = _binder_names_cut(segment)
+            if any(tok == word for tok in segment[:cut].split()):
+                scope_start = seg_hi + (2 if is_fun else 1)
+                for k in range(seg_lo, seg_lo + cut):
+                    chars[k] = " "
+        if scope_start is not None:
+            d = depth
+            end = scope_start
+            while end < len(text):
+                ce = text[end]
+                if ce in OPEN_BRACKETS:
+                    d += 1
+                elif ce in CLOSE_BRACKETS:
+                    d -= 1
+                    if d < depth:
+                        break
+                end += 1
+            for k in range(scope_start, end):
+                chars[k] = " "
+        # Rescan the segment interior for shadowing binders nested in
+        # binder types; the outer binder symbol is already behind us.
+        i = seg_lo
+    return "".join(chars)
+
+
 def extra_explicit_binders(
     binders: str, result: str, prop_heads: frozenset[str] | set[str] = frozenset()
 ) -> list[str]:
@@ -736,7 +863,9 @@ def extra_explicit_binders(
         name = entry["name"]
         if not looks_like_proof_assumption([name], entry["type"], prop_heads):
             continue
-        if name == ANONYMOUS or not mentions_word(result, name):
+        if name == ANONYMOUS or not mentions_word(
+            _blank_shadowed_scopes(result, name), name
+        ):
             extras.append(name)
     return sorted(set(extras))
 
@@ -1626,7 +1755,14 @@ def assess(
     # other bound names are erased, so renamed type variables still compare.
     keep = bound & shape.bound
     residual_instances = shape.instances(keep)
-    for e in entries:
+    # Entries are in scope order (section variables, declaration binders,
+    # then result binders outer-to-inner), so the last entry bearing a
+    # name is the one an atom mention of that name resolves to.
+    innermost: dict[str, int] = {}
+    for idx, e in enumerate(entries):
+        if e["name"]:
+            innermost[e["name"]] = idx
+    for idx, e in enumerate(entries):
         if e["opener"] == "[":
             normalized = alpha_normalize(e["type"], bound - keep)
             head = type_head_last(e["type"])
@@ -1637,7 +1773,14 @@ def assess(
             instances.append(norm_space(e["type"]))
             continue
         typ = strip_outer_parens(e["type"])
-        in_result = mentioned(e["name"])
+        # A shadowed outer binder is not used by the atom: the mention
+        # resolves to the inner binder (or to a binder inside a refuted
+        # ∀, passed in `extra_bound`).
+        in_result = (
+            mentioned(e["name"])
+            and innermost.get(e["name"]) == idx
+            and e["name"] not in extra_bound
+        )
         if KNOWN_EMPTY_TYPE_RE.fullmatch(typ) and (refutation or not in_result):
             extra.add(e["name"] or ANONYMOUS)
             continue
