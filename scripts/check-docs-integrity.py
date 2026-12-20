@@ -172,6 +172,17 @@ HTML_ATTRIBUTE_RE = re.compile(
     r"""([^\s/>=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?""")
 
 
+# An Open Graph author/profile meta destination
+# (<meta property="article:author" content=...>, book:author,
+# music:musician, video:actor/director/writer) is a profile URL
+# unfurlers open, exactly like an <a href>; article:section/tag
+# and other meta content is plain text.
+META_AUTHOR_KEYS = frozenset({"article:author", "book:author", "music:musician", "video:actor", "video:director", "video:writer"})
+META_TAG_RE = re.compile(
+    r"<meta(?=[\s/>])((?:[^>\"\']|\"[^\"]*\"|'[^']*')*)>",
+    re.IGNORECASE)
+
+
 def _srcset_targets(value: str) -> list[str]:
     targets: list[str] = []
     index = 0
@@ -225,6 +236,19 @@ def html_link_targets(text: str) -> list[str]:
                 targets.extend(_srcset_targets(value))
             else:
                 targets.append(value)
+    for attributes in META_TAG_RE.findall(text):
+        attrs: dict[str, str] = {}
+        for match in HTML_ATTRIBUTE_RE.finditer(attributes):
+            name = match[1].lower()
+            if name in attrs:
+                continue
+            value = next((group for group in match.groups()[1:]
+                          if group is not None), None)
+            if value is not None:
+                attrs[name] = html.unescape(value)
+        key = (attrs.get("property") or attrs.get("name") or "")
+        if key.strip().lower() in META_AUTHOR_KEYS and attrs.get("content"):
+            targets.append(attrs["content"])
     return targets
 
 
