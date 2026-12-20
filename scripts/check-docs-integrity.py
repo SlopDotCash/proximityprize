@@ -150,7 +150,10 @@ HTML_URL_ATTRIBUTES = {
     "audio": ("src",),
     "blockquote": ("cite",),
     "del": ("cite",),
-    "embed": ("src",),
+    # An embed's `pluginspage`/`pluginurl` point at the plugin
+    # install page like `src` points at the embedded resource;
+    # leaving them out let a broken local destination pass.
+    "embed": ("src", "pluginspage", "pluginurl"),
     "iframe": ("src",),
     "image": ("href", "xlink:href"),
     "img": ("src", "srcset"),
