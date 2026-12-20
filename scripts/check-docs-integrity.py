@@ -157,6 +157,13 @@ HTML_URL_ATTRIBUTES = {
     "input": ("src",),
     "ins": ("cite",),
     "link": ("href",),
+    # MathML token elements link by href like <a>; leaving them out
+    # let a broken local destination pass the gate.
+    "mi": ("href",),
+    "mn": ("href",),
+    "mo": ("href",),
+    "ms": ("href",),
+    "mtext": ("href",),
     "object": ("data",),
     "q": ("cite",),
     "script": ("src",),
