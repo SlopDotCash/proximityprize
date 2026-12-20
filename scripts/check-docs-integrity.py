@@ -146,6 +146,12 @@ def _link_destination_end(text: str, start: int) -> int | None:
 
 HTML_URL_ATTRIBUTES = {
     "a": ("href",),
+    # SMIL animation elements target an element by href/xlink:href,
+    # which may name an external file like <use href>.
+    "animate": ("href", "xlink:href"),
+    "animatecolor": ("href", "xlink:href"),
+    "animatemotion": ("href", "xlink:href"),
+    "animatetransform": ("href", "xlink:href"),
     "area": ("href",),
     "audio": ("src",),
     "blockquote": ("cite",),
@@ -160,6 +166,7 @@ HTML_URL_ATTRIBUTES = {
     "object": ("data",),
     "q": ("cite",),
     "script": ("src",),
+    "set": ("href", "xlink:href"),
     "source": ("src", "srcset"),
     "track": ("src",),
     "use": ("href", "xlink:href"),
