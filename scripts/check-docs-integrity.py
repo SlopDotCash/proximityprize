@@ -164,6 +164,10 @@ HTML_URL_ATTRIBUTES = {
     "track": ("src",),
     "use": ("href", "xlink:href"),
     "video": ("src", "poster"),
+    # An XML Events <listener handler=...> names the script or
+    # fragment handling the event by URI, as an SVG <handler>
+    # does by href; a broken local handler must not pass.
+    "listener": ("handler",),
 }
 HTML_TAG_RE = re.compile(
     r"<(" + "|".join(HTML_URL_ATTRIBUTES) + r")(?=[\s/>])"
