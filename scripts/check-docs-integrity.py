@@ -164,6 +164,7 @@ HTML_URL_ATTRIBUTES = {
     "track": ("src",),
     "use": ("href", "xlink:href"),
     "video": ("src", "poster"),
+    "webview": ("preload",),
 }
 HTML_TAG_RE = re.compile(
     r"<(" + "|".join(HTML_URL_ATTRIBUTES) + r")(?=[\s/>])"
