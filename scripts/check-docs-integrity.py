@@ -146,6 +146,10 @@ def _link_destination_end(text: str, start: int) -> int | None:
 
 HTML_URL_ATTRIBUTES = {
     "a": ("href",),
+    # An applet's `code` class / serialized `object` file is loaded
+    # like an embed's `src`; leaving them out let a missing local
+    # class pass the gate.
+    "applet": ("code", "object"),
     "area": ("href",),
     "audio": ("src",),
     "blockquote": ("cite",),
