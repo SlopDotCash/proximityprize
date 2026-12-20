@@ -147,6 +147,7 @@ def _link_destination_end(text: str, start: int) -> int | None:
 HTML_URL_ATTRIBUTES = {
     "a": ("href",),
     "area": ("href",),
+    "applet": ("archive",),
     "audio": ("src",),
     "blockquote": ("cite",),
     "del": ("cite",),
@@ -157,7 +158,7 @@ HTML_URL_ATTRIBUTES = {
     "input": ("src",),
     "ins": ("cite",),
     "link": ("href",),
-    "object": ("data",),
+    "object": ("data", "archive"),
     "q": ("cite",),
     "script": ("src",),
     "source": ("src", "srcset"),
@@ -223,6 +224,12 @@ def html_link_targets(text: str) -> list[str]:
             value = html.unescape(value)
             if name == "srcset":
                 targets.extend(_srcset_targets(value))
+            elif name == "archive":
+                # Applet archives are comma-separated, object archives
+                # space-separated; each entry is its own destination.
+                targets.extend(
+                    entry for entry in re.split(r"[\s,]+", value.strip())
+                    if entry)
             else:
                 targets.append(value)
     return targets
