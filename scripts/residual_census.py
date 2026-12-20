@@ -405,7 +405,13 @@ def strip_outer_parens(text: str) -> str:
     return s
 
 
-SCOPE_BINDER_RE = re.compile(r"[∀∃]|(?<![\w'.])(?:fun|λ)(?![\w'])")
+SCOPE_BINDER_RE = re.compile(
+    r"[∀∃]|Σ'?(?![\w'])|(?<![\w'.])(?:fun|λ|let)(?![\w'])"
+)
+# A result starting with one of these binders has no top-level connective:
+# the binder body runs to the end, so `∃ n, P ∧ R` is an existential, not
+# a conjunction whose right conjunct proves `R`.
+LEADING_BINDER_RE = re.compile(r"(?:fun|let)(?![\w'])")
 
 
 def scope_limit(text: str) -> int:
@@ -879,6 +885,9 @@ def conclusion_atoms(result: str) -> list[dict]:
             # user-defined domain, even when its variable occurs in the residual.
             nested_binders = nested_binders or depth > 0
             s = strip_outer_parens(s[comma + 1 :])
+        if s.startswith(("∃", "Σ", "λ")) or LEADING_BINDER_RE.match(s):
+            out.append({"kind": "other", "text": s, "premises": premises, "binders": binders})
+            return
         if has_top_level(s, "↔"):
             out.append({"kind": "iff", "text": s, "premises": premises, "binders": binders})
             return
