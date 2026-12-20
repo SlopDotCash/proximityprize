@@ -149,6 +149,12 @@ HTML_URL_ATTRIBUTES = {
     "area": ("href",),
     "audio": ("src",),
     "blockquote": ("cite",),
+    # SVG <color-profile src> names an ICC profile file and
+    # <definition-src src> names a definitions document, like
+    # <img src>; leaving them out let broken local destinations
+    # pass the gate.
+    "color-profile": ("src",),
+    "definition-src": ("src",),
     "del": ("cite",),
     "embed": ("src",),
     "iframe": ("src",),
