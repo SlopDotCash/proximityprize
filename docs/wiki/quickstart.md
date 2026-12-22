@@ -686,8 +686,14 @@ Only `main` saves cross-run Lean caches. Each successful prebuild transfers its 
 `.lake/packages` and `.lake/build` to the next job in the same workflow run. The handoff omits
 regenerated setup files and verifies the archive checksum, checkout SHA, run identity, runner
 platform, and dependency inputs before restoring it. Pull request and merge-queue builds never
-publish caches another run can load. A push to `main` waits for the running `main` build so it
-can save its caches.
+publish caches that `main` or another pull request can load. A push to `main` waits for the
+running `main` build so it can save its caches.
+
+Hosted runners are shut down after about four hours, so each Lean build step stops itself after
+200 minutes. When a build step fails that way (typically a cold build after a toolchain or
+manifest change), the job saves a checkpoint of the finished modules. The checkpoint is scoped to
+the run's own ref, so the next run of the same branch or pull request resumes from it. Merge-queue
+runs never save one.
 
 The nightly scheduled run, and a manual run with `clean_build` set, skips the build cache and
 builds from scratch. That keeps an absolute build-time trend and checks that nothing passes only
