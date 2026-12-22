@@ -114,7 +114,10 @@ jobs:
       - name: Link the source-policy plugins once
         run: lake build ArkLibLintPlugin:shared StopTacticPlugin:shared
 
+      # Hosted runners are shut down after about four hours, before the job timeout. Stop the
+      # build first so a cold start can checkpoint its progress below.
       - name: Build and time the prebuild targets
+        id: library-build
         run: |
           bundle="$RUNNER_TEMP/arklib-lean-$PREBUILD_PHASE"
           mkdir -p "$bundle"
@@ -128,8 +131,20 @@ jobs:
           esac
           BUILD_TIMING_LOG_DIR="$bundle" bash scripts/build_timing_report.sh run \
             library_build "$bundle/$PREBUILD_PHASE.jsonl" -- \
-            timeout --signal=INT --kill-after=2m 280m lake build "${targets[@]}"
+            timeout --signal=INT --kill-after=2m 200m lake build "${targets[@]}"
           mv "$bundle/library_build.log" "$bundle/$PREBUILD_PHASE.log"
+
+      # A cold build (for example after a toolchain bump) can take longer than one job. Saving
+      # the finished modules lets the next run of the same ref resume instead of starting over.
+      # A pull request's cache is scoped to its own ref, so `main` and other PRs never load it.
+      - name: Save partial build checkpoint
+        if: failure() && steps.library-build.outcome == 'failure' && github.event_name != 'merge_group'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            .lake/build
+            !.lake/build/**/*.setup.json
+          key: ${{ runner.os }}-arklib-build-${{ hashFiles('lake-manifest.json', 'lean-toolchain') }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.phase }}
 
       - name: Transfer completed prebuild to dependent jobs
         uses: ./.github/actions/lean-prebuild-bundle

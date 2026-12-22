@@ -225,7 +225,17 @@ jobs:
         id: library-build
         run: |
           bash scripts/build_timing_report.sh run library_build "$BUILD_TIMING_RESULTS" -- \
-            bash -eo pipefail -c 'lake build'
+            timeout --signal=INT --kill-after=2m 200m lake build
+
+      # Resume a cold build in the next run of this ref; see the prebuild checkpoint.
+      - name: Save partial build checkpoint
+        if: failure() && steps.library-build.outcome == 'failure' && github.event_name != 'merge_group'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            .lake/build
+            !.lake/build/**/*.setup.json
+          key: ${{ runner.os }}-arklib-build-${{ hashFiles('lake-manifest.json', 'lean-toolchain') }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}-build
 
       - name: Combine library timings from the three serial build phases
         if: always() && (steps.library-build.outcome == 'success' || steps.library-build.outcome == 'failure')
@@ -297,9 +307,10 @@ jobs:
             --commit "$GITHUB_SHA" \
             "$BUILD_TIMING_LOG_DIR/library_build.log" "$BUILD_TIMING_LOG_DIR/test_path.log"
 
-      # Only `main` writes caches. Pull request and merge-queue runs restore them and discard their
-      # own build, so untrusted code never publishes an artifact another run would load, and PR
-      # builds do not evict the `main` caches from the repository's 10 GB budget.
+      # Only `main` writes complete caches. Pull request and merge-queue runs restore them and
+      # discard their own build, so untrusted code never publishes an artifact `main` or another PR
+      # would load, and PR builds do not evict the `main` caches from the repository's 10 GB
+      # budget. The only PR write is a ref-scoped checkpoint of a build that ran out of time.
       - name: Save dependency cache
         if: github.ref == 'refs/heads/main' && needs.canonical.outputs.dependency_cache_hit != 'true'
         uses: actions/cache/save@v6
