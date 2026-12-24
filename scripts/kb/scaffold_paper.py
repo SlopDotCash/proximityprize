@@ -68,17 +68,25 @@ def load_entries(references_json: Path, bib_path: Path) -> dict[str, dict[str, o
                 references_json.read_text(encoding="utf-8"),
                 object_pairs_hook=_no_duplicate_keys,
             )
-        except ValueError as error:
+        except (ValueError, RecursionError) as error:
+            # RecursionError: a deeply nested export makes the decoder
+            # raise it instead of ValueError, escaping as a traceback
+            # rather than the named regenerate refusal below.
             raise ValueError(
                 f"{references_json} is not a valid references export ({error}); "
                 "regenerate it with sync_from_bib.py") from error
         entries = payload.get("entries") if isinstance(payload, dict) else None
-        if not isinstance(entries, dict) or not all(
+        if not isinstance(entries, dict) or not entries or not all(
             isinstance(value, dict) for value in entries.values()
         ):
             # A malformed export must fail with the regenerate hint the
             # other kb loaders give, not an AttributeError traceback (or
-            # a crash later, when a non-object entry is templated).
+            # a crash later, when a non-object entry is templated). An
+            # empty entries object is malformed too: sync_from_bib
+            # refuses to write one, and accepting it here made
+            # --all-missing report success while scaffolding nothing
+            # from a truncated export (extract_lean_citations already
+            # refuses the same empty object).
             raise ValueError(
                 f"{references_json} is missing an `entries` object; "
                 "regenerate it with sync_from_bib.py")
