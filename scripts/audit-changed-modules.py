@@ -168,7 +168,11 @@ def recorded_source_hash(trace: Path, source: str) -> str | None:
     """The hash a Lake trace file records for the module's own source, if any."""
     try:
         inputs = json.loads(trace.read_text(encoding="utf-8")).get("inputs")
-    except (OSError, ValueError, AttributeError):
+    except (OSError, ValueError, AttributeError, RecursionError):
+        # RecursionError: a deeply nested trace makes the JSON decoder
+        # raise it instead of ValueError. It is the same malformed
+        # trace as the cases above -- no recorded hash, so the module
+        # rebuilds -- not a reason to crash the audit.
         return None
     # An exact path match is the module's own source; a mere suffix match
     # (an absolute trace path) is only a fallback, since another checkout's
