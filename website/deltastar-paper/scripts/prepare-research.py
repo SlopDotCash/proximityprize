@@ -80,6 +80,30 @@ def check_nested_mutations(stmt):
                 for part in ast.walk(arg)):
             raise SystemExit("Unsupported nested certificate registry mutation: "
                              "use a top-level literal assignment, +=, append or extend.")
+        # A mutating method on a row mutates the registry just as a
+        # subscript store does: with list rows,
+        # `RECORDS[0].__setitem__(5, 999)` (or `.clear()`) changed the
+        # agreement the literal reader had already read, so the stale
+        # row was published under HEAD. The call's base is a Subscript,
+        # not a Name, so the attribute check below missed it -- and as
+        # a top-level expression the call is in `direct`, so this check
+        # must run before the direct exemption. Read-only row methods
+        # (`RECORDS[0].count(1)`) stay allowed.
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) \
+                and isinstance(node.func.value, ast.Subscript) \
+                and node.func.attr in {
+                    "__setitem__", "__delitem__", "__iadd__",
+                    "append", "extend", "insert", "remove", "pop",
+                    "clear", "sort", "reverse", "update", "add",
+                    "discard", "difference_update", "intersection_update",
+                    "symmetric_difference_update",
+                }:
+            base = node.func.value
+            while isinstance(base, ast.Subscript):
+                base = base.value
+            if isinstance(base, ast.Name) and base.id in REGISTRY_NAMES:
+                raise SystemExit("Unsupported nested certificate registry mutation: "
+                                 "use a top-level literal assignment, +=, append or extend.")
         if node in direct:
             continue
         if isinstance(node, (ast.Name, ast.Subscript)) and isinstance(node.ctx, (ast.Store, ast.Del)):
