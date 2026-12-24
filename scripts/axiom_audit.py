@@ -239,7 +239,8 @@ def main() -> int:
         return 1
     # "\n" only, as in check_inventory: a quoted component may contain
     # \u2028/\f, which splitlines() would treat as a line break.
-    for raw in manifest_text.split("\n"):
+    seen_declarations: dict[str, int] = {}
+    for number, raw in enumerate(manifest_text.split("\n"), 1):
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
@@ -264,6 +265,20 @@ def main() -> int:
             print(f"axiom audit: malformed manifest line: {line!r}", file=sys.stderr)
             return 1
         module, decl = parts
+        # One entry pins one declaration, as in the residual manifest
+        # (forbidden_tokens.load_manifest refuses a pin written twice):
+        # a duplicated flagship line printed `#print axioms` twice,
+        # reported the declaration OK twice and inflated the audited
+        # count, hiding that the second line was meant to pin a
+        # different declaration. Canonical spelling, so `«foo»`,
+        # `foo` and `_root_.foo` are the same pin.
+        canonical = _canonical_name(decl)
+        if canonical in seen_declarations:
+            print(f"axiom audit: duplicate flagship declaration {decl} "
+                  f"on lines {seen_declarations[canonical]} and {number}; "
+                  "one entry pins one declaration", file=sys.stderr)
+            return 1
+        seen_declarations[canonical] = number
         entries.append((module, decl))
     if not entries:
         print("axiom audit: empty manifest", file=sys.stderr)
