@@ -211,7 +211,14 @@ def main() -> int:
             if resolved.is_relative_to(root) and resolved != snapshot:
                 relative = resolved.relative_to(root).as_posix()
                 tracked = subprocess.run(
-                    ["git", "ls-files", "--error-unmatch", "--", relative],
+                    # Literal pathspec magic, as in
+                    # kb/audit_probe_retention.py: a tracked output
+                    # named `foo[1].json` must not glob-match
+                    # `foo1.json` (which would report it untracked and
+                    # let the report overwrite the tracked file), and
+                    # a leading `:` must not parse as pathspec magic.
+                    ["git", "ls-files", "--error-unmatch", "--",
+                     ":(literal)" + relative],
                     cwd=ROOT, capture_output=True, check=False)
                 if tracked.returncode == 0:
                     parser.error(
