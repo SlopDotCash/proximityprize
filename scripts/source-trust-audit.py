@@ -323,20 +323,36 @@ def scan_source(path: str, text: str) -> list[Occurrence]:
     return sorted(occurrences, key=lambda item: (item.path, item.line, item.column, item.kind))
 
 
-def git(*args: str) -> str:
+def git(*args: str, cwd: Path | None = None) -> str:
     result = subprocess.run(
         ["git", *args], check=False, text=True, encoding="utf-8",
-        errors="surrogateescape", stdout=subprocess.PIPE, stderr=subprocess.PIPE
+        errors="surrogateescape", stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        cwd=cwd,
     )
     if result.returncode != 0:
         raise RuntimeError(result.stderr.strip() or f"git {' '.join(args)} failed")
     return result.stdout
 
 
-def git_paths(*args: str) -> list[str]:
+def repository_root() -> Path:
+    """The checkout root, wherever inside it the audit was invoked from.
+
+    The source roots below are repository-relative pathspecs and the
+    worktree files are read by those paths, so running from a
+    subdirectory (``scripts/``, say) made ``git ls-files -- ArkLib``
+    match nothing under that directory and the audit reported an
+    empty inventory with a success exit instead of the tracked
+    sources. Anchor every git call and file read at the root, as
+    pr-scope.py already does.
+    """
+    output = git("rev-parse", "--show-toplevel")
+    return Path(output.removesuffix("\n").removesuffix("\r"))
+
+
+def git_paths(*args: str, cwd: Path | None = None) -> list[str]:
     # -z: without it git C-quotes non-ASCII paths ("ArkLib/Caf\303\251.lean"),
     # which then fail the .lean suffix filter and silently drop out of the audit.
-    return [path for path in git(*args).split("\0") if path]
+    return [path for path in git(*args, cwd=cwd).split("\0") if path]
 
 
 # Both inventories must cover the same roots: the worktree scan used only
@@ -350,22 +366,26 @@ def tracked_sources(ref: str | None = None) -> list[tuple[str, str]]:
     # -z: without it git C-quotes non-ASCII (and quote/backslash/newline)
     # paths under the default core.quotePath, and the quoted form does not
     # end in .lean, so such a file would be silently left out of the audit.
+    root = repository_root()
     if ref is None:
         paths = [
             path
-            for path in git_paths("ls-files", "-z", "--", *SOURCE_ROOTS)
+            for path in git_paths("ls-files", "-z", "--", *SOURCE_ROOTS, cwd=root)
             if path.endswith(".lean")
         ]
-        return [(path, Path(path).read_text(encoding="utf-8", errors="surrogateescape"))
+        return [(path, (root / path).read_text(
+                    encoding="utf-8", errors="surrogateescape"))
                 for path in sorted(paths)]
 
     paths = [
         path
         for path in git_paths(
-            "ls-tree", "-r", "-z", "--name-only", ref, "--", *SOURCE_ROOTS)
+            "ls-tree", "-r", "-z", "--name-only", ref, "--", *SOURCE_ROOTS,
+            cwd=root)
         if path.endswith(".lean")
     ]
-    return [(path, git("show", f"{ref}:{path}")) for path in sorted(paths)]
+    return [(path, git("show", f"{ref}:{path}", cwd=root))
+            for path in sorted(paths)]
 
 
 def scan_tree(ref: str | None = None) -> list[Occurrence]:
