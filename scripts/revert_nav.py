@@ -21,6 +21,44 @@ def _attributes(attrs):
     return result
 
 
+def _stylesheet_applies_on_screen(attributes):
+    """Whether a link is the plain screen stylesheet inject_nav adds.
+
+    The injected link is a bare ``rel="stylesheet"`` with no alternate,
+    disabled, print-only media, or non-CSS type. A page's own
+    ``alternate stylesheet`` (or disabled / print-only / non-CSS-typed)
+    link that happens to name global_nav.css is not that link:
+    inject_nav does not count it as applied, and deleting it here
+    removed markup the injection never added.
+    """
+    rel = (attributes.get("rel") or "").lower().split()
+    if "stylesheet" not in rel or "alternate" in rel:
+        return False
+    if "disabled" in attributes:
+        return False
+    link_type = (attributes.get("type") or "").strip().lower()
+    if link_type and link_type.split(";", 1)[0].strip() != "text/css":
+        return False
+    media = attributes.get("media")
+    if media is None or not media.strip():
+        return True
+    for query in media.lower().split(","):
+        query = query.strip()
+        if query.startswith("("):
+            return True
+        tokens = query.split()
+        if not tokens:
+            continue
+        negated = tokens[0] == "not"
+        if tokens[0] in ("only", "not"):
+            tokens = tokens[1:]
+        if not tokens:
+            continue
+        if (tokens[0] in ("all", "screen")) != negated:
+            return True
+    return False
+
+
 class _NavSpans(HTMLParser):
     """Locate the real injected nav blocks and global_nav.css links.
 
@@ -84,8 +122,7 @@ class _NavSpans(HTMLParser):
             # suffix match also deletes a page's own stylesheet whose name
             # merely ends with it (foo-global_nav.css).
             if (href.rsplit("/", 1)[-1] == "global_nav.css"
-                    and "stylesheet" in
-                    (attributes.get("rel") or "").lower().split()):
+                    and _stylesheet_applies_on_screen(attributes)):
                 start = self._offset()
                 self.spans.append((start, start + len(self.get_starttag_text())))
         if tag == "div":
