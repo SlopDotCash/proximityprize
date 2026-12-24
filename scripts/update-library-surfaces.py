@@ -60,10 +60,14 @@ def module_name(path: str) -> str:
     # ArkLib/Foo/Bar.olean and fails). Quote every component that is not a
     # plain identifier or that spells a keyword, so a dotted, hyphenated or
     # keyword-named module still generates a parseable import/glob naming
-    # the module that actually exists.
+    # the module that actually exists. A lone "_" matches the plain
+    # pattern but is Lean's hole token, not an identifier, so
+    # ArkLib/_.lean is ArkLib.«_» and the unquoted spelling does not
+    # parse as an import of it.
     return ".".join(
         part
         if _PLAIN_COMPONENT.fullmatch(part) and part not in _KEYWORD_COMPONENTS
+        and part != "_"
         else "«" + part + "»"
         for part in Path(path).with_suffix("").parts
     )
