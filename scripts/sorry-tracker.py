@@ -598,7 +598,24 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
 
     return sorries_to_process
 
-def process_sorries(sorries: list[dict], repo_name: str, reference_context: str, args):
+def _sorry_link(repo_name: str, default_branch: str, file_path: str,
+                line_num: int) -> str:
+    """GitHub link to a sorry on the repository's default branch.
+
+    The issue body hardcoded ``blob/master``, but this repository's
+    default branch is ``main``, so every link 404'd; and a file path
+    holding a space or ``#`` broke the URL at that character. Quote
+    the branch and path, keeping ``/`` separators (a branch name may
+    hold them too).
+    """
+    branch = urllib.parse.quote(default_branch, safe="/")
+    path = urllib.parse.quote(file_path, safe="/")
+    return (f"https://github.com/{repo_name}/blob/{branch}/{path}"
+            f"#L{line_num}")
+
+
+def process_sorries(sorries: list[dict], repo_name: str, reference_context: str, args,
+                    default_branch: str = "main"):
     """Processes a list of sorries, generating AI analysis and creating GitHub issues."""
     with concurrent.futures.ThreadPoolExecutor() as executor:
         future_to_sorry = {
@@ -621,7 +638,7 @@ def process_sorries(sorries: list[dict], repo_name: str, reference_context: str,
                 body = (
                     f"A proof in `{sorry_info['file_path']}` contains a `sorry`.{analysis_section}\n\n"
                     f"**Goal:** Replace the `sorry` with a complete proof.\n\n"
-                    f"[Link to the sorry on GitHub](https://github.com/{repo_name}/blob/master/{sorry_info['file_path']}#L{sorry_info['line_num']})\n\n"
+                    f"[Link to the sorry on GitHub]({_sorry_link(repo_name, default_branch, sorry_info['file_path'], sorry_info['line_num'])})\n\n"
                     f"**Code Snippet:**\n```lean\n{sorry_info['snippet']}\n```"
                 )
                 
@@ -677,6 +694,12 @@ def main():
     
     repo_name = run_command(["gh", "repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner"])
     
+    default_branch = run_command(
+        ["gh", "repo", "view", "--json", "defaultBranchRef",
+         "--jq", ".defaultBranchRef.name"])
+    if not default_branch or default_branch == "null":
+        default_branch = "main"
+
     print(f"✅ Detected repository: {repo_name}")
     
     reference_context = fetch_urls_content(args.reference_url if args.reference_url else [])
@@ -696,7 +719,8 @@ def main():
             print(f"  - {sorry['file_path']}:{sorry['line_num']} ({sorry['decl_name'] or 'task'})")
         return
     
-    process_sorries(sorries_to_process, repo_name, reference_context, args)
+    process_sorries(sorries_to_process, repo_name, reference_context, args,
+                    default_branch=default_branch)
 
     print("----------------------------------------------------")
     print("🎉 All done! Named issues have been created.")
