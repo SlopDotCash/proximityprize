@@ -15,9 +15,17 @@ FILES = {".gitattributes", ".gitignore", ".gitmodules", "AGENTS.md", "CLAUDE.md"
 
 
 def violations(paths: list[str]) -> list[str]:
+    # A single-component tracked entry at an allowed root is that root
+    # itself -- a submodule/gitlink or symlink named e.g. `website` --
+    # which `git ls-files` lists without a trailing slash or children.
+    # Judging it only against FILES reported the documented root as
+    # outside the layout it defines.
     return sorted(path for path in paths if (
         PurePosixPath(path).parts[0] not in DIRECTORIES
-        if len(PurePosixPath(path).parts) > 1 else path not in FILES))
+        if len(PurePosixPath(path).parts) > 1
+        else path not in FILES
+        and not (len(PurePosixPath(path).parts) == 1
+                 and PurePosixPath(path).parts[0] in DIRECTORIES)))
 
 
 def tracked_paths(output: bytes) -> list[str]:
