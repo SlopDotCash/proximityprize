@@ -42,6 +42,22 @@ jobs:
           docker-images: false
           swap-storage: false
 
+      # This phase reached heavy paging even with one Lake worker. The temporary
+      # file stays on the disposable VM, outside the workspace and all bundles.
+      - name: Add bounded swap for the final extensions prebuild
+        if: inputs.phase == 'extensions' && runner.environment == 'github-hosted'
+        run: |
+          available_kib=$(df -k --output=avail /var | tail -n 1)
+          if (( available_kib < (16 + 48) * 1024 * 1024 )); then
+            echo "Need 16 GiB for swap and 48 GiB for checkout, restore and build." >&2
+            exit 1
+          fi
+          swap=$(sudo mktemp /var/lean-prebuild-swap.XXXXXXXX)
+          sudo dd if=/dev/zero of="$swap" bs=1M count=16384 status=none
+          sudo mkswap "$swap"
+          sudo swapon "$swap"
+          free -m
+
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
