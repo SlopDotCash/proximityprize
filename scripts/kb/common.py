@@ -267,9 +267,13 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
         # @article(key, ...). Requiring "{" silently dropped such entries.
         if i >= len(text) or text[i] not in "{(":
             continue
-        if not entry_type or not entry_type[0].isalpha():
+        if not entry_type or not entry_type[0].isalpha() \
+                or not entry_type.isascii():
             # `@{k, ...}` / `@123{k, ...}` is not a BibTeX entry; it was
             # catalogued with entry_type "" / "123" and exported as such.
+            # The name scan is Unicode-aware, so `@artículo{...}` was
+            # likewise catalogued under a type no BibTeX reader produces
+            # instead of being refused like the numeric spelling.
             raise ValueError(
                 f"BibTeX entry type missing or invalid: @{entry_type}{{...}}"
             )
@@ -483,10 +487,13 @@ def parse_bib_fields(body: str, macros: dict[str, str] | None = None) -> dict[st
             # one, cataloguing the entry incomplete.
             raise ValueError(
                 f"BibTeX field list contains junk: {body[i:i + 20]!r}")
-        if not name[0].isalpha():
+        if not name[0].isalpha() or not name.isascii():
             # A field name is a name (title, year, ...); `123 = {x}` is
             # not a field BibTeX would read, so cataloguing it as one
-            # exports a field no consumer can use.
+            # exports a field no consumer can use. The name scan is
+            # Unicode-aware, so an accented spelling (`título = {x}`)
+            # was catalogued under that spelling and the entry exported
+            # with no title at all, instead of being refused.
             raise ValueError(f"Invalid BibTeX field name: {name!r}")
 
         while i < len(body) and body[i].isspace():
