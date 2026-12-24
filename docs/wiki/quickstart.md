@@ -575,9 +575,9 @@ the default build.
 
 - [`../../.github/workflows/ci.yml`](../../.github/workflows/ci.yml)
   runs the timing-enabled main build on PRs, merge groups, pushes to `main`, and a nightly
-  schedule. It prebuilds canonical `ArkLib`, then `ArkLibExtensions` and `ProximityPrizeExtensions`,
-  on separate runners so a cold build can finish within each job's time budget. The final job
-  requires both prebuilds and the Blueprint render to succeed before it runs the full default
+  schedule. Three serial prebuilds use separate runners. They build canonical `ArkLib`, then
+  `ArkLibExtensions`, then both extension libraries together, including `ProximityPrizeExtensions`.
+  The final job requires all three prebuilds and the Blueprint render to pass before the full default
   build, including `ResearchProximityPrize`. It builds incrementally from the latest `main`
   build (see [Build Cache](#build-cache)), times the library phases, the native build, and the
   `./scripts/validate.sh` path, runs the
@@ -721,9 +721,9 @@ bash scripts/build_timing_report.sh render /tmp/build-timing/results.jsonl
 
 Read the rows in that order, because each phase leaves the build state warmer:
 
-- `library_build` in CI sums the measured wall and CPU time of the canonical prebuild, extensions
-  prebuild, and full default `lake build`. Runner setup, queueing, and artifact transfer are outside
-  the measurement. The combined log includes all three phases for per-module attribution.
+- `library_build` in CI sums the measured wall and CPU time of the three prebuilds and the full
+  default `lake build`. Runner setup, queueing, and artifact transfer are outside
+  the measurement. The combined log includes all four phases for per-module attribution.
   The local recipe measures one default `lake build` against the current artifacts.
 - `native_build` carries the `.c.o` chain that the compiled executables link — currently
   `toyproblem-runtime`, `hachi-runtime`, `sumcheck-runtime`, `fri-extractor-runtime`,

@@ -2,7 +2,7 @@ name: Transfer a same-run Lean prebuild
 description: Archive or restore pinned Lean build outputs and their timing logs
 inputs:
   phase:
-    description: Canonical or extensions prebuild phase
+    description: Canonical, ArkLib extensions, or final extensions prebuild phase
     required: true
   operation:
     description: Save or restore the phase bundle
@@ -25,7 +25,7 @@ runs:
       run: |
         set -euo pipefail
         case "$PREBUILD_PHASE" in
-          canonical|extensions) ;;
+          canonical|ark_extensions|extensions) ;;
           *) echo "Unknown Lean prebuild phase: $PREBUILD_PHASE" >&2; exit 1 ;;
         esac
         bundle="$RUNNER_TEMP/arklib-lean-$PREBUILD_PHASE"

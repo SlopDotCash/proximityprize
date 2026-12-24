@@ -93,14 +93,21 @@ jobs:
       phase: canonical
       clean_build: ${{ github.event_name == 'schedule' || inputs.clean_build == true }}
 
-  extensions:
+  # Give the two extension libraries independent memory and runtime budgets.
+  ark_extensions:
     needs: canonical
+    uses: ./.github/workflows/ci-lean-prebuild.yml
+    with:
+      phase: ark_extensions
+
+  extensions:
+    needs: ark_extensions
     uses: ./.github/workflows/ci-lean-prebuild.yml
     with:
       phase: extensions
 
   build:
-    needs: [canonical, extensions, blueprint]
+    needs: [canonical, ark_extensions, extensions, blueprint]
     # Keep this check red when a prerequisite fails instead of silently skipping it.
     if: ${{ always() && !cancelled() }}
     runs-on: ubuntu-24.04
@@ -115,13 +122,14 @@ jobs:
       - name: Require successful preparation
         env:
           CANONICAL_RESULT: ${{ needs.canonical.result }}
+          ARK_EXTENSIONS_RESULT: ${{ needs.ark_extensions.result }}
           EXTENSIONS_RESULT: ${{ needs.extensions.result }}
           BLUEPRINT_RESULT: ${{ needs.blueprint.result }}
         run: |
-          for result in "$CANONICAL_RESULT" "$EXTENSIONS_RESULT" "$BLUEPRINT_RESULT"; do
+          for result in "$CANONICAL_RESULT" "$ARK_EXTENSIONS_RESULT" "$EXTENSIONS_RESULT" "$BLUEPRINT_RESULT"; do
             if [ "$result" != success ]; then
-              printf 'Required preparation failed (canonical=%s, extensions=%s, Blueprint=%s).\n' \
-                "$CANONICAL_RESULT" "$EXTENSIONS_RESULT" "$BLUEPRINT_RESULT" >&2
+              printf 'Required preparation failed (canonical=%s, ArkLib extensions=%s, extensions=%s, Blueprint=%s).\n' \
+                "$CANONICAL_RESULT" "$ARK_EXTENSIONS_RESULT" "$EXTENSIONS_RESULT" "$BLUEPRINT_RESULT" >&2
               exit 1
             fi
           done
@@ -227,12 +235,12 @@ jobs:
           bash scripts/build_timing_report.sh run library_build "$BUILD_TIMING_RESULTS" -- \
             bash -eo pipefail -c 'lake build'
 
-      - name: Combine library timings from the three serial build phases
+      - name: Combine library timings from the four serial build phases
         if: always() && (steps.library-build.outcome == 'success' || steps.library-build.outcome == 'failure')
         run: |
           bundle="$RUNNER_TEMP/arklib-lean-extensions"
           jq -ces '
-            if length != 3 or any(.[]; .label != "library_build") then
+            if length != 4 or any(.[]; .label != "library_build") then
               error("Expected one library timing record from each build phase")
             else {
               label: "library_build",
@@ -242,10 +250,10 @@ jobs:
               exit_code: (map(.exit_code) | map(select(. != 0)) | .[0] // 0),
               measured: all(.[]; .measured == true)
             } end
-          ' "$bundle/"{canonical,extensions}.jsonl "$BUILD_TIMING_RESULTS" > "$BUILD_TIMING_RESULTS.combined"
+          ' "$bundle/"{canonical,ark_extensions,extensions}.jsonl "$BUILD_TIMING_RESULTS" > "$BUILD_TIMING_RESULTS.combined"
           mv "$BUILD_TIMING_RESULTS.combined" "$BUILD_TIMING_RESULTS"
           log="$BUILD_TIMING_LOG_DIR/library_build.log"
-          cat "$bundle/"{canonical,extensions}.log "$log" > "$log.combined"
+          cat "$bundle/"{canonical,ark_extensions,extensions}.log "$log" > "$log.combined"
           mv "$log.combined" "$log"
 
       # Adapted from Verified-zkEVM/ArkLib#1663. The checker ships with Lean 4.36.

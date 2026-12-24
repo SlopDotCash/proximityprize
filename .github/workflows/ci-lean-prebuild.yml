@@ -84,10 +84,17 @@ jobs:
             ${{ runner.os }}-arklib-build-
 
       - name: Restore this run's canonical prebuild
-        if: inputs.phase == 'extensions'
+        if: inputs.phase == 'ark_extensions'
         uses: ./.github/actions/lean-prebuild-bundle
         with:
           phase: canonical
+          operation: restore
+
+      - name: Restore this run's ArkLib extensions prebuild
+        if: inputs.phase == 'extensions'
+        uses: ./.github/actions/lean-prebuild-bundle
+        with:
+          phase: ark_extensions
           operation: restore
 
       - name: Repair broken restored package checkouts
@@ -120,12 +127,22 @@ jobs:
           mkdir -p "$bundle"
           case "$PREBUILD_PHASE" in
             canonical) targets=(ArkLib) ;;
-            extensions)
-              targets=(ArkLibExtensions ProximityPrizeExtensions)
+            ark_extensions)
+              targets=(ArkLibExtensions)
               cp "$RUNNER_TEMP/arklib-lean-canonical/"canonical.{jsonl,log} "$bundle/"
+              ;;
+            extensions)
+              # Recheck both original targets after restoring the intermediate bundle.
+              targets=(ArkLibExtensions ProximityPrizeExtensions)
+              cp "$RUNNER_TEMP/arklib-lean-ark_extensions/"{canonical,ark_extensions}.{jsonl,log} "$bundle/"
               ;;
             *) echo "Unknown Lean prebuild phase: $PREBUILD_PHASE" >&2; exit 1 ;;
           esac
+          # Log memory, swap and CPU pressure even during long quiet builds.
+          df -h .
+          stdbuf -oL vmstat -w -t 120 &
+          monitor=$!
+          trap 'kill "$monitor" 2>/dev/null || true' EXIT
           BUILD_TIMING_LOG_DIR="$bundle" bash scripts/build_timing_report.sh run \
             library_build "$bundle/$PREBUILD_PHASE.jsonl" -- \
             timeout --signal=INT --kill-after=2m 280m lake build "${targets[@]}"

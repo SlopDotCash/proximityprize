@@ -26,21 +26,43 @@ def run_shell(script: str, root: Path, **env: str) -> subprocess.CompletedProces
 
 
 class HostedBuildPrebuild(unittest.TestCase):
-    def test_prebuilds_are_serial_and_full_build_waits_for_both_and_blueprint(self):
+    def test_prebuilds_are_serial_and_full_build_waits_for_all_and_blueprint(self):
         lines = (WORKFLOWS / "ci.yml").read_text(encoding="utf-8").splitlines()
         canonical = yaml_block(lines, lines.index("  canonical:"))
+        ark_extensions = yaml_block(lines, lines.index("  ark_extensions:"))
         extensions = yaml_block(lines, lines.index("  extensions:"))
         full_build = yaml_block(lines, lines.index("  build:"))
-        for phase in [canonical, extensions]:
+        for phase in [canonical, ark_extensions, extensions]:
             self.assertIn("    uses: ./.github/workflows/ci-lean-prebuild.yml", phase)
-        self.assertIn("    needs: canonical", extensions)
-        self.assertIn("    needs: [canonical, extensions, blueprint]", full_build)
+        self.assertIn("    needs: canonical", ark_extensions)
+        self.assertIn("    needs: ark_extensions", extensions)
+        self.assertIn("    needs: [canonical, ark_extensions, extensions, blueprint]", full_build)
         self.assertIn("    if: ${{ always() && !cancelled() }}", full_build)
+
+    def test_prebuild_commands_keep_the_full_targets_and_forward_prior_logs(self):
+        script = shell_step(WORKFLOWS / "ci-lean-prebuild.yml", "Build and time the prebuild targets")
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "scripts").mkdir()
+            # Capture the command at the timing boundary, without invoking Lake.
+            (root / "scripts/build_timing_report.sh").write_text(
+                'echo "${@:5}" > "$3"\necho "$PREBUILD_PHASE" > "$BUILD_TIMING_LOG_DIR/library_build.log"\n')
+            commands = {"canonical": "ArkLib", "ark_extensions": "ArkLibExtensions",
+                        "extensions": "ArkLibExtensions ProximityPrizeExtensions"}
+            for phase in commands:
+                result = run_shell("stdbuf() { :; }\n" + script, root,
+                                   RUNNER_TEMP=temp, PREBUILD_PHASE=phase)
+                self.assertEqual(result.returncode, 0, result.stderr)
+            bundle = root / "arklib-lean-extensions"
+            for phase, targets in commands.items():
+                self.assertEqual((bundle / f"{phase}.log").read_text().strip(), phase)
+                self.assertEqual((bundle / f"{phase}.jsonl").read_text().strip(),
+                                 f"timeout --signal=INT --kill-after=2m 280m lake build {targets}")
 
     def test_failed_preparation_cannot_skip_the_full_gate_as_success(self):
         script = shell_step(WORKFLOWS / "ci.yml", "Require successful preparation")
-        results = dict.fromkeys(("CANONICAL_RESULT", "EXTENSIONS_RESULT", "BLUEPRINT_RESULT"),
-                                "success")
+        results = dict.fromkeys(("CANONICAL_RESULT", "ARK_EXTENSIONS_RESULT",
+                                 "EXTENSIONS_RESULT", "BLUEPRINT_RESULT"), "success")
         self.assertEqual(run_shell(script, REPO, **results).returncode, 0)
         for prerequisite in results:
             for failure in ("failure", "cancelled", "skipped", ""):
@@ -49,17 +71,18 @@ class HostedBuildPrebuild(unittest.TestCase):
                     self.assertNotEqual(result.returncode, 0)
 
     @unittest.skipUnless(shutil.which("jq"), "jq is required for the timing aggregation fixture")
-    def test_report_includes_time_and_logs_from_all_three_library_phases(self):
+    def test_report_includes_time_and_logs_from_all_four_library_phases(self):
         script = shell_step(WORKFLOWS / "ci.yml",
-                            "Combine library timings from the three serial build phases")
+                            "Combine library timings from the four serial build phases")
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             bundle = root / "arklib-lean-extensions"
             bundle.mkdir()
-            for index, name in enumerate(("canonical", "extensions", "library_build"), start=1):
-                directory = bundle if index < 3 else root
+            phases = ("canonical", "ark_extensions", "extensions", "library_build")
+            for index, name in enumerate(phases, start=1):
+                directory = bundle if index < 4 else root
                 row = {"label": "library_build", "real": index, "user": index + 1,
-                       "sys": index + 2, "exit_code": 124 if index == 3 else 0, "measured": True}
+                       "sys": index + 2, "exit_code": 124 if index == 4 else 0, "measured": True}
                 (directory / f"{name}.jsonl").write_text(json.dumps(row) + "\n", encoding="utf-8")
                 (directory / f"{name}.log").write_text(f"{name}\n", encoding="utf-8")
             results = root / "library_build.jsonl"
@@ -68,10 +91,10 @@ class HostedBuildPrebuild(unittest.TestCase):
                                BUILD_TIMING_LOG_DIR=root.as_posix())
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(json.loads(results.read_text(encoding="utf-8")),
-                             {"label": "library_build", "real": 6, "user": 9, "sys": 12,
+                             {"label": "library_build", "real": 10, "user": 14, "sys": 18,
                               "exit_code": 124, "measured": True})
             self.assertEqual((root / "library_build.log").read_text(encoding="utf-8"),
-                             "canonical\nextensions\nlibrary_build\n")
+                             "canonical\nark_extensions\nextensions\nlibrary_build\n")
 
     @unittest.skipUnless(all(shutil.which(tool) for tool in ("tar", "zstd", "sha256sum")),
                          "tar, zstd, and sha256sum are required for the handoff fixture")
