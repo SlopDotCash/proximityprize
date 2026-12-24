@@ -641,6 +641,12 @@ the default build.
   `scripts/tests/test_ci_pr_gate_inputs.py` protect this coverage.
 - [`../../.github/workflows/docs-integrity.yml`](../../.github/workflows/docs-integrity.yml)
   checks that `AGENTS.md` exists and local markdown links resolve.
+- [PR intake](../../.github/workflows/pr-intake-signal.yml) signals a new or reopened
+  submission. The [open PR limit](../../.github/workflows/pr-open-limit.yml) workflow
+  reads GitHub metadata from the default branch and checks the
+  [submission rules](../../CONTRIBUTING.md#open-pr-limit-and-automated-submissions).
+  It also checks recent submissions on a schedule. A manual run with a PR number
+  reports what it would do without commenting or closing.
 - [`../../.github/workflows/kb-generated.yml`](../../.github/workflows/kb-generated.yml)
   checks KB regeneration and linting on relevant pull requests and pushes to `main`, and fails
   when tracked outputs are stale. It has read-only repository permissions.

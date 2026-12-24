@@ -50,10 +50,15 @@ and their sub-agents.
 
 ### Open PR limit and automated submissions
 
-Each author may have **at most 50 open PRs in this repository**. Count drafts, manual
-submissions and work from all agents together. Maintainers, team members and regular
-contributors are exempt. A regular contributor has authored at least 10 merged PRs in
-this repository. At the limit, update existing PRs or wait.
+Each author outside the project team may have **at most 50 open PRs in this repository**.
+Count drafts, manual submissions and work from all agents together. Only maintainers
+and team members are exempt. The limit applies to regular contributors regardless
+of how many PRs have merged.
+
+At 50, update existing PRs or withdraw work you cannot finish before opening another.
+The repository closes new PRs above the limit and leaves earlier submissions in place.
+If the count or your team status is wrong, ask a maintainer to reconsider on the
+closed PR. Link the related work there instead of resubmitting.
 
 Search open PRs and issues for overlap before starting and again before submitting.
 Prefer adding related changes for one result to one PR, even for 100 small edits.
