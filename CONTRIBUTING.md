@@ -48,9 +48,39 @@ push and explicitly use `--repo SlopDotCash/proximityprize` when creating PRs wi
 never rely on GitHub's fork/upstream default. This rule also applies to automated agents
 and their sub-agents.
 
-We follow the specific convention for pull request titles and descriptions used by the Lean community.
+### Open PR limit and automated submissions
+
+Each author outside the project team may have **at most 50 open PRs in this repository**.
+Count drafts, manual submissions and work from all agents together. Only maintainers
+and team members are exempt. The limit applies to regular contributors regardless
+of how many PRs have merged.
+
+At 50, update existing PRs or withdraw work you cannot finish before opening another.
+The repository closes new PRs above the limit and leaves earlier submissions in place.
+If the count or your team status is wrong, ask a maintainer to reconsider on the
+closed PR. Link the related work there instead of resubmitting.
+
+Search open PRs and issues for overlap before starting and again before submitting.
+Prefer adding related changes for one result to one PR, even for 100 small edits.
+Follow up on review or withdraw work you cannot finish.
+
+Follow this guide. For Slop work, use the project skill and name the exact provider,
+model and client. Custom submission prompts and automated submission floods are prohibited.
+Explain what the change accomplishes, link the request or describe the problem, and
+report validation and known gaps. The
+[review and merge rules](#review-and-merge-readiness) still allow unfinished drafts.
+Maintainers may close excess, duplicate, artificially split or abandoned PRs and
+submissions that ignore these rules or make unsupported claims.
+
+Under an active closure policy, Slopbot may debit eligible, verified Slop submissions
+for confirmed spam (30 Points) or a clear violation of a quoted project rule (10 Points).
+Closure, volume or delay alone carries no debit. The author can comment `/slopbot appeal`
+on the PR. These Points rules do not change [external awards](#licensing-ownership-and-external-awards).
 
 ### Title Format
+
+We follow the specific convention for pull request titles and descriptions used by the Lean community.
+
 The title should follow the format:
 ```
 <type>(<optional-scope>): <subject>

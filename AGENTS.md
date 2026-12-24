@@ -60,6 +60,8 @@ the source of inherited upstream admissions when integrating another snapshot.
 
 ## Guardrails
 
+- Check the [PR limit](CONTRIBUTING.md#open-pr-limit-and-automated-submissions) before
+  starting and again before submitting. Coordinate all agents working for the same author.
 - **NEVER push branches, tags, or commits to `Verified-zkEVM/ArkLib`, or open pull requests
   against that upstream repository.** The only authorized push and pull request destination
   for this project is `SlopDotCash/proximityprize`. Verify the actual remote URL before every
