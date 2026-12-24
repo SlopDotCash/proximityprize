@@ -44,6 +44,15 @@ def _stylesheet_applies_on_screen(attributes):
         return False
     if "disabled" in attributes:
         return False
+    # A browser does not fetch a stylesheet link whose type is not a
+    # CSS MIME type, so type="text/plain" (or any other non-CSS type)
+    # leaves the nav unstyled even though the href names the injected
+    # file; counting it as the injected stylesheet skipped the page.
+    # An absent or empty type, and a text/css essence with parameters,
+    # still apply.
+    link_type = (attributes.get("type") or "").strip().lower()
+    if link_type and link_type.split(";", 1)[0].strip() != "text/css":
+        return False
     media = attributes.get("media")
     if media is None or not media.strip():
         return True
