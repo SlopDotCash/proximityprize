@@ -85,9 +85,36 @@ def research_aliases(root: Path, sources: list[Path] | None = None) -> list[str]
                 f'aliases research source {shown}')
     library = root / 'ArkLib'
     if library.is_dir():
-        for path in sorted(library.rglob('*')):
-            if path.is_symlink() and path.is_dir():
-                candidates.append(path)
+        # Walk with followlinks instead of rglob: rglob does not
+        # descend into a symlinked directory, so a research alias
+        # nested behind one -- ArkLib/Foo -> ../Shared with
+        # Shared/Bar -> ../ArkLib/Research/Empty -- was never
+        # enumerated, and an empty target leaves no source file or
+        # inode for the checks above to catch. Prune the research
+        # and test roots, do not descend into a research alias
+        # itself, and visit each resolved directory once so a link
+        # cycle terminates.
+        visited = set()
+        for directory, dirnames, _filenames in os.walk(
+                library, followlinks=True):
+            resolved_dir = Path(directory).resolve()
+            if resolved_dir in visited:
+                dirnames[:] = []
+                continue
+            visited.add(resolved_dir)
+            if Path(directory) == library:
+                dirnames[:] = [name for name in dirnames
+                               if name not in ('Research', 'Tests')]
+            descend = []
+            for name in dirnames:
+                path = Path(directory) / name
+                if path.is_symlink():
+                    candidates.append(path)
+                    resolved = path.resolve()
+                    if resolved == research or research in resolved.parents:
+                        continue
+                descend.append(name)
+            dirnames[:] = descend
     for path in candidates:
         if not path.is_symlink():
             continue
