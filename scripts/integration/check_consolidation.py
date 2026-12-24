@@ -150,8 +150,9 @@ def check(require_ancestor: bool = False) -> tuple[list[str], dict[str, int]]:
     counts = {"canonical_modules": 0, "downstream_adaptations": 0,
               "local_modules": 0, "local_import_edges": 0}
     try:
-        manifest = json.loads((ROOT / "scripts/arklib-upstream.json").read_text(),
-                              object_pairs_hook=_no_duplicate_keys)
+        manifest = json.loads(
+            (ROOT / "scripts/arklib-upstream.json").read_text(encoding="utf-8"),
+            object_pairs_hook=_no_duplicate_keys)
     except (OSError, ValueError, RecursionError) as error:
         return ([f"Cannot read upstream manifest: {error}"], counts)
     # Validate the shape before indexing it: a missing key tracebacked,
@@ -241,7 +242,15 @@ def check(require_ancestor: bool = False) -> tuple[list[str], dict[str, int]]:
     graph = {}
     canonical_modules = {module_name(p) for p in canonical} | {"ArkLib"}
     for name, relative in sorted(sources.items()):
-        direct = imports((ROOT / relative).read_text())
+        try:
+            direct = imports((ROOT / relative).read_text(encoding="utf-8"))
+        except (OSError, UnicodeError) as error:
+            # A source that is not valid UTF-8 (or vanished between the
+            # rglob and here) is a consolidation error naming the file,
+            # not a traceback that hides every other result; the
+            # canonical hash comparison above already judges the bytes.
+            errors.append(f"Cannot read local source {relative}: {error}")
+            direct = []
         local = [target for token in direct if (target := local_import_target(token)) is not None]
         graph[name] = sorted(set(local))
         for target in local:
@@ -251,8 +260,13 @@ def check(require_ancestor: bool = False) -> tuple[list[str], dict[str, int]]:
                 errors.append(f"Canonical module imports downstream/test source: {relative} -> {target}")
 
     if (ROOT / "ArkLib.lean").is_file():
-        umbrella = [local_import_target(token) or token
-                    for token in imports((ROOT / "ArkLib.lean").read_text())]
+        try:
+            umbrella = [local_import_target(token) or token
+                        for token in imports(
+                            (ROOT / "ArkLib.lean").read_text(encoding="utf-8"))]
+        except (OSError, UnicodeError) as error:
+            errors.append(f"Cannot read ArkLib.lean umbrella: {error}")
+            umbrella = []
     else:
         errors.append("Missing ArkLib.lean umbrella")
         umbrella = []
