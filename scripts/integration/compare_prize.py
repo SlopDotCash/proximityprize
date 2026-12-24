@@ -54,7 +54,16 @@ def parse_claim(score, claim, n, lower):
     if not re.fullmatch(decimal, score) or int(score) > 100000:
         raise ValueError("invalid score")
     bits = int(score)
-    if not re.fullmatch(decimal + ("/" + decimal if lower else ""), claim):
+    # The claim terms get a tighter bound than the score spelling:
+    # score_holds raises (denominator - numerator) to the 12800th
+    # power, so an 80-digit radius from an untrusted candidate tree
+    # forces a million-digit exponentiation in what is meant to be a
+    # spot check. The tracks have n <= 2**21 and submitted radii use
+    # denominators up to 268435456, so twelve digits per term is
+    # orders of magnitude of headroom.
+    claim_decimal = r"(?:0|[1-9][0-9]{0,11})"
+    if not re.fullmatch(
+            claim_decimal + ("/" + claim_decimal if lower else ""), claim):
         raise ValueError("invalid radius or unsafe index")
     p, q = map(int, claim.split("/")) if lower else (int(claim), n)
     if not 0 < p * n < q * (n // 2 + 1):
