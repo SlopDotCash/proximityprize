@@ -379,6 +379,24 @@ def _validate_catalog(data: object) -> None:
             for field in ("short_name", "name", "kind", "namespace", "doc"):
                 check_text(decl[field], f"declaration {field} in {fpath!r}")
 
+def _no_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    """Build a JSON object, rejecting duplicate keys instead of keeping the last.
+
+    Plain ``json.loads`` keeps the last duplicate silently, so a catalog
+    carrying two ``files`` objects (e.g. from a bad merge of the
+    generated declarations.json) rendered the report from whichever
+    copy came last and dropped the other copy's declarations from the
+    dedup report without a word. The sibling kb loaders already reject
+    duplicate keys in their generated JSON.
+    """
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r}")
+        result[key] = value
+    return result
+
+
 def build_report(
     data: dict,
     *,
@@ -465,7 +483,8 @@ def main() -> int:
         # destroys the input; the next run then fails on invalid JSON.
         raise SystemExit(f"Refusing to write dedup report over its input: {inp}")
     try:
-        data = json.loads(inp.read_text(encoding="utf-8"))
+        data = json.loads(inp.read_text(encoding="utf-8"),
+                          object_pairs_hook=_no_duplicate_keys)
         report = build_report(data, min_group=args.min_group, doc_threshold=args.doc_threshold)
     except (OSError, ValueError, RecursionError) as error:
         raise SystemExit(f"Invalid declaration catalog {inp}: {error}") from error
