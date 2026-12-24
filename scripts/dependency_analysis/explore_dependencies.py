@@ -260,7 +260,13 @@ def nonnegative_int(value: str) -> int:
     return limit
 
 def main():
-    parser = argparse.ArgumentParser(description='Explore ArkLib dependencies')
+    # Exact option spellings only: argparse otherwise accepts any
+    # unambiguous prefix, so a truncated --inf/--cat/--inter silently
+    # runs that mode (or drops into interactive mode) instead of
+    # refusing the mistyped command line, as the sibling dependency
+    # and timing scripts already refuse.
+    parser = argparse.ArgumentParser(
+        description='Explore ArkLib dependencies', allow_abbrev=False)
     parser.add_argument('json_file', help='JSON dependency file')
     # The dispatch below runs exactly one mode; without mutual exclusion a
     # second mode flag was silently dropped and the run exited 0, even when
