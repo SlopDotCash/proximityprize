@@ -91,7 +91,15 @@ class Entry:
 
 def parse_manifest(path: Path) -> list[Entry]:
     entries: list[Entry] = []
-    for idx, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+    # utf-8-sig: a BOM saved by an editor is not part of the first
+    # status field; read as plain utf-8 it made that entry fail the
+    # status check (the trap axiom_audit.py already handles for its
+    # manifest). Split on "\n" only: splitlines() also breaks on
+    # \f, \v, \x85, \u2028, ... -- all of which a \u00ab...\u00bb quoted
+    # name component may contain -- cutting such an entry in two and
+    # reporting an unterminated quoted component.
+    for idx, raw in enumerate(
+            path.read_text(encoding="utf-8-sig").split("\n"), start=1):
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
