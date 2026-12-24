@@ -266,11 +266,12 @@ def write_metadata(path: pathlib.Path) -> None:
     # write_text forever, a symlink or hard link writes through to some
     # other file, and the manifest path itself would replace
     # lake-manifest.json with the metadata that merely hashes it. A Lean
-    # source is a plain unlinked file, so it needs its own refusal: the
-    # metadata JSON would overwrite the source it merely times.
+    # or Python source is a plain unlinked file, so it needs its own
+    # refusal: the metadata JSON would overwrite the source it merely
+    # times -- or this writer itself, named as its own output.
     manifest_path = pathlib.Path(
         os.environ.get("BUILD_TIMING_MANIFEST", "lake-manifest.json"))
-    if path.suffix.casefold() == ".lean" or path.is_symlink() or (
+    if path.suffix.casefold() in {".lean", ".py"} or path.is_symlink() or (
             path.exists() and (
                 not path.is_file() or path.stat().st_nlink > 1
                 or (manifest_path.exists()
