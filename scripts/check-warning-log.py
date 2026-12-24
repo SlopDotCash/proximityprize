@@ -232,7 +232,13 @@ def main() -> int:
     ansi = re.compile(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\\\)|[@-Z\\-_])")
 
     for raw_line in lines:
-        line = ansi.sub("", raw_line)
+        # A captured log can carry a UTF-8 BOM at a line start (a
+        # redirected log, or concatenated captures): left in place it
+        # hides that line's warning from the startswith check below and
+        # the gate passes with the warning in the log -- the same BOM
+        # check-iteration-output.py already allows for. Strip one BOM
+        # at the line start, before or after any ANSI colour codes.
+        line = ansi.sub("", raw_line.removeprefix("\ufeff")).removeprefix("\ufeff")
         if not line.startswith("warning: "):
             continue
         # Lean prints the path as invoked, so a log captured from the repo
