@@ -827,9 +827,15 @@ def lint(path, fix=False):
             format_errors(errs)
             errs, newlines = banned_import_check(newlines, path)
             format_errors(errs)
-    # if we haven't been asked to fix errors, or there are no errors or no fixes, we're done
-    if fix and new_exceptions and enum_lines != newlines:
-        path.with_name(path.name + '.bak').write_text("".join(l for _,l in newlines), encoding = "utf8")
+    # If we haven't been asked to fix errors, or there are no errors, or
+    # no check actually changed a line, we're done. Comparing the
+    # enumerate object to the newlines list was always true, so --fix
+    # rewrote (via .bak + move) even a file whose only errors are
+    # unfixable -- replacing a symlinked file with a regular one and
+    # bumping the inode/mtime of a file it did not change.
+    new_text = "".join(l for _, l in newlines)
+    if fix and new_exceptions and new_text != "".join(lines):
+        path.with_name(path.name + '.bak').write_text(new_text, encoding = "utf8")
         shutil.move(path.with_name(path.name + '.bak'), path)
 
 if __name__ == "__main__":
