@@ -43,7 +43,11 @@ def is_name(word: str) -> bool:
 
 def problems(title: str, types: list[str]) -> list[str]:
     """Return the format problems of `title`. An empty list means that the title is valid."""
-    match = re.fullmatch(r"([a-z]+)(\([^()\s]+\))?(!)?: (.*)", title)
+    # A scope names an area (`scripts`, `kb`); a punctuation-only or
+    # punctuation-led scope (`fix(!):`, `fix(-scripts):`) is not that
+    # format, and `!` inside the parentheses is not the breaking-change
+    # marker, which belongs after them.
+    match = re.fullmatch(r"([a-z]+)(\([A-Za-z0-9][^()\s]*\))?(!)?: (.*)", title)
     if match is None:
         return ["The title must have the form `<type>(<optional-scope>): <subject>`."]
     found = []
