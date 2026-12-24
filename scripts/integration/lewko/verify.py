@@ -156,7 +156,13 @@ def artifact_for(output, name):
     be reached before any module creates `lib/MathCollab/A`, so
     creating only the leaf directory raised `FileNotFoundError`.
     """
-    artifact = output / Path(*module_components(name)).with_suffix(".olean")
+    # Append the suffix instead of with_suffix: a quoted component may
+    # itself contain a dot (`MathCollab.«Foo.bar»` is the file
+    # MathCollab/Foo.bar.lean), and with_suffix would replace everything
+    # after that dot, naming Foo.olean -- the artifact of the different
+    # module MathCollab.Foo.
+    relative = Path(*module_components(name))
+    artifact = output / relative.with_name(relative.name + ".olean")
     artifact.parent.mkdir(parents=True, exist_ok=True)
     return artifact
 
@@ -187,7 +193,9 @@ def main():
             if name in compiled:
                 return
             relative = Path(*module_components(name))
-            src = source / relative.with_suffix(".lean")
+            # Append, not with_suffix, for the same dotted-component
+            # reason as artifact_for: «Foo.bar» lives in Foo.bar.lean.
+            src = source / relative.with_name(relative.name + ".lean")
             for dep in mathcollab_imports(src.read_text()):
                 compile_module(dep)
             artifact = artifact_for(output, name)
