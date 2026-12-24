@@ -77,13 +77,22 @@ PYTHON
 # Tracked files only, like the case-clash check below: a bare `find .`
 # also scans `.lake/` dependency checkouts and untracked scratch files,
 # whose executable bits say nothing about this repository.
-executable_files="$(git ls-files -z -- '*.lean' | python3 -c '
+# The tracked mode is the bit that lands in the repository: judging by
+# the worktree stat missed a tracked executable file that is deleted or
+# sparse-checked-out (no file to stat), and flagged an unstaged chmod
+# that a fresh checkout would not have. `git ls-files -s` reports the
+# index mode (100755) directly.
+executable_files="$(git ls-files -s -z -- '*.lean' | python3 -c '
 import os
 import sys
 
-for path in sys.stdin.buffer.read().split(b"\0"):
-    if path and os.path.isfile(path) and not os.path.islink(path) \
-            and os.stat(path).st_mode & 0o111:
+seen = set()
+for entry in sys.stdin.buffer.read().split(b"\0"):
+    if not entry:
+        continue
+    metadata, path = entry.split(b"\t", 1)
+    if metadata.split()[0] == b"100755" and path not in seen:
+        seen.add(path)
         print(os.fsdecode(path))
 ')"
 
