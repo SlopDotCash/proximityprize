@@ -1574,6 +1574,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyListInterpolation
 import ArkLib.Research.ProximityGap.Frontier.PaleyLittlewood
 import ArkLib.Research.ProximityGap.Frontier.PaleyLocatorExchange
 import ArkLib.Research.ProximityGap.Frontier.PaleyLocatorShifts
+import ArkLib.Research.ProximityGap.Frontier.PaleyLoneCharacter
 import ArkLib.Research.ProximityGap.Frontier.PaleyMaskBasis
 import ArkLib.Research.ProximityGap.Frontier.PaleyMaskedStrata
 import ArkLib.Research.ProximityGap.Frontier.PaleyMaskedSurface
