@@ -2364,6 +2364,7 @@ import ArkLib.Research.ProximityGap.Frontier.SepticHalfGrid
 import ArkLib.Research.ProximityGap.Frontier.SepticHalfSeed
 import ArkLib.Research.ProximityGap.Frontier.SepticHalfWitness
 import ArkLib.Research.ProximityGap.Frontier.SepticPrizeFailure
+import ArkLib.Research.ProximityGap.Frontier.SevenColumns
 import ArkLib.Research.ProximityGap.Frontier.SevenSiteTransfer
 import ArkLib.Research.ProximityGap.Frontier.ShallowDiagonalRouteNonReach
 import ArkLib.Research.ProximityGap.Frontier.ShapedCubicMca
