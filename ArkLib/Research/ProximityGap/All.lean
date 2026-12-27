@@ -477,6 +477,7 @@ import ArkLib.Research.ProximityGap.Frontier.DeepBandCensusMarginRatio
 import ArkLib.Research.ProximityGap.Frontier.DeepBandOrbitCountDescent
 import ArkLib.Research.ProximityGap.Frontier.DeepBatchDirection
 import ArkLib.Research.ProximityGap.Frontier.DeepBatchLinearChecks
+import ArkLib.Research.ProximityGap.Frontier.DeepCubicHalf
 import ArkLib.Research.ProximityGap.Frontier.DeepFlat
 import ArkLib.Research.ProximityGap.Frontier.DeepFlatMoment
 import ArkLib.Research.ProximityGap.Frontier.DeepListMcaTransfer
