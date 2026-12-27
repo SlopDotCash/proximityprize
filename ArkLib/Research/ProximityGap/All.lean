@@ -2250,6 +2250,7 @@ import ArkLib.Research.ProximityGap.Frontier.SecantRank
 import ArkLib.Research.ProximityGap.Frontier.SecondBudgetCharacteristic
 import ArkLib.Research.ProximityGap.Frontier.SecondOrderAllWidthLists
 import ArkLib.Research.ProximityGap.Frontier.SecondOrderBlockCounts
+import ArkLib.Research.ProximityGap.Frontier.SecondOrderLinearJetBoard
 import ArkLib.Research.ProximityGap.Frontier.SecondOrderOriginBlocks
 import ArkLib.Research.ProximityGap.Frontier.SecondOrderPrimeFieldCuts
 import ArkLib.Research.ProximityGap.Frontier.SecondOrderSharpProduction
