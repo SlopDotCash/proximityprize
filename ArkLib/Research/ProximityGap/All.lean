@@ -1342,6 +1342,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaSimpleCancellation
 import ArkLib.Research.ProximityGap.Frontier.McaSite
 import ArkLib.Research.ProximityGap.Frontier.McaSiteCredit
 import ArkLib.Research.ProximityGap.Frontier.McaSitePackets
+import ArkLib.Research.ProximityGap.Frontier.McaSmoothLine
 import ArkLib.Research.ProximityGap.Frontier.McaSparseJetLift
 import ArkLib.Research.ProximityGap.Frontier.McaSparseLift
 import ArkLib.Research.ProximityGap.Frontier.McaSparseLowLift
