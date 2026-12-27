@@ -1087,6 +1087,7 @@ import ArkLib.Research.ProximityGap.Frontier.ListPairTriangle
 import ArkLib.Research.ProximityGap.Frontier.ListPalettePlanes
 import ArkLib.Research.ProximityGap.Frontier.ListPaletteStars
 import ArkLib.Research.ProximityGap.Frontier.ListPathMetric
+import ArkLib.Research.ProximityGap.Frontier.ListPencilParameterDimension
 import ArkLib.Research.ProximityGap.Frontier.ListPhysicalDescent
 import ArkLib.Research.ProximityGap.Frontier.ListPlurality
 import ArkLib.Research.ProximityGap.Frontier.ListPoleComponents
