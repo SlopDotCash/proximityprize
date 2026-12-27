@@ -1496,6 +1496,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyAllGenusMellinJacobi
 import ArkLib.Research.ProximityGap.Frontier.PaleyAllMapGain
 import ArkLib.Research.ProximityGap.Frontier.PaleyAnchoredMellin
 import ArkLib.Research.ProximityGap.Frontier.PaleyApex
+import ArkLib.Research.ProximityGap.Frontier.PaleyArbitraryPartnerArcs
 import ArkLib.Research.ProximityGap.Frontier.PaleyAuxiliaryColumn
 import ArkLib.Research.ProximityGap.Frontier.PaleyBalancedLimit
 import ArkLib.Research.ProximityGap.Frontier.PaleyBilinearDiscrepancy
