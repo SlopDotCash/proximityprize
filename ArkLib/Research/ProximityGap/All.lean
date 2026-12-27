@@ -1525,6 +1525,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyDefectDiscrepancy
 import ArkLib.Research.ProximityGap.Frontier.PaleyDefectMinor
 import ArkLib.Research.ProximityGap.Frontier.PaleyDeletedCenter
 import ArkLib.Research.ProximityGap.Frontier.PaleyDenseCutTransfer
+import ArkLib.Research.ProximityGap.Frontier.PaleyDifferentColors
 import ArkLib.Research.ProximityGap.Frontier.PaleyDilationClosure
 import ArkLib.Research.ProximityGap.Frontier.PaleyDilationPacking
 import ArkLib.Research.ProximityGap.Frontier.PaleyDistinctBudget
