@@ -1426,6 +1426,7 @@ import ArkLib.Research.ProximityGap.Frontier.NewtonQuintic
 import ArkLib.Research.ProximityGap.Frontier.NewtonQuinticMoment
 import ArkLib.Research.ProximityGap.Frontier.NewtonSylvester
 import ArkLib.Research.ProximityGap.Frontier.NewtonTwoOrders
+import ArkLib.Research.ProximityGap.Frontier.NonfullFamily
 import ArkLib.Research.ProximityGap.Frontier.NonprincipalWickIsDCWick
 import ArkLib.Research.ProximityGap.Frontier.NormalSurfaceIntersection
 import ArkLib.Research.ProximityGap.Frontier.NormalizedSectionSpecialization
