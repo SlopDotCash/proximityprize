@@ -1569,6 +1569,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyInvolutionWalk
 import ArkLib.Research.ProximityGap.Frontier.PaleyJacobiOpposition
 import ArkLib.Research.ProximityGap.Frontier.PaleyJetArea
 import ArkLib.Research.ProximityGap.Frontier.PaleyJetCompanion
+import ArkLib.Research.ProximityGap.Frontier.PaleyJointEndpoints
 import ArkLib.Research.ProximityGap.Frontier.PaleyJointTrace
 import ArkLib.Research.ProximityGap.Frontier.PaleyListInterpolation
 import ArkLib.Research.ProximityGap.Frontier.PaleyLittlewood
