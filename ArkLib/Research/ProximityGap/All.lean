@@ -1103,6 +1103,7 @@ import ArkLib.Research.ProximityGap.Frontier.ListRatioSamples
 import ArkLib.Research.ProximityGap.Frontier.ListRationalCuts
 import ArkLib.Research.ProximityGap.Frontier.ListReciprocalMatching
 import ArkLib.Research.ProximityGap.Frontier.ListRelationDegrees
+import ArkLib.Research.ProximityGap.Frontier.ListRootCover
 import ArkLib.Research.ProximityGap.Frontier.ListRotationBoundary
 import ArkLib.Research.ProximityGap.Frontier.ListScalarExtension
 import ArkLib.Research.ProximityGap.Frontier.ListSelectivePacking
