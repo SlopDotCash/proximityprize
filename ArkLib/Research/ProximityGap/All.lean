@@ -1258,6 +1258,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaLabelFiltration
 import ArkLib.Research.ProximityGap.Frontier.McaLayerDiscriminant
 import ArkLib.Research.ProximityGap.Frontier.McaListProjection
 import ArkLib.Research.ProximityGap.Frontier.McaLocalCharts
+import ArkLib.Research.ProximityGap.Frontier.McaLocatorDimension
 import ArkLib.Research.ProximityGap.Frontier.McaLocatorDuality
 import ArkLib.Research.ProximityGap.Frontier.McaMarkerProjections
 import ArkLib.Research.ProximityGap.Frontier.McaMeanOrder
