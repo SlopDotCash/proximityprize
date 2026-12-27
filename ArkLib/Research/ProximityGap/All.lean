@@ -1988,6 +1988,7 @@ import ArkLib.Research.ProximityGap.Frontier.QuarterHighTail
 import ArkLib.Research.ProximityGap.Frontier.QuarterIntervalWronskianPullbacks
 import ArkLib.Research.ProximityGap.Frontier.QuarterJointTwoExtension
 import ArkLib.Research.ProximityGap.Frontier.QuarterLabelInterval
+import ArkLib.Research.ProximityGap.Frontier.QuarterMonomialTargetCompression
 import ArkLib.Research.ProximityGap.Frontier.QuarterMu64DihedralExclusion
 import ArkLib.Research.ProximityGap.Frontier.QuarterMu64Mu128CyclicExclusion
 import ArkLib.Research.ProximityGap.Frontier.QuarterMultiHitStaircase
