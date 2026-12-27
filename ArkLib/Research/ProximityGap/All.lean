@@ -1609,6 +1609,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyPowerLists
 import ArkLib.Research.ProximityGap.Frontier.PaleyPrefixMean
 import ArkLib.Research.ProximityGap.Frontier.PaleyPrefixOperator
 import ArkLib.Research.ProximityGap.Frontier.PaleyPrescribedRectangle
+import ArkLib.Research.ProximityGap.Frontier.PaleyPrimeAlphabets
 import ArkLib.Research.ProximityGap.Frontier.PaleyPrincipalUnits
 import ArkLib.Research.ProximityGap.Frontier.PaleyProductFibers
 import ArkLib.Research.ProximityGap.Frontier.PaleyProductRemoval
