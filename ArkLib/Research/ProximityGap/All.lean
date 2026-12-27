@@ -2411,6 +2411,7 @@ import ArkLib.Research.ProximityGap.Frontier.SidonDepthSixNoWrapNonSharp
 import ArkLib.Research.ProximityGap.Frontier.SidonDepthThreeNonSharp
 import ArkLib.Research.ProximityGap.Frontier.SidonFrameConstantDivergence
 import ArkLib.Research.ProximityGap.Frontier.SidonWorstPeriodSqrt
+import ArkLib.Research.ProximityGap.Frontier.Signed7224
 import ArkLib.Research.ProximityGap.Frontier.SignedNamedLists
 import ArkLib.Research.ProximityGap.Frontier.SignedReciprocalLists
 import ArkLib.Research.ProximityGap.Frontier.SimultaneousSupportGaussian
