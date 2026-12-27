@@ -1272,6 +1272,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaMovingLabels
 import ArkLib.Research.ProximityGap.Frontier.McaMovingPoles
 import ArkLib.Research.ProximityGap.Frontier.McaMovingPrimary
 import ArkLib.Research.ProximityGap.Frontier.McaNearFibers
+import ArkLib.Research.ProximityGap.Frontier.McaNearRigidity
 import ArkLib.Research.ProximityGap.Frontier.McaNestedDiscriminants
 import ArkLib.Research.ProximityGap.Frontier.McaNewtonCuts
 import ArkLib.Research.ProximityGap.Frontier.McaOrbitSwaps
