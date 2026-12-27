@@ -1467,6 +1467,7 @@ import ArkLib.Research.ProximityGap.Frontier.OrientedList
 import ArkLib.Research.ProximityGap.Frontier.OrientedListStronger
 import ArkLib.Research.ProximityGap.Frontier.OrientedTransfer
 import ArkLib.Research.ProximityGap.Frontier.OriginalCubicResultants
+import ArkLib.Research.ProximityGap.Frontier.Outer722350
 import ArkLib.Research.ProximityGap.Frontier.OverdetIncidenceUnionCount
 import ArkLib.Research.ProximityGap.Frontier.OverdetVanishingCosetCount
 import ArkLib.Research.ProximityGap.Frontier.P1HalfAllocationDefect
