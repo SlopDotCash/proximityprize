@@ -1398,6 +1398,7 @@ import ArkLib.Research.ProximityGap.Frontier.MovingCofactorLift
 import ArkLib.Research.ProximityGap.Frontier.MovingConormals
 import ArkLib.Research.ProximityGap.Frontier.MovingCubicVanishingBranch
 import ArkLib.Research.ProximityGap.Frontier.MovingLocator
+import ArkLib.Research.ProximityGap.Frontier.Mu128CyclicSepticDiagonals
 import ArkLib.Research.ProximityGap.Frontier.Mu128ExceptionalTriple
 import ArkLib.Research.ProximityGap.Frontier.Mu16CubicList
 import ArkLib.Research.ProximityGap.Frontier.Mu32CubicList
