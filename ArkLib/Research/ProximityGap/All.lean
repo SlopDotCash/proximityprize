@@ -1511,6 +1511,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyCodingCosets
 import ArkLib.Research.ProximityGap.Frontier.PaleyCollisionOperators
 import ArkLib.Research.ProximityGap.Frontier.PaleyCommonFrequency
 import ArkLib.Research.ProximityGap.Frontier.PaleyCommonPowers
+import ArkLib.Research.ProximityGap.Frontier.PaleyCompletionDual
 import ArkLib.Research.ProximityGap.Frontier.PaleyComplexBox
 import ArkLib.Research.ProximityGap.Frontier.PaleyConsecutiveMoments
 import ArkLib.Research.ProximityGap.Frontier.PaleyCoreArea
