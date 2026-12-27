@@ -1507,6 +1507,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyCellMoments
 import ArkLib.Research.ProximityGap.Frontier.PaleyCharacterAverages
 import ArkLib.Research.ProximityGap.Frontier.PaleyChartTriangle
 import ArkLib.Research.ProximityGap.Frontier.PaleyCliqueRemainder
+import ArkLib.Research.ProximityGap.Frontier.PaleyCliqueShortQuotient
 import ArkLib.Research.ProximityGap.Frontier.PaleyCodingCosets
 import ArkLib.Research.ProximityGap.Frontier.PaleyCollisionOperators
 import ArkLib.Research.ProximityGap.Frontier.PaleyCommonFrequency
