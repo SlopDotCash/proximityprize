@@ -433,6 +433,7 @@ import ArkLib.Research.ProximityGap.Frontier.CubicApolarWitness
 import ArkLib.Research.ProximityGap.Frontier.CubicCoset
 import ArkLib.Research.ProximityGap.Frontier.CubicFourToSeven
 import ArkLib.Research.ProximityGap.Frontier.CubicGraphInversion
+import ArkLib.Research.ProximityGap.Frontier.CubicGraphs
 import ArkLib.Research.ProximityGap.Frontier.CubicHahnJohnson
 import ArkLib.Research.ProximityGap.Frontier.CubicHalfDistancePlateau
 import ArkLib.Research.ProximityGap.Frontier.CubicHintBoundaryShell
