@@ -1650,6 +1650,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyRichProjectivities
 import ArkLib.Research.ProximityGap.Frontier.PaleyRootCommutator
 import ArkLib.Research.ProximityGap.Frontier.PaleyRowSampling
 import ArkLib.Research.ProximityGap.Frontier.PaleyScaledTriples
+import ArkLib.Research.ProximityGap.Frontier.PaleyScalingConvolution
 import ArkLib.Research.ProximityGap.Frontier.PaleyScoreExtension
 import ArkLib.Research.ProximityGap.Frontier.PaleyScoreSampling
 import ArkLib.Research.ProximityGap.Frontier.PaleyScoreSmaller
