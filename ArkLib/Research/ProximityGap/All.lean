@@ -1692,6 +1692,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyTranslatedArrays
 import ArkLib.Research.ProximityGap.Frontier.PaleyTranslationEnergy
 import ArkLib.Research.ProximityGap.Frontier.PaleyTwistEnergy
 import ArkLib.Research.ProximityGap.Frontier.PaleyTwistGrid
+import ArkLib.Research.ProximityGap.Frontier.PaleyTwoDirections
 import ArkLib.Research.ProximityGap.Frontier.PaleyTwoScales
 import ArkLib.Research.ProximityGap.Frontier.PaleyVirtualSign
 import ArkLib.Research.ProximityGap.Frontier.PaleyWalkWitness
