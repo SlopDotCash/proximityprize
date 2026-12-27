@@ -1968,6 +1968,7 @@ import ArkLib.Research.ProximityGap.Frontier.QuarterBlowupGaussWindow
 import ArkLib.Research.ProximityGap.Frontier.QuarterBranchConcentration
 import ArkLib.Research.ProximityGap.Frontier.QuarterBudgetFourRates
 import ArkLib.Research.ProximityGap.Frontier.QuarterBudgetTwoThreshold
+import ArkLib.Research.ProximityGap.Frontier.QuarterCauchyThree
 import ArkLib.Research.ProximityGap.Frontier.QuarterCollinearInterval
 import ArkLib.Research.ProximityGap.Frontier.QuarterCollinearOutsiderPacking
 import ArkLib.Research.ProximityGap.Frontier.QuarterCommonFactorDegrees
