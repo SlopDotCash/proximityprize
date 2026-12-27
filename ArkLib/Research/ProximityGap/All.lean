@@ -2762,6 +2762,7 @@ import ArkLib.Research.ProximityGap.Frontier.TraceForward
 import ArkLib.Research.ProximityGap.Frontier.TraceMessageCharge
 import ArkLib.Research.ProximityGap.Frontier.TraceMultiplicity
 import ArkLib.Research.ProximityGap.Frontier.TracePrimitive
+import ArkLib.Research.ProximityGap.Frontier.TraceStoppedHalf
 import ArkLib.Research.ProximityGap.Frontier.TransferParityReduction
 import ArkLib.Research.ProximityGap.Frontier.TranslatedSiteSeparation
 import ArkLib.Research.ProximityGap.Frontier.TransversePencilBenefit
