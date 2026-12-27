@@ -1408,6 +1408,7 @@ import ArkLib.Research.ProximityGap.Frontier.MultUpperAgreementBinom
 import ArkLib.Research.ProximityGap.Frontier.MultipleOmissionJohnson
 import ArkLib.Research.ProximityGap.Frontier.NAShaoFloorBridge
 import ArkLib.Research.ProximityGap.Frontier.NVMDyadicTowerObstruction
+import ArkLib.Research.ProximityGap.Frontier.Named512Projectivities
 import ArkLib.Research.ProximityGap.Frontier.NamedCharacterBlocks
 import ArkLib.Research.ProximityGap.Frontier.NamedCubicOppositeBudget
 import ArkLib.Research.ProximityGap.Frontier.NamedProductionLists
