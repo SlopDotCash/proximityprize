@@ -1981,6 +1981,7 @@ import ArkLib.Research.ProximityGap.Frontier.QuarterEighthContact
 import ArkLib.Research.ProximityGap.Frontier.QuarterExactUnion
 import ArkLib.Research.ProximityGap.Frontier.QuarterFibreReserve
 import ArkLib.Research.ProximityGap.Frontier.QuarterFiltrationExtension
+import ArkLib.Research.ProximityGap.Frontier.QuarterFourAnchorDual
 import ArkLib.Research.ProximityGap.Frontier.QuarterFourHeadCrossRatioBarrier
 import ArkLib.Research.ProximityGap.Frontier.QuarterFourHeadWronskianPullbacks
 import ArkLib.Research.ProximityGap.Frontier.QuarterFourthWord
