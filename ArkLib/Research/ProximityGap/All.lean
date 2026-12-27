@@ -1411,6 +1411,7 @@ import ArkLib.Research.ProximityGap.Frontier.NVMDyadicTowerObstruction
 import ArkLib.Research.ProximityGap.Frontier.NamedCharacterBlocks
 import ArkLib.Research.ProximityGap.Frontier.NamedCubicOppositeBudget
 import ArkLib.Research.ProximityGap.Frontier.NamedProductionLists
+import ArkLib.Research.ProximityGap.Frontier.NamedTwoFibres
 import ArkLib.Research.ProximityGap.Frontier.NearRamanujanFromDCSaddle
 import ArkLib.Research.ProximityGap.Frontier.NearRamanujanFromSaddle
 import ArkLib.Research.ProximityGap.Frontier.NegSymCountDiagonalFloor
