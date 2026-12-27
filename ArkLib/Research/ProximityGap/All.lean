@@ -1996,6 +1996,7 @@ import ArkLib.Research.ProximityGap.Frontier.QuarterMultiplicityGroups
 import ArkLib.Research.ProximityGap.Frontier.QuarterNinthBand
 import ArkLib.Research.ProximityGap.Frontier.QuarterNonToricConjugatePhase
 import ArkLib.Research.ProximityGap.Frontier.QuarterOppositeEdgeCharacters
+import ArkLib.Research.ProximityGap.Frontier.QuarterPaddedAnchor
 import ArkLib.Research.ProximityGap.Frontier.QuarterPairTripleSignatures
 import ArkLib.Research.ProximityGap.Frontier.QuarterPairedTargets
 import ArkLib.Research.ProximityGap.Frontier.QuarterPartialConcentration
