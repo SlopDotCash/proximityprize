@@ -1514,6 +1514,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyCommonPowers
 import ArkLib.Research.ProximityGap.Frontier.PaleyComplexBox
 import ArkLib.Research.ProximityGap.Frontier.PaleyConsecutiveMoments
 import ArkLib.Research.ProximityGap.Frontier.PaleyCoreArea
+import ArkLib.Research.ProximityGap.Frontier.PaleyCornerObstruction
 import ArkLib.Research.ProximityGap.Frontier.PaleyCornerOperator
 import ArkLib.Research.ProximityGap.Frontier.PaleyCornerPhase
 import ArkLib.Research.ProximityGap.Frontier.PaleyCorrectionBudget
