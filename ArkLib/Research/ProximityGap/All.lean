@@ -539,6 +539,7 @@ import ArkLib.Research.ProximityGap.Frontier.DrdosFarkasClosure
 import ArkLib.Research.ProximityGap.Frontier.DrdosResultantDescent
 import ArkLib.Research.ProximityGap.Frontier.DrdosSylvesterRank
 import ArkLib.Research.ProximityGap.Frontier.DrdosTightListBounds
+import ArkLib.Research.ProximityGap.Frontier.DualFlagLists
 import ArkLib.Research.ProximityGap.Frontier.DualShiftGrowth
 import ArkLib.Research.ProximityGap.Frontier.DyadicAntiperiodicReflection
 import ArkLib.Research.ProximityGap.Frontier.DyadicBoxPolarization
