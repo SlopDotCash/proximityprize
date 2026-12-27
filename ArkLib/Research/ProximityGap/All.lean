@@ -2033,6 +2033,7 @@ import ArkLib.Research.ProximityGap.Frontier.QuarterSplitTrigonal
 import ArkLib.Research.ProximityGap.Frontier.QuarterSplitWronskianSuborbits
 import ArkLib.Research.ProximityGap.Frontier.QuarterSuccessorCoreGeometry
 import ArkLib.Research.ProximityGap.Frontier.QuarterSuccessorFirstFailures
+import ArkLib.Research.ProximityGap.Frontier.QuarterSuccessorMobiusProgressions
 import ArkLib.Research.ProximityGap.Frontier.QuarterSuccessorMovingObstruction
 import ArkLib.Research.ProximityGap.Frontier.QuarterSuccessorNonlinearPopulation
 import ArkLib.Research.ProximityGap.Frontier.QuarterSuccessorOneHole
