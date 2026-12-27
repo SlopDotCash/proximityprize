@@ -201,6 +201,7 @@ import ArkLib.Research.ProximityGap.Frontier.ApolarUnitChartSpecialization
 import ArkLib.Research.ProximityGap.Frontier.ArbitraryDomainHeadMass
 import ArkLib.Research.ProximityGap.Frontier.ArbitraryDomainHeadThreshold
 import ArkLib.Research.ProximityGap.Frontier.ArbitraryManyLinePhase
+import ArkLib.Research.ProximityGap.Frontier.ArbitraryPoleCentres
 import ArkLib.Research.ProximityGap.Frontier.ArchimedeanPhaseRealDFT
 import ArkLib.Research.ProximityGap.Frontier.ArisingDescentVacuityNoGo
 import ArkLib.Research.ProximityGap.Frontier.AutomaticSeqArchimedeanNoGo
