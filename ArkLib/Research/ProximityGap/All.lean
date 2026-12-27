@@ -1521,6 +1521,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyCosetCancellation
 import ArkLib.Research.ProximityGap.Frontier.PaleyCovarianceRounding
 import ArkLib.Research.ProximityGap.Frontier.PaleyCrossRatioBarrier
 import ArkLib.Research.ProximityGap.Frontier.PaleyCubicMoment
+import ArkLib.Research.ProximityGap.Frontier.PaleyCyclicListDesign
 import ArkLib.Research.ProximityGap.Frontier.PaleyDefectDiscrepancy
 import ArkLib.Research.ProximityGap.Frontier.PaleyDefectMinor
 import ArkLib.Research.ProximityGap.Frontier.PaleyDeletedCenter
