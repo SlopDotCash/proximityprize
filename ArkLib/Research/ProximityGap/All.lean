@@ -1596,6 +1596,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyPairJacobi
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairedArrangement
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairedInvolutions
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairedMarginals
+import ArkLib.Research.ProximityGap.Frontier.PaleyPairedProducts
 import ArkLib.Research.ProximityGap.Frontier.PaleyParityCheck
 import ArkLib.Research.ProximityGap.Frontier.PaleyPencilEnergy
 import ArkLib.Research.ProximityGap.Frontier.PaleyPencilVariance
