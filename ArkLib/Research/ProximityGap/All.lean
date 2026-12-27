@@ -1682,6 +1682,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyThinning
 import ArkLib.Research.ProximityGap.Frontier.PaleyThresholdCharacter
 import ArkLib.Research.ProximityGap.Frontier.PaleyThresholdCompression
 import ArkLib.Research.ProximityGap.Frontier.PaleyTorusPencil
+import ArkLib.Research.ProximityGap.Frontier.PaleyTorusUniformArcs
 import ArkLib.Research.ProximityGap.Frontier.PaleyTournamentSlice
 import ArkLib.Research.ProximityGap.Frontier.PaleyTournamentSum
 import ArkLib.Research.ProximityGap.Frontier.PaleyTournamentTransfer
