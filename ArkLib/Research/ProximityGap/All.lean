@@ -2507,6 +2507,7 @@ import ArkLib.Research.ProximityGap.Frontier.SparseStratifiedCount
 import ArkLib.Research.ProximityGap.Frontier.SparseStratifiedList
 import ArkLib.Research.ProximityGap.Frontier.SparseSupportIdealSVPLowerBound
 import ArkLib.Research.ProximityGap.Frontier.SparseSupportRankBarrier
+import ArkLib.Research.ProximityGap.Frontier.SparseTransferObstruction
 import ArkLib.Research.ProximityGap.Frontier.SparseWeightChecks
 import ArkLib.Research.ProximityGap.Frontier.SparseWeightTaylor
 import ArkLib.Research.ProximityGap.Frontier.SpectrumGFAlternatingSum
