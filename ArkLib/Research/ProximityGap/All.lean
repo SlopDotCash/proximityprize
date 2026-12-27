@@ -998,6 +998,7 @@ import ArkLib.Research.ProximityGap.Frontier.JointHitOrders
 import ArkLib.Research.ProximityGap.Frontier.JointJetResultantDegree
 import ArkLib.Research.ProximityGap.Frontier.JointLinearTerminal
 import ArkLib.Research.ProximityGap.Frontier.JointLocatorRounding
+import ArkLib.Research.ProximityGap.Frontier.JointMatchingSupport
 import ArkLib.Research.ProximityGap.Frontier.JointMinorGram
 import ArkLib.Research.ProximityGap.Frontier.JointMinorNorm
 import ArkLib.Research.ProximityGap.Frontier.JointPair512
