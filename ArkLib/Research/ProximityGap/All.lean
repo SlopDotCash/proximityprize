@@ -1598,6 +1598,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyPairedInvolutions
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairedMarginals
 import ArkLib.Research.ProximityGap.Frontier.PaleyParityCheck
 import ArkLib.Research.ProximityGap.Frontier.PaleyPencilEnergy
+import ArkLib.Research.ProximityGap.Frontier.PaleyPencilPrediction
 import ArkLib.Research.ProximityGap.Frontier.PaleyPencilVariance
 import ArkLib.Research.ProximityGap.Frontier.PaleyPencilVertices
 import ArkLib.Research.ProximityGap.Frontier.PaleyPoleMarginals
