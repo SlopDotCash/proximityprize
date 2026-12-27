@@ -1681,6 +1681,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleySubgroupTransversal
 import ArkLib.Research.ProximityGap.Frontier.PaleyThinning
 import ArkLib.Research.ProximityGap.Frontier.PaleyThresholdCharacter
 import ArkLib.Research.ProximityGap.Frontier.PaleyThresholdCompression
+import ArkLib.Research.ProximityGap.Frontier.PaleyTorusGenerators
 import ArkLib.Research.ProximityGap.Frontier.PaleyTorusPencil
 import ArkLib.Research.ProximityGap.Frontier.PaleyTournamentSlice
 import ArkLib.Research.ProximityGap.Frontier.PaleyTournamentSum
