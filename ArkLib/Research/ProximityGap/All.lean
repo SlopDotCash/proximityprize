@@ -1910,6 +1910,7 @@ import ArkLib.Research.ProximityGap.Frontier.ProductContactBudget03g
 import ArkLib.Research.ProximityGap.Frontier.ProductionBeyondJohnsonListMca
 import ArkLib.Research.ProximityGap.Frontier.ProductionHalfSubsetRelations
 import ArkLib.Research.ProximityGap.Frontier.ProductionMcaIntervals
+import ArkLib.Research.ProximityGap.Frontier.ProductionRatioLifting
 import ArkLib.Research.ProximityGap.Frontier.ProductionSplitPrimeSixth
 import ArkLib.Research.ProximityGap.Frontier.ProfileMaximizerCarryingInstance
 import ArkLib.Research.ProximityGap.Frontier.ProjectedEighth
