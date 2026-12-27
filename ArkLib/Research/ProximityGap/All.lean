@@ -1401,6 +1401,7 @@ import ArkLib.Research.ProximityGap.Frontier.MovingLocator
 import ArkLib.Research.ProximityGap.Frontier.Mu128ExceptionalTriple
 import ArkLib.Research.ProximityGap.Frontier.Mu16CubicList
 import ArkLib.Research.ProximityGap.Frontier.Mu32CubicList
+import ArkLib.Research.ProximityGap.Frontier.Mu32QuarterParityTree
 import ArkLib.Research.ProximityGap.Frontier.MuNIteratedDoubling
 import ArkLib.Research.ProximityGap.Frontier.MultEmptyFiberBelowBand
 import ArkLib.Research.ProximityGap.Frontier.MultUniformAgreementSizeCap
