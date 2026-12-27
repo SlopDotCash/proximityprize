@@ -1347,6 +1347,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaSparseLift
 import ArkLib.Research.ProximityGap.Frontier.McaSparseLowLift
 import ArkLib.Research.ProximityGap.Frontier.McaSphericalCompression
 import ArkLib.Research.ProximityGap.Frontier.McaSplitChart
+import ArkLib.Research.ProximityGap.Frontier.McaSplitPoles
 import ArkLib.Research.ProximityGap.Frontier.McaSupportMax
 import ArkLib.Research.ProximityGap.Frontier.McaSupportRigidity
 import ArkLib.Research.ProximityGap.Frontier.McaSurfaceRows
