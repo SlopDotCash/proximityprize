@@ -695,14 +695,17 @@ import ArkLib.Research.ProximityGap.Frontier.FiberReverseRatio
 import ArkLib.Research.ProximityGap.Frontier.FibreCharacter
 import ArkLib.Research.ProximityGap.Frontier.FibreClassCounts
 import ArkLib.Research.ProximityGap.Frontier.FibreClassSeparation
+import ArkLib.Research.ProximityGap.Frontier.FibreDifferenceRank
 import ArkLib.Research.ProximityGap.Frontier.FibreEdge
 import ArkLib.Research.ProximityGap.Frontier.FibreEdgeBound
 import ArkLib.Research.ProximityGap.Frontier.FibreEdgeSum
 import ArkLib.Research.ProximityGap.Frontier.FibrePacking
 import ArkLib.Research.ProximityGap.Frontier.FibrePackingIntegral
 import ArkLib.Research.ProximityGap.Frontier.FibrePolynomial
+import ArkLib.Research.ProximityGap.Frontier.FibreRankOneSharp
 import ArkLib.Research.ProximityGap.Frontier.FibreRunDescent
 import ArkLib.Research.ProximityGap.Frontier.FibreShift
+import ArkLib.Research.ProximityGap.Frontier.FibreSpecialization
 import ArkLib.Research.ProximityGap.Frontier.FieldListAtMinimumDistance
 import ArkLib.Research.ProximityGap.Frontier.FieldSizeProjection
 import ArkLib.Research.ProximityGap.Frontier.FieldUniformMcaCeilings
