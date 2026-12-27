@@ -853,6 +853,7 @@ import ArkLib.Research.ProximityGap.Frontier.GradedColumnMca
 import ArkLib.Research.ProximityGap.Frontier.GradedColumnRank
 import ArkLib.Research.ProximityGap.Frontier.GradedCovariance
 import ArkLib.Research.ProximityGap.Frontier.GradedCurvature
+import ArkLib.Research.ProximityGap.Frontier.GradedEleven
 import ArkLib.Research.ProximityGap.Frontier.GradedInterpolation
 import ArkLib.Research.ProximityGap.Frontier.GradedLayeredList
 import ArkLib.Research.ProximityGap.Frontier.GradedLoss
