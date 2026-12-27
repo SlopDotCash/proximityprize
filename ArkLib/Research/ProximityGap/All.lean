@@ -422,6 +422,9 @@ import ArkLib.Research.ProximityGap.Frontier.Cubic18Cost
 import ArkLib.Research.ProximityGap.Frontier.Cubic18Eighth
 import ArkLib.Research.ProximityGap.Frontier.Cubic18Half
 import ArkLib.Research.ProximityGap.Frontier.Cubic18Index
+import ArkLib.Research.ProximityGap.Frontier.Cubic18Multi
+import ArkLib.Research.ProximityGap.Frontier.Cubic18OptEighth
+import ArkLib.Research.ProximityGap.Frontier.Cubic18OptSixteenth
 import ArkLib.Research.ProximityGap.Frontier.Cubic18Production
 import ArkLib.Research.ProximityGap.Frontier.Cubic18Quarter
 import ArkLib.Research.ProximityGap.Frontier.Cubic18Sixteenth
