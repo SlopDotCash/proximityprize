@@ -63,6 +63,7 @@ import ArkLib.Research.ProximityGap.Frontier.AffineCoreDegreeCharge
 import ArkLib.Research.ProximityGap.Frontier.AffineCoreExclusion
 import ArkLib.Research.ProximityGap.Frontier.AffineCoreFlagBounds
 import ArkLib.Research.ProximityGap.Frontier.AffineCoreOperational
+import ArkLib.Research.ProximityGap.Frontier.AffineCorePrices
 import ArkLib.Research.ProximityGap.Frontier.AffineCoreTriangleCharge
 import ArkLib.Research.ProximityGap.Frontier.AffineDirectionEndpoint
 import ArkLib.Research.ProximityGap.Frontier.AffineDirectionPrices
