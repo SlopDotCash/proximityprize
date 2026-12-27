@@ -2179,6 +2179,7 @@ import ArkLib.Research.ProximityGap.Frontier.ReflectionListTranspositions
 import ArkLib.Research.ProximityGap.Frontier.ReflectionRowTransfer
 import ArkLib.Research.ProximityGap.Frontier.RegimePin
 import ArkLib.Research.ProximityGap.Frontier.RegularTaylorPole
+import ArkLib.Research.ProximityGap.Frontier.RepeatedCubicHalf
 import ArkLib.Research.ProximityGap.Frontier.RepeatedParabola
 import ArkLib.Research.ProximityGap.Frontier.RepeatedSectionSpecialization
 import ArkLib.Research.ProximityGap.Frontier.RepetitionFirstPrimeThreshold
