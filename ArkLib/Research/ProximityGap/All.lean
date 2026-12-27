@@ -1690,6 +1690,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyTranslateGram
 import ArkLib.Research.ProximityGap.Frontier.PaleyTranslateInterpolation
 import ArkLib.Research.ProximityGap.Frontier.PaleyTranslatedArrays
 import ArkLib.Research.ProximityGap.Frontier.PaleyTranslationEnergy
+import ArkLib.Research.ProximityGap.Frontier.PaleyTransversalLists
 import ArkLib.Research.ProximityGap.Frontier.PaleyTwistEnergy
 import ArkLib.Research.ProximityGap.Frontier.PaleyTwistGrid
 import ArkLib.Research.ProximityGap.Frontier.PaleyTwoScales
