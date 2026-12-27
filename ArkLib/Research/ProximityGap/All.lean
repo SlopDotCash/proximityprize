@@ -1679,6 +1679,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleySubgroupHigherMoment
 import ArkLib.Research.ProximityGap.Frontier.PaleySubgroupSignedEnergy
 import ArkLib.Research.ProximityGap.Frontier.PaleySubgroupTransversal
 import ArkLib.Research.ProximityGap.Frontier.PaleyThinning
+import ArkLib.Research.ProximityGap.Frontier.PaleyThresholdAudit
 import ArkLib.Research.ProximityGap.Frontier.PaleyThresholdCharacter
 import ArkLib.Research.ProximityGap.Frontier.PaleyThresholdCompression
 import ArkLib.Research.ProximityGap.Frontier.PaleyTorusPencil
