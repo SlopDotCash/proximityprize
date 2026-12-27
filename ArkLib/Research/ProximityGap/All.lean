@@ -790,6 +790,7 @@ import ArkLib.Research.ProximityGap.Frontier.FourBudgetProjection
 import ArkLib.Research.ProximityGap.Frontier.FourCoordinateWronskian
 import ArkLib.Research.ProximityGap.Frontier.FourFiberThreshold
 import ArkLib.Research.ProximityGap.Frontier.FourFiberTripleAlignment
+import ArkLib.Research.ProximityGap.Frontier.FourFiveExtraAgreements
 import ArkLib.Research.ProximityGap.Frontier.FourHeadCommonRootObstruction
 import ArkLib.Research.ProximityGap.Frontier.FourHeadCoreDeterminant
 import ArkLib.Research.ProximityGap.Frontier.FourHeadCrossRatio
