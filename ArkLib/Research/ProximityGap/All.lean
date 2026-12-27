@@ -879,6 +879,7 @@ import ArkLib.Research.ProximityGap.Frontier.HalfCoreWeightedJets
 import ArkLib.Research.ProximityGap.Frontier.HalfCriticalCount
 import ArkLib.Research.ProximityGap.Frontier.HalfFourFiberParity
 import ArkLib.Research.ProximityGap.Frontier.HalfGradedMca
+import ArkLib.Research.ProximityGap.Frontier.HalfListCoefficientDerivatives
 import ArkLib.Research.ProximityGap.Frontier.HalfListContactBudget
 import ArkLib.Research.ProximityGap.Frontier.HalfListKernelFloors
 import ArkLib.Research.ProximityGap.Frontier.HalfListMarkedComparison
