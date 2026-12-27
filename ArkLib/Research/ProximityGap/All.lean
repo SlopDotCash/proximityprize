@@ -1570,6 +1570,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyJacobiOpposition
 import ArkLib.Research.ProximityGap.Frontier.PaleyJetArea
 import ArkLib.Research.ProximityGap.Frontier.PaleyJetCompanion
 import ArkLib.Research.ProximityGap.Frontier.PaleyJointTrace
+import ArkLib.Research.ProximityGap.Frontier.PaleyLeeGaps
 import ArkLib.Research.ProximityGap.Frontier.PaleyListInterpolation
 import ArkLib.Research.ProximityGap.Frontier.PaleyLittlewood
 import ArkLib.Research.ProximityGap.Frontier.PaleyLocatorExchange
