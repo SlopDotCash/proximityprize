@@ -747,6 +747,7 @@ import ArkLib.Research.ProximityGap.Frontier.FixedHasseRows
 import ArkLib.Research.ProximityGap.Frontier.FixedHasseSectionCap
 import ArkLib.Research.ProximityGap.Frontier.FixedHasseTranslation
 import ArkLib.Research.ProximityGap.Frontier.FixedHitFrequency
+import ArkLib.Research.ProximityGap.Frontier.FixedMultiplierRigidity
 import ArkLib.Research.ProximityGap.Frontier.FixedReceiverRestriction
 import ArkLib.Research.ProximityGap.Frontier.FixedWordProlongation
 import ArkLib.Research.ProximityGap.Frontier.FlagBlsEighth
