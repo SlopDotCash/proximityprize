@@ -2750,6 +2750,7 @@ import ArkLib.Research.ProximityGap.Frontier.ThreeWordAgreement
 import ArkLib.Research.ProximityGap.Frontier.TieredMca
 import ArkLib.Research.ProximityGap.Frontier.TieredSeparantLists
 import ArkLib.Research.ProximityGap.Frontier.TightPlaneArithmetic
+import ArkLib.Research.ProximityGap.Frontier.TopCubicHit
 import ArkLib.Research.ProximityGap.Frontier.TopJetContact
 import ArkLib.Research.ProximityGap.Frontier.ToricGraphMinorTransfer
 import ArkLib.Research.ProximityGap.Frontier.ToricInterpolationKernel
