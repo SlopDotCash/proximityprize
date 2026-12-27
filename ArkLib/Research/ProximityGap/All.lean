@@ -663,6 +663,7 @@ import ArkLib.Research.ProximityGap.Frontier.EvenWitnessReverseCollapse
 import ArkLib.Research.ProximityGap.Frontier.EveryRateJohnsonGain
 import ArkLib.Research.ProximityGap.Frontier.ExactHalfSlots
 import ArkLib.Research.ProximityGap.Frontier.ExactHistogramSquares
+import ArkLib.Research.ProximityGap.Frontier.ExactListProfileFromCapacity
 import ArkLib.Research.ProximityGap.Frontier.ExactRepetitionMass
 import ArkLib.Research.ProximityGap.Frontier.ExactRepetitionMassUpper
 import ArkLib.Research.ProximityGap.Frontier.ExactSizeMcaSupport
