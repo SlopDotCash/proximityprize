@@ -1820,6 +1820,7 @@ import ArkLib.Research.ProximityGap.Frontier.PowerSumRatioMonotone
 import ArkLib.Research.ProximityGap.Frontier.PredecessorLinePacking
 import ArkLib.Research.ProximityGap.Frontier.PrescribedProductList
 import ArkLib.Research.ProximityGap.Frontier.PrescribedProductThreshold
+import ArkLib.Research.ProximityGap.Frontier.Primary7224
 import ArkLib.Research.ProximityGap.Frontier.PrimaryDivision
 import ArkLib.Research.ProximityGap.Frontier.PrimaryMultiplicity
 import ArkLib.Research.ProximityGap.Frontier.PrimeFieldCapacityGap
