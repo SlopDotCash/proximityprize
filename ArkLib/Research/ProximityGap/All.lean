@@ -1307,6 +1307,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaProjectedList
 import ArkLib.Research.ProximityGap.Frontier.McaProjectionLoss
 import ArkLib.Research.ProximityGap.Frontier.McaProjectionProduction
 import ArkLib.Research.ProximityGap.Frontier.McaProjectiveShear
+import ArkLib.Research.ProximityGap.Frontier.McaQuarterSlots
 import ArkLib.Research.ProximityGap.Frontier.McaQuarticFibers
 import ArkLib.Research.ProximityGap.Frontier.McaQuarticMean
 import ArkLib.Research.ProximityGap.Frontier.McaQuotient
