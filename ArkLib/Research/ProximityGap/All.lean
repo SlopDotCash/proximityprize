@@ -436,6 +436,7 @@ import ArkLib.Research.ProximityGap.Frontier.CubicGraphInversion
 import ArkLib.Research.ProximityGap.Frontier.CubicHahnJohnson
 import ArkLib.Research.ProximityGap.Frontier.CubicHalfDistancePlateau
 import ArkLib.Research.ProximityGap.Frontier.CubicHintBoundaryShell
+import ArkLib.Research.ProximityGap.Frontier.CubicInverse
 import ArkLib.Research.ProximityGap.Frontier.CubicJoint
 import ArkLib.Research.ProximityGap.Frontier.CubicLocatorLift
 import ArkLib.Research.ProximityGap.Frontier.CubicLocatorQuotient
