@@ -369,6 +369,7 @@ import ArkLib.Research.ProximityGap.Frontier.ConicGeneratorCode
 import ArkLib.Research.ProximityGap.Frontier.ConicGeneratorGeometry
 import ArkLib.Research.ProximityGap.Frontier.ConicGeneratorOperational
 import ArkLib.Research.ProximityGap.Frontier.ConicGeneratorSharpness
+import ArkLib.Research.ProximityGap.Frontier.ConjectureSDisproof
 import ArkLib.Research.ProximityGap.Frontier.ConstantFlagRank
 import ArkLib.Research.ProximityGap.Frontier.ConstantIndexGaussBarrier
 import ArkLib.Research.ProximityGap.Frontier.ContactBox
@@ -1441,6 +1442,7 @@ import ArkLib.Research.ProximityGap.Frontier.OddRedundancyApolar
 import ArkLib.Research.ProximityGap.Frontier.OddRedundancySquareLift
 import ArkLib.Research.ProximityGap.Frontier.OddReturnDeterminant
 import ArkLib.Research.ProximityGap.Frontier.OddSmoothPrimeThreshold
+import ArkLib.Research.ProximityGap.Frontier.OffDomainPoleList
 import ArkLib.Research.ProximityGap.Frontier.OneErasureDimensionDrop
 import ArkLib.Research.ProximityGap.Frontier.OnePunctureCubicThreshold
 import ArkLib.Research.ProximityGap.Frontier.OnePunctureRetention
