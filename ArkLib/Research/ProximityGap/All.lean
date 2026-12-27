@@ -2502,6 +2502,7 @@ import ArkLib.Research.ProximityGap.Frontier.SmoothWidthAllRates
 import ArkLib.Research.ProximityGap.Frontier.SmoothWidthBlocks
 import ArkLib.Research.ProximityGap.Frontier.SmoothWidthBudget
 import ArkLib.Research.ProximityGap.Frontier.SpanCriterionGeneral
+import ArkLib.Research.ProximityGap.Frontier.SparseCyclotomicPrimePeriod
 import ArkLib.Research.ProximityGap.Frontier.SparseRunPacking
 import ArkLib.Research.ProximityGap.Frontier.SparseStratifiedCount
 import ArkLib.Research.ProximityGap.Frontier.SparseStratifiedList
