@@ -1696,6 +1696,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyTwoScales
 import ArkLib.Research.ProximityGap.Frontier.PaleyVirtualSign
 import ArkLib.Research.ProximityGap.Frontier.PaleyWalkWitness
 import ArkLib.Research.ProximityGap.Frontier.PaleyWeakBlock
+import ArkLib.Research.ProximityGap.Frontier.PaleyWeightedReplication
 import ArkLib.Research.ProximityGap.Frontier.PaleyWeightedTrace
 import ArkLib.Research.ProximityGap.Frontier.PaleyWorstShiftFloor
 import ArkLib.Research.ProximityGap.Frontier.PartitionOriginCertificate
