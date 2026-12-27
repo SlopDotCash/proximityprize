@@ -1544,6 +1544,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyFourOdd
 import ArkLib.Research.ProximityGap.Frontier.PaleyFourRowTransfer
 import ArkLib.Research.ProximityGap.Frontier.PaleyFourSiteRankAndOverlap
 import ArkLib.Research.ProximityGap.Frontier.PaleyFourTraces
+import ArkLib.Research.ProximityGap.Frontier.PaleyFrequencyRectangles
 import ArkLib.Research.ProximityGap.Frontier.PaleyGenericRestriction
 import ArkLib.Research.ProximityGap.Frontier.PaleyGeometricInertia
 import ArkLib.Research.ProximityGap.Frontier.PaleyGramFourthMoment
