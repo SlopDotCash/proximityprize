@@ -1673,6 +1673,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleySparseScales
 import ArkLib.Research.ProximityGap.Frontier.PaleySpectralCore
 import ArkLib.Research.ProximityGap.Frontier.PaleySquareCover
 import ArkLib.Research.ProximityGap.Frontier.PaleySquareFibers
+import ArkLib.Research.ProximityGap.Frontier.PaleySquareFieldCharts
 import ArkLib.Research.ProximityGap.Frontier.PaleySquarePencil
 import ArkLib.Research.ProximityGap.Frontier.PaleySquareProductMoment
 import ArkLib.Research.ProximityGap.Frontier.PaleySubgroupHigherMoment
