@@ -398,6 +398,7 @@ import ArkLib.Research.ProximityGap.Frontier.CoshMGFSaddleFloorShape
 import ArkLib.Research.ProximityGap.Frontier.CoshMGFSaddleTargetShape
 import ArkLib.Research.ProximityGap.Frontier.CountLaneNotSecondOrder
 import ArkLib.Research.ProximityGap.Frontier.CoupledIncidence
+import ArkLib.Research.ProximityGap.Frontier.CoupledSamplingAndColumns
 import ArkLib.Research.ProximityGap.Frontier.CriticalLinearBudget
 import ArkLib.Research.ProximityGap.Frontier.CrossCellCircleMethodSplit
 import ArkLib.Research.ProximityGap.Frontier.CrossOrderBudget
@@ -1426,6 +1427,7 @@ import ArkLib.Research.ProximityGap.Frontier.NewtonQuintic
 import ArkLib.Research.ProximityGap.Frontier.NewtonQuinticMoment
 import ArkLib.Research.ProximityGap.Frontier.NewtonSylvester
 import ArkLib.Research.ProximityGap.Frontier.NewtonTwoOrders
+import ArkLib.Research.ProximityGap.Frontier.NonfullFamily
 import ArkLib.Research.ProximityGap.Frontier.NonprincipalWickIsDCWick
 import ArkLib.Research.ProximityGap.Frontier.NormalSurfaceIntersection
 import ArkLib.Research.ProximityGap.Frontier.NormalizedSectionSpecialization
