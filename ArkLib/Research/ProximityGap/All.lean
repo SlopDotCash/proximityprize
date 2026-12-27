@@ -58,6 +58,7 @@ import ArkLib.Research.ProximityGap.Frontier.AdditiveEnergySwapFloors
 import ArkLib.Research.ProximityGap.Frontier.AdjacentAnchorBudget
 import ArkLib.Research.ProximityGap.Frontier.AdjacentAnchorList
 import ArkLib.Research.ProximityGap.Frontier.AdjacentAnchorSigns
+import ArkLib.Research.ProximityGap.Frontier.AdjacentLayers
 import ArkLib.Research.ProximityGap.Frontier.AffineBudgetPrime
 import ArkLib.Research.ProximityGap.Frontier.AffineCoreDegreeCharge
 import ArkLib.Research.ProximityGap.Frontier.AffineCoreExclusion
