@@ -1713,6 +1713,7 @@ import ArkLib.Research.ProximityGap.Frontier.PencilCauchySchwarzFisher
 import ArkLib.Research.ProximityGap.Frontier.PencilPairwiseBonferroni
 import ArkLib.Research.ProximityGap.Frontier.PerPairingExactCount
 import ArkLib.Research.ProximityGap.Frontier.PeriodOrbitQuotientReduction
+import ArkLib.Research.ProximityGap.Frontier.Phi256ChargeCapBridge
 import ArkLib.Research.ProximityGap.Frontier.Phi256GaloisOrbits
 import ArkLib.Research.ProximityGap.Frontier.PinnedBandReaching
 import ArkLib.Research.ProximityGap.Frontier.PinnedBlsEighth
