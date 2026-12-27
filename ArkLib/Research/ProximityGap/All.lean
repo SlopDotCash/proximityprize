@@ -2302,6 +2302,7 @@ import ArkLib.Research.ProximityGap.Frontier.SecondPrimeOrdinaryPolarCharge
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeOrdinarySiteBudget
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeOrdinaryWindow
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeParametricQuadratic
+import ArkLib.Research.ProximityGap.Frontier.SecondPrimePersistentSingularities
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimePlanarQuartet
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimePolarSafety
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimePolynomialJetColumns
