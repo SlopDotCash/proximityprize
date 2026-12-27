@@ -2204,6 +2204,7 @@ import ArkLib.Research.ProximityGap.Frontier.RiccatiCrossRatioListCap
 import ArkLib.Research.ProximityGap.Frontier.RobustSplitListCliques
 import ArkLib.Research.ProximityGap.Frontier.RootsOfUnityApproximateSubgroup
 import ArkLib.Research.ProximityGap.Frontier.RotatedAgreementMultiplicity
+import ArkLib.Research.ProximityGap.Frontier.RotationStabilizer
 import ArkLib.Research.ProximityGap.Frontier.SalemZygmundChaining
 import ArkLib.Research.ProximityGap.Frontier.SalemZygmundMomentAssemblyA3
 import ArkLib.Research.ProximityGap.Frontier.SameDomainListMca
