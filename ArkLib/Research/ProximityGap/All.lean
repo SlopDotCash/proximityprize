@@ -595,6 +595,7 @@ import ArkLib.Research.ProximityGap.Frontier.DyadicRationalPrime
 import ArkLib.Research.ProximityGap.Frontier.DyadicRationalSites
 import ArkLib.Research.ProximityGap.Frontier.DyadicSevenCombinatorics
 import ArkLib.Research.ProximityGap.Frontier.DyadicSevenDescent
+import ArkLib.Research.ProximityGap.Frontier.DyadicSevenFiberDescent
 import ArkLib.Research.ProximityGap.Frontier.DyadicSevenField
 import ArkLib.Research.ProximityGap.Frontier.DyadicSevenPrime
 import ArkLib.Research.ProximityGap.Frontier.DyadicSevenProjectivities
