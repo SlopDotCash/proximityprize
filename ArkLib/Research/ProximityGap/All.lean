@@ -1787,6 +1787,10 @@ import ArkLib.Research.ProximityGap.Frontier.PoleLambda
 import ArkLib.Research.ProximityGap.Frontier.PoleMomentDigitRigidity
 import ArkLib.Research.ProximityGap.Frontier.PoleOverlapRefinement
 import ArkLib.Research.ProximityGap.Frontier.PolePalette
+import ArkLib.Research.ProximityGap.Frontier.PolePaletteCertData
+import ArkLib.Research.ProximityGap.Frontier.PolePaletteCertProof
+import ArkLib.Research.ProximityGap.Frontier.PolePaletteFull
+import ArkLib.Research.ProximityGap.Frontier.PolePaletteTree
 import ArkLib.Research.ProximityGap.Frontier.PoleProductCorrection
 import ArkLib.Research.ProximityGap.Frontier.PolynomialFlowCount
 import ArkLib.Research.ProximityGap.Frontier.PolynomialFlowCuts
