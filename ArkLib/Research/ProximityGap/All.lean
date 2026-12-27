@@ -1675,6 +1675,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleySquareCover
 import ArkLib.Research.ProximityGap.Frontier.PaleySquareFibers
 import ArkLib.Research.ProximityGap.Frontier.PaleySquarePencil
 import ArkLib.Research.ProximityGap.Frontier.PaleySquareProductMoment
+import ArkLib.Research.ProximityGap.Frontier.PaleyStrideObstruction
 import ArkLib.Research.ProximityGap.Frontier.PaleySubgroupHigherMoment
 import ArkLib.Research.ProximityGap.Frontier.PaleySubgroupSignedEnergy
 import ArkLib.Research.ProximityGap.Frontier.PaleySubgroupTransversal
