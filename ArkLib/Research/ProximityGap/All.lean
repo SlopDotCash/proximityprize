@@ -2563,6 +2563,7 @@ import ArkLib.Research.ProximityGap.Frontier.SubfieldQuarterListThreshold
 import ArkLib.Research.ProximityGap.Frontier.SubsetProductSpectrum
 import ArkLib.Research.ProximityGap.Frontier.SubsetProductSpectrumSubgroup
 import ArkLib.Research.ProximityGap.Frontier.SubspaceDesignMcaFour
+import ArkLib.Research.ProximityGap.Frontier.SuccessorFiberRotationDistance
 import ArkLib.Research.ProximityGap.Frontier.SumProductAsymmetrySubgroup
 import ArkLib.Research.ProximityGap.Frontier.SunflowerDeletionBarrier
 import ArkLib.Research.ProximityGap.Frontier.SuperDiagonalEnergyLowerClosed
