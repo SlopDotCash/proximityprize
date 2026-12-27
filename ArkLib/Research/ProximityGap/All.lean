@@ -1908,6 +1908,7 @@ import ArkLib.Research.ProximityGap.Frontier.ProductCaps
 import ArkLib.Research.ProximityGap.Frontier.ProductCircuitTransfer
 import ArkLib.Research.ProximityGap.Frontier.ProductContactBudget03g
 import ArkLib.Research.ProximityGap.Frontier.ProductionBeyondJohnsonListMca
+import ArkLib.Research.ProximityGap.Frontier.ProductionFiberCorrespondence
 import ArkLib.Research.ProximityGap.Frontier.ProductionHalfSubsetRelations
 import ArkLib.Research.ProximityGap.Frontier.ProductionMcaIntervals
 import ArkLib.Research.ProximityGap.Frontier.ProductionSplitPrimeSixth
