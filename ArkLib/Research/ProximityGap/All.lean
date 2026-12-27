@@ -675,6 +675,7 @@ import ArkLib.Research.ProximityGap.Frontier.ExchangeMarkings
 import ArkLib.Research.ProximityGap.Frontier.ExchangePairs
 import ArkLib.Research.ProximityGap.Frontier.ExchangeSubsets
 import ArkLib.Research.ProximityGap.Frontier.ExchangedColumns
+import ArkLib.Research.ProximityGap.Frontier.ExchangedHitsAdjacent
 import ArkLib.Research.ProximityGap.Frontier.ExplainableAmalgamation
 import ArkLib.Research.ProximityGap.Frontier.ExplicitFirstOrderCutBudgets
 import ArkLib.Research.ProximityGap.Frontier.ExtendedFactorBudget
