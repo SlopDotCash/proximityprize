@@ -2313,6 +2313,7 @@ import ArkLib.Research.ProximityGap.Frontier.SecondPrimeQuadraticPopulation
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeQuadraticScalarClass
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeQuarterAnswer
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeQuarticInterpolation
+import ArkLib.Research.ProximityGap.Frontier.SecondPrimeQuarticIntrinsic
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeQuarticReceivedOrders
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeQuarticWeightBound
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeRatesAssembly
