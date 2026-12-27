@@ -675,6 +675,7 @@ import ArkLib.Research.ProximityGap.Frontier.ExchangeMarkings
 import ArkLib.Research.ProximityGap.Frontier.ExchangePairs
 import ArkLib.Research.ProximityGap.Frontier.ExchangeSubsets
 import ArkLib.Research.ProximityGap.Frontier.ExchangedColumns
+import ArkLib.Research.ProximityGap.Frontier.ExchangedHitsCharge
 import ArkLib.Research.ProximityGap.Frontier.ExplainableAmalgamation
 import ArkLib.Research.ProximityGap.Frontier.ExplicitFirstOrderCutBudgets
 import ArkLib.Research.ProximityGap.Frontier.ExtendedFactorBudget
@@ -1709,6 +1710,7 @@ import ArkLib.Research.ProximityGap.Frontier.PencilCauchySchwarzFisher
 import ArkLib.Research.ProximityGap.Frontier.PencilPairwiseBonferroni
 import ArkLib.Research.ProximityGap.Frontier.PerPairingExactCount
 import ArkLib.Research.ProximityGap.Frontier.PeriodOrbitQuotientReduction
+import ArkLib.Research.ProximityGap.Frontier.Phi256GaloisOrbits
 import ArkLib.Research.ProximityGap.Frontier.PinnedBandReaching
 import ArkLib.Research.ProximityGap.Frontier.PinnedBlsEighth
 import ArkLib.Research.ProximityGap.Frontier.PinnedBlsHalf
