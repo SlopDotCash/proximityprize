@@ -559,6 +559,7 @@ import ArkLib.Research.ProximityGap.Frontier.DyadicFourPairGeometry
 import ArkLib.Research.ProximityGap.Frontier.DyadicFourPairPrime
 import ArkLib.Research.ProximityGap.Frontier.DyadicFourPairSmooth
 import ArkLib.Research.ProximityGap.Frontier.DyadicFrobeniusNorm
+import ArkLib.Research.ProximityGap.Frontier.DyadicFullFiberDegreeSpectrum
 import ArkLib.Research.ProximityGap.Frontier.DyadicGeomeanPrizeVsSqrtN
 import ArkLib.Research.ProximityGap.Frontier.DyadicJointNorm
 import ArkLib.Research.ProximityGap.Frontier.DyadicList256
