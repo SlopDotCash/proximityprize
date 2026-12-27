@@ -1165,6 +1165,7 @@ import ArkLib.Research.ProximityGap.Frontier.ManyLineGridPhase
 import ArkLib.Research.ProximityGap.Frontier.ManyTrajectories
 import ArkLib.Research.ProximityGap.Frontier.MarginOneAccounting
 import ArkLib.Research.ProximityGap.Frontier.MarginOneIntersection
+import ArkLib.Research.ProximityGap.Frontier.MarkedChildFourier
 import ArkLib.Research.ProximityGap.Frontier.MarkedContactHalf
 import ArkLib.Research.ProximityGap.Frontier.MaximalSecantCore
 import ArkLib.Research.ProximityGap.Frontier.McaAdaptiveContact
