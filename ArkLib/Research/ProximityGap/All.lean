@@ -1653,6 +1653,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyScaledTriples
 import ArkLib.Research.ProximityGap.Frontier.PaleyScoreExtension
 import ArkLib.Research.ProximityGap.Frontier.PaleyScoreSampling
 import ArkLib.Research.ProximityGap.Frontier.PaleyScoreSmaller
+import ArkLib.Research.ProximityGap.Frontier.PaleySeedCatalogue
 import ArkLib.Research.ProximityGap.Frontier.PaleySeedCompression
 import ArkLib.Research.ProximityGap.Frontier.PaleySharedSpan
 import ArkLib.Research.ProximityGap.Frontier.PaleyShiftFactorization
