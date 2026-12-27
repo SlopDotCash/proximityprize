@@ -873,6 +873,7 @@ import ArkLib.Research.ProximityGap.Frontier.GradedTop
 import ArkLib.Research.ProximityGap.Frontier.GradedTrajectory
 import ArkLib.Research.ProximityGap.Frontier.GradedWeighted
 import ArkLib.Research.ProximityGap.Frontier.GradedWidths
+import ArkLib.Research.ProximityGap.Frontier.GraphQuarter
 import ArkLib.Research.ProximityGap.Frontier.HalfBlowupGaussWindow
 import ArkLib.Research.ProximityGap.Frontier.HalfBranchEscape
 import ArkLib.Research.ProximityGap.Frontier.HalfCoreWeightedJets
