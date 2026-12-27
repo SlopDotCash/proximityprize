@@ -672,6 +672,7 @@ import ArkLib.Research.ProximityGap.Frontier.ExceptionalHeadLocatorMass
 import ArkLib.Research.ProximityGap.Frontier.ExceptionalHeadMass
 import ArkLib.Research.ProximityGap.Frontier.ExchangeBudget
 import ArkLib.Research.ProximityGap.Frontier.ExchangeMarkings
+import ArkLib.Research.ProximityGap.Frontier.ExchangePairIdentities
 import ArkLib.Research.ProximityGap.Frontier.ExchangePairs
 import ArkLib.Research.ProximityGap.Frontier.ExchangeSubsets
 import ArkLib.Research.ProximityGap.Frontier.ExchangedColumns
