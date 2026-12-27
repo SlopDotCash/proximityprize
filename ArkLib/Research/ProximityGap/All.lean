@@ -2210,6 +2210,7 @@ import ArkLib.Research.ProximityGap.Frontier.SaturatedBlsQuarter
 import ArkLib.Research.ProximityGap.Frontier.SaturatedBlsSixteenth
 import ArkLib.Research.ProximityGap.Frontier.SaturatedCappedSource
 import ArkLib.Research.ProximityGap.Frontier.SaturatedContact
+import ArkLib.Research.ProximityGap.Frontier.SaturatedCubicPair
 import ArkLib.Research.ProximityGap.Frontier.SaturatedFaceLabelDistance
 import ArkLib.Research.ProximityGap.Frontier.SaturatedHeadAccounting
 import ArkLib.Research.ProximityGap.Frontier.SaturatedListCliques
