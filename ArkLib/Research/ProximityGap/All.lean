@@ -1351,6 +1351,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaSupportMax
 import ArkLib.Research.ProximityGap.Frontier.McaSupportRigidity
 import ArkLib.Research.ProximityGap.Frontier.McaSurfaceRows
 import ArkLib.Research.ProximityGap.Frontier.McaSurfaceSections
+import ArkLib.Research.ProximityGap.Frontier.McaSyzygy
 import ArkLib.Research.ProximityGap.Frontier.McaTangentRank
 import ArkLib.Research.ProximityGap.Frontier.McaTaperHalf
 import ArkLib.Research.ProximityGap.Frontier.McaTaylorBaseCharge
