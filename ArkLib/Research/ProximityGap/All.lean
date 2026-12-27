@@ -1581,6 +1581,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyMellinJacobi
 import ArkLib.Research.ProximityGap.Frontier.PaleyMellinKernel
 import ArkLib.Research.ProximityGap.Frontier.PaleyMixedParticipation
 import ArkLib.Research.ProximityGap.Frontier.PaleyMixedProductTraces
+import ArkLib.Research.ProximityGap.Frontier.PaleyMixedRatioSpectrum
 import ArkLib.Research.ProximityGap.Frontier.PaleyMixedSlopes
 import ArkLib.Research.ProximityGap.Frontier.PaleyMixedTraceSaving
 import ArkLib.Research.ProximityGap.Frontier.PaleyMixedWronskian
