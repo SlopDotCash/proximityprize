@@ -709,6 +709,7 @@ import ArkLib.Research.ProximityGap.Frontier.FieldUniformMcaCeilings
 import ArkLib.Research.ProximityGap.Frontier.FieldUniformMcaIntervals
 import ArkLib.Research.ProximityGap.Frontier.FifteenCrossings
 import ArkLib.Research.ProximityGap.Frontier.FilteredIncidence
+import ArkLib.Research.ProximityGap.Frontier.FinalEighth
 import ArkLib.Research.ProximityGap.Frontier.FineGridFirstOrderSecurity
 import ArkLib.Research.ProximityGap.Frontier.FineGridProductionMcaIntervals
 import ArkLib.Research.ProximityGap.Frontier.FineGridWideLists
