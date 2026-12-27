@@ -1566,6 +1566,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyIntervalSpectrum
 import ArkLib.Research.ProximityGap.Frontier.PaleyInversionTrace
 import ArkLib.Research.ProximityGap.Frontier.PaleyInvolutionPoles
 import ArkLib.Research.ProximityGap.Frontier.PaleyInvolutionWalk
+import ArkLib.Research.ProximityGap.Frontier.PaleyIsolatedProducts
 import ArkLib.Research.ProximityGap.Frontier.PaleyJacobiOpposition
 import ArkLib.Research.ProximityGap.Frontier.PaleyJetArea
 import ArkLib.Research.ProximityGap.Frontier.PaleyJetCompanion
