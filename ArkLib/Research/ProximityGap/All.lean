@@ -1577,6 +1577,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyLocatorShifts
 import ArkLib.Research.ProximityGap.Frontier.PaleyMaskBasis
 import ArkLib.Research.ProximityGap.Frontier.PaleyMaskedStrata
 import ArkLib.Research.ProximityGap.Frontier.PaleyMaskedSurface
+import ArkLib.Research.ProximityGap.Frontier.PaleyMatchedTemplates
 import ArkLib.Research.ProximityGap.Frontier.PaleyMellinJacobi
 import ArkLib.Research.ProximityGap.Frontier.PaleyMellinKernel
 import ArkLib.Research.ProximityGap.Frontier.PaleyMixedParticipation
