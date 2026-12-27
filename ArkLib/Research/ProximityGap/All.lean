@@ -1041,6 +1041,7 @@ import ArkLib.Research.ProximityGap.Frontier.LinearFieldProductionThreeHeads
 import ArkLib.Research.ProximityGap.Frontier.LinearFieldProjectionBudget
 import ArkLib.Research.ProximityGap.Frontier.LinearFieldTwoLinePhase
 import ArkLib.Research.ProximityGap.Frontier.LinearPencilFreshLabels
+import ArkLib.Research.ProximityGap.Frontier.LinearWHalf
 import ArkLib.Research.ProximityGap.Frontier.ListAntipodalStars
 import ArkLib.Research.ProximityGap.Frontier.ListAtBinomialExtremalTwo
 import ArkLib.Research.ProximityGap.Frontier.ListAuxiliaryProduct
