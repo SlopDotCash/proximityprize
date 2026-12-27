@@ -2359,6 +2359,7 @@ import ArkLib.Research.ProximityGap.Frontier.SeparableScalarDifferential
 import ArkLib.Research.ProximityGap.Frontier.SeparantLadder
 import ArkLib.Research.ProximityGap.Frontier.SeparateDegrees
 import ArkLib.Research.ProximityGap.Frontier.SeparatedDenominatorTaylor
+import ArkLib.Research.ProximityGap.Frontier.SepticEllipticLift
 import ArkLib.Research.ProximityGap.Frontier.SepticHalfFailure
 import ArkLib.Research.ProximityGap.Frontier.SepticHalfGrid
 import ArkLib.Research.ProximityGap.Frontier.SepticHalfSeed
