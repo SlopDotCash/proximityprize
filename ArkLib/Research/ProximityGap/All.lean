@@ -1613,6 +1613,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyPrincipalUnits
 import ArkLib.Research.ProximityGap.Frontier.PaleyProductFibers
 import ArkLib.Research.ProximityGap.Frontier.PaleyProductRemoval
 import ArkLib.Research.ProximityGap.Frontier.PaleyProductStratumNorm
+import ArkLib.Research.ProximityGap.Frontier.PaleyProductionRankCounts
 import ArkLib.Research.ProximityGap.Frontier.PaleyProjectionClosure
 import ArkLib.Research.ProximityGap.Frontier.PaleyProjectionContraction
 import ArkLib.Research.ProximityGap.Frontier.PaleyProjectionCount
