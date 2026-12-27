@@ -1668,6 +1668,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleySignedRatioIdentity
 import ArkLib.Research.ProximityGap.Frontier.PaleySignedRatioTransfer
 import ArkLib.Research.ProximityGap.Frontier.PaleySignedSquareRoot
 import ArkLib.Research.ProximityGap.Frontier.PaleySingleSizeQuadratic
+import ArkLib.Research.ProximityGap.Frontier.PaleySixthInverse
 import ArkLib.Research.ProximityGap.Frontier.PaleySliceSampling
 import ArkLib.Research.ProximityGap.Frontier.PaleySparseScales
 import ArkLib.Research.ProximityGap.Frontier.PaleySpectralCore
