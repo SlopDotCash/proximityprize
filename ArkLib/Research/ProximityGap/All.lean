@@ -142,6 +142,7 @@ import ArkLib.Research.ProximityGap.Frontier.AnchorFiber
 import ArkLib.Research.ProximityGap.Frontier.AnchoredHalfRateSponsorList
 import ArkLib.Research.ProximityGap.Frontier.AnchoredVeronese
 import ArkLib.Research.ProximityGap.Frontier.AntipodalChartRigidity
+import ArkLib.Research.ProximityGap.Frontier.AntipodalLocatorBackup
 import ArkLib.Research.ProximityGap.Frontier.AntipodalSigmaUnique
 import ArkLib.Research.ProximityGap.Frontier.AntipodalVanishingCountLower
 import ArkLib.Research.ProximityGap.Frontier.ApolarAffineKernelSpan
