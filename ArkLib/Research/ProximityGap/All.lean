@@ -2024,6 +2024,7 @@ import ArkLib.Research.ProximityGap.Frontier.QuarterSlopePowerBarrier
 import ArkLib.Research.ProximityGap.Frontier.QuarterSlopeReconstruction
 import ArkLib.Research.ProximityGap.Frontier.QuarterSplitAnchor
 import ArkLib.Research.ProximityGap.Frontier.QuarterSplitBranchOrders
+import ArkLib.Research.ProximityGap.Frontier.QuarterSplitCosetInterpolation
 import ArkLib.Research.ProximityGap.Frontier.QuarterSplitFiberSymmetry
 import ArkLib.Research.ProximityGap.Frontier.QuarterSplitMonodromy
 import ArkLib.Research.ProximityGap.Frontier.QuarterSplitPencilProduct
