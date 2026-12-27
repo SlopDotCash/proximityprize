@@ -1593,6 +1593,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyPackedFields
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairDeterminants
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairEnergy
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairJacobi
+import ArkLib.Research.ProximityGap.Frontier.PaleyPairPowerContact
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairedArrangement
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairedInvolutions
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairedMarginals
