@@ -398,8 +398,12 @@ import ArkLib.Research.ProximityGap.Frontier.CoshMGFSaddleFloorShape
 import ArkLib.Research.ProximityGap.Frontier.CoshMGFSaddleTargetShape
 import ArkLib.Research.ProximityGap.Frontier.CountLaneNotSecondOrder
 import ArkLib.Research.ProximityGap.Frontier.CoupledDirect
+import ArkLib.Research.ProximityGap.Frontier.CoupledDirectSmall
 import ArkLib.Research.ProximityGap.Frontier.CoupledExchange
 import ArkLib.Research.ProximityGap.Frontier.CoupledIncidence
+import ArkLib.Research.ProximityGap.Frontier.CoupledUnsafeBase
+import ArkLib.Research.ProximityGap.Frontier.CoupledUnsafeMid
+import ArkLib.Research.ProximityGap.Frontier.CoupledUnsafeTable
 import ArkLib.Research.ProximityGap.Frontier.CriticalLinearBudget
 import ArkLib.Research.ProximityGap.Frontier.CrossCellCircleMethodSplit
 import ArkLib.Research.ProximityGap.Frontier.CrossOrderBudget
