@@ -627,6 +627,7 @@ import ArkLib.Research.ProximityGap.Frontier.EighthDyadicHeadDirections
 import ArkLib.Research.ProximityGap.Frontier.EighthFiveRichSafety
 import ArkLib.Research.ProximityGap.Frontier.EighthFourPlusOne
 import ArkLib.Research.ProximityGap.Frontier.EighthHasseDegree
+import ArkLib.Research.ProximityGap.Frontier.EighthLadder
 import ArkLib.Research.ProximityGap.Frontier.EighthLargeMinorCoverObstructions
 import ArkLib.Research.ProximityGap.Frontier.EighthMobiusSites
 import ArkLib.Research.ProximityGap.Frontier.EighthNearSaturatedPowers
