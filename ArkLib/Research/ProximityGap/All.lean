@@ -1494,6 +1494,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyAffineWords
 import ArkLib.Research.ProximityGap.Frontier.PaleyAgreementTrace
 import ArkLib.Research.ProximityGap.Frontier.PaleyAllGenusMellinJacobi
 import ArkLib.Research.ProximityGap.Frontier.PaleyAllMapGain
+import ArkLib.Research.ProximityGap.Frontier.PaleyAllShifts
 import ArkLib.Research.ProximityGap.Frontier.PaleyAnchoredMellin
 import ArkLib.Research.ProximityGap.Frontier.PaleyApex
 import ArkLib.Research.ProximityGap.Frontier.PaleyAuxiliaryColumn
