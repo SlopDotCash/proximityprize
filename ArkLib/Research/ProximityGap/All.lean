@@ -2293,6 +2293,7 @@ import ArkLib.Research.ProximityGap.Frontier.SecondPrimeKernelCapacity
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeLevelPrice
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeLinearFactor
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeLinearSaturation
+import ArkLib.Research.ProximityGap.Frontier.SecondPrimeLowGenus
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeManyHeadCeilings
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeMobiusIrreducible
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeMobiusSections
