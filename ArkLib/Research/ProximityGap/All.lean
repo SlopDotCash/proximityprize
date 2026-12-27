@@ -398,6 +398,7 @@ import ArkLib.Research.ProximityGap.Frontier.CoshMGFSaddleFloorShape
 import ArkLib.Research.ProximityGap.Frontier.CoshMGFSaddleTargetShape
 import ArkLib.Research.ProximityGap.Frontier.CountLaneNotSecondOrder
 import ArkLib.Research.ProximityGap.Frontier.CoupledIncidence
+import ArkLib.Research.ProximityGap.Frontier.CoupledSamplingAndColumns
 import ArkLib.Research.ProximityGap.Frontier.CriticalLinearBudget
 import ArkLib.Research.ProximityGap.Frontier.CrossCellCircleMethodSplit
 import ArkLib.Research.ProximityGap.Frontier.CrossOrderBudget
@@ -671,10 +672,12 @@ import ArkLib.Research.ProximityGap.Frontier.ExceptionalHeadLayout
 import ArkLib.Research.ProximityGap.Frontier.ExceptionalHeadLocatorMass
 import ArkLib.Research.ProximityGap.Frontier.ExceptionalHeadMass
 import ArkLib.Research.ProximityGap.Frontier.ExchangeBudget
+import ArkLib.Research.ProximityGap.Frontier.ExchangeChargeBridge
 import ArkLib.Research.ProximityGap.Frontier.ExchangeMarkings
 import ArkLib.Research.ProximityGap.Frontier.ExchangePairs
 import ArkLib.Research.ProximityGap.Frontier.ExchangeSubsets
 import ArkLib.Research.ProximityGap.Frontier.ExchangedColumns
+import ArkLib.Research.ProximityGap.Frontier.ExchangedHitsCharge
 import ArkLib.Research.ProximityGap.Frontier.ExplainableAmalgamation
 import ArkLib.Research.ProximityGap.Frontier.ExplicitFirstOrderCutBudgets
 import ArkLib.Research.ProximityGap.Frontier.ExtendedFactorBudget
@@ -1426,6 +1429,7 @@ import ArkLib.Research.ProximityGap.Frontier.NewtonQuintic
 import ArkLib.Research.ProximityGap.Frontier.NewtonQuinticMoment
 import ArkLib.Research.ProximityGap.Frontier.NewtonSylvester
 import ArkLib.Research.ProximityGap.Frontier.NewtonTwoOrders
+import ArkLib.Research.ProximityGap.Frontier.NonfullFamily
 import ArkLib.Research.ProximityGap.Frontier.NonprincipalWickIsDCWick
 import ArkLib.Research.ProximityGap.Frontier.NormalSurfaceIntersection
 import ArkLib.Research.ProximityGap.Frontier.NormalizedSectionSpecialization
@@ -1709,6 +1713,8 @@ import ArkLib.Research.ProximityGap.Frontier.PencilCauchySchwarzFisher
 import ArkLib.Research.ProximityGap.Frontier.PencilPairwiseBonferroni
 import ArkLib.Research.ProximityGap.Frontier.PerPairingExactCount
 import ArkLib.Research.ProximityGap.Frontier.PeriodOrbitQuotientReduction
+import ArkLib.Research.ProximityGap.Frontier.Phi256ChargeCapBridge
+import ArkLib.Research.ProximityGap.Frontier.Phi256GaloisOrbits
 import ArkLib.Research.ProximityGap.Frontier.PinnedBandReaching
 import ArkLib.Research.ProximityGap.Frontier.PinnedBlsEighth
 import ArkLib.Research.ProximityGap.Frontier.PinnedBlsHalf
