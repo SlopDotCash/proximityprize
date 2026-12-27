@@ -2049,6 +2049,7 @@ import ArkLib.Research.ProximityGap.Frontier.QuarterTransverseKeys
 import ArkLib.Research.ProximityGap.Frontier.QuarterTransverseSurfaces
 import ArkLib.Research.ProximityGap.Frontier.QuarterTransverseTangentBudget
 import ArkLib.Research.ProximityGap.Frontier.QuarterTripleSheetRamification
+import ArkLib.Research.ProximityGap.Frontier.QuarterUnionLevel
 import ArkLib.Research.ProximityGap.Frontier.QuarticFieldProductionThreshold
 import ArkLib.Research.ProximityGap.Frontier.QuarticHarmonicInvariants
 import ArkLib.Research.ProximityGap.Frontier.QuarticIntrinsicAuxiliary
