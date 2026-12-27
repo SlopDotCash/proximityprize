@@ -1617,6 +1617,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyProjectionClosure
 import ArkLib.Research.ProximityGap.Frontier.PaleyProjectionContraction
 import ArkLib.Research.ProximityGap.Frontier.PaleyProjectionCount
 import ArkLib.Research.ProximityGap.Frontier.PaleyProjectiveMoment
+import ArkLib.Research.ProximityGap.Frontier.PaleyProjectivePoles
 import ArkLib.Research.ProximityGap.Frontier.PaleyPrune
 import ArkLib.Research.ProximityGap.Frontier.PaleyQuadraticFrame
 import ArkLib.Research.ProximityGap.Frontier.PaleyQuarterDensity
