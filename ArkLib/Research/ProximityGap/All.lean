@@ -1975,6 +1975,7 @@ import ArkLib.Research.ProximityGap.Frontier.QuarterComplementaryContactClosure
 import ArkLib.Research.ProximityGap.Frontier.QuarterCoreWeightedJets
 import ArkLib.Research.ProximityGap.Frontier.QuarterCoupledContact
 import ArkLib.Research.ProximityGap.Frontier.QuarterCrossRatioScore
+import ArkLib.Research.ProximityGap.Frontier.QuarterCuts
 import ArkLib.Research.ProximityGap.Frontier.QuarterDyadicEigenspaceExclusion
 import ArkLib.Research.ProximityGap.Frontier.QuarterDyadicParity
 import ArkLib.Research.ProximityGap.Frontier.QuarterEighthContact
