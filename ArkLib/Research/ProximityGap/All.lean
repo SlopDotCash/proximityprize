@@ -1214,6 +1214,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaDeletionRank
 import ArkLib.Research.ProximityGap.Frontier.McaDerivativeBudget
 import ArkLib.Research.ProximityGap.Frontier.McaDerivativeProducts
 import ArkLib.Research.ProximityGap.Frontier.McaDiagonal
+import ArkLib.Research.ProximityGap.Frontier.McaDisjoint
 import ArkLib.Research.ProximityGap.Frontier.McaDivisionDescent
 import ArkLib.Research.ProximityGap.Frontier.McaDualObstruction
 import ArkLib.Research.ProximityGap.Frontier.McaEighthIntegralRows
