@@ -223,6 +223,7 @@ import ArkLib.Research.ProximityGap.Frontier.BhSidonListBridge
 import ArkLib.Research.ProximityGap.Frontier.BhSidonPairwiseBridge
 import ArkLib.Research.ProximityGap.Frontier.BinaryBranchResultant
 import ArkLib.Research.ProximityGap.Frontier.BinaryFormLowDegree
+import ArkLib.Research.ProximityGap.Frontier.BinaryPoleRank
 import ArkLib.Research.ProximityGap.Frontier.BinarySupportRank
 import ArkLib.Research.ProximityGap.Frontier.BindingCosetConfinementNoGo
 import ArkLib.Research.ProximityGap.Frontier.BlockHankel
