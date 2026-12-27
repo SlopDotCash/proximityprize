@@ -1268,6 +1268,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaMixedDegreeCredit
 import ArkLib.Research.ProximityGap.Frontier.McaMixedGraph
 import ArkLib.Research.ProximityGap.Frontier.McaMixedProjections
 import ArkLib.Research.ProximityGap.Frontier.McaMonicLayer
+import ArkLib.Research.ProximityGap.Frontier.McaMovingDirection
 import ArkLib.Research.ProximityGap.Frontier.McaMovingLabels
 import ArkLib.Research.ProximityGap.Frontier.McaMovingPoles
 import ArkLib.Research.ProximityGap.Frontier.McaMovingPrimary
