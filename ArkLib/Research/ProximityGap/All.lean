@@ -339,6 +339,7 @@ import ArkLib.Research.ProximityGap.Frontier.ColumnBudgetMca
 import ArkLib.Research.ProximityGap.Frontier.Combined133Ceiling
 import ArkLib.Research.ProximityGap.Frontier.CommonAgreementBudget
 import ArkLib.Research.ProximityGap.Frontier.CommonAgreementDescent
+import ArkLib.Research.ProximityGap.Frontier.CommonLaurentLists
 import ArkLib.Research.ProximityGap.Frontier.CommonParameterBudget
 import ArkLib.Research.ProximityGap.Frontier.CommonParameterPencil
 import ArkLib.Research.ProximityGap.Frontier.CommonProductWitness
