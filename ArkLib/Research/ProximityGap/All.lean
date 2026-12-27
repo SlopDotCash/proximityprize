@@ -2373,6 +2373,7 @@ import ArkLib.Research.ProximityGap.Frontier.SharedCircuitThreshold
 import ArkLib.Research.ProximityGap.Frontier.SharedCircuitWindows
 import ArkLib.Research.ProximityGap.Frontier.SharedContact
 import ArkLib.Research.ProximityGap.Frontier.SharedContactDual
+import ArkLib.Research.ProximityGap.Frontier.SharedCriticalPencil
 import ArkLib.Research.ProximityGap.Frontier.SharedFactorDegrees
 import ArkLib.Research.ProximityGap.Frontier.SharedLabelBound
 import ArkLib.Research.ProximityGap.Frontier.SharedLocatorListIncidences
