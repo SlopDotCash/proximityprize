@@ -1923,6 +1923,7 @@ import ArkLib.Research.ProximityGap.Frontier.ProjectiveDirectionRigidity
 import ArkLib.Research.ProximityGap.Frontier.ProjectiveDirectionUnion
 import ArkLib.Research.ProximityGap.Frontier.ProjectiveDomainMass
 import ArkLib.Research.ProximityGap.Frontier.ProjectiveListTransfer
+import ArkLib.Research.ProximityGap.Frontier.ProjectiveLocatorInformation
 import ArkLib.Research.ProximityGap.Frontier.ProjectivePairCompletions
 import ArkLib.Research.ProximityGap.Frontier.ProjectivePairPadding
 import ArkLib.Research.ProximityGap.Frontier.ProjectiveSmallLines
