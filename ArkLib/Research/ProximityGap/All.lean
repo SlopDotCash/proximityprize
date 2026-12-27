@@ -2447,6 +2447,7 @@ import ArkLib.Research.ProximityGap.Frontier.SixteenFiberMass
 import ArkLib.Research.ProximityGap.Frontier.SixteenFiveListCap
 import ArkLib.Research.ProximityGap.Frontier.SixteenPrimeSubfieldLists
 import ArkLib.Research.ProximityGap.Frontier.SixteenthProductBridge03g
+import ArkLib.Research.ProximityGap.Frontier.SixteenthQuadraticPopulation
 import ArkLib.Research.ProximityGap.Frontier.SixteenthSaturatedHeads
 import ArkLib.Research.ProximityGap.Frontier.SixthDegreeThreeHeadWindow
 import ArkLib.Research.ProximityGap.Frontier.SixthMomentAntipodalShape
