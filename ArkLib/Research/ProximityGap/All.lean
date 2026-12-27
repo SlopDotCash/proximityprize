@@ -883,6 +883,7 @@ import ArkLib.Research.ProximityGap.Frontier.HalfListContactBudget
 import ArkLib.Research.ProximityGap.Frontier.HalfListKernelFloors
 import ArkLib.Research.ProximityGap.Frontier.HalfListMarkedComparison
 import ArkLib.Research.ProximityGap.Frontier.HalfListOrderRows
+import ArkLib.Research.ProximityGap.Frontier.HalfListQuadraticVariance
 import ArkLib.Research.ProximityGap.Frontier.HalfListSecondaryStep
 import ArkLib.Research.ProximityGap.Frontier.HalfListSplitDifferences
 import ArkLib.Research.ProximityGap.Frontier.HalfListWeightedFlag
