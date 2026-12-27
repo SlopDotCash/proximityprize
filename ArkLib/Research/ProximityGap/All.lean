@@ -1157,6 +1157,7 @@ import ArkLib.Research.ProximityGap.Frontier.LogarithmicSectionHeights
 import ArkLib.Research.ProximityGap.Frontier.LowDegreeCenterListRigidity
 import ArkLib.Research.ProximityGap.Frontier.LowDimensionCubicPlateau
 import ArkLib.Research.ProximityGap.Frontier.LowDimensionThreeLinePhase
+import ArkLib.Research.ProximityGap.Frontier.LowRateNamedAdaptiveCofactors
 import ArkLib.Research.ProximityGap.Frontier.LowerRateExchange
 import ArkLib.Research.ProximityGap.Frontier.MGFGeneralToConvergenceHub
 import ArkLib.Research.ProximityGap.Frontier.MGFToConvergenceHub
