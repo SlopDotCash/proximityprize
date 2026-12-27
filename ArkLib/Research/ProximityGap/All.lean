@@ -1700,6 +1700,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyWeakBlock
 import ArkLib.Research.ProximityGap.Frontier.PaleyWeightedTrace
 import ArkLib.Research.ProximityGap.Frontier.PaleyWorstShiftFloor
 import ArkLib.Research.ProximityGap.Frontier.ParametricCubicQuartets
+import ArkLib.Research.ProximityGap.Frontier.ParametricCubicQuartetsSpecializations
 import ArkLib.Research.ProximityGap.Frontier.PartitionOriginCertificate
 import ArkLib.Research.ProximityGap.Frontier.PencilAutocorrEnergyMaxBridge
 import ArkLib.Research.ProximityGap.Frontier.PencilAutocorrRootBound
