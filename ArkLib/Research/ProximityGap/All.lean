@@ -2297,6 +2297,7 @@ import ArkLib.Research.ProximityGap.Frontier.SecondPrimeManyHeadCeilings
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeMobiusIrreducible
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeMobiusSections
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeNonlinearObstruction
+import ArkLib.Research.ProximityGap.Frontier.SecondPrimeNormalizedHessian
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeOrdinaryPolarBudget
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeOrdinaryPolarCharge
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeOrdinarySiteBudget
