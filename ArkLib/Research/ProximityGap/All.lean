@@ -698,6 +698,7 @@ import ArkLib.Research.ProximityGap.Frontier.FibreClassSeparation
 import ArkLib.Research.ProximityGap.Frontier.FibreEdge
 import ArkLib.Research.ProximityGap.Frontier.FibreEdgeBound
 import ArkLib.Research.ProximityGap.Frontier.FibreEdgeSum
+import ArkLib.Research.ProximityGap.Frontier.FibreMoments
 import ArkLib.Research.ProximityGap.Frontier.FibrePacking
 import ArkLib.Research.ProximityGap.Frontier.FibrePackingIntegral
 import ArkLib.Research.ProximityGap.Frontier.FibrePolynomial
