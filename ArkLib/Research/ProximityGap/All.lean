@@ -1501,6 +1501,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyBalancedLimit
 import ArkLib.Research.ProximityGap.Frontier.PaleyBilinearDiscrepancy
 import ArkLib.Research.ProximityGap.Frontier.PaleyBipartiteCrossRatio
 import ArkLib.Research.ProximityGap.Frontier.PaleyBlockGram
+import ArkLib.Research.ProximityGap.Frontier.PaleyBoundedDegreeLibraries
 import ArkLib.Research.ProximityGap.Frontier.PaleyBranchAverage
 import ArkLib.Research.ProximityGap.Frontier.PaleyBranchEnergy
 import ArkLib.Research.ProximityGap.Frontier.PaleyCellMoments
