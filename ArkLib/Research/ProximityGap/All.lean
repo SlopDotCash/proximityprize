@@ -1154,6 +1154,7 @@ import ArkLib.Research.ProximityGap.Frontier.LogRatioTowerBoundedIncrement
 import ArkLib.Research.ProximityGap.Frontier.LogRatioTowerExpForm
 import ArkLib.Research.ProximityGap.Frontier.LogarithmicComponentCap
 import ArkLib.Research.ProximityGap.Frontier.LogarithmicSectionHeights
+import ArkLib.Research.ProximityGap.Frontier.LongQuarter
 import ArkLib.Research.ProximityGap.Frontier.LowDegreeCenterListRigidity
 import ArkLib.Research.ProximityGap.Frontier.LowDimensionCubicPlateau
 import ArkLib.Research.ProximityGap.Frontier.LowDimensionThreeLinePhase
