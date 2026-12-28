@@ -2679,6 +2679,7 @@ import ArkLib.Research.ProximityGap.Frontier.TaylorTopCoefficient
 import ArkLib.Research.ProximityGap.Frontier.TelescopingQuotient
 import ArkLib.Research.ProximityGap.Frontier.TenDegreeBridge03g
 import ArkLib.Research.ProximityGap.Frontier.TenSmoothLines
+import ArkLib.Research.ProximityGap.Frontier.TerminalBelowHalf
 import ArkLib.Research.ProximityGap.Frontier.TerminalCaps
 import ArkLib.Research.ProximityGap.Frontier.TerminalCollinearHeadCount
 import ArkLib.Research.ProximityGap.Frontier.TerminalCubicBudget
