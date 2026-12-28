@@ -319,6 +319,7 @@ import ArkLib.Research.ProximityGap.Frontier.CharZeroSharpNewtonR2
 import ArkLib.Research.ProximityGap.Frontier.CharZeroSlackLeadingCoeff
 import ArkLib.Research.ProximityGap.Frontier.CharZeroStepLawSlack
 import ArkLib.Research.ProximityGap.Frontier.CharZeroStepLawSlackHigh
+import ArkLib.Research.ProximityGap.Frontier.CharacterOrbitLists
 import ArkLib.Research.ProximityGap.Frontier.ChartFiberHessian
 import ArkLib.Research.ProximityGap.Frontier.CircuitBudgetRadius
 import ArkLib.Research.ProximityGap.Frontier.CircuitDensity
