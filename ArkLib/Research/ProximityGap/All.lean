@@ -1250,6 +1250,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaHigherVariation
 import ArkLib.Research.ProximityGap.Frontier.McaHilbertCuts
 import ArkLib.Research.ProximityGap.Frontier.McaHoleThreshold
 import ArkLib.Research.ProximityGap.Frontier.McaInfinityDeterminant
+import ArkLib.Research.ProximityGap.Frontier.McaIntervalMinor
 import ArkLib.Research.ProximityGap.Frontier.McaJetContact
 import ArkLib.Research.ProximityGap.Frontier.McaJetEntropy
 import ArkLib.Research.ProximityGap.Frontier.McaJetTangent
