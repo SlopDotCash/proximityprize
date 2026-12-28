@@ -1608,6 +1608,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyPosterior
 import ArkLib.Research.ProximityGap.Frontier.PaleyPowerLists
 import ArkLib.Research.ProximityGap.Frontier.PaleyPrefixMean
 import ArkLib.Research.ProximityGap.Frontier.PaleyPrefixOperator
+import ArkLib.Research.ProximityGap.Frontier.PaleyPrescribedPrimeAverage
 import ArkLib.Research.ProximityGap.Frontier.PaleyPrescribedRectangle
 import ArkLib.Research.ProximityGap.Frontier.PaleyPrincipalUnits
 import ArkLib.Research.ProximityGap.Frontier.PaleyProductFibers
