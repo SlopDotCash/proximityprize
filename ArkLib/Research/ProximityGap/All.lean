@@ -1130,6 +1130,7 @@ import ArkLib.Research.ProximityGap.Frontier.ListUnequalRows
 import ArkLib.Research.ProximityGap.Frontier.ListUniformAnchor
 import ArkLib.Research.ProximityGap.Frontier.ListWindowGraph
 import ArkLib.Research.ProximityGap.Frontier.ListWindowMasks
+import ArkLib.Research.ProximityGap.Frontier.LiteratureRoutes202612
 import ArkLib.Research.ProximityGap.Frontier.LiuZhouSplitRecursion
 import ArkLib.Research.ProximityGap.Frontier.LocalIncidence
 import ArkLib.Research.ProximityGap.Frontier.LocatorAgreementIncidence
