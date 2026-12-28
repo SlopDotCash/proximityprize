@@ -2428,6 +2428,7 @@ import ArkLib.Research.ProximityGap.Frontier.SixteenAffineFourWitness
 import ArkLib.Research.ProximityGap.Frontier.SixteenAffineMixedKernel
 import ArkLib.Research.ProximityGap.Frontier.SixteenAffineOperationalKernel
 import ArkLib.Research.ProximityGap.Frontier.SixteenAffinePencilKernel
+import ArkLib.Research.ProximityGap.Frontier.SixteenAllRateThresholds
 import ArkLib.Research.ProximityGap.Frontier.SixteenCosetListLower
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicAnchoredPrices
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicBudgetWindow
