@@ -1616,6 +1616,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyProductStratumNorm
 import ArkLib.Research.ProximityGap.Frontier.PaleyProjectionClosure
 import ArkLib.Research.ProximityGap.Frontier.PaleyProjectionContraction
 import ArkLib.Research.ProximityGap.Frontier.PaleyProjectionCount
+import ArkLib.Research.ProximityGap.Frontier.PaleyProjectiveDoubling
 import ArkLib.Research.ProximityGap.Frontier.PaleyProjectiveMoment
 import ArkLib.Research.ProximityGap.Frontier.PaleyPrune
 import ArkLib.Research.ProximityGap.Frontier.PaleyQuadraticFrame
