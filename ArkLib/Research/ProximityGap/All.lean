@@ -959,6 +959,7 @@ import ArkLib.Research.ProximityGap.Frontier.InterleavedListJohnsonQuadratic
 import ArkLib.Research.ProximityGap.Frontier.InterleavedListJohnsonRank
 import ArkLib.Research.ProximityGap.Frontier.InterleavedListProjection
 import ArkLib.Research.ProximityGap.Frontier.InterpolatedFourthHead
+import ArkLib.Research.ProximityGap.Frontier.IntersectingLines
 import ArkLib.Research.ProximityGap.Frontier.IntrinsicCubicPopulation
 import ArkLib.Research.ProximityGap.Frontier.IntrinsicCubicQuotientWindow
 import ArkLib.Research.ProximityGap.Frontier.IntrinsicCubicWindowCount
