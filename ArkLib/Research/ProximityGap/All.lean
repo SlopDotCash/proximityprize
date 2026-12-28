@@ -1504,6 +1504,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyBlockGram
 import ArkLib.Research.ProximityGap.Frontier.PaleyBranchAverage
 import ArkLib.Research.ProximityGap.Frontier.PaleyBranchEnergy
 import ArkLib.Research.ProximityGap.Frontier.PaleyCellMoments
+import ArkLib.Research.ProximityGap.Frontier.PaleyCentralThreshold
 import ArkLib.Research.ProximityGap.Frontier.PaleyCharacterAverages
 import ArkLib.Research.ProximityGap.Frontier.PaleyChartTriangle
 import ArkLib.Research.ProximityGap.Frontier.PaleyCliqueRemainder
