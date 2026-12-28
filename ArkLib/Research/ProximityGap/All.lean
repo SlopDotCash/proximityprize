@@ -1943,6 +1943,7 @@ import ArkLib.Research.ProximityGap.Frontier.QuadraticAdaptive
 import ArkLib.Research.ProximityGap.Frontier.QuadraticContactRebates
 import ArkLib.Research.ProximityGap.Frontier.QuadraticCubicWindowExample
 import ArkLib.Research.ProximityGap.Frontier.QuadraticFactors
+import ArkLib.Research.ProximityGap.Frontier.QuadraticFactorsHalf
 import ArkLib.Research.ProximityGap.Frontier.QuadraticForward
 import ArkLib.Research.ProximityGap.Frontier.QuadraticFromCoefficient
 import ArkLib.Research.ProximityGap.Frontier.QuadraticHahnCliques
