@@ -1465,6 +1465,7 @@ import ArkLib.Research.ProximityGap.Frontier.OrdinaryPolarGcdBudget
 import ArkLib.Research.ProximityGap.Frontier.OrdinaryPolarRankLoss
 import ArkLib.Research.ProximityGap.Frontier.OrientedList
 import ArkLib.Research.ProximityGap.Frontier.OrientedListStronger
+import ArkLib.Research.ProximityGap.Frontier.OrientedStronger
 import ArkLib.Research.ProximityGap.Frontier.OrientedTransfer
 import ArkLib.Research.ProximityGap.Frontier.OriginalCubicResultants
 import ArkLib.Research.ProximityGap.Frontier.OverdetIncidenceUnionCount
