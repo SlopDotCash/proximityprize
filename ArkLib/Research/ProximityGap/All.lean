@@ -520,6 +520,7 @@ import ArkLib.Research.ProximityGap.Frontier.DimensionThreeInvolution
 import ArkLib.Research.ProximityGap.Frontier.DimensionThreePairCriterion
 import ArkLib.Research.ProximityGap.Frontier.DimensionThreePrime37
 import ArkLib.Research.ProximityGap.Frontier.DirectionalJetObstruction
+import ArkLib.Research.ProximityGap.Frontier.DiscountedJets
 import ArkLib.Research.ProximityGap.Frontier.DiscriminantBonus
 import ArkLib.Research.ProximityGap.Frontier.DiscriminantCaps
 import ArkLib.Research.ProximityGap.Frontier.DiscriminantFactorSplit
