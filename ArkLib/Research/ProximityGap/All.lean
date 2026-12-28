@@ -2002,6 +2002,7 @@ import ArkLib.Research.ProximityGap.Frontier.QuarterPartialConcentration
 import ArkLib.Research.ProximityGap.Frontier.QuarterPartialMonodromy
 import ArkLib.Research.ProximityGap.Frontier.QuarterPivotDomainIndependentBarrier
 import ArkLib.Research.ProximityGap.Frontier.QuarterProjectedPacking
+import ArkLib.Research.ProximityGap.Frontier.QuarterProjectiveSubgroupDistance
 import ArkLib.Research.ProximityGap.Frontier.QuarterQuarticProducts
 import ArkLib.Research.ProximityGap.Frontier.QuarterQuarticPrym
 import ArkLib.Research.ProximityGap.Frontier.QuarterRateApolarBracket
