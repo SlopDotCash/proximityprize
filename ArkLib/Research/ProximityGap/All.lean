@@ -160,6 +160,7 @@ import ArkLib.Research.ProximityGap.Frontier.ApolarDegreeOne
 import ArkLib.Research.ProximityGap.Frontier.ApolarDividedLocator
 import ArkLib.Research.ProximityGap.Frontier.ApolarDividedPolynomial
 import ArkLib.Research.ProximityGap.Frontier.ApolarDividedReversal
+import ArkLib.Research.ProximityGap.Frontier.ApolarDivisibleEndpoint
 import ArkLib.Research.ProximityGap.Frontier.ApolarEndpointExact
 import ArkLib.Research.ProximityGap.Frontier.ApolarEndpointPuncture
 import ArkLib.Research.ProximityGap.Frontier.ApolarFiberInterpolation
