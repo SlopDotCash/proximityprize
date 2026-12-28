@@ -1099,6 +1099,7 @@ import ArkLib.Research.ProximityGap.Frontier.ListProjectiveBlocks
 import ArkLib.Research.ProximityGap.Frontier.ListProjectiveDescent
 import ArkLib.Research.ProximityGap.Frontier.ListQuadraticCollapse
 import ArkLib.Research.ProximityGap.Frontier.ListQuasirandomConcentration
+import ArkLib.Research.ProximityGap.Frontier.ListRatioHeight
 import ArkLib.Research.ProximityGap.Frontier.ListRatioSamples
 import ArkLib.Research.ProximityGap.Frontier.ListRationalCuts
 import ArkLib.Research.ProximityGap.Frontier.ListReciprocalMatching
