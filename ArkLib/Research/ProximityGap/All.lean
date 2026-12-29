@@ -1217,6 +1217,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaDiagonal
 import ArkLib.Research.ProximityGap.Frontier.McaDivisionDescent
 import ArkLib.Research.ProximityGap.Frontier.McaDualObstruction
 import ArkLib.Research.ProximityGap.Frontier.McaEighthIntegralRows
+import ArkLib.Research.ProximityGap.Frontier.McaEighthMinor
 import ArkLib.Research.ProximityGap.Frontier.McaElevenIncidence
 import ArkLib.Research.ProximityGap.Frontier.McaEvaluationDirections
 import ArkLib.Research.ProximityGap.Frontier.McaExactSupports
