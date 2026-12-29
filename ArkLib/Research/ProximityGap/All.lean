@@ -2547,6 +2547,7 @@ import ArkLib.Research.ProximityGap.Frontier.StaircaseChargeThreshold
 import ArkLib.Research.ProximityGap.Frontier.StaircaseHalfAdaptive
 import ArkLib.Research.ProximityGap.Frontier.StaircaseList
 import ArkLib.Research.ProximityGap.Frontier.StaircaseListBracket
+import ArkLib.Research.ProximityGap.Frontier.StaircaseLists
 import ArkLib.Research.ProximityGap.Frontier.StaircaseSource
 import ArkLib.Research.ProximityGap.Frontier.StaircaseUpper
 import ArkLib.Research.ProximityGap.Frontier.StepanovStructuredVacuous
