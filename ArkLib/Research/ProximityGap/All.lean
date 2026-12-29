@@ -2470,6 +2470,7 @@ import ArkLib.Research.ProximityGap.Frontier.SmoothDomainListEquivalence
 import ArkLib.Research.ProximityGap.Frontier.SmoothDomainMcaEquivalence
 import ArkLib.Research.ProximityGap.Frontier.SmoothFermatCapacity
 import ArkLib.Research.ProximityGap.Frontier.SmoothFourHeadAssembly
+import ArkLib.Research.ProximityGap.Frontier.SmoothFourHeadAttack
 import ArkLib.Research.ProximityGap.Frontier.SmoothFourHeadColored
 import ArkLib.Research.ProximityGap.Frontier.SmoothFourHeadFibers
 import ArkLib.Research.ProximityGap.Frontier.SmoothFourSubsetWitness
