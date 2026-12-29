@@ -718,6 +718,7 @@ import ArkLib.Research.ProximityGap.Frontier.FiniteGaussianNullity
 import ArkLib.Research.ProximityGap.Frontier.FiniteMapDegreeBoundary
 import ArkLib.Research.ProximityGap.Frontier.FiniteNormalizationColength
 import ArkLib.Research.ProximityGap.Frontier.FiniteObstructionGoodPrime
+import ArkLib.Research.ProximityGap.Frontier.FirstHalfQuotient16
 import ArkLib.Research.ProximityGap.Frontier.FirstInteriorLevelDirectionBlind
 import ArkLib.Research.ProximityGap.Frontier.FirstOrderChargeFloor
 import ArkLib.Research.ProximityGap.Frontier.FirstOrderDegreeOneBoundary
