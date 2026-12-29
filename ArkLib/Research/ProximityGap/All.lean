@@ -970,6 +970,7 @@ import ArkLib.Research.ProximityGap.Frontier.InverseTaylorNumeratorHeight
 import ArkLib.Research.ProximityGap.Frontier.IsSidonSetProperties
 import ArkLib.Research.ProximityGap.Frontier.Issue407FiniteObstructionBridge
 import ArkLib.Research.ProximityGap.Frontier.Issue407SaturatedIncidence
+import ArkLib.Research.ProximityGap.Frontier.IteratedSublists
 import ArkLib.Research.ProximityGap.Frontier.JacobianPowerFiniteAlgebra
 import ArkLib.Research.ProximityGap.Frontier.JetAnnihilator
 import ArkLib.Research.ProximityGap.Frontier.JetDensity
