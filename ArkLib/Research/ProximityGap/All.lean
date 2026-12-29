@@ -907,6 +907,7 @@ import ArkLib.Research.ProximityGap.Frontier.HalfSuccessorNonlinearPopulation
 import ArkLib.Research.ProximityGap.Frontier.HalfSuccessorPencilMonodromy
 import ArkLib.Research.ProximityGap.Frontier.HalfSuccessorPuncturedList
 import ArkLib.Research.ProximityGap.Frontier.HalfSuccessorSectionBudget
+import ArkLib.Research.ProximityGap.Frontier.HalfSuccessorSparseHeads
 import ArkLib.Research.ProximityGap.Frontier.HalfSuccessorSplitWronskian
 import ArkLib.Research.ProximityGap.Frontier.HankelBranch
 import ArkLib.Research.ProximityGap.Frontier.HankelMultiplicity
