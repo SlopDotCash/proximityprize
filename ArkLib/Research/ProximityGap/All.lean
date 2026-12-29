@@ -1016,6 +1016,7 @@ import ArkLib.Research.ProximityGap.Frontier.Kappa6Rung
 import ArkLib.Research.ProximityGap.Frontier.Kappa8Kappa10DCWickRungs
 import ArkLib.Research.ProximityGap.Frontier.LadderCeiling
 import ArkLib.Research.ProximityGap.Frontier.LaneB_Q2_SparsityExclusive
+import ArkLib.Research.ProximityGap.Frontier.Large722
 import ArkLib.Research.ProximityGap.Frontier.LargeFibreClass
 import ArkLib.Research.ProximityGap.Frontier.LargeSieveParsevalCollapse
 import ArkLib.Research.ProximityGap.Frontier.LastJetBls
