@@ -2329,6 +2329,7 @@ import ArkLib.Research.ProximityGap.Frontier.SecondPrimeSmoothSeed
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeSylvesterFiberMass
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeTerminalCharge
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeTerminalKernel
+import ArkLib.Research.ProximityGap.Frontier.SecondPrimeTerminalReduction
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeTetrahedron
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeTransverseAllocation
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeTransverseEvents
