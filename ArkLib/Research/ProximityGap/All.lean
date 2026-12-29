@@ -713,6 +713,7 @@ import ArkLib.Research.ProximityGap.Frontier.FineGridFirstOrderSecurity
 import ArkLib.Research.ProximityGap.Frontier.FineGridProductionMcaIntervals
 import ArkLib.Research.ProximityGap.Frontier.FineGridWideLists
 import ArkLib.Research.ProximityGap.Frontier.FiniteFibreIncidence
+import ArkLib.Research.ProximityGap.Frontier.FiniteFieldPunctures
 import ArkLib.Research.ProximityGap.Frontier.FiniteFingerprintCount
 import ArkLib.Research.ProximityGap.Frontier.FiniteGaussianNullity
 import ArkLib.Research.ProximityGap.Frontier.FiniteMapDegreeBoundary
