@@ -1482,6 +1482,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaddedPowerSpecialization
 import ArkLib.Research.ProximityGap.Frontier.PairDeletion
 import ArkLib.Research.ProximityGap.Frontier.PairExcess
 import ArkLib.Research.ProximityGap.Frontier.PairedSignatureBalance
+import ArkLib.Research.ProximityGap.Frontier.PairedSignatureListBounds
 import ArkLib.Research.ProximityGap.Frontier.PaleyAbsoluteSlice
 import ArkLib.Research.ProximityGap.Frontier.PaleyActiveTypes
 import ArkLib.Research.ProximityGap.Frontier.PaleyAdaptiveTrace
