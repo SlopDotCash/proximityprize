@@ -901,6 +901,7 @@ import ArkLib.Research.ProximityGap.Frontier.HalfSparseGaussWindow
 import ArkLib.Research.ProximityGap.Frontier.HalfSuccessorFourHeadCover
 import ArkLib.Research.ProximityGap.Frontier.HalfSuccessorJetInterpolation
 import ArkLib.Research.ProximityGap.Frontier.HalfSuccessorJetRank
+import ArkLib.Research.ProximityGap.Frontier.HalfSuccessorJointPencilHeight
 import ArkLib.Research.ProximityGap.Frontier.HalfSuccessorListEquivalence
 import ArkLib.Research.ProximityGap.Frontier.HalfSuccessorLogTangent
 import ArkLib.Research.ProximityGap.Frontier.HalfSuccessorNonlinearPopulation
