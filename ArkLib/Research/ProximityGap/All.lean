@@ -603,6 +603,7 @@ import ArkLib.Research.ProximityGap.Frontier.DyadicSpectralRank
 import ArkLib.Research.ProximityGap.Frontier.DyadicSplitPencilSqrtBound
 import ArkLib.Research.ProximityGap.Frontier.DyadicSquareOrbit
 import ArkLib.Research.ProximityGap.Frontier.DyadicStabilizerCount
+import ArkLib.Research.ProximityGap.Frontier.DyadicThreeFiberDescent
 import ArkLib.Research.ProximityGap.Frontier.DyadicTwoCenterReflection
 import ArkLib.Research.ProximityGap.Frontier.DyadicUnitEllipsoid
 import ArkLib.Research.ProximityGap.Frontier.DyadicUnitExponentBound
