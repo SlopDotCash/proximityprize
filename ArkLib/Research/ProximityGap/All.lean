@@ -1637,6 +1637,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyRatioCompression
 import ArkLib.Research.ProximityGap.Frontier.PaleyRatioDispersion
 import ArkLib.Research.ProximityGap.Frontier.PaleyRatioReanchor
 import ArkLib.Research.ProximityGap.Frontier.PaleyRatioSixth
+import ArkLib.Research.ProximityGap.Frontier.PaleyReanchoringCost
 import ArkLib.Research.ProximityGap.Frontier.PaleyReciprocalFiber
 import ArkLib.Research.ProximityGap.Frontier.PaleyReciprocalSwap
 import ArkLib.Research.ProximityGap.Frontier.PaleyRectangularTrace
