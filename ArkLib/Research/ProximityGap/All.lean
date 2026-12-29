@@ -1083,6 +1083,7 @@ import ArkLib.Research.ProximityGap.Frontier.ListOverlap
 import ArkLib.Research.ProximityGap.Frontier.ListPairMatching
 import ArkLib.Research.ProximityGap.Frontier.ListPairProjection
 import ArkLib.Research.ProximityGap.Frontier.ListPairSupport
+import ArkLib.Research.ProximityGap.Frontier.ListPairTails
 import ArkLib.Research.ProximityGap.Frontier.ListPairTriangle
 import ArkLib.Research.ProximityGap.Frontier.ListPalettePlanes
 import ArkLib.Research.ProximityGap.Frontier.ListPaletteStars
