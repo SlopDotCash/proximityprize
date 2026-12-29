@@ -2419,6 +2419,7 @@ import ArkLib.Research.ProximityGap.Frontier.SimultaneousSupportRank
 import ArkLib.Research.ProximityGap.Frontier.SingleCosetTripleSignatures
 import ArkLib.Research.ProximityGap.Frontier.SixCrossingCounts
 import ArkLib.Research.ProximityGap.Frontier.SixCrossingSets
+import ArkLib.Research.ProximityGap.Frontier.SixDyadicProjectiveMatches
 import ArkLib.Research.ProximityGap.Frontier.SixHitCubics
 import ArkLib.Research.ProximityGap.Frontier.SixHitDeletion
 import ArkLib.Research.ProximityGap.Frontier.SixSplitListWitness
