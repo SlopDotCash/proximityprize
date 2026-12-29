@@ -484,6 +484,7 @@ import ArkLib.Research.ProximityGap.Frontier.DeepPairedProjection
 import ArkLib.Research.ProximityGap.Frontier.DeepPowerSums
 import ArkLib.Research.ProximityGap.Frontier.DeepQuarticProjection
 import ArkLib.Research.ProximityGap.Frontier.DegreeLadderSections03g
+import ArkLib.Research.ProximityGap.Frontier.DegreePricesHalf
 import ArkLib.Research.ProximityGap.Frontier.DegreeTenDeficitWindow
 import ArkLib.Research.ProximityGap.Frontier.DelsarteLPNoGo
 import ArkLib.Research.ProximityGap.Frontier.DeltaStarConditionalEntropyPin
