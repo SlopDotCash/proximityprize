@@ -1071,6 +1071,7 @@ import ArkLib.Research.ProximityGap.Frontier.ListHoleAnchors
 import ArkLib.Research.ProximityGap.Frontier.ListInterpolationBoundary
 import ArkLib.Research.ProximityGap.Frontier.ListLiftedPaths
 import ArkLib.Research.ProximityGap.Frontier.ListLocalHeights
+import ArkLib.Research.ProximityGap.Frontier.ListLocalWitnesses
 import ArkLib.Research.ProximityGap.Frontier.ListLocatorRank
 import ArkLib.Research.ProximityGap.Frontier.ListMarkedPrices
 import ArkLib.Research.ProximityGap.Frontier.ListMobiusRows
