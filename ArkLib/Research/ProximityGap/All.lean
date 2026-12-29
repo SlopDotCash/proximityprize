@@ -912,6 +912,7 @@ import ArkLib.Research.ProximityGap.Frontier.HankelBranch
 import ArkLib.Research.ProximityGap.Frontier.HankelMultiplicity
 import ArkLib.Research.ProximityGap.Frontier.HeathBrownKonyaginStepanov
 import ArkLib.Research.ProximityGap.Frontier.HeightGateNormBound
+import ArkLib.Research.ProximityGap.Frontier.HeightHalf
 import ArkLib.Research.ProximityGap.Frontier.HeightOneNormalization
 import ArkLib.Research.ProximityGap.Frontier.HermiteBudget
 import ArkLib.Research.ProximityGap.Frontier.HermiteComplement
