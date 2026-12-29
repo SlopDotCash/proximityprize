@@ -1549,6 +1549,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyGeometricInertia
 import ArkLib.Research.ProximityGap.Frontier.PaleyGramFourthMoment
 import ArkLib.Research.ProximityGap.Frontier.PaleyGramHigherMoment
 import ArkLib.Research.ProximityGap.Frontier.PaleyGramTangent
+import ArkLib.Research.ProximityGap.Frontier.PaleyGramTransfer
 import ArkLib.Research.ProximityGap.Frontier.PaleyGraphEnvelope
 import ArkLib.Research.ProximityGap.Frontier.PaleyGraphGain
 import ArkLib.Research.ProximityGap.Frontier.PaleyGraphSlice
