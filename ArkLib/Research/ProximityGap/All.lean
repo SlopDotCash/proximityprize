@@ -1212,6 +1212,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaDegreeSixteen
 import ArkLib.Research.ProximityGap.Frontier.McaDelayedSection
 import ArkLib.Research.ProximityGap.Frontier.McaDeletionRank
 import ArkLib.Research.ProximityGap.Frontier.McaDerivativeBudget
+import ArkLib.Research.ProximityGap.Frontier.McaDerivativeFields
 import ArkLib.Research.ProximityGap.Frontier.McaDerivativeProducts
 import ArkLib.Research.ProximityGap.Frontier.McaDiagonal
 import ArkLib.Research.ProximityGap.Frontier.McaDivisionDescent
