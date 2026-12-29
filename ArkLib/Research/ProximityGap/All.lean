@@ -2608,6 +2608,7 @@ import ArkLib.Research.ProximityGap.Frontier.SymmetricContact
 import ArkLib.Research.ProximityGap.Frontier.SymmetricTowerBracket
 import ArkLib.Research.ProximityGap.Frontier.SyndromeDepth
 import ArkLib.Research.ProximityGap.Frontier.SyndromeErrors
+import ArkLib.Research.ProximityGap.Frontier.SyndromeFlatListProfile
 import ArkLib.Research.ProximityGap.Frontier.SyndromeJetPackets
 import ArkLib.Research.ProximityGap.Frontier.SyndromeLiftCount
 import ArkLib.Research.ProximityGap.Frontier.SyndromeLiftImage
