@@ -2335,6 +2335,7 @@ import ArkLib.Research.ProximityGap.Frontier.SecondPrimeTransverseEvents
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeTransversePencil
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeUnconditionalSafety
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeUnrestrictedJetBudget
+import ArkLib.Research.ProximityGap.Frontier.SecondPrimeUnrestrictedJets
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeWrittenFloors
 import ArkLib.Research.ProximityGap.Frontier.SectionBoundary
 import ArkLib.Research.ProximityGap.Frontier.SectionBranches
