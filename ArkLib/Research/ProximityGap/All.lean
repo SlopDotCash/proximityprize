@@ -2205,6 +2205,7 @@ import ArkLib.Research.ProximityGap.Frontier.RotatedAgreementMultiplicity
 import ArkLib.Research.ProximityGap.Frontier.SalemZygmundChaining
 import ArkLib.Research.ProximityGap.Frontier.SalemZygmundMomentAssemblyA3
 import ArkLib.Research.ProximityGap.Frontier.SameDomainListMca
+import ArkLib.Research.ProximityGap.Frontier.SameDomainListToMca
 import ArkLib.Research.ProximityGap.Frontier.SaturatedBlsEighth
 import ArkLib.Research.ProximityGap.Frontier.SaturatedBlsQuarter
 import ArkLib.Research.ProximityGap.Frontier.SaturatedBlsSixteenth
