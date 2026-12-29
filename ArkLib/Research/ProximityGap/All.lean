@@ -727,6 +727,7 @@ import ArkLib.Research.ProximityGap.Frontier.FirstOrderZeroCapJohnson
 import ArkLib.Research.ProximityGap.Frontier.FirstPrimeHalfBlowupClimb
 import ArkLib.Research.ProximityGap.Frontier.FirstPrimeHyperbolaGrid
 import ArkLib.Research.ProximityGap.Frontier.FirstPrimeQuarterSuccessor
+import ArkLib.Research.ProximityGap.Frontier.FirstPrimeQuotientFactors
 import ArkLib.Research.ProximityGap.Frontier.FirstPrimeSepticCores
 import ArkLib.Research.ProximityGap.Frontier.FisherLevelLocked
 import ArkLib.Research.ProximityGap.Frontier.FisherRSListCap
