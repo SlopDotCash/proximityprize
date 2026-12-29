@@ -195,6 +195,7 @@ import ArkLib.Research.ProximityGap.Frontier.ApolarSpikeBudgetRange
 import ArkLib.Research.ProximityGap.Frontier.ApolarSuccessorDefect
 import ArkLib.Research.ProximityGap.Frontier.ApolarSuccessorPopulation
 import ArkLib.Research.ProximityGap.Frontier.ApolarSyndromeInterpolation
+import ArkLib.Research.ProximityGap.Frontier.ApolarUniqueRangeAllRates
 import ArkLib.Research.ProximityGap.Frontier.ApolarUnitChart
 import ArkLib.Research.ProximityGap.Frontier.ApolarUnitChartData
 import ArkLib.Research.ProximityGap.Frontier.ApolarUnitChartSpecialization
