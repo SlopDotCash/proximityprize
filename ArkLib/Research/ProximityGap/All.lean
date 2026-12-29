@@ -869,6 +869,7 @@ import ArkLib.Research.ProximityGap.Frontier.GradedSource
 import ArkLib.Research.ProximityGap.Frontier.GradedStack
 import ArkLib.Research.ProximityGap.Frontier.GradedSynthesis
 import ArkLib.Research.ProximityGap.Frontier.GradedTight
+import ArkLib.Research.ProximityGap.Frontier.GradedTilt
 import ArkLib.Research.ProximityGap.Frontier.GradedTop
 import ArkLib.Research.ProximityGap.Frontier.GradedTrajectory
 import ArkLib.Research.ProximityGap.Frontier.GradedWeighted
