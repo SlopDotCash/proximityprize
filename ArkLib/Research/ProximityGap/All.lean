@@ -1174,6 +1174,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaAllPencils
 import ArkLib.Research.ProximityGap.Frontier.McaAnchorLift
 import ArkLib.Research.ProximityGap.Frontier.McaAnchorLiftAveragingFour
 import ArkLib.Research.ProximityGap.Frontier.McaAnchorLiftBase
+import ArkLib.Research.ProximityGap.Frontier.McaAnchorLiftFour
 import ArkLib.Research.ProximityGap.Frontier.McaAnchorLiftMass
 import ArkLib.Research.ProximityGap.Frontier.McaAnchorLiftMassFour
 import ArkLib.Research.ProximityGap.Frontier.McaAnchorLiftNorm
