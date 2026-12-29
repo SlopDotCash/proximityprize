@@ -480,6 +480,7 @@ import ArkLib.Research.ProximityGap.Frontier.DeepBatchLinearChecks
 import ArkLib.Research.ProximityGap.Frontier.DeepFlat
 import ArkLib.Research.ProximityGap.Frontier.DeepFlatMoment
 import ArkLib.Research.ProximityGap.Frontier.DeepListMcaTransfer
+import ArkLib.Research.ProximityGap.Frontier.DeepListfold
 import ArkLib.Research.ProximityGap.Frontier.DeepPairedProjection
 import ArkLib.Research.ProximityGap.Frontier.DeepPowerSums
 import ArkLib.Research.ProximityGap.Frontier.DeepQuarticProjection
