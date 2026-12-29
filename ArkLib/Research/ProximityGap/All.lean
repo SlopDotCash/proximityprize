@@ -553,6 +553,7 @@ import ArkLib.Research.ProximityGap.Frontier.DyadicExceptionalConic
 import ArkLib.Research.ProximityGap.Frontier.DyadicFiveCenterFourier
 import ArkLib.Research.ProximityGap.Frontier.DyadicFiveConicMatches
 import ArkLib.Research.ProximityGap.Frontier.DyadicFoldedNorm
+import ArkLib.Research.ProximityGap.Frontier.DyadicFourCentreBlocks
 import ArkLib.Research.ProximityGap.Frontier.DyadicFourCycleCount
 import ArkLib.Research.ProximityGap.Frontier.DyadicFourCycleExclusion
 import ArkLib.Research.ProximityGap.Frontier.DyadicFourPairGeometry
