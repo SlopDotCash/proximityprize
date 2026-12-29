@@ -137,6 +137,7 @@ import ArkLib.Research.ProximityGap.Frontier.AlgebraicSectionDescent
 import ArkLib.Research.ProximityGap.Frontier.AlgebraicSectionSpecialization
 import ArkLib.Research.ProximityGap.Frontier.AlignableLePinnedMaxMult
 import ArkLib.Research.ProximityGap.Frontier.AlignedAmalgamation
+import ArkLib.Research.ProximityGap.Frontier.AllOrderResultantCounting
 import ArkLib.Research.ProximityGap.Frontier.AllOrderResultantList
 import ArkLib.Research.ProximityGap.Frontier.AnchorFiber
 import ArkLib.Research.ProximityGap.Frontier.AnchoredHalfRateSponsorList
