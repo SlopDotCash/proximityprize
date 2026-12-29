@@ -1678,6 +1678,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleySquareProductMoment
 import ArkLib.Research.ProximityGap.Frontier.PaleySubgroupHigherMoment
 import ArkLib.Research.ProximityGap.Frontier.PaleySubgroupSignedEnergy
 import ArkLib.Research.ProximityGap.Frontier.PaleySubgroupTransversal
+import ArkLib.Research.ProximityGap.Frontier.PaleySymmetricMultiplicity
 import ArkLib.Research.ProximityGap.Frontier.PaleyThinning
 import ArkLib.Research.ProximityGap.Frontier.PaleyThresholdCharacter
 import ArkLib.Research.ProximityGap.Frontier.PaleyThresholdCompression
