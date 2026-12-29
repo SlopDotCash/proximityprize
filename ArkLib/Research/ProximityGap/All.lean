@@ -1558,6 +1558,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyHankelDegree
 import ArkLib.Research.ProximityGap.Frontier.PaleyHigherMoments
 import ArkLib.Research.ProximityGap.Frontier.PaleyIncidenceWalk
 import ArkLib.Research.ProximityGap.Frontier.PaleyInducedCubic
+import ArkLib.Research.ProximityGap.Frontier.PaleyIntegralConcentration
 import ArkLib.Research.ProximityGap.Frontier.PaleyIntegralRS
 import ArkLib.Research.ProximityGap.Frontier.PaleyInterceptCover
 import ArkLib.Research.ProximityGap.Frontier.PaleyInterpolationContact
