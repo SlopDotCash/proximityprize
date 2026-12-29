@@ -2264,6 +2264,7 @@ import ArkLib.Research.ProximityGap.Frontier.SecondPrimeAnchoredPolar
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeChartPopulation
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeCommonCubicChart
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeComponentIncidence
+import ArkLib.Research.ProximityGap.Frontier.SecondPrimeConditionedCores
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeConditionedCubic
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeConditionedIncidence
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeConditionedPipeline
