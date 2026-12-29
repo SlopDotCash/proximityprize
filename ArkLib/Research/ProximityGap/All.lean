@@ -2413,6 +2413,8 @@ import ArkLib.Research.ProximityGap.Frontier.SidonFrameConstantDivergence
 import ArkLib.Research.ProximityGap.Frontier.SidonWorstPeriodSqrt
 import ArkLib.Research.ProximityGap.Frontier.SignedNamedLists
 import ArkLib.Research.ProximityGap.Frontier.SignedReciprocalLists
+import ArkLib.Research.ProximityGap.Frontier.SimultaneousPoleLists
+import ArkLib.Research.ProximityGap.Frontier.SimultaneousPoleListsBridge
 import ArkLib.Research.ProximityGap.Frontier.SimultaneousSupportGaussian
 import ArkLib.Research.ProximityGap.Frontier.SimultaneousSupportParity
 import ArkLib.Research.ProximityGap.Frontier.SimultaneousSupportRank
