@@ -439,6 +439,7 @@ import ArkLib.Research.ProximityGap.Frontier.CubicHintBoundaryShell
 import ArkLib.Research.ProximityGap.Frontier.CubicJoint
 import ArkLib.Research.ProximityGap.Frontier.CubicLocatorLift
 import ArkLib.Research.ProximityGap.Frontier.CubicLocatorQuotient
+import ArkLib.Research.ProximityGap.Frontier.CubicNeighbors
 import ArkLib.Research.ProximityGap.Frontier.CubicNodeLabels
 import ArkLib.Research.ProximityGap.Frontier.CubicPairClosure
 import ArkLib.Research.ProximityGap.Frontier.CubicParentCertificate
