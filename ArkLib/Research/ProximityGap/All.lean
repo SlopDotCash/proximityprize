@@ -1029,6 +1029,7 @@ import ArkLib.Research.ProximityGap.Frontier.LayeredStaircaseSource
 import ArkLib.Research.ProximityGap.Frontier.LayeredTriangularContact
 import ArkLib.Research.ProximityGap.Frontier.LayeredTriangularRank
 import ArkLib.Research.ProximityGap.Frontier.LayeredTriangularThree
+import ArkLib.Research.ProximityGap.Frontier.LiftedCubics
 import ArkLib.Research.ProximityGap.Frontier.LineBallSingleCodewordEnvelope
 import ArkLib.Research.ProximityGap.Frontier.LineListMCAWeldRound1
 import ArkLib.Research.ProximityGap.Frontier.LinearBudgetQuadraticInterpolation
