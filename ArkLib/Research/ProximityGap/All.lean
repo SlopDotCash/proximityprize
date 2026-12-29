@@ -473,6 +473,7 @@ import ArkLib.Research.ProximityGap.Frontier.DCWickWraparoundTransfer
 import ArkLib.Research.ProximityGap.Frontier.DecouplingCrossingDepthGrowsInN
 import ArkLib.Research.ProximityGap.Frontier.DecouplingCrossingDepthRateConstant
 import ArkLib.Research.ProximityGap.Frontier.DecouplingDecayCrossingDepth
+import ArkLib.Research.ProximityGap.Frontier.DecreasingCap
 import ArkLib.Research.ProximityGap.Frontier.DeepBandCensusMarginRatio
 import ArkLib.Research.ProximityGap.Frontier.DeepBandOrbitCountDescent
 import ArkLib.Research.ProximityGap.Frontier.DeepBatchDirection
