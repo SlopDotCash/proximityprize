@@ -1325,6 +1325,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaRetainedDenominator
 import ArkLib.Research.ProximityGap.Frontier.McaReversedFibers
 import ArkLib.Research.ProximityGap.Frontier.McaRootDiscriminant
 import ArkLib.Research.ProximityGap.Frontier.McaRootPackets
+import ArkLib.Research.ProximityGap.Frontier.McaRotatedCubics
 import ArkLib.Research.ProximityGap.Frontier.McaSamplingCapacity
 import ArkLib.Research.ProximityGap.Frontier.McaScorePotential
 import ArkLib.Research.ProximityGap.Frontier.McaSecantList
