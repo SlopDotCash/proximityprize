@@ -122,6 +122,7 @@ import ArkLib.Research.ProximityGap.Frontier.AffineStrongCertificate07i
 import ArkLib.Research.ProximityGap.Frontier.AffineStrongLarge07i
 import ArkLib.Research.ProximityGap.Frontier.AffineStrongOperational07i
 import ArkLib.Research.ProximityGap.Frontier.AffineStrongTable07i
+import ArkLib.Research.ProximityGap.Frontier.AffineTenHalf
 import ArkLib.Research.ProximityGap.Frontier.AffineThirteenMixed07i
 import ArkLib.Research.ProximityGap.Frontier.AffineTripleEnvelope07h
 import ArkLib.Research.ProximityGap.Frontier.AffineWeightedTransfer07h
