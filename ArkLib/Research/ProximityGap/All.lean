@@ -327,6 +327,7 @@ import ArkLib.Research.ProximityGap.Frontier.ClassCapColumnMca
 import ArkLib.Research.ProximityGap.Frontier.ClassCapColumnSlots
 import ArkLib.Research.ProximityGap.Frontier.ClassCapMixedChain
 import ArkLib.Research.ProximityGap.Frontier.ClassInjectiveCount
+import ArkLib.Research.ProximityGap.Frontier.ClippedTangent
 import ArkLib.Research.ProximityGap.Frontier.ClippedTerminal
 import ArkLib.Research.ProximityGap.Frontier.CliqueDecayPigeonholeVacuous
 import ArkLib.Research.ProximityGap.Frontier.CliqueOrbitFreeness
