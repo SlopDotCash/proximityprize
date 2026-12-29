@@ -2089,6 +2089,7 @@ import ArkLib.Research.ProximityGap.Frontier.RateHalfSixteenFiberClasses
 import ArkLib.Research.ProximityGap.Frontier.RateIntervalJohnsonGain
 import ArkLib.Research.ProximityGap.Frontier.RateQuarterApolarBudget
 import ArkLib.Research.ProximityGap.Frontier.RateQuarterPairOverlap
+import ArkLib.Research.ProximityGap.Frontier.RateSixteenthMcaThresholdCurve
 import ArkLib.Research.ProximityGap.Frontier.RatioImagePermInvariant
 import ArkLib.Research.ProximityGap.Frontier.RatioLevelSet
 import ArkLib.Research.ProximityGap.Frontier.RatioProductNorm
