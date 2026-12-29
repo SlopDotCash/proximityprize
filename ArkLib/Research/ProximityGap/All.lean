@@ -2064,6 +2064,7 @@ import ArkLib.Research.ProximityGap.Frontier.QuotientRank
 import ArkLib.Research.ProximityGap.Frontier.QuotientRankLists
 import ArkLib.Research.ProximityGap.Frontier.QuotientSignatureCensus
 import ArkLib.Research.ProximityGap.Frontier.QuotientSignatureTables
+import ArkLib.Research.ProximityGap.Frontier.R1DyadicRatesPow2
 import ArkLib.Research.ProximityGap.Frontier.R2UnfoldedDesignFloor
 import ArkLib.Research.ProximityGap.Frontier.REnergyCyclicFloorAllDepth
 import ArkLib.Research.ProximityGap.Frontier.REnergyDiagonalFloor
