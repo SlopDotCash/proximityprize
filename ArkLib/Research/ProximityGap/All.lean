@@ -908,6 +908,7 @@ import ArkLib.Research.ProximityGap.Frontier.HalfSuccessorPencilMonodromy
 import ArkLib.Research.ProximityGap.Frontier.HalfSuccessorPuncturedList
 import ArkLib.Research.ProximityGap.Frontier.HalfSuccessorSectionBudget
 import ArkLib.Research.ProximityGap.Frontier.HalfSuccessorSplitWronskian
+import ArkLib.Research.ProximityGap.Frontier.HalfThreeFiberSporadicCensus
 import ArkLib.Research.ProximityGap.Frontier.HankelBranch
 import ArkLib.Research.ProximityGap.Frontier.HankelMultiplicity
 import ArkLib.Research.ProximityGap.Frontier.HeathBrownKonyaginStepanov
