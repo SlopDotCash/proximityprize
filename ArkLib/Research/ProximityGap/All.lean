@@ -456,6 +456,7 @@ import ArkLib.Research.ProximityGap.Frontier.CubicSpikeBudgetBoundary
 import ArkLib.Research.ProximityGap.Frontier.CubicSupportBudget
 import ArkLib.Research.ProximityGap.Frontier.CubicSynthesis
 import ArkLib.Research.ProximityGap.Frontier.CubicTaylorParent
+import ArkLib.Research.ProximityGap.Frontier.CubicTrace
 import ArkLib.Research.ProximityGap.Frontier.CubicTreeCount
 import ArkLib.Research.ProximityGap.Frontier.CubicVariation
 import ArkLib.Research.ProximityGap.Frontier.CumulantOnsetNoGo
