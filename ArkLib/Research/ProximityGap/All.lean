@@ -1161,6 +1161,7 @@ import ArkLib.Research.ProximityGap.Frontier.LowerRateExchange
 import ArkLib.Research.ProximityGap.Frontier.MGFGeneralToConvergenceHub
 import ArkLib.Research.ProximityGap.Frontier.MGFToConvergenceHub
 import ArkLib.Research.ProximityGap.Frontier.ManyHeadLocatorMass
+import ArkLib.Research.ProximityGap.Frontier.ManyHeadSeamAttack
 import ArkLib.Research.ProximityGap.Frontier.ManyLineGridPhase
 import ArkLib.Research.ProximityGap.Frontier.ManyTrajectories
 import ArkLib.Research.ProximityGap.Frontier.MarginOneAccounting
