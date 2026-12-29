@@ -1067,6 +1067,7 @@ import ArkLib.Research.ProximityGap.Frontier.ListFiveRows
 import ArkLib.Research.ProximityGap.Frontier.ListFoldedWeights
 import ArkLib.Research.ProximityGap.Frontier.ListFourDefects
 import ArkLib.Research.ProximityGap.Frontier.ListFourDeletion
+import ArkLib.Research.ProximityGap.Frontier.ListGenericFilling
 import ArkLib.Research.ProximityGap.Frontier.ListHoleAnchors
 import ArkLib.Research.ProximityGap.Frontier.ListInterpolationBoundary
 import ArkLib.Research.ProximityGap.Frontier.ListLiftedPaths
