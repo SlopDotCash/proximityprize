@@ -2241,6 +2241,7 @@ import ArkLib.Research.ProximityGap.Frontier.ScalarRegularJetSurface
 import ArkLib.Research.ProximityGap.Frontier.ScaledFirstOrderSecurity
 import ArkLib.Research.ProximityGap.Frontier.ScaledSecondOrderPrimeCuts
 import ArkLib.Research.ProximityGap.Frontier.ScaledSquarefreeSafety
+import ArkLib.Research.ProximityGap.Frontier.ScaledSquarefreeSecurity
 import ArkLib.Research.ProximityGap.Frontier.SchurMinorStaircase
 import ArkLib.Research.ProximityGap.Frontier.SchurRatioRotationEquivariance
 import ArkLib.Research.ProximityGap.Frontier.SchwarzianFibres
