@@ -616,6 +616,7 @@ import ArkLib.Research.ProximityGap.Frontier.E3RouteBridge
 import ArkLib.Research.ProximityGap.Frontier.E3StrataCharZero
 import ArkLib.Research.ProximityGap.Frontier.EffKatzConductorBarrier
 import ArkLib.Research.ProximityGap.Frontier.EightCubics
+import ArkLib.Research.ProximityGap.Frontier.EightRanges
 import ArkLib.Research.ProximityGap.Frontier.EighthBlowupDualWindow
 import ArkLib.Research.ProximityGap.Frontier.EighthCollinearOutlier
 import ArkLib.Research.ProximityGap.Frontier.EighthContactTail
