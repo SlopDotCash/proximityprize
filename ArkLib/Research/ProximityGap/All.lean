@@ -2079,6 +2079,7 @@ import ArkLib.Research.ProximityGap.Frontier.REnergyThreeCyclicFloor
 import ArkLib.Research.ProximityGap.Frontier.REnergyTwoCharFreeFloor
 import ArkLib.Research.ProximityGap.Frontier.REnergyTwoEqAdditiveEnergy
 import ArkLib.Research.ProximityGap.Frontier.RateHalfApolarBudget
+import ArkLib.Research.ProximityGap.Frontier.RateHalfApolarEndpoint
 import ArkLib.Research.ProximityGap.Frontier.RateHalfApolarThreshold
 import ArkLib.Research.ProximityGap.Frontier.RateHalfMobiusProduction
 import ArkLib.Research.ProximityGap.Frontier.RateHalfMobiusSeamArithmetic
