@@ -1014,6 +1014,7 @@ import ArkLib.Research.ProximityGap.Frontier.Kappa6R3CharPSpurGate
 import ArkLib.Research.ProximityGap.Frontier.Kappa6R3DCWickRung
 import ArkLib.Research.ProximityGap.Frontier.Kappa6Rung
 import ArkLib.Research.ProximityGap.Frontier.Kappa8Kappa10DCWickRungs
+import ArkLib.Research.ProximityGap.Frontier.KernelCommonFactor
 import ArkLib.Research.ProximityGap.Frontier.LadderCeiling
 import ArkLib.Research.ProximityGap.Frontier.LaneB_Q2_SparsityExclusive
 import ArkLib.Research.ProximityGap.Frontier.LargeFibreClass
