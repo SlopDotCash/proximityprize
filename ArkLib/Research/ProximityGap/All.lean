@@ -614,6 +614,7 @@ import ArkLib.Research.ProximityGap.Frontier.E2W4CyclotomicConcreteWitnesses
 import ArkLib.Research.ProximityGap.Frontier.E2W4ModSignNonCollisionFp
 import ArkLib.Research.ProximityGap.Frontier.E3RouteBridge
 import ArkLib.Research.ProximityGap.Frontier.E3StrataCharZero
+import ArkLib.Research.ProximityGap.Frontier.EarlyTwelve
 import ArkLib.Research.ProximityGap.Frontier.EffKatzConductorBarrier
 import ArkLib.Research.ProximityGap.Frontier.EightCubics
 import ArkLib.Research.ProximityGap.Frontier.EighthBlowupDualWindow
