@@ -1978,6 +1978,7 @@ import ArkLib.Research.ProximityGap.Frontier.QuarterCrossRatioScore
 import ArkLib.Research.ProximityGap.Frontier.QuarterDyadicEigenspaceExclusion
 import ArkLib.Research.ProximityGap.Frontier.QuarterDyadicParity
 import ArkLib.Research.ProximityGap.Frontier.QuarterEighthContact
+import ArkLib.Research.ProximityGap.Frontier.QuarterEighthSharedComponentSafety
 import ArkLib.Research.ProximityGap.Frontier.QuarterExactUnion
 import ArkLib.Research.ProximityGap.Frontier.QuarterFibreReserve
 import ArkLib.Research.ProximityGap.Frontier.QuarterFiltrationExtension
