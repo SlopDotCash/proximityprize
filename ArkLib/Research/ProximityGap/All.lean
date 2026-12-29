@@ -1718,6 +1718,7 @@ import ArkLib.Research.ProximityGap.Frontier.PinnedCappedList
 import ArkLib.Research.ProximityGap.Frontier.PinnedJetCount
 import ArkLib.Research.ProximityGap.Frontier.PinnedJetCuts
 import ArkLib.Research.ProximityGap.Frontier.PinnedLayeredList
+import ArkLib.Research.ProximityGap.Frontier.PinnedListFloors
 import ArkLib.Research.ProximityGap.Frontier.PinnedLocalTests
 import ArkLib.Research.ProximityGap.Frontier.PinnedProfileEighth
 import ArkLib.Research.ProximityGap.Frontier.PinnedProfileEighthRank0
