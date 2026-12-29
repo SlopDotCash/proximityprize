@@ -920,6 +920,7 @@ import ArkLib.Research.ProximityGap.Frontier.HermiteLayers
 import ArkLib.Research.ProximityGap.Frontier.HiddenDerivativeSurfaceSeparation
 import ArkLib.Research.ProximityGap.Frontier.HigherJetBigrading
 import ArkLib.Research.ProximityGap.Frontier.HigherOrderFieldBudget
+import ArkLib.Research.ProximityGap.Frontier.HilbertSlices
 import ArkLib.Research.ProximityGap.Frontier.HintBoundaryShell
 import ArkLib.Research.ProximityGap.Frontier.HitFrequency
 import ArkLib.Research.ProximityGap.Frontier.HitMomentDiscriminant
