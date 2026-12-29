@@ -227,6 +227,7 @@ import ArkLib.Research.ProximityGap.Frontier.BinarySupportRank
 import ArkLib.Research.ProximityGap.Frontier.BindingCosetConfinementNoGo
 import ArkLib.Research.ProximityGap.Frontier.BlockHankel
 import ArkLib.Research.ProximityGap.Frontier.BlockSumNormNoGo
+import ArkLib.Research.ProximityGap.Frontier.BlsOppositeSeparation
 import ArkLib.Research.ProximityGap.Frontier.BlsScalarListThreshold
 import ArkLib.Research.ProximityGap.Frontier.BlsScalarSubgroup
 import ArkLib.Research.ProximityGap.Frontier.BoundaryFibreQuotient
