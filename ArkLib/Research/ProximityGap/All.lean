@@ -1057,6 +1057,7 @@ import ArkLib.Research.ProximityGap.Frontier.ListCoupledDirections
 import ArkLib.Research.ProximityGap.Frontier.ListDenseChecks
 import ArkLib.Research.ProximityGap.Frontier.ListDifferentialSections
 import ArkLib.Research.ProximityGap.Frontier.ListDyadicSample
+import ArkLib.Research.ProximityGap.Frontier.ListErasedSyndrome
 import ArkLib.Research.ProximityGap.Frontier.ListErrorMoments
 import ArkLib.Research.ProximityGap.Frontier.ListExceptionalPairs
 import ArkLib.Research.ProximityGap.Frontier.ListExchangeCycles
