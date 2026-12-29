@@ -1148,6 +1148,7 @@ import ArkLib.Research.ProximityGap.Frontier.LocatorJetSites
 import ArkLib.Research.ProximityGap.Frontier.LocatorLabelDegree
 import ArkLib.Research.ProximityGap.Frontier.LocatorPadding
 import ArkLib.Research.ProximityGap.Frontier.LocatorProductRamification
+import ArkLib.Research.ProximityGap.Frontier.LocatorProductRank
 import ArkLib.Research.ProximityGap.Frontier.LocatorShortening
 import ArkLib.Research.ProximityGap.Frontier.LocatorSignedPacking
 import ArkLib.Research.ProximityGap.Frontier.LogRatioTowerBoundedIncrement
