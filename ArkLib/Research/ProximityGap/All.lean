@@ -631,6 +631,7 @@ import ArkLib.Research.ProximityGap.Frontier.EighthLargeMinorCoverObstructions
 import ArkLib.Research.ProximityGap.Frontier.EighthMobiusSites
 import ArkLib.Research.ProximityGap.Frontier.EighthNearSaturatedPowers
 import ArkLib.Research.ProximityGap.Frontier.EighthOutlierArithmetic
+import ArkLib.Research.ProximityGap.Frontier.EighthPlanarProgress
 import ArkLib.Research.ProximityGap.Frontier.EighthQuartetMinorCovers
 import ArkLib.Research.ProximityGap.Frontier.EighthQuotientCoreCap
 import ArkLib.Research.ProximityGap.Frontier.EighthRatePrime159
