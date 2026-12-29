@@ -1081,6 +1081,7 @@ import ArkLib.Research.ProximityGap.Frontier.ListMovingRotations
 import ArkLib.Research.ProximityGap.Frontier.ListOctetMoments
 import ArkLib.Research.ProximityGap.Frontier.ListOverlap
 import ArkLib.Research.ProximityGap.Frontier.ListPairMatching
+import ArkLib.Research.ProximityGap.Frontier.ListPairProducts
 import ArkLib.Research.ProximityGap.Frontier.ListPairProjection
 import ArkLib.Research.ProximityGap.Frontier.ListPairSupport
 import ArkLib.Research.ProximityGap.Frontier.ListPairTriangle
