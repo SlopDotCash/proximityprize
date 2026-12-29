@@ -2743,6 +2743,7 @@ import ArkLib.Research.ProximityGap.Frontier.ThreeHeadSuccessorAssembly
 import ArkLib.Research.ProximityGap.Frontier.ThreeHeadSuccessorIncidence
 import ArkLib.Research.ProximityGap.Frontier.ThreeHeadSuccessorReduction
 import ArkLib.Research.ProximityGap.Frontier.ThreeHeadThresholdCurve
+import ArkLib.Research.ProximityGap.Frontier.ThreeHeadsAboveOneSixteenth
 import ArkLib.Research.ProximityGap.Frontier.ThreeInvolutionPairs
 import ArkLib.Research.ProximityGap.Frontier.ThreeRatesTwoHeadCorollary
 import ArkLib.Research.ProximityGap.Frontier.ThreeRegimePrimeThreshold
