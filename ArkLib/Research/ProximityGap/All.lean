@@ -788,6 +788,7 @@ import ArkLib.Research.ProximityGap.Frontier.ForwardPicks
 import ArkLib.Research.ProximityGap.Frontier.ForwardSum
 import ArkLib.Research.ProximityGap.Frontier.FourBudgetProjection
 import ArkLib.Research.ProximityGap.Frontier.FourCoordinateWronskian
+import ArkLib.Research.ProximityGap.Frontier.FourErrorSurfacePunctures
 import ArkLib.Research.ProximityGap.Frontier.FourFiberThreshold
 import ArkLib.Research.ProximityGap.Frontier.FourFiberTripleAlignment
 import ArkLib.Research.ProximityGap.Frontier.FourHeadCommonRootObstruction
