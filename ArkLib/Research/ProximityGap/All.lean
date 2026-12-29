@@ -1235,6 +1235,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaForcedVandermonde
 import ArkLib.Research.ProximityGap.Frontier.McaFourCaps
 import ArkLib.Research.ProximityGap.Frontier.McaFourCapsCount
 import ArkLib.Research.ProximityGap.Frontier.McaFourCapsPrice
+import ArkLib.Research.ProximityGap.Frontier.McaFourthFiltration
 import ArkLib.Research.ProximityGap.Frontier.McaFractionalMiss
 import ArkLib.Research.ProximityGap.Frontier.McaFreeChart
 import ArkLib.Research.ProximityGap.Frontier.McaFreeIntercept
