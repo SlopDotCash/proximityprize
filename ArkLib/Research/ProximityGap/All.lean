@@ -680,6 +680,7 @@ import ArkLib.Research.ProximityGap.Frontier.ExplicitFirstOrderCutBudgets
 import ArkLib.Research.ProximityGap.Frontier.ExtendedFactorBudget
 import ArkLib.Research.ProximityGap.Frontier.ExtendedGradeBudget
 import ArkLib.Research.ProximityGap.Frontier.ExtendedReduction
+import ArkLib.Research.ProximityGap.Frontier.ExtraRootCentres
 import ArkLib.Research.ProximityGap.Frontier.F6CliffInstantiationJohnson
 import ArkLib.Research.ProximityGap.Frontier.Face1JohnsonRadiusCap
 import ArkLib.Research.ProximityGap.Frontier.FamilyMultiplierFloor
