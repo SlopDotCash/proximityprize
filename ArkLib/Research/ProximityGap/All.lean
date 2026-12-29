@@ -446,6 +446,7 @@ import ArkLib.Research.ProximityGap.Frontier.CubicParentGrade
 import ArkLib.Research.ProximityGap.Frontier.CubicParentMca
 import ArkLib.Research.ProximityGap.Frontier.CubicParentSlots
 import ArkLib.Research.ProximityGap.Frontier.CubicParentStrictBlock
+import ArkLib.Research.ProximityGap.Frontier.CubicPathMaximum
 import ArkLib.Research.ProximityGap.Frontier.CubicPolarDescent
 import ArkLib.Research.ProximityGap.Frontier.CubicPolarSiteBudget
 import ArkLib.Research.ProximityGap.Frontier.CubicPrizeFailure
