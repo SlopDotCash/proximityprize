@@ -975,6 +975,7 @@ import ArkLib.Research.ProximityGap.Frontier.JetAnnihilator
 import ArkLib.Research.ProximityGap.Frontier.JetDensity
 import ArkLib.Research.ProximityGap.Frontier.JetDimensionObstruction
 import ArkLib.Research.ProximityGap.Frontier.JetMultiplierGraph
+import ArkLib.Research.ProximityGap.Frontier.JetPoleResonances
 import ArkLib.Research.ProximityGap.Frontier.JetResultantDegree
 import ArkLib.Research.ProximityGap.Frontier.JetSeparantElimination
 import ArkLib.Research.ProximityGap.Frontier.JetSurfaceSafety
