@@ -689,6 +689,7 @@ import ArkLib.Research.ProximityGap.Frontier.FarCosetCardLower
 import ArkLib.Research.ProximityGap.Frontier.FarLineProxyBelowJohnson
 import ArkLib.Research.ProximityGap.Frontier.FejerPeriodAlignment
 import ArkLib.Research.ProximityGap.Frontier.FermatPowerMoment
+import ArkLib.Research.ProximityGap.Frontier.FewheadCircleWalk
 import ArkLib.Research.ProximityGap.Frontier.FiberCutIncidence
 import ArkLib.Research.ProximityGap.Frontier.FiberCutIncidenceChecks
 import ArkLib.Research.ProximityGap.Frontier.FiberReverseRatio
