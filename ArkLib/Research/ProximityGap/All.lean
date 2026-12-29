@@ -732,6 +732,7 @@ import ArkLib.Research.ProximityGap.Frontier.FisherLevelLocked
 import ArkLib.Research.ProximityGap.Frontier.FisherRSListCap
 import ArkLib.Research.ProximityGap.Frontier.FiveCosetMomentModel
 import ArkLib.Research.ProximityGap.Frontier.FiveCroppedSplitPencil
+import ArkLib.Research.ProximityGap.Frontier.FiveCubicAgreements
 import ArkLib.Research.ProximityGap.Frontier.FiveEighthCubicFactors
 import ArkLib.Research.ProximityGap.Frontier.FiveEighthThreeHeadCover
 import ArkLib.Research.ProximityGap.Frontier.FiveEighthsPlateauThreshold
