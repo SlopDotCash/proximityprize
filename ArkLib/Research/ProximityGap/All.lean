@@ -1092,6 +1092,7 @@ import ArkLib.Research.ProximityGap.Frontier.ListPlurality
 import ArkLib.Research.ProximityGap.Frontier.ListPoleComponents
 import ArkLib.Research.ProximityGap.Frontier.ListPoleFibres
 import ArkLib.Research.ProximityGap.Frontier.ListPoleSeparation
+import ArkLib.Research.ProximityGap.Frontier.ListPowerClasses
 import ArkLib.Research.ProximityGap.Frontier.ListPowerDescent
 import ArkLib.Research.ProximityGap.Frontier.ListPowerHeight
 import ArkLib.Research.ProximityGap.Frontier.ListProductSamples
