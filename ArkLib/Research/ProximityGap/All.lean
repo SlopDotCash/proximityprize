@@ -683,6 +683,7 @@ import ArkLib.Research.ProximityGap.Frontier.ExtendedReduction
 import ArkLib.Research.ProximityGap.Frontier.F6CliffInstantiationJohnson
 import ArkLib.Research.ProximityGap.Frontier.Face1JohnsonRadiusCap
 import ArkLib.Research.ProximityGap.Frontier.FamilyMultiplierFloor
+import ArkLib.Research.ProximityGap.Frontier.FanoMaskListRigidity
 import ArkLib.Research.ProximityGap.Frontier.FanoMaskRigidity
 import ArkLib.Research.ProximityGap.Frontier.FarCosetCardDvd
 import ArkLib.Research.ProximityGap.Frontier.FarCosetCardLower
