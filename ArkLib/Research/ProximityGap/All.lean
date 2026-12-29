@@ -923,6 +923,7 @@ import ArkLib.Research.ProximityGap.Frontier.HigherOrderFieldBudget
 import ArkLib.Research.ProximityGap.Frontier.HintBoundaryShell
 import ArkLib.Research.ProximityGap.Frontier.HitFrequency
 import ArkLib.Research.ProximityGap.Frontier.HitMomentDiscriminant
+import ArkLib.Research.ProximityGap.Frontier.HitPolynomialRank
 import ArkLib.Research.ProximityGap.Frontier.HodgeSectionIncidence
 import ArkLib.Research.ProximityGap.Frontier.HodgeSectionLattice
 import ArkLib.Research.ProximityGap.Frontier.HodgeSectionVariance
