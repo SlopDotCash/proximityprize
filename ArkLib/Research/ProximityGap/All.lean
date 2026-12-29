@@ -238,6 +238,7 @@ import ArkLib.Research.ProximityGap.Frontier.BoundarySecurityBudget
 import ArkLib.Research.ProximityGap.Frontier.BoundedOppositePalette
 import ArkLib.Research.ProximityGap.Frontier.BoundedRationalEliminant
 import ArkLib.Research.ProximityGap.Frontier.BranchHessianIdeal
+import ArkLib.Research.ProximityGap.Frontier.BrionBands
 import ArkLib.Research.ProximityGap.Frontier.BudgetOneProduction
 import ArkLib.Research.ProximityGap.Frontier.BudgetTwoMcaBoundary
 import ArkLib.Research.ProximityGap.Frontier.BudgetTwoSixteenLower
