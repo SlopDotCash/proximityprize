@@ -968,6 +968,7 @@ import ArkLib.Research.ProximityGap.Frontier.InverseBudget
 import ArkLib.Research.ProximityGap.Frontier.InverseTaylorFlat
 import ArkLib.Research.ProximityGap.Frontier.InverseTaylorNumeratorHeight
 import ArkLib.Research.ProximityGap.Frontier.IsSidonSetProperties
+import ArkLib.Research.ProximityGap.Frontier.IsolatedLow
 import ArkLib.Research.ProximityGap.Frontier.Issue407FiniteObstructionBridge
 import ArkLib.Research.ProximityGap.Frontier.Issue407SaturatedIncidence
 import ArkLib.Research.ProximityGap.Frontier.JacobianPowerFiniteAlgebra
