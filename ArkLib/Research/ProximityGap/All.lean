@@ -988,6 +988,7 @@ import ArkLib.Research.ProximityGap.Frontier.JohnsonQuarticDomain
 import ArkLib.Research.ProximityGap.Frontier.JohnsonQuarticMca
 import ArkLib.Research.ProximityGap.Frontier.JointBoundaryList
 import ArkLib.Research.ProximityGap.Frontier.JointCapsHalf
+import ArkLib.Research.ProximityGap.Frontier.JointColumnCount
 import ArkLib.Research.ProximityGap.Frontier.JointColumnsEighth
 import ArkLib.Research.ProximityGap.Frontier.JointColumnsHalf
 import ArkLib.Research.ProximityGap.Frontier.JointColumnsQuarter
