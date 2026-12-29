@@ -2062,6 +2062,7 @@ import ArkLib.Research.ProximityGap.Frontier.QuotientMaskPrimeNorms
 import ArkLib.Research.ProximityGap.Frontier.QuotientMaskSelections
 import ArkLib.Research.ProximityGap.Frontier.QuotientRank
 import ArkLib.Research.ProximityGap.Frontier.QuotientRankLists
+import ArkLib.Research.ProximityGap.Frontier.QuotientRigidityR1
 import ArkLib.Research.ProximityGap.Frontier.QuotientSignatureCensus
 import ArkLib.Research.ProximityGap.Frontier.QuotientSignatureTables
 import ArkLib.Research.ProximityGap.Frontier.R2UnfoldedDesignFloor
