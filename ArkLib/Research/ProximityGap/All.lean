@@ -565,6 +565,7 @@ import ArkLib.Research.ProximityGap.Frontier.DyadicList256
 import ArkLib.Research.ProximityGap.Frontier.DyadicList256Realizations
 import ArkLib.Research.ProximityGap.Frontier.DyadicList512
 import ArkLib.Research.ProximityGap.Frontier.DyadicListPlurality
+import ArkLib.Research.ProximityGap.Frontier.DyadicLocatorPrimeSpecificUnion
 import ArkLib.Research.ProximityGap.Frontier.DyadicLocatorReflection
 import ArkLib.Research.ProximityGap.Frontier.DyadicLocatorSumBarrier
 import ArkLib.Research.ProximityGap.Frontier.DyadicLogWitness237
