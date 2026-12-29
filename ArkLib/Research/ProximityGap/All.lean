@@ -2217,6 +2217,7 @@ import ArkLib.Research.ProximityGap.Frontier.SaturatedQuartetFullEdge
 import ArkLib.Research.ProximityGap.Frontier.SaturatedQuartetSixPencils
 import ArkLib.Research.ProximityGap.Frontier.SaturatedResultantList
 import ArkLib.Research.ProximityGap.Frontier.SaturatedSplitTriangle
+import ArkLib.Research.ProximityGap.Frontier.SaturatedThreeHeadThreshold
 import ArkLib.Research.ProximityGap.Frontier.SaturatedTripleRotation
 import ArkLib.Research.ProximityGap.Frontier.SaturatedTripleRows
 import ArkLib.Research.ProximityGap.Frontier.ScalarConicBoundarySeventeen
