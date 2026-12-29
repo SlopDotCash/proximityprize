@@ -1018,6 +1018,7 @@ import ArkLib.Research.ProximityGap.Frontier.LadderCeiling
 import ArkLib.Research.ProximityGap.Frontier.LaneB_Q2_SparsityExclusive
 import ArkLib.Research.ProximityGap.Frontier.LargeFibreClass
 import ArkLib.Research.ProximityGap.Frontier.LargeSieveParsevalCollapse
+import ArkLib.Research.ProximityGap.Frontier.LastDegreeCaps
 import ArkLib.Research.ProximityGap.Frontier.LastJetBls
 import ArkLib.Research.ProximityGap.Frontier.LastJetOutput
 import ArkLib.Research.ProximityGap.Frontier.LastJetUpper
