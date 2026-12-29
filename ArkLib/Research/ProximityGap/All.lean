@@ -871,6 +871,7 @@ import ArkLib.Research.ProximityGap.Frontier.GradedSynthesis
 import ArkLib.Research.ProximityGap.Frontier.GradedTight
 import ArkLib.Research.ProximityGap.Frontier.GradedTop
 import ArkLib.Research.ProximityGap.Frontier.GradedTrajectory
+import ArkLib.Research.ProximityGap.Frontier.GradedVolume
 import ArkLib.Research.ProximityGap.Frontier.GradedWeighted
 import ArkLib.Research.ProximityGap.Frontier.GradedWidths
 import ArkLib.Research.ProximityGap.Frontier.HalfBlowupGaussWindow
