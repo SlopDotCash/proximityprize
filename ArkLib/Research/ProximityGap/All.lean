@@ -846,6 +846,7 @@ import ArkLib.Research.ProximityGap.Frontier.GradeDependentRank
 import ArkLib.Research.ProximityGap.Frontier.GradeDependentSlots
 import ArkLib.Research.ProximityGap.Frontier.GradedAdaptive
 import ArkLib.Research.ProximityGap.Frontier.GradedAntipodalVanishingLower
+import ArkLib.Research.ProximityGap.Frontier.GradedBases
 import ArkLib.Research.ProximityGap.Frontier.GradedBivar
 import ArkLib.Research.ProximityGap.Frontier.GradedChart
 import ArkLib.Research.ProximityGap.Frontier.GradedColumnCertificate
