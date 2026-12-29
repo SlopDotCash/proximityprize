@@ -216,6 +216,7 @@ import ArkLib.Research.ProximityGap.Frontier.BGKMultiplicativeInput
 import ArkLib.Research.ProximityGap.Frontier.BadScalarsEqPinned
 import ArkLib.Research.ProximityGap.Frontier.BalancedCountConcrete
 import ArkLib.Research.ProximityGap.Frontier.BallDisjointUniqueDecoding
+import ArkLib.Research.ProximityGap.Frontier.BandRankBarrier
 import ArkLib.Research.ProximityGap.Frontier.BandedQuotient
 import ArkLib.Research.ProximityGap.Frontier.BesselDeviationLower
 import ArkLib.Research.ProximityGap.Frontier.BhSidonClosure
