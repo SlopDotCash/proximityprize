@@ -1534,6 +1534,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyDistinctTournament
 import ArkLib.Research.ProximityGap.Frontier.PaleyDistinctTransfer
 import ArkLib.Research.ProximityGap.Frontier.PaleyDivisibleContacts
 import ArkLib.Research.ProximityGap.Frontier.PaleyDivisorLists
+import ArkLib.Research.ProximityGap.Frontier.PaleyDoublePole
 import ArkLib.Research.ProximityGap.Frontier.PaleyDyadicMasks
 import ArkLib.Research.ProximityGap.Frontier.PaleyDyadicTower
 import ArkLib.Research.ProximityGap.Frontier.PaleyExtraction
