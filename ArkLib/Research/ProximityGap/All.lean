@@ -1004,6 +1004,7 @@ import ArkLib.Research.ProximityGap.Frontier.JointPair512
 import ArkLib.Research.ProximityGap.Frontier.JointPairCounting
 import ArkLib.Research.ProximityGap.Frontier.JointPairEnergy
 import ArkLib.Research.ProximityGap.Frontier.JointPairThreshold
+import ArkLib.Research.ProximityGap.Frontier.JointQuarter
 import ArkLib.Research.ProximityGap.Frontier.K2Affine
 import ArkLib.Research.ProximityGap.Frontier.K2Multiplicity
 import ArkLib.Research.ProximityGap.Frontier.K2NearAffine
