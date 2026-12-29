@@ -753,6 +753,7 @@ import ArkLib.Research.ProximityGap.Frontier.FlagBlsEighth
 import ArkLib.Research.ProximityGap.Frontier.FlagBlsHalf
 import ArkLib.Research.ProximityGap.Frontier.FlagBlsHalf104
 import ArkLib.Research.ProximityGap.Frontier.FlagBlsSixteenth
+import ArkLib.Research.ProximityGap.Frontier.FlagLowerRates
 import ArkLib.Research.ProximityGap.Frontier.FlagRankEvaluation
 import ArkLib.Research.ProximityGap.Frontier.FlagRankShift
 import ArkLib.Research.ProximityGap.Frontier.FlagStaircaseList
