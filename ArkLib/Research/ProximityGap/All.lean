@@ -649,6 +649,7 @@ import ArkLib.Research.ProximityGap.Frontier.EighthTransverseMobius
 import ArkLib.Research.ProximityGap.Frontier.EighthTransverseRows
 import ArkLib.Research.ProximityGap.Frontier.EighthWeightedContact
 import ArkLib.Research.ProximityGap.Frontier.EliminantBudget
+import ArkLib.Research.ProximityGap.Frontier.EliminantPopulation
 import ArkLib.Research.ProximityGap.Frontier.EnergyLogConvexRatioMonotone
 import ArkLib.Research.ProximityGap.Frontier.EnergyRatioSupNormLower
 import ArkLib.Research.ProximityGap.Frontier.EnergySlackToWraparoundK
