@@ -1115,6 +1115,7 @@ import ArkLib.Research.ProximityGap.Frontier.ListSixChords
 import ArkLib.Research.ProximityGap.Frontier.ListSparseWindows
 import ArkLib.Research.ProximityGap.Frontier.ListSplitPoles
 import ArkLib.Research.ProximityGap.Frontier.ListSumTriangles
+import ArkLib.Research.ProximityGap.Frontier.ListSupportCaps
 import ArkLib.Research.ProximityGap.Frontier.ListSupportForcedPair
 import ArkLib.Research.ProximityGap.Frontier.ListSupportGaussian
 import ArkLib.Research.ProximityGap.Frontier.ListSupportRank
