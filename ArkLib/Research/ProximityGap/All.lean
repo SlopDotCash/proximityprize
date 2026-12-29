@@ -1137,6 +1137,7 @@ import ArkLib.Research.ProximityGap.Frontier.LocatorAnnihilator
 import ArkLib.Research.ProximityGap.Frontier.LocatorAnnihilatorRank
 import ArkLib.Research.ProximityGap.Frontier.LocatorBinaryCubic
 import ArkLib.Research.ProximityGap.Frontier.LocatorConjugateCentres
+import ArkLib.Research.ProximityGap.Frontier.LocatorFibres
 import ArkLib.Research.ProximityGap.Frontier.LocatorJetBlocks
 import ArkLib.Research.ProximityGap.Frontier.LocatorJetExponential
 import ArkLib.Research.ProximityGap.Frontier.LocatorJetHermite
