@@ -363,6 +363,7 @@ import ArkLib.Research.ProximityGap.Frontier.ConcreteShawValueThinFloor
 import ArkLib.Research.ProximityGap.Frontier.ConcreteSqrtSevenWorstPeriodFloor
 import ArkLib.Research.ProximityGap.Frontier.ConcreteTrivialCeiling
 import ArkLib.Research.ProximityGap.Frontier.ConcreteTwoSidedBracket
+import ArkLib.Research.ProximityGap.Frontier.ConditionalEighth
 import ArkLib.Research.ProximityGap.Frontier.CongruenceSizeBlindNoGo
 import ArkLib.Research.ProximityGap.Frontier.ConicGeneratorBoundary
 import ArkLib.Research.ProximityGap.Frontier.ConicGeneratorCode
