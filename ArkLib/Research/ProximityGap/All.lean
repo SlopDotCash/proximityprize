@@ -333,6 +333,7 @@ import ArkLib.Research.ProximityGap.Frontier.CliqueOrbitFreeness
 import ArkLib.Research.ProximityGap.Frontier.ClosedManyLinePhase
 import ArkLib.Research.ProximityGap.Frontier.ClosedTwoLinePhase
 import ArkLib.Research.ProximityGap.Frontier.CoarseJetDegree
+import ArkLib.Research.ProximityGap.Frontier.CodimensionTwoJets
 import ArkLib.Research.ProximityGap.Frontier.CollinearCubicPacking
 import ArkLib.Research.ProximityGap.Frontier.CollinearFreshMultiplicity
 import ArkLib.Research.ProximityGap.Frontier.ColumnBudgetMca
