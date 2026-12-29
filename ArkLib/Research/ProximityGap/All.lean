@@ -670,6 +670,7 @@ import ArkLib.Research.ProximityGap.Frontier.ExceptionalDyadicTriple
 import ArkLib.Research.ProximityGap.Frontier.ExceptionalHeadLayout
 import ArkLib.Research.ProximityGap.Frontier.ExceptionalHeadLocatorMass
 import ArkLib.Research.ProximityGap.Frontier.ExceptionalHeadMass
+import ArkLib.Research.ProximityGap.Frontier.ExceptionalHits
 import ArkLib.Research.ProximityGap.Frontier.ExchangeBudget
 import ArkLib.Research.ProximityGap.Frontier.ExchangeMarkings
 import ArkLib.Research.ProximityGap.Frontier.ExchangePairs
