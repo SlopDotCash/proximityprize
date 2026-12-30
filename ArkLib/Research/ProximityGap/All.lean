@@ -1284,6 +1284,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaPartialRestoration
 import ArkLib.Research.ProximityGap.Frontier.McaPatchLabels
 import ArkLib.Research.ProximityGap.Frontier.McaPermutedAxes
 import ArkLib.Research.ProximityGap.Frontier.McaPhaseCollisions
+import ArkLib.Research.ProximityGap.Frontier.McaPolarDeletion
 import ArkLib.Research.ProximityGap.Frontier.McaPolarMaximum
 import ArkLib.Research.ProximityGap.Frontier.McaPolarMoments
 import ArkLib.Research.ProximityGap.Frontier.McaPolarSlack
