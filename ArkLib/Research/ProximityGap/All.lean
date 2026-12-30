@@ -1266,6 +1266,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaMissProducts
 import ArkLib.Research.ProximityGap.Frontier.McaMissingTriples
 import ArkLib.Research.ProximityGap.Frontier.McaMixedDegreeCredit
 import ArkLib.Research.ProximityGap.Frontier.McaMixedGraph
+import ArkLib.Research.ProximityGap.Frontier.McaMixedOrders
 import ArkLib.Research.ProximityGap.Frontier.McaMixedProjections
 import ArkLib.Research.ProximityGap.Frontier.McaMonicLayer
 import ArkLib.Research.ProximityGap.Frontier.McaMovingLabels
