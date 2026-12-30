@@ -1240,6 +1240,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaFreeChart
 import ArkLib.Research.ProximityGap.Frontier.McaFreeIntercept
 import ArkLib.Research.ProximityGap.Frontier.McaFreshHits
 import ArkLib.Research.ProximityGap.Frontier.McaFullVariationBudget
+import ArkLib.Research.ProximityGap.Frontier.McaGraphComponents
 import ArkLib.Research.ProximityGap.Frontier.McaGridDiscriminant
 import ArkLib.Research.ProximityGap.Frontier.McaHalfEdge
 import ArkLib.Research.ProximityGap.Frontier.McaHalfLayers
