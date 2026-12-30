@@ -1289,6 +1289,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaPolarMoments
 import ArkLib.Research.ProximityGap.Frontier.McaPolarSlack
 import ArkLib.Research.ProximityGap.Frontier.McaPoleAdjacency
 import ArkLib.Research.ProximityGap.Frontier.McaPoleAdjacencyPatterns
+import ArkLib.Research.ProximityGap.Frontier.McaPoleDerivative
 import ArkLib.Research.ProximityGap.Frontier.McaPoleExchange
 import ArkLib.Research.ProximityGap.Frontier.McaPoleFailure
 import ArkLib.Research.ProximityGap.Frontier.McaPoleMass
